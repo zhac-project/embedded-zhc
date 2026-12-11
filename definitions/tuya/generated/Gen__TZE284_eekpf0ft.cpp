@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // Auto-generated from z2m devices/tuya.ts (fingerprint TS0601 / _TZE284_eekpf0ft).
 #include "definitions/tuya/_shared.hpp"
+#include "definitions/tuya/raw_write.hpp"
 #include "definitions/tuya/dp_extra.hpp"
 #include "definitions/tuya/extend.hpp"
 #include "definitions/_shared_tables/tables_tuya.hpp"
@@ -24,13 +25,13 @@ constexpr ::zhc::tuya::TuyaDpMapEntry kEntries__TZE284_eekpf0ft[] = {
     { 14, "window_detection", ::zhc::TuyaDpType::Bool, 1, nullptr, 0, 0 },
     { 15, "window_open", ::zhc::TuyaDpType::Enum, 1, kEnum__TZE284_eekpf0ft_window_open_dp15_on, 1, ::zhc::tuya::kTuyaDpFlagEnumBool },
     { 21, "holiday_temperature", ::zhc::TuyaDpType::Numeric, 10, nullptr, 0, 0 },
-    { 28, "schedule_monday", ::zhc::TuyaDpType::Raw, 1, nullptr, 0, ::zhc::tuya::kTuyaDpFlagScheduleDay },
-    { 29, "schedule_tuesday", ::zhc::TuyaDpType::Raw, 1, nullptr, 0, ::zhc::tuya::kTuyaDpFlagScheduleDay },
-    { 30, "schedule_wednesday", ::zhc::TuyaDpType::Raw, 1, nullptr, 0, ::zhc::tuya::kTuyaDpFlagScheduleDay },
-    { 31, "schedule_thursday", ::zhc::TuyaDpType::Raw, 1, nullptr, 0, ::zhc::tuya::kTuyaDpFlagScheduleDay },
-    { 32, "schedule_friday", ::zhc::TuyaDpType::Raw, 1, nullptr, 0, ::zhc::tuya::kTuyaDpFlagScheduleDay },
-    { 33, "schedule_saturday", ::zhc::TuyaDpType::Raw, 1, nullptr, 0, ::zhc::tuya::kTuyaDpFlagScheduleDay },
-    { 34, "schedule_sunday", ::zhc::TuyaDpType::Raw, 1, nullptr, 0, ::zhc::tuya::kTuyaDpFlagScheduleDay },
+    ::zhc::tuya::dp::schedule_day(28, "schedule_monday", 6, 1),
+    ::zhc::tuya::dp::schedule_day(29, "schedule_tuesday", 6, 2),
+    ::zhc::tuya::dp::schedule_day(30, "schedule_wednesday", 6, 3),
+    ::zhc::tuya::dp::schedule_day(31, "schedule_thursday", 6, 4),
+    ::zhc::tuya::dp::schedule_day(32, "schedule_friday", 6, 5),
+    ::zhc::tuya::dp::schedule_day(33, "schedule_saturday", 6, 6),
+    ::zhc::tuya::dp::schedule_day(34, "schedule_sunday", 6, 7),
     ::zhc::tuya::dp::error_or_battery_low(35, "fault_alarm"),
     { 36, "frost_protection", ::zhc::TuyaDpType::Bool, 1, nullptr, 0, 0 },
     { 39, "scale_protection", ::zhc::TuyaDpType::Bool, 1, nullptr, 0, 0 },

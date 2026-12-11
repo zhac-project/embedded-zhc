@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // Auto-generated from z2m devices/tuya.ts (fingerprint TS0601 / _TZE284_noixx2uz).
 #include "definitions/tuya/_shared.hpp"
+#include "definitions/tuya/raw_write.hpp"
 #include "definitions/tuya/extend.hpp"
 #include "definitions/_shared_tables/tables_tuya.hpp"
 namespace zhc::devices::tuya {
@@ -19,8 +20,16 @@ constexpr ::zhc::tuya::TuyaDpMapEntry kEntries__TZE284_noixx2uz[] = {
     { 2, "preset", ::zhc::TuyaDpType::Enum, 1, kEnum__TZE284_noixx2uz_preset_dp2, sizeof(kEnum__TZE284_noixx2uz_preset_dp2)/sizeof(kEnum__TZE284_noixx2uz_preset_dp2[0]) },
     { 3, "running_state", ::zhc::TuyaDpType::Enum, 1, kEnum__TZE284_noixx2uz_running_state_dp3, sizeof(kEnum__TZE284_noixx2uz_running_state_dp3)/sizeof(kEnum__TZE284_noixx2uz_running_state_dp3[0]) },
     { 6, "battery", ::zhc::TuyaDpType::Numeric, 1, nullptr, 0, 0 },
+    // trv603ScheduleConverter(day) (tuya.ts:6456-6462): [day] + 4 x [HH][MM][tHi][tLo], the codec of thermostatScheduleDayMultiDPWithDayNumber(day, 4)
+    ::zhc::tuya::dp::schedule_day(28, "schedule_monday", 4, 1),
+    ::zhc::tuya::dp::schedule_day(29, "schedule_tuesday", 4, 2),
+    ::zhc::tuya::dp::schedule_day(30, "schedule_wednesday", 4, 3),
+    ::zhc::tuya::dp::schedule_day(31, "schedule_thursday", 4, 4),
+    ::zhc::tuya::dp::schedule_day(32, "schedule_friday", 4, 5),
+    ::zhc::tuya::dp::schedule_day(33, "schedule_saturday", 4, 6),
+    ::zhc::tuya::dp::schedule_day(34, "schedule_sunday", 4, 7),
 };
-constexpr ::zhc::tuya::TuyaDatapointMap kMap__TZE284_noixx2uz{ kEntries__TZE284_noixx2uz, 3 };
+constexpr ::zhc::tuya::TuyaDatapointMap kMap__TZE284_noixx2uz{ kEntries__TZE284_noixx2uz, sizeof(kEntries__TZE284_noixx2uz)/sizeof(kEntries__TZE284_noixx2uz[0]) };
 constexpr FzConverter kFzDp__TZE284_noixx2uz{
     .family            = FrameFamily::TuyaDp,
     .cluster           = "manuSpecificTuya",

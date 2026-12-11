@@ -774,7 +774,8 @@ bool emit_from_entry(const TuyaDpMapEntry& e,
                 out.put(e.out_key, v);
                 return true;
             }
-            // Schedule day: 4 × [h, m, t*2]. Some devices reuse the same DP
+            // Schedule day, the OLD layout (TV02-Zigbee, TRV602Z, TRV603-WZ only; the z2m day
+            // codecs are dp::schedule_day in raw_write.hpp): 4 × [h, m, t*2]. Some devices reuse the same DP
             // for schedule frames and a short non-schedule value (e.g. TRV26
             // DP17 carries either open_window_time or schedule_monday). Use
             // content shape to disambiguate: a schedule-day entry MUST see a
@@ -2427,6 +2428,12 @@ std::size_t exposes_from_dp_map(const TuyaDatapointMap& map, Expose* out, std::s
             x.unit = unit_for(e.out_key);
         } else if (e.type == TuyaDpType::String) {
             x.type = ExposeType::String;
+        } else if (e.type == TuyaDpType::Raw && (e.expand == &tuya_dp_expand_schedule_day || e.expand == &tuya_dp_expand_schedule_zwt198 ||
+                                                e.expand == &tuya_dp_expand_schedule_x5h)) {
+            x.type = ExposeType::String;   // a day program (z2m scheduleAllDays: a text, STATE_SET): raw_write.hpp
+            x.access = Access::StateSet;
+            out[n++] = x;
+            continue;
         } else {
             continue;   // Raw / Bitmap: nothing a UI can show or set
         }

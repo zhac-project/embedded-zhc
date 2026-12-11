@@ -5,6 +5,7 @@
 // `lookup({factory_reset: true})` with the option "factory_reset" (#13848);
 // the DP28 row was missing, so the expose wrote nothing.
 #include "definitions/tuya/_shared.hpp"
+#include "definitions/tuya/raw_write.hpp"
 #include "definitions/tuya/extend.hpp"
 #include "definitions/_shared_tables/tables_tuya.hpp"
 namespace zhc::devices::tuya {
@@ -37,13 +38,13 @@ constexpr ::zhc::tuya::TuyaDpMapEntry kEntries__TZE204_tagezcph[] = {
     { 102, "external_temperature_input", ::zhc::TuyaDpType::Numeric, 10, nullptr, 0, 0 },
     { 103, "deadzone_temperature", ::zhc::TuyaDpType::Numeric, 1, nullptr, 0, 0 },
     { 104, "max_temperature_limit", ::zhc::TuyaDpType::Numeric, 10, nullptr, 0, 0 },
-    { 101, "schedule_monday", ::zhc::TuyaDpType::Raw, 1, nullptr, 0, ::zhc::tuya::kTuyaDpFlagScheduleDay },
-    { 105, "schedule_tuesday", ::zhc::TuyaDpType::Raw, 1, nullptr, 0, ::zhc::tuya::kTuyaDpFlagScheduleDay },
-    { 106, "schedule_wednesday", ::zhc::TuyaDpType::Raw, 1, nullptr, 0, ::zhc::tuya::kTuyaDpFlagScheduleDay },
-    { 107, "schedule_thursday", ::zhc::TuyaDpType::Raw, 1, nullptr, 0, ::zhc::tuya::kTuyaDpFlagScheduleDay },
-    { 108, "schedule_friday", ::zhc::TuyaDpType::Raw, 1, nullptr, 0, ::zhc::tuya::kTuyaDpFlagScheduleDay },
-    { 109, "schedule_saturday", ::zhc::TuyaDpType::Raw, 1, nullptr, 0, ::zhc::tuya::kTuyaDpFlagScheduleDay },
-    { 110, "schedule_sunday", ::zhc::TuyaDpType::Raw, 1, nullptr, 0, ::zhc::tuya::kTuyaDpFlagScheduleDay },
+    ::zhc::tuya::dp::schedule_day(101, "schedule_monday", 4, 1),
+    ::zhc::tuya::dp::schedule_day(105, "schedule_tuesday", 4, 2),
+    ::zhc::tuya::dp::schedule_day(106, "schedule_wednesday", 4, 3),
+    ::zhc::tuya::dp::schedule_day(107, "schedule_thursday", 4, 4),
+    ::zhc::tuya::dp::schedule_day(108, "schedule_friday", 4, 5),
+    ::zhc::tuya::dp::schedule_day(109, "schedule_saturday", 4, 6),
+    ::zhc::tuya::dp::schedule_day(110, "schedule_sunday", 4, 7),
     { 111, "min_temperature_limit", ::zhc::TuyaDpType::Numeric, 10, nullptr, 0, 0 },
     { 112, "eco_temperature", ::zhc::TuyaDpType::Numeric, 10, nullptr, 0, 0 },
     { 113, "brightness", ::zhc::TuyaDpType::Numeric, 1, nullptr, 0, 0 },

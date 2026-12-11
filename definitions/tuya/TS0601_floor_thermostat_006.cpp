@@ -14,15 +14,18 @@
 // the sensor is cached per device in DeviceRuntimeState::scratch[0] (before
 // any DP43 report since boot, the hub's persisted `sensor`; with neither it
 // is taken as IN, as upstream does with unset state).
+// The weekly schedule DPs 110 (Monday) .. 105 (Saturday) and 101 (Sunday) are
+// thermostatScheduleDayMultiDP (tuya.ts:23202-23208, day byte 0): four
+// transitions per day, written whole (raw_write.hpp).
 // Not ported: republishing local_temperature from the cached reading the
-// moment DP43 changes (the next sensor report updates it) and the weekly
-// schedule DPs 101/105-110 (thermostatScheduleDayMultiDP has no codec here).
+// moment DP43 changes (the next sensor report updates it).
 // Time base 1970.
 // z2m-source: tuya.ts #TS0601_floor_thermostat_006.
 #include "definitions/tuya/_shared.hpp"
 #include "definitions/tuya/dp.hpp"
 #include "definitions/tuya/extend.hpp"
 #include "definitions/tuya/factories.hpp"
+#include "definitions/tuya/raw_write.hpp"
 #include "zhc/runtime/dispatch.hpp"
 #include "zhc/runtime/store.hpp"
 #include "definitions/_shared_tables/tables_tuya.hpp"
@@ -103,6 +106,13 @@ struct cfg {
         { 43, "sensor", ::zhc::TuyaDpType::Enum, 1, kSensor, 3, 0, 0.0f, &expand_sensor, nullptr },
         { 102, "external_temperature_input", ::zhc::TuyaDpType::Numeric, 10, nullptr, 0, 0, 0.0f, &expand_external, nullptr },
         ::zhc::tuya::dp::numeric(103, "deadzone_temperature", 10),
+        ::zhc::tuya::dp::schedule_day(110, "schedule_monday", 4, 0),
+        ::zhc::tuya::dp::schedule_day(109, "schedule_tuesday", 4, 0),
+        ::zhc::tuya::dp::schedule_day(108, "schedule_wednesday", 4, 0),
+        ::zhc::tuya::dp::schedule_day(107, "schedule_thursday", 4, 0),
+        ::zhc::tuya::dp::schedule_day(106, "schedule_friday", 4, 0),
+        ::zhc::tuya::dp::schedule_day(105, "schedule_saturday", 4, 0),
+        ::zhc::tuya::dp::schedule_day(101, "schedule_sunday", 4, 0),
     };
     static constexpr ::zhc::tuya::TuyaDatapointMap dp_map{ e, sizeof(e)/sizeof(e[0]) };
 };
@@ -126,6 +136,13 @@ constexpr Expose kExp[] = {
     {"eco_mode", ExposeType::Binary, Access::StateSet, nullptr, nullptr, nullptr, 0},
     {"deadzone_temperature", ExposeType::Numeric, Access::StateSet, "°C", "Heating hysteresis", nullptr, 0, ExposeCategory::Config, 0, 5, 0},
     {"child_lock", ExposeType::Binary, Access::StateSet, nullptr, nullptr, nullptr, 0, ExposeCategory::Config},
+    {"schedule_monday", ExposeType::String, Access::StateSet, nullptr, nullptr, nullptr, 0},
+    {"schedule_tuesday", ExposeType::String, Access::StateSet, nullptr, nullptr, nullptr, 0},
+    {"schedule_wednesday", ExposeType::String, Access::StateSet, nullptr, nullptr, nullptr, 0},
+    {"schedule_thursday", ExposeType::String, Access::StateSet, nullptr, nullptr, nullptr, 0},
+    {"schedule_friday", ExposeType::String, Access::StateSet, nullptr, nullptr, nullptr, 0},
+    {"schedule_saturday", ExposeType::String, Access::StateSet, nullptr, nullptr, nullptr, 0},
+    {"schedule_sunday", ExposeType::String, Access::StateSet, nullptr, nullptr, nullptr, 0},
 };
 constexpr const char* kM[] = { "TS0601" };
 constexpr const char* kN[] = { "_TZE204_6a4vxfnv", "_TZE204_0hhou4yj" };

@@ -19,6 +19,7 @@
 // change is that one divisor.
 // Originally auto-generated from z2m devices/tuya.ts (fingerprint TS0601 / _TZE284_nbv4tdaz).
 #include "definitions/tuya/_shared.hpp"
+#include "definitions/tuya/raw_write.hpp"
 #include "definitions/tuya/extend.hpp"
 #include "definitions/_shared_tables/tables_tuya.hpp"
 namespace zhc::devices::tuya {
@@ -64,13 +65,13 @@ constexpr ::zhc::tuya::TuyaDpMapEntry kEntries__TZE284_nbv4tdaz[] = {
     { 110, "battery_status", ::zhc::TuyaDpType::Numeric, 1, nullptr, 0, 0 },
     { 113, "summer_mode", ::zhc::TuyaDpType::Bool, 1, nullptr, 0, 0 },
     { 115, "override_active", ::zhc::TuyaDpType::Bool, 1, nullptr, 0, 0 },
-    { 28, "schedule_monday", ::zhc::TuyaDpType::Raw, 1, nullptr, 0, ::zhc::tuya::kTuyaDpFlagScheduleDay },
-    { 29, "schedule_tuesday", ::zhc::TuyaDpType::Raw, 1, nullptr, 0, ::zhc::tuya::kTuyaDpFlagScheduleDay },
-    { 30, "schedule_wednesday", ::zhc::TuyaDpType::Raw, 1, nullptr, 0, ::zhc::tuya::kTuyaDpFlagScheduleDay },
-    { 31, "schedule_thursday", ::zhc::TuyaDpType::Raw, 1, nullptr, 0, ::zhc::tuya::kTuyaDpFlagScheduleDay },
-    { 32, "schedule_friday", ::zhc::TuyaDpType::Raw, 1, nullptr, 0, ::zhc::tuya::kTuyaDpFlagScheduleDay },
-    { 33, "schedule_saturday", ::zhc::TuyaDpType::Raw, 1, nullptr, 0, ::zhc::tuya::kTuyaDpFlagScheduleDay },
-    { 34, "schedule_sunday", ::zhc::TuyaDpType::Raw, 1, nullptr, 0, ::zhc::tuya::kTuyaDpFlagScheduleDay },
+    ::zhc::tuya::dp::schedule_day(28, "schedule_monday", 8, 1),
+    ::zhc::tuya::dp::schedule_day(29, "schedule_tuesday", 8, 2),
+    ::zhc::tuya::dp::schedule_day(30, "schedule_wednesday", 8, 3),
+    ::zhc::tuya::dp::schedule_day(31, "schedule_thursday", 8, 4),
+    ::zhc::tuya::dp::schedule_day(32, "schedule_friday", 8, 5),
+    ::zhc::tuya::dp::schedule_day(33, "schedule_saturday", 8, 6),
+    ::zhc::tuya::dp::schedule_day(34, "schedule_sunday", 8, 7),
 };
 constexpr ::zhc::tuya::TuyaDatapointMap kMap__TZE284_nbv4tdaz{ kEntries__TZE284_nbv4tdaz, 25 };
 constexpr FzConverter kFzDp__TZE284_nbv4tdaz{

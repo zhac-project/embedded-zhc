@@ -202,12 +202,14 @@ inline constexpr std::uint8_t kTuyaDpFlagInvertBool     = 0x01;
 // Cover position inverted — emit `100 - raw` so 0=closed, 100=open
 // aligns with z2m regardless of which way the Tuya firmware counts.
 inline constexpr std::uint8_t kTuyaDpFlagInvertPosition = 0x02;
-// Thermostat schedule — the raw DP bytes are a packed 4-period
+// Thermostat schedule, the OLD layout — the raw DP bytes are a packed 4-period
 // day schedule: 4× [hour:1][minute:1][temp*2:1]. Decode emits a
 // formatted string `"HH:MM/T.T HH:MM/T.T HH:MM/T.T HH:MM/T.T"`.
 // Works only on DPs whose declared type is Raw / String (BytesRef
-// on the wire). tz encode is not implemented yet — see §T2 in the
-// parity plan.
+// on the wire). Decode only, no z2m converter has this layout: z2m's day
+// programs are `[day] + n x [HH][MM][tHi][tLo]` (dp::schedule_day, raw_write.hpp,
+// decode and write). Only the rows of TV02-Zigbee, TRV602Z and TRV603-WZ (their own
+// z2m formats, a later task of the Tuya parity round) still carry this flag.
 inline constexpr std::uint8_t kTuyaDpFlagScheduleDay    = 0x04;
 // Bool DP fanned out to a string key via `enum_table` — z2m
 // `valueConverterBasic.lookup({heat: true, off: false})` over a boolean

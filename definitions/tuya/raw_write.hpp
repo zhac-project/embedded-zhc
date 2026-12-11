@@ -30,6 +30,8 @@
 // It writes the payload bytes to `payload[0 .. len)` (never more than `cap`) and returns true, or returns false to
 // refuse the write, which is what z2m does when a value it needs is undefined (getFromLookup / toNumber throw).
 //
+// z2m-source: lib/tuya.ts thermostatScheduleDayMultiDP / ...WithTransitionCount / ...WithDayNumber, ZWT198_schedule; lib/legacy.ts x5h_thermostat;
+// devices/tuya.ts hhst001Schedule, trv603ScheduleConverter;
 // z2m-source: lib/tuya.ts threshold_2 / threshold_3 / valueConverterBasic.thresholdBlocks; devices/tuya.ts spm01v25Thresholds /
 // spm02Thresholds / the data_report_duration templates (SPM01V2, SPM02V2.5, SDM01) / tzLocal.TS0601_rcbo_threshold.
 
@@ -55,6 +57,9 @@ inline constexpr std::uint8_t kTuyaRawWriterDurationSpm01V2  = 6;   // SPM01V2 D
 inline constexpr std::uint8_t kTuyaRawWriterDurationSpm02V25 = 7;   // SPM02V2.5 DP18 fixed template
 inline constexpr std::uint8_t kTuyaRawWriterDurationSdm01    = 8;   // SDM01 DP18 fixed template (x2)
 inline constexpr std::uint8_t kTuyaRawWriterRcbo             = 9;   // TS0601_rcbo DP109 / 110 / 111 / 112
+inline constexpr std::uint8_t kTuyaRawWriterScheduleDay      = 10;  // thermostat day schedule, [day] + n x [HH][MM][tHi][tLo]
+inline constexpr std::uint8_t kTuyaRawWriterScheduleZwt198   = 11;  // ZWT198 DP109: six weekday + two holiday transitions in one datapoint
+inline constexpr std::uint8_t kTuyaRawWriterScheduleX5h      = 12;  // X5H-GB-B DP30: eight transitions
 
 struct TuyaRawWriter {
     TuyaDpExpandFn      expand;    // the expander of the rows this writer serves (the lookup key of a writer with no id)
@@ -136,7 +141,64 @@ bool tuya_dp_expand_meter_block(const TuyaDpMapEntry& e, const Value& raw, Runti
 bool tuya_dp_expand_rcbo(const TuyaDpMapEntry& e, const Value& raw, RuntimeContext& ctx,
                          FixedPayload<ZHC_FIXED_PAYLOAD_CAP>& out);
 
+// ── thermostat day schedules (z2m lib/tuya.ts:2328-2387) ──
+//
+// thermostatScheduleDayMultiDP, ...WithTransitionCount(n, {scale, minTemperature, maxTemperature}) and ...WithDayNumber(day, n, options): ONE datapoint
+// holds one day, [day] + n x [HH][MM][tHi][tLo], the text is "HH:MM/T.T" x n joined by one space. A row carries n in `divisor` (4, 6 or 8) and the rest
+// in `expand_cfg` (TuyaScheduleDayCfg), because a Raw row's `enum_count` names its writer. Decode (z2m `from`): transition i is bytes 1+4i .. 4+4i, the
+// temperature ((hi << 8) + lo) / scale with one decimal, the day byte is not read; a frame shorter than 1 + 4n publishes nothing. Write (z2m `to`):
+// the text is split at " " into exactly n transitions, each at "/" into exactly two parts, the time at ":" (hour and minute as parseInt, the
+// temperature as parseFloat), hour 0..24, minute 0..60 and floor(t * scale) from min * scale to max * scale; a number that is no number is refused
+// (z2m lets NaN through as zero bytes). The frame is [day, h, m, floor >> 8, floor & 255, ...].
+struct TuyaScheduleDayCfg {
+    std::uint8_t day;       // the first byte of a write: the day number of WithDayNumber, 0 for MultiDP / WithTransitionCount
+    std::uint8_t min_t;     // minTemperature (whole degrees)
+    std::uint8_t max_t;     // maxTemperature
+    // HHST001 (tuya.ts:2748-2767): the unit is `temperature_scale`, from the same report (decode: DP46 earlier in the frame) or the message / kept state.
+    // Celsius uses min_t..max_t at scale 10, Fahrenheit 32..104 at scale 1; a write with no known unit is refused, a decode with none reads Celsius.
+    bool         by_unit;
+};
+inline constexpr TuyaScheduleDayCfg kTuyaScheduleDays[8] = {
+    {0, 5, 35, false}, {1, 5, 35, false}, {2, 5, 35, false}, {3, 5, 35, false},
+    {4, 5, 35, false}, {5, 5, 35, false}, {6, 5, 35, false}, {7, 5, 35, false},
+};
+inline constexpr TuyaScheduleDayCfg kTuyaScheduleDaysByUnit[8] = {
+    {0, 5, 45, true}, {1, 5, 45, true}, {2, 5, 45, true}, {3, 5, 45, true},
+    {4, 5, 45, true}, {5, 5, 45, true}, {6, 5, 45, true}, {7, 5, 45, true},
+};
+bool tuya_dp_expand_schedule_day(const TuyaDpMapEntry& e, const Value& raw, RuntimeContext& ctx,
+                                 FixedPayload<ZHC_FIXED_PAYLOAD_CAP>& out);
+
+// ZWT198 / ZWT100-BH (z2m lib/tuya.ts:2631-2705 ZWT198_schedule, DP109): eight [HH][MM][tHi][tLo] with NO day byte, split over two keys: `schedule_weekday`
+// (the first six) and `schedule_holiday` (the last two), the text "HH:MM/T.T°C" x n. A write carries ONE key and re-sends the other half, taken from the same
+// message (both keys of a message make one frame) or, as z2m does, the kept state; with neither it is refused (z2m throws on undefined.trim()). Exactly 6 / 2
+// items split at any run of white space, hour 0..23, minute 0..59, 5 <= t < 35, Math.round(t * 10). A row's `divisor`: 0 weekday, 1 holiday.
+bool tuya_dp_expand_schedule_zwt198(const TuyaDpMapEntry& e, const Value& raw, RuntimeContext& ctx,
+                                    FixedPayload<ZHC_FIXED_PAYLOAD_CAP>& out);
+// X5H-GB-B (z2m legacy x5h_thermostat, lib/legacy.ts:1608-1626 / :4320-4345; DP30 `schedule`): eight [HH][MM][tHi][tLo] with no day byte; the text is
+// "HH:MM/T" x 8 with T as a JavaScript number (15, 20.5). Exactly eight periods, hour 0..23, minute 0..59, 5 <= t <= 60, Math.round(t * 10).
+bool tuya_dp_expand_schedule_x5h(const TuyaDpMapEntry& e, const Value& raw, RuntimeContext& ctx,
+                                 FixedPayload<ZHC_FIXED_PAYLOAD_CAP>& out);
+
 namespace dp {
+
+// z2m thermostatScheduleDayMultiDP[WithTransitionCount / WithDayNumber(day, n)] on datapoint `dp_id`: `n` transitions, `day` 0 or 1..7.
+constexpr TuyaDpMapEntry schedule_day(std::uint8_t dp_id, const char* key, std::uint8_t n, std::uint8_t day) {
+    return { dp_id, key, TuyaDpType::Raw, n, nullptr, kTuyaRawWriterScheduleDay, 0, 0.0f, &tuya_dp_expand_schedule_day, &kTuyaScheduleDays[day] };
+}
+// ZWT198 DP109 half: `holiday` false = schedule_weekday (the first six transitions), true = schedule_holiday (the last two).
+constexpr TuyaDpMapEntry schedule_zwt198(std::uint8_t dp_id, const char* key, bool holiday) {
+    return { dp_id, key, TuyaDpType::Raw, holiday ? 1 : 0, nullptr, kTuyaRawWriterScheduleZwt198, 0, 0.0f, &tuya_dp_expand_schedule_zwt198, nullptr };
+}
+// X5H-GB-B DP30.
+constexpr TuyaDpMapEntry schedule_x5h(std::uint8_t dp_id, const char* key) {
+    return { dp_id, key, TuyaDpType::Raw, 8, nullptr, kTuyaRawWriterScheduleX5h, 0, 0.0f, &tuya_dp_expand_schedule_x5h, nullptr };
+}
+// HHST001 hhst001Schedule(day): WithDayNumber(day, 4, ...) in Celsius (max 45) or Fahrenheit (scale 1, 32..104) by `temperature_scale`.
+constexpr TuyaDpMapEntry schedule_day_by_unit(std::uint8_t dp_id, const char* key, std::uint8_t n, std::uint8_t day) {
+    return { dp_id, key, TuyaDpType::Raw, n, nullptr, kTuyaRawWriterScheduleDay, 0, 0.0f, &tuya_dp_expand_schedule_day, &kTuyaScheduleDaysByUnit[day] };
+}
+
 
 // The settings block of SPM01V2.5 (`kTuyaRawWriterMeterV25`) or SPM02 (`kTuyaRawWriterMeterSpm02`); `table` lists the records for decode and routing.
 constexpr TuyaDpMapEntry meter_block(std::uint8_t dp_id, const TuyaThresholdTable* table, std::uint8_t writer_id) {

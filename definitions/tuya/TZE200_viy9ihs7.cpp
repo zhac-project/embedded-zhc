@@ -19,6 +19,7 @@
 // change is that one divisor.
 // Originally auto-generated from z2m devices/tuya.ts (fingerprint TS0601 / _TZE200_viy9ihs7).
 #include "definitions/tuya/_shared.hpp"
+#include "definitions/tuya/raw_write.hpp"
 #include "definitions/tuya/extend.hpp"
 #include "definitions/_shared_tables/tables.hpp"
 #include "definitions/_shared_tables/tables_tuya.hpp"
@@ -43,8 +44,8 @@ constexpr ::zhc::tuya::TuyaDpMapEntry kEntries__TZE200_viy9ihs7[] = {
     { 103, "factory_reset", ::zhc::TuyaDpType::Bool, 1, nullptr, 0, 0 },
     { 106, "sensor", ::zhc::TuyaDpType::Enum, 1, kEnum__TZE200_viy9ihs7_sensor_dp106, sizeof(kEnum__TZE200_viy9ihs7_sensor_dp106)/sizeof(kEnum__TZE200_viy9ihs7_sensor_dp106[0]) },
     { 107, "deadzone_temperature", ::zhc::TuyaDpType::Numeric, 10, nullptr, 0, 0 },
-    { 109, "schedule_weekday", ::zhc::TuyaDpType::Raw, 1, nullptr, 0, 0 },
-    { 109, "schedule_holiday", ::zhc::TuyaDpType::Raw, 1, nullptr, 0, 0 },
+    ::zhc::tuya::dp::schedule_zwt198(109, "schedule_weekday", false),
+    ::zhc::tuya::dp::schedule_zwt198(109, "schedule_holiday", true),
     { 110, "backlight_mode", ::zhc::TuyaDpType::Enum, 1, kEnum__TZE200_viy9ihs7_backlight_mode_dp110, sizeof(kEnum__TZE200_viy9ihs7_backlight_mode_dp110)/sizeof(kEnum__TZE200_viy9ihs7_backlight_mode_dp110[0]) },
 };
 constexpr ::zhc::tuya::TuyaDatapointMap kMap__TZE200_viy9ihs7{ kEntries__TZE200_viy9ihs7, 14 };

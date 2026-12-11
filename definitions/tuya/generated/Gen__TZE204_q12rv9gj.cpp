@@ -4,9 +4,10 @@
 // HeatHUB HHST001. Hand-edited for z2m v26.133.0 (R10 W2, #13569): 4 manus, timeStart
 // 1970, DP46 unit enum, DP101 "Temporary", DP114-117/119 settings. _6l44ypoc/_qvmmpbye
 // (hhst001DeadzoneScale 10) get a twin def with DP104 /10. Not ported: the DP19/26
-// conditional /10 and the DP106-112 DayNumber schedules.
+// conditional /10.
 #include <array>
 #include "definitions/tuya/_shared.hpp"
+#include "definitions/tuya/raw_write.hpp"
 #include "definitions/tuya/extend.hpp"
 #include "definitions/_shared_tables/tables_tuya.hpp"
 namespace zhc::devices::tuya {
@@ -65,6 +66,14 @@ constexpr ::zhc::tuya::TuyaDpMapEntry kEntries__TZE204_q12rv9gj[] = {
     { 116, "night_standby_brightness", ::zhc::TuyaDpType::Numeric, 1, nullptr, 0, 0 },
     { 117, "humidity_calibration", ::zhc::TuyaDpType::Numeric, 1, nullptr, 0, 0 },
     { 119, "lock_mode", ::zhc::TuyaDpType::Enum, 1, kEnum__TZE204_q12rv9gj_lock_mode_dp119, 2 },
+    // hhst001Schedule(day) (tuya.ts:2748-2767, :25107-25113): WithDayNumber(day, 4); Celsius up to 45 or Fahrenheit 32..104 as `temperature_scale` says
+    ::zhc::tuya::dp::schedule_day_by_unit(112, "schedule_monday", 4, 1),
+    ::zhc::tuya::dp::schedule_day_by_unit(111, "schedule_tuesday", 4, 2),
+    ::zhc::tuya::dp::schedule_day_by_unit(110, "schedule_wednesday", 4, 3),
+    ::zhc::tuya::dp::schedule_day_by_unit(109, "schedule_thursday", 4, 4),
+    ::zhc::tuya::dp::schedule_day_by_unit(108, "schedule_friday", 4, 5),
+    ::zhc::tuya::dp::schedule_day_by_unit(107, "schedule_saturday", 4, 6),
+    ::zhc::tuya::dp::schedule_day_by_unit(106, "schedule_sunday", 4, 7),
 };
 constexpr ::zhc::tuya::TuyaDatapointMap kMap__TZE204_q12rv9gj{ kEntries__TZE204_q12rv9gj, sizeof(kEntries__TZE204_q12rv9gj)/sizeof(kEntries__TZE204_q12rv9gj[0]) };
 constexpr FzConverter kFzDp__TZE204_q12rv9gj{
@@ -137,6 +146,13 @@ constexpr Expose kAutoExposes__TZE204_q12rv9gj[] = {
     {"night_standby_brightness", ExposeType::Numeric, Access::StateSet, nullptr, "Nighttime standby brightness", nullptr, 0, ExposeCategory::State, 0, 8, 1},
     {"humidity_calibration", ExposeType::Numeric, Access::StateSet, nullptr, "Humidity calibration, each step is 3%", nullptr, 0, ExposeCategory::State, -9, 9, 1},
     {"lock_mode", ExposeType::Enum, Access::StateSet, nullptr, "Child lock mode", kOptsLockMode, 2},
+    {"schedule_monday", ExposeType::String, Access::StateSet, nullptr, nullptr, nullptr, 0},
+    {"schedule_tuesday", ExposeType::String, Access::StateSet, nullptr, nullptr, nullptr, 0},
+    {"schedule_wednesday", ExposeType::String, Access::StateSet, nullptr, nullptr, nullptr, 0},
+    {"schedule_thursday", ExposeType::String, Access::StateSet, nullptr, nullptr, nullptr, 0},
+    {"schedule_friday", ExposeType::String, Access::StateSet, nullptr, nullptr, nullptr, 0},
+    {"schedule_saturday", ExposeType::String, Access::StateSet, nullptr, nullptr, nullptr, 0},
+    {"schedule_sunday", ExposeType::String, Access::StateSet, nullptr, nullptr, nullptr, 0},
 };
 // --- end auto-generated exposes ---
 }  // namespace

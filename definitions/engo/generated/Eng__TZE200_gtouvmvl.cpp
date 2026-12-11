@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // Auto-generated from z2m devices/engo.ts (fingerprint TS0601 / _TZE200_gtouvmvl).
 #include "definitions/tuya/_shared.hpp"
+#include "definitions/tuya/raw_write.hpp"
 #include "definitions/tuya/extend.hpp"
 #include "definitions/_shared_tables/tables.hpp"
 #include "definitions/_shared_tables/tables_tuya.hpp"
@@ -50,13 +51,13 @@ constexpr ::zhc::tuya::TuyaDpMapEntry kEntries__TZE200_gtouvmvl[] = {
     { 105, "min_floor_temp_cooling", ::zhc::TuyaDpType::Numeric, 10, nullptr, 0, 0 },
     { 106, "frost_set", ::zhc::TuyaDpType::Numeric, 10, nullptr, 0, 0 },
     { 108, "valve_protection", ::zhc::TuyaDpType::Enum, 1, kEnum__TZE200_gtouvmvl_valve_protection_dp108, sizeof(kEnum__TZE200_gtouvmvl_valve_protection_dp108)/sizeof(kEnum__TZE200_gtouvmvl_valve_protection_dp108[0]) },
-    { 109, "schedule_monday", ::zhc::TuyaDpType::Raw, 1, nullptr, 0, ::zhc::tuya::kTuyaDpFlagScheduleDay },
-    { 110, "schedule_tuesday", ::zhc::TuyaDpType::Raw, 1, nullptr, 0, ::zhc::tuya::kTuyaDpFlagScheduleDay },
-    { 111, "schedule_wednesday", ::zhc::TuyaDpType::Raw, 1, nullptr, 0, ::zhc::tuya::kTuyaDpFlagScheduleDay },
-    { 112, "schedule_thursday", ::zhc::TuyaDpType::Raw, 1, nullptr, 0, ::zhc::tuya::kTuyaDpFlagScheduleDay },
-    { 113, "schedule_friday", ::zhc::TuyaDpType::Raw, 1, nullptr, 0, ::zhc::tuya::kTuyaDpFlagScheduleDay },
-    { 114, "schedule_saturday", ::zhc::TuyaDpType::Raw, 1, nullptr, 0, ::zhc::tuya::kTuyaDpFlagScheduleDay },
-    { 115, "schedule_sunday", ::zhc::TuyaDpType::Raw, 1, nullptr, 0, ::zhc::tuya::kTuyaDpFlagScheduleDay },
+    ::zhc::tuya::dp::schedule_day(109, "schedule_monday", 4, 1),
+    ::zhc::tuya::dp::schedule_day(110, "schedule_tuesday", 4, 2),
+    ::zhc::tuya::dp::schedule_day(111, "schedule_wednesday", 4, 3),
+    ::zhc::tuya::dp::schedule_day(112, "schedule_thursday", 4, 4),
+    ::zhc::tuya::dp::schedule_day(113, "schedule_friday", 4, 5),
+    ::zhc::tuya::dp::schedule_day(114, "schedule_saturday", 4, 6),
+    ::zhc::tuya::dp::schedule_day(115, "schedule_sunday", 4, 7),
     { 116, "floor_temperature", ::zhc::TuyaDpType::Numeric, 10, nullptr, 0, 0 },
     { 117, "temp_resolution", ::zhc::TuyaDpType::Enum, 1, kEnum__TZE200_gtouvmvl_temp_resolution_dp117, sizeof(kEnum__TZE200_gtouvmvl_temp_resolution_dp117)/sizeof(kEnum__TZE200_gtouvmvl_temp_resolution_dp117[0]) },
     { 118, "comfort_warm_floor", ::zhc::TuyaDpType::Enum, 1, kEnum__TZE200_gtouvmvl_comfort_warm_floor_dp118, sizeof(kEnum__TZE200_gtouvmvl_comfort_warm_floor_dp118)/sizeof(kEnum__TZE200_gtouvmvl_comfort_warm_floor_dp118[0]) },
@@ -128,13 +129,13 @@ constexpr Expose kAutoExposes[] = {
     {"min_floor_temp_cooling", ExposeType::Numeric, Access::State, nullptr, nullptr, nullptr, 0},
     {"frost_set", ExposeType::Numeric, Access::State, nullptr, nullptr, nullptr, 0},
     {"valve_protection", ExposeType::Enum, Access::StateSet, nullptr, nullptr, kAutoExposes_valve_protection_values, sizeof(kAutoExposes_valve_protection_values)/sizeof(kAutoExposes_valve_protection_values[0])},
-    {"schedule_monday", ExposeType::Numeric, Access::State, nullptr, nullptr, nullptr, 0},
-    {"schedule_tuesday", ExposeType::Numeric, Access::State, nullptr, nullptr, nullptr, 0},
-    {"schedule_wednesday", ExposeType::Numeric, Access::State, nullptr, nullptr, nullptr, 0},
-    {"schedule_thursday", ExposeType::Numeric, Access::State, nullptr, nullptr, nullptr, 0},
-    {"schedule_friday", ExposeType::Numeric, Access::State, nullptr, nullptr, nullptr, 0},
-    {"schedule_saturday", ExposeType::Numeric, Access::State, nullptr, nullptr, nullptr, 0},
-    {"schedule_sunday", ExposeType::Numeric, Access::State, nullptr, nullptr, nullptr, 0},
+    {"schedule_monday", ExposeType::String, Access::StateSet, nullptr, nullptr, nullptr, 0},
+    {"schedule_tuesday", ExposeType::String, Access::StateSet, nullptr, nullptr, nullptr, 0},
+    {"schedule_wednesday", ExposeType::String, Access::StateSet, nullptr, nullptr, nullptr, 0},
+    {"schedule_thursday", ExposeType::String, Access::StateSet, nullptr, nullptr, nullptr, 0},
+    {"schedule_friday", ExposeType::String, Access::StateSet, nullptr, nullptr, nullptr, 0},
+    {"schedule_saturday", ExposeType::String, Access::StateSet, nullptr, nullptr, nullptr, 0},
+    {"schedule_sunday", ExposeType::String, Access::StateSet, nullptr, nullptr, nullptr, 0},
     {"floor_temperature", ExposeType::Numeric, Access::State, nullptr, nullptr, nullptr, 0},
     {"temp_resolution", ExposeType::Enum, Access::StateSet, nullptr, nullptr, kAutoExposes_temp_resolution_values, sizeof(kAutoExposes_temp_resolution_values)/sizeof(kAutoExposes_temp_resolution_values[0])},
     {"comfort_warm_floor", ExposeType::Enum, Access::StateSet, nullptr, nullptr, kAutoExposes_comfort_warm_floor_values, sizeof(kAutoExposes_comfort_warm_floor_values)/sizeof(kAutoExposes_comfort_warm_floor_values[0])},

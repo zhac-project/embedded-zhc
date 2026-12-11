@@ -9,6 +9,7 @@
 // row uses the new kTuyaDpFlagBoolEnum to emit "heat"/"off".
 // z2m-source: tech.ts #VNTH-T2_v1.
 #include "definitions/tuya/_shared.hpp"
+#include "definitions/tuya/raw_write.hpp"
 #include "definitions/tuya/extend.hpp"
 #include "definitions/_shared_tables/tables.hpp"
 #include "definitions/_shared_tables/tables_tuya.hpp"
@@ -41,13 +42,13 @@ constexpr ::zhc::tuya::TuyaDpMapEntry kEntries__TZE204_r7brscr6[] = {
     { 15, "window_open", ::zhc::TuyaDpType::Bool, 1, nullptr, 0, 0 },
     { 35, "fault_alarm", ::zhc::TuyaDpType::Numeric, 1, nullptr, 0, 0 },
     { 2, "preset", ::zhc::TuyaDpType::Enum, 1, kEnum__TZE204_r7brscr6_preset_dp2, sizeof(kEnum__TZE204_r7brscr6_preset_dp2)/sizeof(kEnum__TZE204_r7brscr6_preset_dp2[0]) },
-    { 28, "schedule_monday", ::zhc::TuyaDpType::Raw, 1, nullptr, 0, ::zhc::tuya::kTuyaDpFlagScheduleDay },
-    { 29, "schedule_tuesday", ::zhc::TuyaDpType::Raw, 1, nullptr, 0, ::zhc::tuya::kTuyaDpFlagScheduleDay },
-    { 30, "schedule_wednesday", ::zhc::TuyaDpType::Raw, 1, nullptr, 0, ::zhc::tuya::kTuyaDpFlagScheduleDay },
-    { 31, "schedule_thursday", ::zhc::TuyaDpType::Raw, 1, nullptr, 0, ::zhc::tuya::kTuyaDpFlagScheduleDay },
-    { 32, "schedule_friday", ::zhc::TuyaDpType::Raw, 1, nullptr, 0, ::zhc::tuya::kTuyaDpFlagScheduleDay },
-    { 33, "schedule_saturday", ::zhc::TuyaDpType::Raw, 1, nullptr, 0, ::zhc::tuya::kTuyaDpFlagScheduleDay },
-    { 34, "schedule_sunday", ::zhc::TuyaDpType::Raw, 1, nullptr, 0, ::zhc::tuya::kTuyaDpFlagScheduleDay },
+    ::zhc::tuya::dp::schedule_day(28, "schedule_monday", 4, 1),
+    ::zhc::tuya::dp::schedule_day(29, "schedule_tuesday", 4, 2),
+    ::zhc::tuya::dp::schedule_day(30, "schedule_wednesday", 4, 3),
+    ::zhc::tuya::dp::schedule_day(31, "schedule_thursday", 4, 4),
+    ::zhc::tuya::dp::schedule_day(32, "schedule_friday", 4, 5),
+    ::zhc::tuya::dp::schedule_day(33, "schedule_saturday", 4, 6),
+    ::zhc::tuya::dp::schedule_day(34, "schedule_sunday", 4, 7),
 };
 constexpr ::zhc::tuya::TuyaDatapointMap kMap__TZE204_r7brscr6{
     kEntries__TZE204_r7brscr6,
@@ -106,13 +107,13 @@ constexpr Expose kAutoExposes[] = {
     {"window_open", ExposeType::Binary, Access::StateSet, nullptr, nullptr, nullptr, 0},
     {"fault_alarm", ExposeType::Numeric, Access::State, nullptr, nullptr, nullptr, 0},
     {"preset", ExposeType::Enum, Access::StateSet, nullptr, nullptr, kAutoExposes_preset_values, sizeof(kAutoExposes_preset_values)/sizeof(kAutoExposes_preset_values[0])},
-    {"schedule_monday", ExposeType::Numeric, Access::State, nullptr, nullptr, nullptr, 0},
-    {"schedule_tuesday", ExposeType::Numeric, Access::State, nullptr, nullptr, nullptr, 0},
-    {"schedule_wednesday", ExposeType::Numeric, Access::State, nullptr, nullptr, nullptr, 0},
-    {"schedule_thursday", ExposeType::Numeric, Access::State, nullptr, nullptr, nullptr, 0},
-    {"schedule_friday", ExposeType::Numeric, Access::State, nullptr, nullptr, nullptr, 0},
-    {"schedule_saturday", ExposeType::Numeric, Access::State, nullptr, nullptr, nullptr, 0},
-    {"schedule_sunday", ExposeType::Numeric, Access::State, nullptr, nullptr, nullptr, 0},
+    {"schedule_monday", ExposeType::String, Access::StateSet, nullptr, nullptr, nullptr, 0},
+    {"schedule_tuesday", ExposeType::String, Access::StateSet, nullptr, nullptr, nullptr, 0},
+    {"schedule_wednesday", ExposeType::String, Access::StateSet, nullptr, nullptr, nullptr, 0},
+    {"schedule_thursday", ExposeType::String, Access::StateSet, nullptr, nullptr, nullptr, 0},
+    {"schedule_friday", ExposeType::String, Access::StateSet, nullptr, nullptr, nullptr, 0},
+    {"schedule_saturday", ExposeType::String, Access::StateSet, nullptr, nullptr, nullptr, 0},
+    {"schedule_sunday", ExposeType::String, Access::StateSet, nullptr, nullptr, nullptr, 0},
 };
 
 static constexpr const auto& kAutoBindings = ::zhc::shared_tables::kTbl_BindingSpec_e5042bbc549b;

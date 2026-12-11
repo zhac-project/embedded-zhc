@@ -10,6 +10,7 @@
 
 #include <algorithm>
 #include <cmath>
+#include <cstdio>
 #include <cstdlib>
 #include <cstring>
 
@@ -493,6 +494,281 @@ bool tuya_dp_expand_rcbo(const TuyaDpMapEntry& e, const Value& raw, RuntimeConte
     return true;
 }
 
+// ── thermostat day schedules (raw_write.hpp, z2m lib/tuya.ts:2328-2387) ──
+namespace {
+
+// JavaScript's Number.parseInt(text, 10): leading white space, an optional sign, then the digits it can read (it stops at the first other character).
+// False when it reads none (NaN).
+bool js_parse_int(std::string_view t, double& out) {
+    std::size_t i = 0;
+    while (i < t.size() && std::strchr(" \t\n\v\f\r", t[i])) ++i;
+    bool neg = false;
+    if (i < t.size() && (t[i] == '+' || t[i] == '-')) neg = t[i++] == '-';
+    if (i >= t.size() || t[i] < '0' || t[i] > '9') return false;
+    double v = 0;
+    for (; i < t.size() && t[i] >= '0' && t[i] <= '9'; ++i) v = v * 10 + (t[i] - '0');
+    out = neg ? -v : v;
+    return true;
+}
+
+// JavaScript's Number.parseFloat: leading white space, an optional sign, the longest decimal literal (digits, ".", digits, an exponent) at the front.
+// "20.0°C" is 20, "hot" is NaN (false). "Infinity" is not read (it would be refused by every range anyway).
+bool js_parse_float(std::string_view t, double& out) {
+    std::size_t i = 0;
+    while (i < t.size() && std::strchr(" \t\n\v\f\r", t[i])) ++i;
+    const std::size_t start = i;
+    if (i < t.size() && (t[i] == '+' || t[i] == '-')) ++i;
+    const std::size_t digits_at = i;
+    while (i < t.size() && t[i] >= '0' && t[i] <= '9') ++i;
+    std::size_t int_digits = i - digits_at, frac_digits = 0;
+    if (i < t.size() && t[i] == '.') {
+        std::size_t j = i + 1;
+        while (j < t.size() && t[j] >= '0' && t[j] <= '9') ++j;
+        frac_digits = j - (i + 1);
+        if (int_digits || frac_digits) i = j;   // "5." and ".5" are numbers, "." alone is not
+    }
+    if (!int_digits && !frac_digits) return false;
+    if (i < t.size() && (t[i] == 'e' || t[i] == 'E')) {
+        std::size_t j = i + 1;
+        if (j < t.size() && (t[j] == '+' || t[j] == '-')) ++j;
+        const std::size_t exp_at = j;
+        while (j < t.size() && t[j] >= '0' && t[j] <= '9') ++j;
+        if (j > exp_at) i = j;
+    }
+    char buf[48];
+    if (i - start >= sizeof buf) return false;
+    std::memcpy(buf, t.data() + start, i - start);
+    buf[i - start] = '\0';
+    out = std::strtod(buf, nullptr);
+    return true;
+}
+
+// The value of `name` in the message being written, without taking it (it is no part of this frame, it only says how to read it).
+bool peek(const RuntimeContext& ctx, const char* name, Value& v) {
+    for (std::uint8_t i = 0; ctx.tz_message && i < ctx.tz_message_count && i < 32; ++i)
+        if (ctx.tz_message[i].key && std::strcmp(ctx.tz_message[i].key, name) == 0) { v = ctx.tz_message[i].value; return true; }
+    return false;
+}
+
+// HHST001's unit: 0 Celsius, 1 Fahrenheit, -1 unknown. Write: the message, else the kept state (`meta.message.temperature_scale ?? meta.state.temperature_scale`).
+int schedule_unit_for_write(RuntimeContext& ctx) {
+    Value v{};
+    char buf[48];
+    if (!peek(ctx, "temperature_scale", v) && !kept(ctx, "temperature_scale", v, buf)) return -1;
+    if (v.type != ValueType::StringRef || !v.str) return -1;
+    if (std::strcmp(v.str, "celsius") == 0) return 0;
+    if (std::strcmp(v.str, "fahrenheit") == 0) return 1;
+    return -1;
+}
+
+bool encode_schedule_day(const TuyaDpMapEntry& e, std::string_view, const Value& in, RuntimeContext& ctx,
+                         std::uint8_t* payload, std::uint16_t cap, std::uint16_t& len) {
+    const auto* cfg = static_cast<const TuyaScheduleDayCfg*>(e.expand_cfg);
+    const int n = e.divisor;
+    if (!cfg || n < 1 || n > 8 || cap < 1u + 4u * static_cast<unsigned>(n)) return false;
+    if (in.type != ValueType::StringRef || !in.str) return false;
+    double scale = 10, lo = cfg->min_t, hi = cfg->max_t;
+    if (cfg->by_unit) {
+        const int unit = schedule_unit_for_write(ctx);
+        if (unit < 0) return false;                     // "Select a temperature unit and wait for its report before editing a schedule"
+        if (unit == 1) { scale = 1; lo = 32; hi = 104; }
+    }
+    // z2m: v.split(" ") must have exactly n parts; every part is "time/temperature".
+    const std::string_view text(in.str);
+    std::size_t at = 0;
+    int count = 0;
+    while (true) {
+        const std::size_t sp = text.find(' ', at);
+        const std::string_view part = text.substr(at, sp == std::string_view::npos ? std::string_view::npos : sp - at);
+        if (count >= n) return false;                   // more than n transitions
+        const std::size_t slash = part.find('/');
+        if (slash == std::string_view::npos || part.find('/', slash + 1) != std::string_view::npos) return false;   // not exactly two parts
+        const std::string_view time = part.substr(0, slash);
+        const std::size_t colon = time.find(':');
+        if (colon == std::string_view::npos) return false;      // no minute: parseInt(undefined) is NaN
+        const std::size_t colon2 = time.find(':', colon + 1);
+        double hour = 0, minute = 0, temp = 0;
+        if (!js_parse_int(time.substr(0, colon), hour) ||
+            !js_parse_int(time.substr(colon + 1, colon2 == std::string_view::npos ? std::string_view::npos : colon2 - colon - 1), minute) ||
+            !js_parse_float(part.substr(slash + 1), temp))
+            return false;
+        const double fl = std::floor(temp * scale);
+        if (hour < 0 || hour > 24 || minute < 0 || minute > 60 || fl < lo * scale || fl > hi * scale) return false;
+        const unsigned t = static_cast<unsigned>(fl);
+        std::uint8_t* r = payload + 1 + 4 * count;
+        r[0] = static_cast<std::uint8_t>(hour);
+        r[1] = static_cast<std::uint8_t>(minute);
+        r[2] = static_cast<std::uint8_t>((t & 0xFF00u) >> 8);
+        r[3] = static_cast<std::uint8_t>(t & 0xFFu);
+        ++count;
+        if (sp == std::string_view::npos) break;
+        at = sp + 1;
+    }
+    if (count != n) return false;                       // fewer than n transitions
+    payload[0] = cfg->day;
+    len = static_cast<std::uint16_t>(1 + 4 * n);
+    return true;
+}
+
+// One "HH:MM/T" transition of ZWT198 / X5H (z2m `split("/")`, `split(":", 2)`, parseInt, parseFloat): the bytes [h, m, t hi, t lo] with t = Math.round(t * 10).
+// `max_t` is the highest temperature (`exclusive`: t < max_t, as ZWT198; else t <= max_t, as X5H). False for anything z2m refuses and for a number that is none.
+bool parse_hm_t(std::string_view part, double max_t, bool exclusive, std::uint8_t* r) {
+    const std::size_t slash = part.find('/');
+    if (slash == std::string_view::npos || part.find('/', slash + 1) != std::string_view::npos) return false;
+    const std::string_view time = part.substr(0, slash);
+    const std::size_t colon = time.find(':');
+    if (colon == std::string_view::npos) return false;
+    const std::size_t colon2 = time.find(':', colon + 1);
+    double hour = 0, minute = 0, temp = 0;
+    if (!js_parse_int(time.substr(0, colon), hour) ||
+        !js_parse_int(time.substr(colon + 1, colon2 == std::string_view::npos ? std::string_view::npos : colon2 - colon - 1), minute) ||
+        !js_parse_float(part.substr(slash + 1), temp))
+        return false;
+    if (hour < 0 || hour >= 24 || minute < 0 || minute >= 60 || temp < 5 || (exclusive ? temp >= max_t : temp > max_t)) return false;
+    const unsigned t = static_cast<unsigned>(std::floor(temp * 10 + 0.5));       // Math.round
+    r[0] = static_cast<std::uint8_t>(hour);
+    r[1] = static_cast<std::uint8_t>(minute);
+    r[2] = static_cast<std::uint8_t>((t >> 8) & 0xFFu);
+    r[3] = static_cast<std::uint8_t>(t & 0xFFu);
+    return true;
+}
+
+// `text` split at runs of white space (`trim().split(/\s+/)`) into exactly `n` transitions, written at `payload + 4 * first`. `exclusive` as above.
+bool parse_transitions_ws(std::string_view text, int n, double max_t, bool exclusive, std::uint8_t* payload, int first) {
+    int count = 0;
+    std::size_t i = 0;
+    while (true) {
+        while (i < text.size() && std::strchr(" \t\n\v\f\r", text[i])) ++i;
+        if (i >= text.size()) break;
+        const std::size_t start = i;
+        while (i < text.size() && !std::strchr(" \t\n\v\f\r", text[i])) ++i;
+        if (count >= n || !parse_hm_t(text.substr(start, i - start), max_t, exclusive, payload + 4 * (first + count))) return false;
+        ++count;
+    }
+    return count == n;
+}
+
+bool encode_schedule_zwt198(const TuyaDpMapEntry& e, std::string_view key, const Value& in, RuntimeContext& ctx,
+                            std::uint8_t* payload, std::uint16_t cap, std::uint16_t& len) {
+    if (cap < 32 || in.type != ValueType::StringRef || !in.str) return false;
+    const bool holiday = e.divisor == 1;
+    if (key != (holiday ? "schedule_holiday" : "schedule_weekday")) return false;
+    char buf[160];
+    const char* partner = holiday ? "schedule_weekday" : "schedule_holiday";
+    Value other{};
+    if (const Value* m = tz_take(ctx, partner)) other = *m;                     // the same message: both halves, one frame
+    else if (ctx.state_text && ctx.state_text(ctx.device_index, partner, buf, sizeof buf)) { buf[sizeof buf - 1] = '\0'; other.type = ValueType::StringRef; other.str = buf; }
+    else return false;
+    if (other.type != ValueType::StringRef || !other.str) return false;
+    const std::string_view weekday = holiday ? std::string_view(other.str) : std::string_view(in.str);
+    const std::string_view hol = holiday ? std::string_view(in.str) : std::string_view(other.str);
+    if (!parse_transitions_ws(weekday, 6, 35, true, payload, 0) || !parse_transitions_ws(hol, 2, 35, true, payload, 6)) return false;
+    len = 32;
+    return true;
+}
+
+bool encode_schedule_x5h(const TuyaDpMapEntry&, std::string_view, const Value& in, RuntimeContext&,
+                         std::uint8_t* payload, std::uint16_t cap, std::uint16_t& len) {
+    if (cap < 32 || in.type != ValueType::StringRef || !in.str) return false;
+    // z2m splits at " " and reads periods[0..7]: fewer than eight throw; a ninth would be dropped silently, here it is refused.
+    const std::string_view text(in.str);
+    int count = 0;
+    std::size_t at = 0;
+    while (true) {
+        const std::size_t sp = text.find(' ', at);
+        if (count >= 8 || !parse_hm_t(text.substr(at, sp == std::string_view::npos ? std::string_view::npos : sp - at), 60, false, payload + 4 * count)) return false;
+        ++count;
+        if (sp == std::string_view::npos) break;
+        at = sp + 1;
+    }
+    if (count != 8) return false;
+    len = 32;
+    return true;
+}
+
+// A schedule row always has a key of its own and is found by it, so this writer routes no key to a row that does not name it.
+const char* const kKeysSchedule[] = { "schedule_monday", "schedule_tuesday", "schedule_wednesday", "schedule_thursday",
+                                      "schedule_friday", "schedule_saturday", "schedule_sunday" };
+bool schedule_row_has_key(const TuyaDpMapEntry& row, std::string_view key) { return row.out_key && key == row.out_key; }
+const char* const kKeysZwt198[] = { "schedule_weekday", "schedule_holiday" };
+const char* const kKeysX5h[]    = { "schedule" };
+
+}  // namespace
+
+bool tuya_dp_expand_schedule_day(const TuyaDpMapEntry& e, const Value& raw, RuntimeContext& ctx, FixedPayload<ZHC_FIXED_PAYLOAD_CAP>& out) {
+    const auto* cfg = static_cast<const TuyaScheduleDayCfg*>(e.expand_cfg);
+    const int n = e.divisor;
+    if (!cfg || n < 1 || n > 8 || raw.type != ValueType::BytesRef || raw.bytes.size() < 1u + 4u * static_cast<unsigned>(n)) return false;
+    unsigned scale = 10;
+    if (cfg->by_unit) {
+        // z2m: DP46 of the same report, else the kept `temperature_scale`; anything but "fahrenheit" reads Celsius.
+        const Value* u = out.find("temperature_scale");
+        char buf[48];
+        Value kv{};
+        if (!u && kept(ctx, "temperature_scale", kv, buf)) u = &kv;
+        if (u && u->type == ValueType::StringRef && u->str && std::strcmp(u->str, "fahrenheit") == 0) scale = 1;
+    }
+    char tmp[8 * 16 + 8];
+    std::size_t off = 0;
+    for (int i = 0; i < n; ++i) {
+        const std::uint8_t* b = raw.bytes.data() + 1 + 4 * i;
+        const unsigned t = (static_cast<unsigned>(b[2]) << 8) + b[3];
+        const int w = std::snprintf(tmp + off, sizeof tmp - off, "%s%02u:%02u/%u.%u", i ? " " : "", b[0], b[1], t / scale, scale == 10 ? t % 10 : 0u);
+        if (w <= 0 || static_cast<std::size_t>(w) >= sizeof tmp - off) return false;
+        off += static_cast<std::size_t>(w);
+    }
+    const char* s = ctx.alloc_str(tmp, off);
+    if (!s) return false;
+    Value v{}; v.type = ValueType::StringRef; v.str = s;
+    out.put(e.out_key, v);
+    return true;
+}
+
+// ZWT198_schedule `from`: eight transitions, `${HH}:${MM}/${(v2 * 256 + v3) / 10 .toFixed(1)}°C`; this row's half only.
+bool tuya_dp_expand_schedule_zwt198(const TuyaDpMapEntry& e, const Value& raw, RuntimeContext& ctx, FixedPayload<ZHC_FIXED_PAYLOAD_CAP>& out) {
+    if (raw.type != ValueType::BytesRef || raw.bytes.size() < 32) return false;
+    const bool holiday = e.divisor == 1;
+    const int first = holiday ? 6 : 0, n = holiday ? 2 : 6;
+    char tmp[6 * 20];
+    std::size_t off = 0;
+    for (int i = 0; i < n; ++i) {
+        const std::uint8_t* b = raw.bytes.data() + 4 * (first + i);
+        const unsigned t = static_cast<unsigned>(b[2]) * 256u + b[3];
+        const int w = std::snprintf(tmp + off, sizeof tmp - off, "%s%02u:%02u/%u.%u\xC2\xB0" "C", i ? " " : "", b[0], b[1], t / 10, t % 10);
+        if (w <= 0 || static_cast<std::size_t>(w) >= sizeof tmp - off) return false;
+        off += static_cast<std::size_t>(w);
+    }
+    const char* s = ctx.alloc_str(tmp, off);
+    if (!s) return false;
+    Value v{}; v.type = ValueType::StringRef; v.str = s;
+    out.put(e.out_key, v);
+    return true;
+}
+
+// x5h_thermostat `from`: `${HH}:${MM}/${parseFloat((raw / 10).toFixed(1))}`, a JavaScript number (15, 20.5), joined by " ".
+bool tuya_dp_expand_schedule_x5h(const TuyaDpMapEntry& e, const Value& raw, RuntimeContext& ctx, FixedPayload<ZHC_FIXED_PAYLOAD_CAP>& out) {
+    if (raw.type != ValueType::BytesRef || raw.bytes.size() < 32) return false;
+    char tmp[8 * 16];
+    std::size_t off = 0;
+    for (int i = 0; i < 8; ++i) {
+        const std::uint8_t* b = raw.bytes.data() + 4 * i;
+        const unsigned t = static_cast<unsigned>(b[2]) * 256u + b[3];
+        int w = std::snprintf(tmp + off, sizeof tmp - off, "%s%02u:%02u/%u", i ? " " : "", b[0], b[1], t / 10);
+        if (w <= 0 || static_cast<std::size_t>(w) >= sizeof tmp - off) return false;
+        off += static_cast<std::size_t>(w);
+        if (t % 10) {
+            w = std::snprintf(tmp + off, sizeof tmp - off, ".%u", t % 10);
+            if (w <= 0 || static_cast<std::size_t>(w) >= sizeof tmp - off) return false;
+            off += static_cast<std::size_t>(w);
+        }
+    }
+    const char* s = ctx.alloc_str(tmp, off);
+    if (!s) return false;
+    Value v{}; v.type = ValueType::StringRef; v.str = s;
+    out.put(e.out_key, v);
+    return true;
+}
+
 // One entry per expander that writes. A Raw row whose expander is not listed refuses every write.
 extern const TuyaRawWriter kTuyaRawWriters[] = {
     { &tuya_dp_expand_threshold_2,      &encode_threshold_2,      kKeys2,      std::size(kKeys2),      kTuyaRawWriterThreshold2,      &table_has_key },
@@ -504,6 +780,9 @@ extern const TuyaRawWriter kTuyaRawWriters[] = {
     { &tuya_dp_expand_ignore,           &encode_dur_spm02v25,     kKeysDuration, std::size(kKeysDuration), kTuyaRawWriterDurationSpm02V25, nullptr },
     { &tuya_dp_expand_ignore,           &encode_dur_sdm01,        kKeysDuration, std::size(kKeysDuration), kTuyaRawWriterDurationSdm01,    nullptr },
     { &tuya_dp_expand_rcbo,             &encode_rcbo,             kKeysRcbo,   std::size(kKeysRcbo),   kTuyaRawWriterRcbo,            &rcbo_row_has_key },
+    { &tuya_dp_expand_schedule_day,     &encode_schedule_day,     kKeysSchedule, std::size(kKeysSchedule), kTuyaRawWriterScheduleDay, &schedule_row_has_key },
+    { &tuya_dp_expand_schedule_zwt198,  &encode_schedule_zwt198,  kKeysZwt198, std::size(kKeysZwt198), kTuyaRawWriterScheduleZwt198, &schedule_row_has_key },
+    { &tuya_dp_expand_schedule_x5h,     &encode_schedule_x5h,     kKeysX5h,    std::size(kKeysX5h),    kTuyaRawWriterScheduleX5h,    &schedule_row_has_key },
 };
 extern const std::size_t kTuyaRawWritersCount = std::size(kTuyaRawWriters);
 

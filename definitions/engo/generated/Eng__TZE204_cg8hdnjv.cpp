@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // Auto-generated from z2m devices/engo.ts (fingerprint TS0601 / _TZE204_cg8hdnjv).
 #include "definitions/tuya/_shared.hpp"
+#include "definitions/tuya/raw_write.hpp"
 #include "definitions/tuya/extend.hpp"
 #include "definitions/_shared_tables/tables.hpp"
 #include "definitions/_shared_tables/tables_tuya.hpp"
@@ -58,13 +59,13 @@ constexpr ::zhc::tuya::TuyaDpMapEntry kEntries__TZE204_cg8hdnjv[] = {
     { 103, "device_pair_state", ::zhc::TuyaDpType::Enum, 1, kEnum__TZE204_cg8hdnjv_device_pair_state_dp103, sizeof(kEnum__TZE204_cg8hdnjv_device_pair_state_dp103)/sizeof(kEnum__TZE204_cg8hdnjv_device_pair_state_dp103[0]) },
     { 106, "frost_set", ::zhc::TuyaDpType::Numeric, 10, nullptr, 0, 0 },
     { 107, "valve_protection", ::zhc::TuyaDpType::Bool, 1, nullptr, 0, 0 },
-    { 109, "schedule_monday", ::zhc::TuyaDpType::Raw, 1, nullptr, 0, ::zhc::tuya::kTuyaDpFlagScheduleDay },
-    { 110, "schedule_tuesday", ::zhc::TuyaDpType::Raw, 1, nullptr, 0, ::zhc::tuya::kTuyaDpFlagScheduleDay },
-    { 111, "schedule_wednesday", ::zhc::TuyaDpType::Raw, 1, nullptr, 0, ::zhc::tuya::kTuyaDpFlagScheduleDay },
-    { 112, "schedule_thursday", ::zhc::TuyaDpType::Raw, 1, nullptr, 0, ::zhc::tuya::kTuyaDpFlagScheduleDay },
-    { 113, "schedule_friday", ::zhc::TuyaDpType::Raw, 1, nullptr, 0, ::zhc::tuya::kTuyaDpFlagScheduleDay },
-    { 114, "schedule_saturday", ::zhc::TuyaDpType::Raw, 1, nullptr, 0, ::zhc::tuya::kTuyaDpFlagScheduleDay },
-    { 115, "schedule_sunday", ::zhc::TuyaDpType::Raw, 1, nullptr, 0, ::zhc::tuya::kTuyaDpFlagScheduleDay },
+    ::zhc::tuya::dp::schedule_day(109, "schedule_monday", 6, 0),
+    ::zhc::tuya::dp::schedule_day(110, "schedule_tuesday", 6, 0),
+    ::zhc::tuya::dp::schedule_day(111, "schedule_wednesday", 6, 0),
+    ::zhc::tuya::dp::schedule_day(112, "schedule_thursday", 6, 0),
+    ::zhc::tuya::dp::schedule_day(113, "schedule_friday", 6, 0),
+    ::zhc::tuya::dp::schedule_day(114, "schedule_saturday", 6, 0),
+    ::zhc::tuya::dp::schedule_day(115, "schedule_sunday", 6, 0),
     { 123, "trv_work_state", ::zhc::TuyaDpType::Numeric, 1, nullptr, 0, 0 },
     { 128, "trv_frost_protection", ::zhc::TuyaDpType::Numeric, 1, nullptr, 0, 0 },
     { 136, "trv_latest_firmware", ::zhc::TuyaDpType::Numeric, 10, nullptr, 0, 0 },
@@ -126,13 +127,13 @@ constexpr Expose kAutoExposes[] = {
     {"device_pair_state", ExposeType::Enum, Access::State, nullptr, nullptr, kAutoExposes_device_pair_state_values, sizeof(kAutoExposes_device_pair_state_values)/sizeof(kAutoExposes_device_pair_state_values[0])},
     {"frost_set", ExposeType::Numeric, Access::State, nullptr, nullptr, nullptr, 0},
     {"valve_protection", ExposeType::Binary, Access::StateSet, nullptr, nullptr, nullptr, 0},
-    {"schedule_monday", ExposeType::Numeric, Access::State, nullptr, nullptr, nullptr, 0},
-    {"schedule_tuesday", ExposeType::Numeric, Access::State, nullptr, nullptr, nullptr, 0},
-    {"schedule_wednesday", ExposeType::Numeric, Access::State, nullptr, nullptr, nullptr, 0},
-    {"schedule_thursday", ExposeType::Numeric, Access::State, nullptr, nullptr, nullptr, 0},
-    {"schedule_friday", ExposeType::Numeric, Access::State, nullptr, nullptr, nullptr, 0},
-    {"schedule_saturday", ExposeType::Numeric, Access::State, nullptr, nullptr, nullptr, 0},
-    {"schedule_sunday", ExposeType::Numeric, Access::State, nullptr, nullptr, nullptr, 0},
+    {"schedule_monday", ExposeType::String, Access::StateSet, nullptr, nullptr, nullptr, 0},
+    {"schedule_tuesday", ExposeType::String, Access::StateSet, nullptr, nullptr, nullptr, 0},
+    {"schedule_wednesday", ExposeType::String, Access::StateSet, nullptr, nullptr, nullptr, 0},
+    {"schedule_thursday", ExposeType::String, Access::StateSet, nullptr, nullptr, nullptr, 0},
+    {"schedule_friday", ExposeType::String, Access::StateSet, nullptr, nullptr, nullptr, 0},
+    {"schedule_saturday", ExposeType::String, Access::StateSet, nullptr, nullptr, nullptr, 0},
+    {"schedule_sunday", ExposeType::String, Access::StateSet, nullptr, nullptr, nullptr, 0},
     {"trv_work_state", ExposeType::Numeric, Access::State, nullptr, nullptr, nullptr, 0},
     {"trv_frost_protection", ExposeType::Numeric, Access::State, nullptr, nullptr, nullptr, 0},
     {"trv_latest_firmware", ExposeType::Numeric, Access::State, nullptr, nullptr, nullptr, 0},

@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // Auto-generated from z2m devices/tuya.ts (fingerprint TS0601 / _TZE200_0hg58wyk).
 #include "definitions/tuya/_shared.hpp"
+#include "definitions/tuya/raw_write.hpp"
 #include "definitions/tuya/extend.hpp"
 namespace zhc::devices::tuya {
 namespace {
@@ -22,13 +23,13 @@ constexpr ::zhc::tuya::TuyaDpMapEntry kEntries__TZE200_0hg58wyk[] = {
     { 35, "battery_low", ::zhc::TuyaDpType::Bool, 1, nullptr, 0, ::zhc::tuya::kTuyaDpFlagInvertBool },
     { 40, "child_lock", ::zhc::TuyaDpType::Bool, 1, nullptr, 0, 0 },
     { 45, "error_status", ::zhc::TuyaDpType::Numeric, 1, nullptr, 0, 0 },
-    { 101, "schedule_monday", ::zhc::TuyaDpType::Raw, 1, nullptr, 0, ::zhc::tuya::kTuyaDpFlagScheduleDay },
-    { 102, "schedule_tuesday", ::zhc::TuyaDpType::Raw, 1, nullptr, 0, ::zhc::tuya::kTuyaDpFlagScheduleDay },
-    { 103, "schedule_wednesday", ::zhc::TuyaDpType::Raw, 1, nullptr, 0, ::zhc::tuya::kTuyaDpFlagScheduleDay },
-    { 104, "schedule_thursday", ::zhc::TuyaDpType::Raw, 1, nullptr, 0, ::zhc::tuya::kTuyaDpFlagScheduleDay },
-    { 105, "schedule_friday", ::zhc::TuyaDpType::Raw, 1, nullptr, 0, ::zhc::tuya::kTuyaDpFlagScheduleDay },
-    { 106, "schedule_saturday", ::zhc::TuyaDpType::Raw, 1, nullptr, 0, ::zhc::tuya::kTuyaDpFlagScheduleDay },
-    { 107, "schedule_sunday", ::zhc::TuyaDpType::Raw, 1, nullptr, 0, ::zhc::tuya::kTuyaDpFlagScheduleDay },
+    ::zhc::tuya::dp::schedule_day(101, "schedule_monday", 4, 0),
+    ::zhc::tuya::dp::schedule_day(102, "schedule_tuesday", 4, 0),
+    ::zhc::tuya::dp::schedule_day(103, "schedule_wednesday", 4, 0),
+    ::zhc::tuya::dp::schedule_day(104, "schedule_thursday", 4, 0),
+    ::zhc::tuya::dp::schedule_day(105, "schedule_friday", 4, 0),
+    ::zhc::tuya::dp::schedule_day(106, "schedule_saturday", 4, 0),
+    ::zhc::tuya::dp::schedule_day(107, "schedule_sunday", 4, 0),
 };
 constexpr ::zhc::tuya::TuyaDatapointMap kMap__TZE200_0hg58wyk{ kEntries__TZE200_0hg58wyk, 16 };
 constexpr FzConverter kFzDp__TZE200_0hg58wyk{

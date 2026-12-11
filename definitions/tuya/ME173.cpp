@@ -11,14 +11,15 @@
 // write sends the plain s32 like z2m's `to: v => v`, so it is a local decoder
 // and not kTuyaDpFlagSigned8 (that one encodes -3 as 253).
 //
-// Not ported: DP 28-34 weekly schedule (thermostatScheduleDayMultiDPWithDayNumber
-// codec gap).
+// DP 28-34 `schedule_monday` .. `schedule_sunday`: thermostatScheduleDayMultiDPWithDayNumber(1..7, 6)
+// (tuya.ts:12345-12351), six transitions of the day, written whole (raw_write.hpp).
 //
 // z2m-source: tuya.ts #ME173.
 #include "definitions/tuya/_shared.hpp"
 #include "definitions/tuya/dp.hpp"
 #include "definitions/tuya/extend.hpp"
 #include "definitions/tuya/factories.hpp"
+#include "definitions/tuya/raw_write.hpp"
 #include "definitions/_shared_tables/tables_tuya.hpp"
 
 namespace zhc::devices::tuya {
@@ -67,6 +68,13 @@ struct cfg_me173 {
         ::zhc::tuya::dp::numeric(104, "boost_timeset_countdown", 1),
         ::zhc::tuya::dp::numeric(105, "eco_temperature", 10),
         ::zhc::tuya::dp::enum_lookup(107, "display_orientation", kMe173Display, 2),
+        ::zhc::tuya::dp::schedule_day(28, "schedule_monday", 6, 1),
+        ::zhc::tuya::dp::schedule_day(29, "schedule_tuesday", 6, 2),
+        ::zhc::tuya::dp::schedule_day(30, "schedule_wednesday", 6, 3),
+        ::zhc::tuya::dp::schedule_day(31, "schedule_thursday", 6, 4),
+        ::zhc::tuya::dp::schedule_day(32, "schedule_friday", 6, 5),
+        ::zhc::tuya::dp::schedule_day(33, "schedule_saturday", 6, 6),
+        ::zhc::tuya::dp::schedule_day(34, "schedule_sunday", 6, 7),
     };
     static constexpr ::zhc::tuya::TuyaDatapointMap dp_map{ e, sizeof(e) / sizeof(e[0]) };
 };
@@ -116,6 +124,13 @@ constexpr Expose kExposes_Me173[] = {
       "Duration of the boost preset, which heats at 35 °C", nullptr, 0, ExposeCategory::State, 0, 180, 0 },
     { "boost_timeset_countdown", ExposeType::Numeric, ::zhc::Access::State, "min",
       "Remaining boost time", nullptr, 0 },
+    { "schedule_monday", ExposeType::String, ::zhc::Access::StateSet, nullptr, nullptr, nullptr, 0 },
+    { "schedule_tuesday", ExposeType::String, ::zhc::Access::StateSet, nullptr, nullptr, nullptr, 0 },
+    { "schedule_wednesday", ExposeType::String, ::zhc::Access::StateSet, nullptr, nullptr, nullptr, 0 },
+    { "schedule_thursday", ExposeType::String, ::zhc::Access::StateSet, nullptr, nullptr, nullptr, 0 },
+    { "schedule_friday", ExposeType::String, ::zhc::Access::StateSet, nullptr, nullptr, nullptr, 0 },
+    { "schedule_saturday", ExposeType::String, ::zhc::Access::StateSet, nullptr, nullptr, nullptr, 0 },
+    { "schedule_sunday", ExposeType::String, ::zhc::Access::StateSet, nullptr, nullptr, nullptr, 0 },
 };
 
 constexpr const char* kM_Me173[] = { "TS0601" };

@@ -109,6 +109,7 @@ extern const ::zhc::tuya::TuyaDpMapEntry kTbl_TuyaDpMapEntry_b6a60f8fca9c[23];
 extern const ::zhc::tuya::TuyaDpMapEntry kTbl_TuyaDpMapEntry_b7965649817d[7];
 extern const ::zhc::tuya::TuyaDpMapEntry kTbl_TuyaDpMapEntry_b9ca134ee4ce[8];
 extern const ::zhc::tuya::TuyaDpMapEntry kTbl_TuyaDpMapEntry_babfe4ba171a[14];
+extern const ::zhc::tuya::TuyaDpMapEntry kTbl_ZWT198_TuyaDpMapEntry[14];
 extern const ::zhc::tuya::TuyaDpMapEntry kTbl_TuyaDpMapEntry_bad52e5dc511[3];
 extern const ::zhc::tuya::TuyaDpMapEntry kTbl_TuyaDpMapEntry_bc478df42ee3[2];
 extern const ::zhc::tuya::TuyaDpMapEntry kTbl_TuyaDpMapEntry_bd79150073b1[10];
