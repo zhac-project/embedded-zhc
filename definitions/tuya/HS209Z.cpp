@@ -36,7 +36,7 @@ using FX = ::zhc::tuya::factory::TuyaRw<cfg>;
 const FzConverter* const kFz[] = {
     &::zhc::tuya::kFzTuyaMcuSyncTime,
     &::zhc::tuya::factory::detail::BoundFz<cfg>::converter,
-    &::zhc::generic::kFzIasMotionAlarm,   // occupancy + battery_low (+ tamper, unexposed)
+    &::zhc::generic::kFzIasZoneAlarmOccupancy,   // m.iasZoneAlarm([alarm_1, battery_low]): occupancy + battery_low, 3 frame types
     &::zhc::generic::kFzBattery,
 };
 static constexpr const auto& kBindings = ::zhc::shared_tables::kTbl_BindingSpec_64b585109fe5;

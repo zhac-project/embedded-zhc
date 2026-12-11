@@ -9,6 +9,7 @@
 // percentage reporting 1 h / max / 10); the DP rows are gone upstream.
 // z2m-source: tuya.ts #HS208Z.
 #include "definitions/_generic/_shared.hpp"
+#include "definitions/_generic/ias_zone_alarm.hpp"
 #include "definitions/tuya/_shared.hpp"
 #include "definitions/tuya/dp.hpp"
 #include "definitions/tuya/extend.hpp"
@@ -48,10 +49,14 @@ struct cfg {
     static constexpr ::zhc::tuya::TuyaDatapointMap dp_map{ e, sizeof(e)/sizeof(e[0]) };
 };
 using FX = ::zhc::tuya::factory::TuyaRw<cfg>;
+// m.iasZoneAlarm({zoneType: "occupancy", zoneAttributes: ["alarm_1"]}): `occupancy` = bit 0 and nothing else, from the status change,
+// a zoneStatus report and a read response.
+constexpr ::zhc::generic::IasZoneAlarmCfg kIasCfg{ "occupancy", nullptr, ::zhc::generic::kIasAlarm1, false };
+constexpr FzConverter kFzIas = ::zhc::generic::ias_zone_alarm_fz(&kIasCfg);
 const FzConverter* const kFz[] = {
     &::zhc::tuya::kFzTuyaMcuSyncTime,
     &::zhc::tuya::factory::detail::BoundFz<cfg>::converter,
-    &::zhc::generic::kFzIasMotionAlarmOnly,
+    &kFzIas,
     &::zhc::generic::kFzBattery,
 };
 static constexpr const auto& kBindings = ::zhc::shared_tables::kTbl_BindingSpec_64b585109fe5;

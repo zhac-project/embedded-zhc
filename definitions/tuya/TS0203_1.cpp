@@ -4,7 +4,8 @@
 // z2m-source: tuya.ts #TS0203_1
 //   tuyaBase({dp}) + fz ias_contact_alarm_1 / battery / ias_contact_alarm_1_report; DP 101 action {single 0, double 1,
 //   hold 2}. configure: magic packet.
-// Not ported: ias_contact_alarm_1_report (zoneStatus attribute report; the status-change command is decoded).
+//   kFzIasZoneAlarmContactTB = ias_contact_alarm_1 + ias_contact_alarm_1_report: contact = !bit 0, tamper, battery_low from the
+//   status change, a zoneStatus report and a read response.
 #include "definitions/_generic/_shared.hpp"
 #include "definitions/tuya/_shared.hpp"
 #include "definitions/tuya/dp.hpp"
@@ -19,7 +20,7 @@ constexpr FzConverter kFzDp{ .family = FrameFamily::TuyaDp, .cluster = "manuSpec
     .endpoint = WILDCARD_ENDPOINT, .frame_flags_mask = 0, .frame_flags_value = 0, .direction = Direction::ServerToClient,
     .fn = { .tuya_fn = &::zhc::tuya::fz_tuya_datapoints }, .user_config = &kDpMap };
 const FzConverter* const kFz[] = {
-    &::zhc::generic::kFzIasContactAlarm,
+    &::zhc::generic::kFzIasZoneAlarmContactTB,
     &::zhc::generic::kFzBattery,
     &kFzDp,
 };

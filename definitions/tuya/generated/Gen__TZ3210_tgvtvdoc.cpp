@@ -3,6 +3,7 @@
 // Auto-generated from z2m devices/tuya.ts (fingerprint TS0207 / _TZ3210_tgvtvdoc).
 // z2m-source: tuya.ts #RB-SRAIN01 (C5D: m.battery fz + genPowerCfg bind + reporting).
 #include "definitions/_generic/_shared.hpp"
+#include "definitions/_generic/ias_zone_alarm.hpp"
 #include "definitions/tuya/_shared.hpp"
 #include "definitions/tuya/extend.hpp"
 #include "definitions/_shared_tables/tables.hpp"
@@ -25,8 +26,13 @@ constexpr FzConverter kFzDp__TZ3210_tgvtvdoc{
     .fn                = { .tuya_fn = &::zhc::tuya::fz_tuya_datapoints },
     .user_config       = &kMap__TZ3210_tgvtvdoc,
 };
+// z2m m.iasZoneAlarm({zoneType: "rain", zoneAttributes: ["alarm_1"]}): `rain` = bit 0 and nothing else, from the status change, a zoneStatus
+// report and a read response.
+constexpr ::zhc::generic::IasZoneAlarmCfg kIasCfg__TZ3210_tgvtvdoc{ "rain", nullptr, ::zhc::generic::kIasAlarm1, false };
+constexpr FzConverter kFzIas__TZ3210_tgvtvdoc = ::zhc::generic::ias_zone_alarm_fz(&kIasCfg__TZ3210_tgvtvdoc);
 const FzConverter* const kFz__TZ3210_tgvtvdoc[] = {
     &::zhc::tuya::kFzTuyaMcuSyncTime,
+    &kFzIas__TZ3210_tgvtvdoc,
     &kFzDp__TZ3210_tgvtvdoc,
     &::zhc::generic::kFzBattery,
 };

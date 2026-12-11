@@ -3,6 +3,7 @@
 // Auto-generated from z2m devices/tuya.ts (fingerprint TS0225 / _TZ321C_4slreunp).
 // Hand-fixed (z2m v26.139.0, tuya.ts #MTD085-ZB): scene_preset 7 is "factory_default"
 // in the lookup and the expose (#13848; they disagreed, so it could not be written).
+#include "definitions/_generic/_shared.hpp"
 #include "definitions/tuya/_shared.hpp"
 #include "definitions/tuya/send_data.hpp"
 #include "definitions/tuya/extend.hpp"
@@ -35,8 +36,12 @@ constexpr FzConverter kFzDp__TZ321C_4slreunp{
     .fn                = { .tuya_fn = &::zhc::tuya::fz_tuya_datapoints },
     .user_config       = &kMap__TZ321C_4slreunp,
 };
+// z2m fromZigbee [fz.ias_occupancy_alarm_1, fz.ias_occupancy_alarm_1_report]: occupancy + tamper + battery_low from the status change and from
+// a zoneStatus report / read response.
 const FzConverter* const kFz__TZ321C_4slreunp[] = {
     &::zhc::tuya::kFzTuyaMcuSyncTime,
+    &::zhc::generic::kFzIasMotionAlarm,
+    &::zhc::generic::kFzIasOccupancyAlarm1Report,
     &kFzDp__TZ321C_4slreunp,
 };
 constexpr TzConverter kTzDp__TZ321C_4slreunp{

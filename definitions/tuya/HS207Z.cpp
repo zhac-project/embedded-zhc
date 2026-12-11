@@ -4,8 +4,7 @@
 // (z2m v26.133.0). Upstream fingerprints TS0601 and TS0202, each with all three
 // `{_TZD200_,_TZE200_,_TZE204_}8sql5jcj`, so the manu x model cross product is
 // exact; the bare zigbeeModel HS207Z is an any-manufacturer row.
-// ZCL: fz.ias_occupancy_alarm_1 (+ _report, attribute path not expressible,
-// see tuya/TS0202.cpp) and fz.battery. DPs: 1 occupancy (trueFalse0),
+// ZCL: fz.ias_occupancy_alarm_1 + fz.ias_occupancy_alarm_1_report and fz.battery. DPs: 1 occupancy (trueFalse0),
 // 3 battery_state, 4 battery, 9 pir_sensitivity, 11 illuminance, 12 pir_delay,
 // 101 light_sensor_time, 102 vibration, 106 temperature_calibration /10,
 // 107 indicator, 108 humidity_calibration, 109 temperature_unit,
@@ -47,7 +46,8 @@ using FX = ::zhc::tuya::factory::TuyaRw<cfg>;
 const FzConverter* const kFz[] = {
     &::zhc::tuya::kFzTuyaMcuSyncTime,
     &::zhc::tuya::factory::detail::BoundFz<cfg>::converter,
-    &::zhc::generic::kFzIasMotionAlarm,   // occupancy + tamper + battery_low
+    &::zhc::generic::kFzIasMotionAlarm,           // occupancy + tamper + battery_low: status change
+    &::zhc::generic::kFzIasOccupancyAlarm1Report, // z2m fz.ias_occupancy_alarm_1_report: the same keys from a zoneStatus report
     &::zhc::generic::kFzBattery,
 };
 constexpr const char* kOptsLMH[] = { "low", "middle", "high" };

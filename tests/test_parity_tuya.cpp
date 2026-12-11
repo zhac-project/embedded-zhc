@@ -66,6 +66,15 @@
 // BLE-YL01 600 s (:22151), TOWSMR1 10 s (:22470), TO-Q-SYS-JZT 10 s (:22743), TOQCB2-80 180 s (:23724), TO-Q-SA1 60 s (:27325). SPM01V2.5
 // (:19351-19372, setupSpm01v25Polling :800-813): dataQuery on announce and every 10 s, but _TZE200_iwn0gpzz ignores dataQuery and gets DP35
 // enum 1 (sendDataPointEnum) instead.
+//
+// Task 18: IAS zoneStatus decoding on the remaining Tuya sensors (fromZigbee.ts:1084-1260 ias_*_alarm_1 / _report; lib/modernExtend.ts:1819
+// iasZoneAlarm: commandStatusChangeNotification + attributeReport + readResponse, only the keys zoneAttributes names). Command AND attribute
+// report / read response: TS0203_1 (contact = !bit 0, tamper, battery_low), C3007 (pressure + battery_low), TS0202_3 (occupancy, tamper,
+// battery_low), IH012-RT01 (occupancy + battery_low), IH012-RT02 / ZM-35H-Q (command + ZM35HQ_attr's zoneStatus), RB-SRAIN01 (rain only),
+// AY-204Z, MTD085-ZB, HS206Z / HS207Z (occupancy + tamper + battery_low), HS208Z (occupancy only), HS209Z (occupancy + battery_low), ZG-101Z
+// (battery_low only). Command only, as z2m: TS020C and RH3040 (fz.ias_occupancy_alarm_1; RH3040 keeps the attribute path its old generic
+// decoder had, now under `occupancy`), TS0210 (ias_vibration_alarm_1_with_timeout: vibration + tamper + battery_low, false after 90 s; the
+// `sensitivity` writer is tzLocal.TS0210_sensitivity, tuya.ts:1708: toNumber -> ssIasZone 0x0013 as given).
 #include <algorithm>
 #include <cmath>
 #include <cstdint>
@@ -3633,6 +3642,242 @@ void t17_announce_poll() {
     t17_spm01v25();
 }
 
+// ── Task 18: IAS zoneStatus on the remaining sensors ────────────────
+const PreparedDefinition* t18_def(const char* model_id, const char* manu, const char* model, const char* who) {
+    const PreparedDefinition* d = resolve(model_id, manu);
+    if (!d || !is(d, model)) {
+        char what[160];
+        std::snprintf(what, sizeof what, "t18_ias_rest: %s resolves (%s / %s -> %s)", who, model_id, manu, d && d->model ? d->model : "nothing");
+        check(false, what);
+        return nullptr;
+    }
+    return d;
+}
+// The three frames z2m's `m.iasZoneAlarm` / `ias_*_alarm_1(_report)` read: command, attribute report, read response. `key` is the alarm
+// key; `bits` is the zoneStatus the frame carries. what = "<who> <frame>".
+struct T18Frame { const char* name; Bytes (*make)(std::uint16_t); };
+const T18Frame kT18Frames[] = {{"status change", ias_change}, {"attribute report", ias_report}, {"read response", ias_read}};
+bool t18_has_none(const DispatchResult& r, std::initializer_list<const char*> keys) {
+    for (const char* k : keys)
+        if (has(r, k)) return false;
+    return true;
+}
+// One zoneStatus on every one of the three frames: the alarm key, tamper and battery_low as z2m's converter publishes them.
+// tamper / battery_low: -1 = the key is not published, 0 / 1 = published with that value.
+void t18_frames(const PreparedDefinition& d, const char* who, const char* key, std::uint16_t zs, bool alarm, int tamper, int battery_low,
+                std::initializer_list<const T18Frame*> frames) {
+    RuntimeContext& ctx = test_ctx();
+    for (const T18Frame* f : frames) {
+        char what[200];
+        const DispatchResult r = zcl(d, 0x0500, f->make(zs), ctx);
+        std::snprintf(what, sizeof what, "t18_ias_rest: %s %s 0x%04X -> %s %s", who, f->name, zs, key, alarm ? "true" : "false");
+        check(b_is(r, key, alarm), what);
+        std::snprintf(what, sizeof what, "t18_ias_rest: %s %s 0x%04X -> tamper %s", who, f->name, zs, tamper < 0 ? "not published" : tamper ? "true" : "false");
+        check(tamper < 0 ? !has(r, "tamper") : b_is(r, "tamper", tamper != 0), what);
+        std::snprintf(what, sizeof what, "t18_ias_rest: %s %s 0x%04X -> battery_low %s", who, f->name, zs,
+                      battery_low < 0 ? "not published" : battery_low ? "true" : "false");
+        check(battery_low < 0 ? !has(r, "battery_low") : b_is(r, "battery_low", battery_low != 0), what);
+    }
+}
+const T18Frame* const kAll3[] = {&kT18Frames[0], &kT18Frames[1], &kT18Frames[2]};
+// All three frames: zoneStatus bits 0 / 2 / 3 set and clear.
+void t18_all3(const PreparedDefinition& d, const char* who, const char* key, bool invert, bool tamper, bool battery_low) {
+    const std::initializer_list<const T18Frame*> all = {kAll3[0], kAll3[1], kAll3[2]};
+    t18_frames(d, who, key, 0x0001, !invert, tamper ? 0 : -1, battery_low ? 0 : -1, all);
+    t18_frames(d, who, key, 0x0000, invert, tamper ? 0 : -1, battery_low ? 0 : -1, all);
+    t18_frames(d, who, key, 0x0004, invert, tamper ? 1 : -1, battery_low ? 0 : -1, all);
+    t18_frames(d, who, key, 0x0008, invert, tamper ? 0 : -1, battery_low ? 1 : -1, all);
+    t18_frames(d, who, key, 0x000D, !invert, tamper ? 1 : -1, battery_low ? 1 : -1, all);
+}
+
+// TS0203_1 (tuya.ts:4388): fz ias_contact_alarm_1 + battery + ias_contact_alarm_1_report: contact = !bit 0, tamper, battery_low.
+void t18_ts0203_1() {
+    const PreparedDefinition* d = t18_def("TS0203", "_TZ3210_jowhpxop", "TS0203_1", "TS0203_1");
+    if (!d) return;
+    t18_all3(*d, "TS0203_1", "contact", true, true, true);
+    RuntimeContext& ctx = test_ctx();
+    const DispatchResult dr = zcl(*d, 0x0500, {0x18, ++g_ias_tsn, 0x0B, 0x02, 0x00}, ctx);
+    check(t18_has_none(dr, {"contact", "tamper", "battery_low"}), "t18_ias_rest: TS0203_1 Default Response gives no state");
+}
+
+// C3007 (tuya.ts:4401): m.iasZoneAlarm({zoneType: "pressure", zoneAttributes: ["alarm_1", "battery_low"]}): pressure = bit 0 (not
+// inverted), battery_low = bit 3, no tamper, on all three frames.
+void t18_c3007() {
+    const PreparedDefinition* d = t18_def("TS0203", "_TZ3000_pjb1ua0m", "C3007", "C3007");
+    if (!d) return;
+    t18_all3(*d, "C3007", "pressure", false, false, true);
+}
+
+// TS020C (tuya.ts:3459): fromZigbee [fz.ias_occupancy_alarm_1, fz.battery, ...]: the status change command only (fromZigbee.ts:1227-1238).
+void t18_ts020c() {
+    const PreparedDefinition* d = t18_def("TS020C", "_TZ3210_t18ts020c", "TS020C", "TS020C");
+    if (!d) return;
+    t18_frames(*d, "TS020C", "occupancy", 0x0005, true, 1, 0, {&kT18Frames[0]});
+    t18_frames(*d, "TS020C", "occupancy", 0x0008, false, 0, 1, {&kT18Frames[0]});
+    RuntimeContext& ctx = test_ctx();
+    const DispatchResult rep = zcl(*d, 0x0500, ias_report(0x0001), ctx);
+    check(!has(rep, "occupancy"), "t18_ias_rest: TS020C a zoneStatus attribute report publishes no occupancy (z2m ias_occupancy_alarm_1 is the command only)");
+    check(find_expose(*d, "action") != nullptr, "t18_ias_rest: TS020C keeps its exposes (the expose list is Task 53's)");
+}
+
+// TS0202_3 (tuya.ts:5920): fz ias_occupancy_alarm_1 + battery + ias_occupancy_alarm_1_report; exposes occupancy, battery_low, battery, tamper.
+void t18_ts0202_3() {
+    const PreparedDefinition* d = t18_def("TS0202", "_TYZB01_vwqnz1sn", "TS0202_3", "TS0202_3");
+    if (!d) return;
+    t18_all3(*d, "TS0202_3", "occupancy", false, true, true);
+    check(binary_state(*d, "occupancy") && !find_expose(*d, "alarm") && binary_state(*d, "tamper") && binary_state(*d, "battery_low") &&
+          find_expose(*d, "battery"), "t18_ias_rest: TS0202_3 exposes occupancy (Binary, State) instead of alarm, with tamper, battery_low, battery");
+    RuntimeContext& ctx = test_ctx();
+    check(!has(zcl(*d, 0x0500, ias_report(0x0001), ctx), "alarm"), "t18_ias_rest: TS0202_3 publishes no `alarm`");
+}
+
+// RH3040 (tuya.ts:14715): fz battery + ias_occupancy_alarm_1 (the command); the attribute path the old generic decoder gave it stays, as
+// `occupancy`. Exposes occupancy, battery_low, tamper, battery.
+void t18_rh3040() {
+    const PreparedDefinition* d = t18_def("RH3040", "_TZ3000_t18rh3040", "RH3040", "RH3040");
+    if (!d) return;
+    t18_all3(*d, "RH3040", "occupancy", false, true, true);
+    check(binary_state(*d, "occupancy") && !find_expose(*d, "alarm") && binary_state(*d, "tamper") && binary_state(*d, "battery_low") &&
+          find_expose(*d, "battery"), "t18_ias_rest: RH3040 exposes occupancy (Binary, State) instead of alarm, with tamper, battery_low, battery");
+    RuntimeContext& ctx = test_ctx();
+    check(!has(zcl(*d, 0x0500, ias_change(0x0001), ctx), "alarm"), "t18_ias_rest: RH3040 publishes no `alarm`");
+}
+
+// IH012-RT01 (tuya.ts:6057): m.iasZoneAlarm({zoneType: "occupancy", zoneAttributes: ["alarm_1", "battery_low"]}): occupancy and battery_low
+// on the command, an attribute report and a read response, no tamper.
+void t18_ih012_rt01() {
+    const PreparedDefinition* d = t18_def("TS0202", "_TZ3000_mcxw5ehu", "IH012-RT01", "IH012-RT01");
+    if (!d) return;
+    t18_all3(*d, "IH012-RT01", "occupancy", false, false, true);
+}
+
+// IH012-RT02 (tuya.ts:6086) and ZM-35H-Q (:6039): fz ias_occupancy_alarm_1 (command) + fzLocal.ZM35HQ_attr (:2439-2458), whose zoneStatus
+// branch is ias_occupancy_alarm_1_report: occupancy, tamper, battery_low; sensitivity / keep_time from the same frame.
+void t18_zm35hq_attr() {
+    struct Fp { const char* mfr; const char* model; };
+    for (const Fp f : {Fp{"_TZ3000_o4mkahkc", "IH012-RT02"}, Fp{"_TZ3040_fwxuzcf4", "ZM-35H-Q"}, Fp{"_TZ3040_msl6wxk9", "ZM-35H-Q"}}) {
+        char who[64];
+        std::snprintf(who, sizeof who, "%s (%s)", f.model, f.mfr);
+        const PreparedDefinition* d = t18_def("TS0202", f.mfr, f.model, who);
+        if (!d) continue;
+        t18_all3(*d, who, "occupancy", false, true, true);
+        // ZM35HQ_attr in one frame: zoneStatus 0x0005 + currentZoneSensitivityLevel (0x0013) 2 -> occupancy, tamper and sensitivity "high".
+        RuntimeContext& ctx = test_ctx();
+        const DispatchResult r = zcl(*d, 0x0500, {0x18, ++g_ias_tsn, 0x0A, 0x02, 0x00, 0x19, 0x05, 0x00, 0x13, 0x00, 0x20, 0x02}, ctx);
+        char what[200];
+        std::snprintf(what, sizeof what, "t18_ias_rest: %s one report with zoneStatus and sensitivity -> occupancy, tamper and sensitivity high", who);
+        check(b_is(r, "occupancy", true) && b_is(r, "tamper", true) && s_is(r, "sensitivity", "high"), what);
+    }
+}
+
+// RB-SRAIN01 (tuya.ts:6209): m.iasZoneAlarm({zoneType: "rain", zoneAttributes: ["alarm_1"]}): `rain` = bit 0 on all three frames, nothing else.
+void t18_rb_srain01() {
+    for (const char* mfr : {"_TZ3210_p68kms0l", "_TZ3210_tgvtvdoc"}) {
+        char who[64];
+        std::snprintf(who, sizeof who, "RB-SRAIN01 (%s)", mfr);
+        const PreparedDefinition* d = resolve("TS0207", mfr);
+        if (!d || !find_expose(*d, "rain_intensity")) { char w[120]; std::snprintf(w, sizeof w, "t18_ias_rest: %s resolves to the rain sensor", who); check(false, w); continue; }
+        t18_all3(*d, who, "rain", false, false, false);
+        check(binary_state(*d, "rain"), "t18_ias_rest: RB-SRAIN01 exposes rain (Binary, State)");
+    }
+}
+
+// AY-204Z (tuya.ts:17823): m.iasZoneAlarm({zoneType: "occupancy", zoneAttributes: ["alarm_1", "tamper", "battery_low"]}).
+void t18_ay204z() {
+    const PreparedDefinition* d = t18_def("AY-204Z", "AOYAN", "AY-204Z", "AY-204Z");
+    if (!d) return;
+    t18_all3(*d, "AY-204Z", "occupancy", false, true, true);
+}
+
+// ZG-101Z (tuya.ts:22315): m.iasZoneAlarm({zoneType: "generic", zoneAttributes: ["battery_low"]}): `battery_low` = bit 3 and nothing else.
+void t18_zg101z() {
+    struct Fp { const char* model_id; const char* mfr; };
+    for (const Fp f : {Fp{"TS0601", "_TZE200_nojsjtj2"}, Fp{"TS0601", "_TZE200_vrcfo4i0"}, Fp{"ZG-101Z", "_TZ3000_t18zg101z"}}) {
+        char who[64];
+        std::snprintf(who, sizeof who, "ZG-101Z (%s / %s)", f.model_id, f.mfr);
+        const PreparedDefinition* d = t18_def(f.model_id, f.mfr, "ZG-101Z", who);
+        if (!d) continue;
+        RuntimeContext& ctx = test_ctx();
+        for (const T18Frame& fr : kT18Frames) {
+            char what[200];
+            DispatchResult r = zcl(*d, 0x0500, fr.make(0x0008), ctx);
+            std::snprintf(what, sizeof what, "t18_ias_rest: %s %s 0x0008 -> battery_low true, nothing else", who, fr.name);
+            check(b_is(r, "battery_low", true) && t18_has_none(r, {"tamper", "alarm", "occupancy", "sos"}), what);
+            r = zcl(*d, 0x0500, fr.make(0x0007), ctx);
+            std::snprintf(what, sizeof what, "t18_ias_rest: %s %s 0x0007 -> battery_low false, no alarm or tamper", who, fr.name);
+            check(b_is(r, "battery_low", false) && t18_has_none(r, {"tamper", "alarm", "occupancy", "sos"}), what);
+        }
+        check(binary_state(*d, "battery_low") && find_expose(*d, "action"), "t18_ias_rest: ZG-101Z exposes battery_low (Binary, State) next to action");
+    }
+}
+
+// MTD085-ZB (tuya.ts:25270): fromZigbee [fz.ias_occupancy_alarm_1, fz.ias_occupancy_alarm_1_report]: occupancy, tamper, battery_low.
+void t18_mtd085zb() {
+    for (const char* mfr : {"_TZ321C_fkzihax8", "_TZ321C_4slreunp"}) {
+        char who[64];
+        std::snprintf(who, sizeof who, "MTD085-ZB (%s)", mfr);
+        const PreparedDefinition* d = resolve("TS0225", mfr);
+        if (!d || !find_expose(*d, "target_distance")) { char w[120]; std::snprintf(w, sizeof w, "t18_ias_rest: %s resolves to the radar", who); check(false, w); continue; }
+        t18_all3(*d, who, "occupancy", false, true, true);
+        check(binary_state(*d, "occupancy"), "t18_ias_rest: MTD085-ZB exposes occupancy (Binary, State)");
+    }
+}
+
+// HS206Z (tuya.ts:26962), HS207Z (:27013): fz ias_occupancy_alarm_1 + _report. HS208Z (:27118): iasZoneAlarm alarm_1 only. HS209Z (:27215):
+// iasZoneAlarm alarm_1 + battery_low.
+void t18_hs20xz() {
+    if (const PreparedDefinition* d = t18_def("TS0202", "_TZD200_rdbronta", "HS206Z", "HS206Z")) t18_all3(*d, "HS206Z", "occupancy", false, true, true);
+    if (const PreparedDefinition* d = t18_def("HS206Z", "_TZ3000_t18hs206z", "HS206Z", "HS206Z (model id only)")) t18_all3(*d, "HS206Z (model id only)", "occupancy", false, true, true);
+    if (const PreparedDefinition* d = t18_def("TS0202", "_TZD200_8sql5jcj", "HS207Z", "HS207Z")) t18_all3(*d, "HS207Z", "occupancy", false, true, true);
+    if (const PreparedDefinition* d = t18_def("TS0202", "_TZD200_sjjp9bti", "HS208Z", "HS208Z")) t18_all3(*d, "HS208Z", "occupancy", false, false, false);
+    if (const PreparedDefinition* d = t18_def("TS0202", "_TZD200_bgjlfsuy", "HS209Z", "HS209Z")) t18_all3(*d, "HS209Z", "occupancy", false, false, true);
+}
+
+// TS0210 (tuya.ts:16291): fz battery + ias_vibration_alarm_1_with_timeout (fromZigbee.ts:1084-1113, command only): vibration = bit 0, tamper,
+// battery_low, `vibration` false 90 s later (the hub's def option vibration_timeout, as Aqara DJT11LM). tz TS0210_sensitivity (tuya.ts:1708):
+// toNumber(value) written to ssIasZone currentZoneSensitivityLevel (0x0013, uint8), exposed Numeric 0..50 StateSet.
+void t18_ts0210() {
+    const PreparedDefinition* d = t18_def("TS0210", "_TZ3000_t18ts0210", "TS0210", "TS0210");
+    if (!d) return;
+    t18_frames(*d, "TS0210", "vibration", 0x0001, true, 0, 0, {&kT18Frames[0]});
+    t18_frames(*d, "TS0210", "vibration", 0x000D, true, 1, 1, {&kT18Frames[0]});
+    t18_frames(*d, "TS0210", "vibration", 0x0000, false, 0, 0, {&kT18Frames[0]});
+    RuntimeContext& ctx = test_ctx();
+    check(!has(zcl(*d, 0x0500, ias_report(0x0001), ctx), "vibration"), "t18_ias_rest: TS0210 a zoneStatus attribute report publishes no vibration (z2m: command only)");
+    check(d->vibration_timeout == 90, "t18_ias_rest: TS0210 vibration_timeout 90 s (z2m default, fromZigbee.ts:1090)");
+    const Expose* vib = find_expose(*d, "vibration");
+    const Expose* sens = find_expose(*d, "sensitivity");
+    check(vib && vib->type == ExposeType::Binary && vib->access == Access::State, "t18_ias_rest: TS0210 exposes vibration (Binary, State)");
+    check(sens && sens->type == ExposeType::Numeric && sens->access == Access::StateSet && expose_min(*sens) == 0 && expose_max(*sens) == 50,
+          "t18_ias_rest: TS0210 exposes sensitivity (Numeric, StateSet, 0..50)");
+    check(find_expose(*d, "battery") && find_expose(*d, "voltage"), "t18_ias_rest: TS0210 keeps battery and voltage");
+    check(has(zcl(*d, 0x0001, {0x18, ++g_ias_tsn, 0x0A, 0x21, 0x00, 0x20, 0xC8}, ctx), "battery"), "t18_ias_rest: TS0210 still decodes genPowerCfg battery");
+    // Writes: the number as given (a numeric string too, parseFloat); a word or a Bool is not a number (z2m throws).
+    bytes_are(encode(*d, "sensitivity", uval(25), ctx), {0x10, 0x00, 0x02, 0x13, 0x00, 0x20, 25}, "t18_ias_rest: TS0210 sensitivity 25 -> ssIasZone 0x0013 u8 25");
+    bytes_are(encode(*d, "sensitivity", ival(0), ctx), {0x10, 0x00, 0x02, 0x13, 0x00, 0x20, 0}, "t18_ias_rest: TS0210 sensitivity 0 -> ssIasZone 0x0013 u8 0");
+    bytes_are(encode(*d, "sensitivity", uval(50), ctx), {0x10, 0x00, 0x02, 0x13, 0x00, 0x20, 50}, "t18_ias_rest: TS0210 sensitivity 50 -> ssIasZone 0x0013 u8 50");
+    bytes_are(encode(*d, "sensitivity", str("12"), ctx), {0x10, 0x00, 0x02, 0x13, 0x00, 0x20, 12}, "t18_ias_rest: TS0210 sensitivity \"12\" -> ssIasZone 0x0013 u8 12");
+    check(!encode(*d, "sensitivity", str("high"), ctx).ok, "t18_ias_rest: TS0210 sensitivity \"high\" is refused (z2m toNumber throws)");
+    check(!encode(*d, "sensitivity", bval(true), ctx).ok, "t18_ias_rest: TS0210 sensitivity Bool is refused");
+    check(!encode(*d, "sensitivity", uval(300), ctx).ok, "t18_ias_rest: TS0210 sensitivity 300 is outside uint8, refused");
+}
+
+void t18_ias_rest() {
+    t18_ts0203_1();
+    t18_c3007();
+    t18_ts020c();
+    t18_ts0202_3();
+    t18_rh3040();
+    t18_ih012_rt01();
+    t18_zm35hq_attr();
+    t18_rb_srain01();
+    t18_ay204z();
+    t18_zg101z();
+    t18_mtd085zb();
+    t18_hs20xz();
+    t18_ts0210();
+}
+
 int main() {
     t1_ae720k_state();
     t2_pa44z_match();
@@ -3653,6 +3898,7 @@ int main() {
     t15_calibration_error();
     t16_enum_label_twins();
     t17_announce_poll();
+    t18_ias_rest();
     if (g_failures) { std::printf("%d check(s) failed\n", g_failures); return 1; }
     std::printf("zhc_parity_tuya_tests: all checks passed\n");
     return 0;

@@ -3,8 +3,7 @@
 // Tier 3: HYSYIOT HS206Z PIR motion / presence sensor (z2m v26.133.0).
 // Upstream matches TS0202 + `_TZD200_rdbronta`, or the zigbeeModel HS206Z alone;
 // the bare-model fingerprint is an any-manufacturer row (W6-T1).
-// ZCL: fz.ias_occupancy_alarm_1 (+ _report, attribute path not expressible,
-// see tuya/TS0202.cpp) and fz.battery. DPs: 1 occupancy (trueFalse0),
+// ZCL: fz.ias_occupancy_alarm_1 + fz.ias_occupancy_alarm_1_report and fz.battery. DPs: 1 occupancy (trueFalse0),
 // 3 battery_state, 4 battery, 9 pir_sensitivity, 12 pir_delay.
 // z2m-source: tuya.ts #HS206Z.
 #include "definitions/_generic/_shared.hpp"
@@ -31,7 +30,8 @@ using FX = ::zhc::tuya::factory::TuyaRw<cfg>;
 const FzConverter* const kFz[] = {
     &::zhc::tuya::kFzTuyaMcuSyncTime,
     &::zhc::tuya::factory::detail::BoundFz<cfg>::converter,
-    &::zhc::generic::kFzIasMotionAlarm,   // occupancy + tamper + battery_low
+    &::zhc::generic::kFzIasMotionAlarm,           // occupancy + tamper + battery_low: status change
+    &::zhc::generic::kFzIasOccupancyAlarm1Report, // z2m fz.ias_occupancy_alarm_1_report: the same keys from a zoneStatus report
     &::zhc::generic::kFzBattery,
 };
 constexpr const char* kOptsLMH[] = { "low", "middle", "high" };

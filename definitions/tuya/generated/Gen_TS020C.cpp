@@ -1,6 +1,8 @@
 // SPDX-FileCopyrightText: 2025-2026 Evgenij Cjura and project contributors
 // SPDX-License-Identifier: Apache-2.0
 // Auto-generated from z2m devices/tuya.ts (zigbeeModel = TS020C).
+// z2m-source: tuya.ts #TS020C (Task 18: fz.ias_occupancy_alarm_1).
+#include "definitions/_generic/_shared.hpp"
 #include "definitions/tuya/_shared.hpp"
 #include "definitions/tuya/extend.hpp"
 #include "definitions/_shared_tables/tables.hpp"
@@ -44,6 +46,7 @@ const TzConverter* const kTz_Gen_TS020C[] = { &kTzDp_Gen_TS020C };
 const FzConverter* const kFzGen_TS020C[] = {
     &::zhc::tuya::kFzTuyaMcuSyncTime,
     &::zhc::tuya::kFzTuyaOnOffAction,
+    &::zhc::generic::kFzIasMotionAlarm,   // z2m fz.ias_occupancy_alarm_1 (command only): occupancy, tamper, battery_low
     &kFzDp_Gen_TS020C,
 };
 constexpr const char* kModelsGen_TS020C[] = { "TS020C" };

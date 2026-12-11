@@ -2,6 +2,8 @@
 // SPDX-License-Identifier: Apache-2.0
 // z2m-source: tuya.ts #ZG-101Z
 // Auto-generated from z2m devices/tuya.ts (zigbeeModel = ZG-101Z).
+#include "definitions/_generic/_shared.hpp"
+#include "definitions/_generic/ias_zone_alarm.hpp"
 #include "definitions/tuya/_shared.hpp"
 #include "definitions/tuya/extend.hpp"
 #include "definitions/_shared_tables/tables.hpp"
@@ -41,8 +43,13 @@ constexpr TzConverter kTzDp_Gen_ZG_101Z{
     .user_config = &kMap_Gen_ZG_101Z,
 };
 const TzConverter* const kTz_Gen_ZG_101Z[] = { &kTzDp_Gen_ZG_101Z };
+// m.iasZoneAlarm({zoneType: "generic", zoneAttributes: ["battery_low"]}): `battery_low` = bit 3 and nothing else, from the status change,
+// a zoneStatus report and a read response.
+constexpr ::zhc::generic::IasZoneAlarmCfg kIasCfg_Gen_ZG_101Z{ nullptr, nullptr, ::zhc::generic::kIasBatteryLow, false };
+constexpr FzConverter kFzIas_Gen_ZG_101Z = ::zhc::generic::ias_zone_alarm_fz(&kIasCfg_Gen_ZG_101Z);
 const FzConverter* const kFzGen_ZG_101Z[] = {
     &::zhc::tuya::kFzTuyaMcuSyncTime,
+    &kFzIas_Gen_ZG_101Z,
     &::zhc::tuya::kFzTuyaOnOffAction,
     &kFzDp_Gen_ZG_101Z,
 };
@@ -54,6 +61,7 @@ constexpr const char* kManusGen_ZG_101Z[] = { "_TZE200_nojsjtj2", "_TZE200_vrcfo
 constexpr const char* kAutoExposes_action_values[] = { "sos", "emergency" };
 constexpr Expose kAutoExposes[] = {
     {"action", ExposeType::Enum, Access::State, nullptr, nullptr, kAutoExposes_action_values, sizeof(kAutoExposes_action_values)/sizeof(kAutoExposes_action_values[0])},
+    {"battery_low", ExposeType::Binary, Access::State, nullptr, "Indicates if the battery of this device is almost empty", nullptr, 0, ExposeCategory::Diagnostic},
 };
 
 static constexpr const auto& kAutoBindings = ::zhc::shared_tables::kTbl_BindingSpec_4d448fc26748;

@@ -7,12 +7,16 @@
 // keeps voltage reporting off; W6-T7c2 fix round 1 m-1).
 // z2m-source: tuya.ts #C3007
 #include "definitions/_generic/_shared.hpp"
-#include "definitions/_generic/ias_extra.hpp"
+#include "definitions/_generic/ias_zone_alarm.hpp"
 #include "definitions/_shared_tables/tables.hpp"
 namespace zhc::devices::tuya {
 namespace {
+// m.iasZoneAlarm: `pressure` (bit 0, not inverted) + battery_low (bit 3), no tamper, from the status change, a zoneStatus report and a
+// read response.
+constexpr ::zhc::generic::IasZoneAlarmCfg kIasCfg{ "pressure", nullptr, ::zhc::generic::kIasAlarm1 | ::zhc::generic::kIasBatteryLow, false };
+constexpr FzConverter kFzIas = ::zhc::generic::ias_zone_alarm_fz(&kIasCfg);
 const FzConverter* const kFz[] = {
-    &::zhc::generic::kFzIasPressureAlarm,
+    &kFzIas,
     &::zhc::generic::kFzBattery,
 };
 constexpr Expose kExposes[] = {

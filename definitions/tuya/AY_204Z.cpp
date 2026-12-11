@@ -8,7 +8,8 @@
 // "tamper", "battery_low"]})`), battery rides genPowerCfg (`m.battery()`),
 // and only the two config knobs are Tuya DPs. So the fz list is built by hand
 // rather than via factory::TuyaRw, which would cover the DP half alone.
-// `kFzIasMotionAlarm` emits exactly the three zone bits z2m asks for.
+// `kFzIasMotionAlarm` (status change) + `kFzIasOccupancyAlarm1Report` (zoneStatus report / read response) emit exactly the three
+// zone bits z2m asks for on all three frame types.
 //
 // NOTE the fingerprint: upstream lists the SAME modelID under three
 // manufacturer names that differ only by trailing spaces -- "AOYAN",
@@ -51,7 +52,8 @@ constexpr FzConverter kFzDp{
     .user_config       = &kDpMapWrap,
 };
 const FzConverter* const kFz[] = {
-    &::zhc::generic::kFzIasMotionAlarm,   // occupancy + tamper + battery_low
+    &::zhc::generic::kFzIasMotionAlarm,           // occupancy + tamper + battery_low: status change
+    &::zhc::generic::kFzIasOccupancyAlarm1Report, // the same three keys from a zoneStatus report / read response
     &::zhc::generic::kFzBattery,
     &::zhc::tuya::kFzTuyaMcuSyncTime,
     &kFzDp,

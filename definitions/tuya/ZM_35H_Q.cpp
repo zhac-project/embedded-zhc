@@ -13,6 +13,7 @@ namespace zhc::devices::tuya {
 namespace {
 const FzConverter* const kFz[] = {
     &::zhc::generic::kFzIasMotionAlarm,
+    &::zhc::generic::kFzIasOccupancyAlarm1Report,   // fzLocal.ZM35HQ_attr's zoneStatus branch
     &::zhc::generic::kFzBattery,
     &::zhc::generic::kFzIasZoneConfig,
 };
