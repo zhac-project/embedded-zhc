@@ -148,6 +148,15 @@
 // brightness 0), TYZS1L effect takes colorloop / stop_colorloop (tz.effect), TS0901 declares m.battery() itself (battery only, bind genPowerCfg, report
 // batteryPercentageRemaining {3600, 65000, 10}, read) so the hub supplement leaves genPowerCfg alone, the state writers read their value through value_as_bool.
 // Expected values: scripts/t29_z2m_vectors.js (z2m's own converters; task-29-z2m-vectors.txt).
+//
+// Task 30: battery percentage, the TS0201 filter and the battery reads (fromZigbee.ts:431-452 battery, lib/utils.ts:312-316
+// batteryVoltageToPercentage "3V_1500_2800", tuya.ts:1912-1927 fzLocal.TS0201_battery, lib/reporting.ts:60-69 batteryPercentageRemaining /
+// batteryVoltage = configureReporting {HOUR, MAX = 65000, 0} + read back). meta.battery.voltageToPercentage 3V_1500_2800 (TS0203, WSD500A, HOBEIAN
+// ZG-102ZA) makes fz.battery ignore batteryPercentageRemaining and publish round(clamp(235 - 370000 / (mV + 1), 0, 100)) from batteryVoltage x 100;
+// TS0201_battery drops a message with batteryPercentageRemaining == 200 AND batteryVoltage < 30 (not for `_TZ3000_lqmvrwa2`), nothing else (210 is
+// published as 105 %). IH-K009 also has m.battery() (percentage / 2 unfiltered, bind + report {HOUR, MAX, 10} + read). Configure: TS0203 / ZP01 /
+// IH012-RT01 / IH012-RT02 / TS0202_2 / ZG-102ZA report and read back percentage then voltage, TS0202_1 / SM0202 the percentage only, KCTW1Z the
+// percentage (and reads voltage). Expected values: scripts/t30_z2m_vectors.js (z2m's own converters; task-30-z2m-vectors.txt).
 #include <algorithm>
 #include <cmath>
 #include <cstdint>
@@ -219,6 +228,7 @@
 #include "zhc/zcl/tuya_dp.hpp"
 #include "definitions/_generic/command_actions.hpp"
 #include "definitions/_generic/_shared.hpp"
+#include "definitions/_generic/battery.hpp"
 #include "definitions/tuya/_shared.hpp"
 #include "definitions/tuya/dp.hpp"
 #include "definitions/tuya/dp_extra.hpp"
@@ -8925,6 +8935,367 @@ void t29_dimmer_modules() {
     t29_fix1_ts110e_bool();
 }
 
+// ── Task 30: battery percentage curve, the TS0201 filter, battery reads ──
+// Expected values: scripts/t30_z2m_vectors.js (z2m's own converters; task-30-z2m-vectors.txt).
+struct T30Attr { std::uint16_t attr; std::uint8_t type; std::uint32_t v; };
+constexpr T30Attr t30_v(std::uint32_t x) { return {0x0020, 0x20, x}; }   // batteryVoltage, units of 100 mV
+constexpr T30Attr t30_p(std::uint32_t x) { return {0x0021, 0x20, x}; }   // batteryPercentageRemaining, half percent
+constexpr T30Attr t30_a(std::uint32_t x) { return {0x003E, 0x1B, x}; }   // batteryAlarmState
+struct T30Case { const char* what; std::vector<T30Attr> in; bool read_response; int volt; double batt; int low; };   // volt -1 / batt -1 / low -1: key absent
+
+const PreparedDefinition* t30_def(const char* label, const char* zm, const char* manu) {
+    const PreparedDefinition* d = resolve(zm, manu);
+    char what[160];
+    std::snprintf(what, sizeof what, "t30_battery: %s resolves (%s / %s)", label, zm, manu ? manu : "-");
+    check(d != nullptr, what);
+    return d;
+}
+// A genPowerCfg frame carrying the attributes: an attribute report (0x0A) or a read response (0x01, status 0 per record).
+DispatchResult t30_send(const PreparedDefinition& d, const std::vector<T30Attr>& attrs, bool read_response) {
+    Bytes f = {0x18, ++g_t27_tsn, std::uint8_t(read_response ? 0x01 : 0x0A)};
+    for (const T30Attr& a : attrs) {
+        f.push_back(std::uint8_t(a.attr & 0xFF)); f.push_back(std::uint8_t(a.attr >> 8));
+        if (read_response) f.push_back(0x00);
+        f.push_back(a.type);
+        for (int i = 0; i < (a.type == 0x1B ? 4 : 1); ++i) f.push_back(std::uint8_t((a.v >> (8 * i)) & 0xFF));
+    }
+    return t19_send(d, 0x0001, 1, f, test_ctx());
+}
+void t30_cases(const char* label, const PreparedDefinition* d, const std::vector<T30Case>& cases) {
+    if (!d) return;
+    for (const T30Case& c : cases) {
+        const DispatchResult r = t30_send(*d, c.in, c.read_response);
+        char what[200];
+        std::snprintf(what, sizeof what, "t30_battery: %s %s: voltage %s", label, c.what, c.volt < 0 ? "absent" : "as z2m");
+        check(c.volt < 0 ? !has(r, "voltage") : i_of(r, "voltage", c.volt), what);
+        std::snprintf(what, sizeof what, "t30_battery: %s %s: battery %s", label, c.what, c.batt < 0 ? "absent" : "as z2m");
+        check(c.batt < 0 ? !has(r, "battery") : f_of(r, "battery") == c.batt, what);
+        if (c.low >= 0) {
+            std::snprintf(what, sizeof what, "t30_battery: %s %s: battery_low as z2m", label, c.what);
+            check(b_is(r, "battery_low", c.low == 1), what);
+        }
+    }
+}
+// What the hub supplement asks (zhc_adapter_fallback.cpp base_handles_cluster, emit_power_cfg): a bind, or a from-zigbee converter on
+// genPowerCfg (TS0202_2 binds nothing, as z2m), leaves the cluster to the definition, so the supplement adds no second set of reports.
+void t30_supplement_off(const char* label, const PreparedDefinition* d) {
+    if (!d) return;
+    bool binds = false, decodes = false;
+    for (std::size_t i = 0; i < d->bindings_count; ++i) binds |= d->bindings[i].cluster_id == 0x0001;
+    for (std::size_t i = 0; i < d->from_zigbee_count; ++i) decodes |= d->from_zigbee[i] && d->from_zigbee[i]->cluster && std::strcmp(d->from_zigbee[i]->cluster, "genPowerCfg") == 0;
+    char what[160];
+    std::snprintf(what, sizeof what, "t30_battery: %s handles genPowerCfg itself (its decoder): the hub supplement stays off", label);
+    check(decodes && (binds || std::strcmp(label, "TS0202_2") == 0), what);
+}
+// configure with a bind hook that refuses ssIasZone (0x0500): z2m binds genPowerCfg only, ZHAC's IAS bind is a trailing optional one.
+bool t30_bind_no_ias(std::uint16_t, std::uint8_t, std::uint16_t cl) { g_t28->binds.push_back(cl); return cl != 0x0500; }
+bool t30_configure_no_ias(const PreparedDefinition& d, T28Cfg& out) {
+    RuntimeContext& ctx = test_ctx();
+    ctx.configure_bind = t30_bind_no_ias; ctx.configure_report = t28_report; ctx.configure_read = t28_read;
+    g_t28 = &out;
+    const bool ok = run_configure(d, ctx);
+    g_t28 = nullptr;
+    return ok;
+}
+// The battery reads of a configure (genPowerCfg), in order, each as its attribute-id bytes.
+std::vector<Bytes> t30_battery_reads(const T28Cfg& c) {
+    std::vector<Bytes> v;
+    for (const T28Cfg::Rd& r : c.reads) if (r.cluster == 0x0001) v.push_back(r.attrs);
+    return v;
+}
+std::size_t t30_magic_reads(const T28Cfg& c) {
+    std::size_t n = 0;
+    for (const T28Cfg::Rd& r : c.reads) n += r.cluster == 0x0000 && r.attrs == kT28Magic;
+    return n;
+}
+// Reports on genPowerCfg: z2m reporting.batteryPercentageRemaining / batteryVoltage = HOUR .. MAX (65000, constants.ts:9), change 0.
+bool t30_report_is(const T28Cfg::Rep& r, std::uint16_t attr, std::uint16_t mn, std::uint16_t mx, std::uint32_t change) {
+    return r.cluster == 0x0001 && r.attr == attr && r.min == mn && r.max == mx && r.change == change;
+}
+const Bytes kT30Pct = {0x21, 0x00}, kT30Volt = {0x20, 0x00};
+
+// -- the curve: TS0203, ZG-102ZA --
+const std::vector<T30Case> kT30CurveCases = {
+    {"voltage 28 (2800 mV)", {t30_v(28)}, false, 2800, 100, -1},
+    {"voltage 25 (2500 mV)", {t30_v(25)}, false, 2500, 87, -1},
+    {"voltage 20", {t30_v(20)}, false, 2000, 50, -1},
+    {"voltage 30", {t30_v(30)}, false, 3000, 100, -1},
+    {"voltage 0", {t30_v(0)}, false, 0, 0, -1},
+    {"voltage 254", {t30_v(254)}, false, 25400, 100, -1},
+    {"voltage 255 is invalid", {t30_v(255)}, false, -1, -1, -1},
+    {"voltage 15", {t30_v(15)}, false, 1500, 0, -1},
+    {"voltage 18", {t30_v(18)}, false, 1800, 30, -1},
+    {"voltage 22", {t30_v(22)}, false, 2200, 67, -1},
+    {"voltage 24", {t30_v(24)}, false, 2400, 81, -1},
+    {"voltage 27", {t30_v(27)}, false, 2700, 98, -1},
+    {"percentage 200 alone publishes nothing", {t30_p(200)}, false, -1, -1, -1},
+    {"percentage 151 alone publishes nothing", {t30_p(151)}, false, -1, -1, -1},
+    {"percentage 210 alone publishes nothing", {t30_p(210)}, false, -1, -1, -1},
+    {"voltage 28 + percentage 200: the percentage is ignored", {t30_v(28), t30_p(200)}, false, 2800, 100, -1},
+    {"voltage 25 + percentage 200: the percentage is ignored", {t30_v(25), t30_p(200)}, false, 2500, 87, -1},
+    {"voltage 25 + percentage 190", {t30_v(25), t30_p(190)}, false, 2500, 87, -1},
+    {"voltage 28 + percentage 151", {t30_v(28), t30_p(151)}, false, 2800, 100, -1},
+    {"voltage 28 + alarm state 1", {t30_v(28), t30_a(1)}, false, 2800, 100, 1},
+    {"voltage 28 + alarm state 0", {t30_v(28), t30_a(0)}, false, 2800, 100, 0},
+    {"read response voltage 25", {t30_v(25)}, true, 2500, 87, -1},
+    {"read response voltage 25 + percentage 200", {t30_v(25), t30_p(200)}, true, 2500, 87, -1},
+};
+
+// -- fz.battery as it was (the filter's other half, and the defs z2m leaves on plain fz.battery) --
+const std::vector<T30Case> kT30PlainCases = {
+    {"voltage 28", {t30_v(28)}, false, 2800, -1, -1},
+    {"percentage 200", {t30_p(200)}, false, -1, 100, -1},
+    {"percentage 151", {t30_p(151)}, false, -1, 75.5, -1},
+    {"percentage 255 is invalid", {t30_p(255)}, false, -1, -1, -1},
+    {"voltage 25 + percentage 200", {t30_v(25), t30_p(200)}, false, 2500, 100, -1},
+    {"voltage 28 + percentage 151", {t30_v(28), t30_p(151)}, false, 2800, 75.5, -1},
+    {"read response voltage 25 + percentage 200", {t30_v(25), t30_p(200)}, true, 2500, 100, -1},
+};
+
+// -- TS0201_battery (tuya.ts:1912-1927): raw 200 with a voltage under 30 drops the message; nothing else does --
+const std::vector<T30Case> kT30FilterCases = {
+    {"voltage 28", {t30_v(28)}, false, 2800, -1, -1},
+    {"percentage 200 alone", {t30_p(200)}, false, -1, 100, -1},
+    {"percentage 151", {t30_p(151)}, false, -1, 75.5, -1},
+    {"percentage 254 (no clamp: 127)", {t30_p(254)}, false, -1, 127, -1},
+    {"percentage 255 is invalid", {t30_p(255)}, false, -1, -1, -1},
+    {"voltage 28 + percentage 200: dropped", {t30_v(28), t30_p(200)}, false, -1, -1, -1},
+    {"voltage 25 + percentage 200: dropped", {t30_v(25), t30_p(200)}, false, -1, -1, -1},
+    {"voltage 29 + percentage 200: dropped", {t30_v(29), t30_p(200)}, false, -1, -1, -1},
+    {"voltage 30 + percentage 200: kept (3.0 V is not under 3.0 V)", {t30_v(30), t30_p(200)}, false, 3000, 100, -1},
+    {"voltage 25 + percentage 190: kept", {t30_v(25), t30_p(190)}, false, 2500, 95, -1},
+    {"voltage 25 + percentage 201: kept (only 200 is dropped)", {t30_v(25), t30_p(201)}, false, 2500, 100.5, -1},
+    {"voltage 28 + percentage 210: kept, 105 % as z2m", {t30_v(28), t30_p(210)}, false, 2800, 105, -1},
+    {"voltage 25 + percentage 210: kept, 105 % as z2m", {t30_v(25), t30_p(210)}, false, 2500, 105, -1},
+    {"voltage 28 + alarm state 1", {t30_v(28), t30_a(1)}, false, 2800, -1, 1},
+    {"read response voltage 25 + percentage 200: dropped", {t30_v(25), t30_p(200)}, true, -1, -1, -1},
+    {"read response voltage 25", {t30_v(25)}, true, 2500, -1, -1},
+};
+// WSD500A: the filter, then the curve (meta.battery 3V_1500_2800).
+const std::vector<T30Case> kT30FilterCurveCases = {
+    {"voltage 28", {t30_v(28)}, false, 2800, 100, -1},
+    {"voltage 25", {t30_v(25)}, false, 2500, 87, -1},
+    {"voltage 20", {t30_v(20)}, false, 2000, 50, -1},
+    {"voltage 18", {t30_v(18)}, false, 1800, 30, -1},
+    {"voltage 15", {t30_v(15)}, false, 1500, 0, -1},
+    {"voltage 255 is invalid", {t30_v(255)}, false, -1, -1, -1},
+    {"percentage 200 alone publishes nothing", {t30_p(200)}, false, -1, -1, -1},
+    {"percentage 151 alone publishes nothing", {t30_p(151)}, false, -1, -1, -1},
+    {"voltage 28 + percentage 200: dropped", {t30_v(28), t30_p(200)}, false, -1, -1, -1},
+    {"voltage 25 + percentage 200: dropped", {t30_v(25), t30_p(200)}, false, -1, -1, -1},
+    {"voltage 29 + percentage 200: dropped", {t30_v(29), t30_p(200)}, false, -1, -1, -1},
+    {"voltage 30 + percentage 200: kept", {t30_v(30), t30_p(200)}, false, 3000, 100, -1},
+    {"voltage 25 + percentage 190: kept, the percentage is ignored", {t30_v(25), t30_p(190)}, false, 2500, 87, -1},
+    {"voltage 28 + percentage 210: kept, the percentage is ignored", {t30_v(28), t30_p(210)}, false, 2800, 100, -1},
+    {"voltage 25 + percentage 201: kept, the percentage is ignored", {t30_v(25), t30_p(201)}, false, 2500, 87, -1},
+    {"voltage 28 + alarm state 1", {t30_v(28), t30_a(1)}, false, 2800, 100, 1},
+    {"read response voltage 25 + percentage 200: dropped", {t30_v(25), t30_p(200)}, true, -1, -1, -1},
+    {"read response voltage 25", {t30_v(25)}, true, 2500, 87, -1},
+};
+// IH-K009: TS0201_battery + m.battery() (percentage / 2, no voltage). z2m runs both: the dropped message still publishes the percentage.
+const std::vector<T30Case> kT30FilterKeepCases = {
+    {"voltage 28", {t30_v(28)}, false, 2800, -1, -1},
+    {"percentage 200 alone", {t30_p(200)}, false, -1, 100, -1},
+    {"percentage 151", {t30_p(151)}, false, -1, 75.5, -1},
+    {"percentage 255 is invalid", {t30_p(255)}, false, -1, -1, -1},
+    {"voltage 28 + percentage 200: battery only", {t30_v(28), t30_p(200)}, false, -1, 100, -1},
+    {"voltage 25 + percentage 200: battery only", {t30_v(25), t30_p(200)}, false, -1, 100, -1},
+    {"voltage 29 + percentage 200: battery only", {t30_v(29), t30_p(200)}, false, -1, 100, -1},
+    {"voltage 30 + percentage 200: kept", {t30_v(30), t30_p(200)}, false, 3000, 100, -1},
+    {"voltage 25 + percentage 190", {t30_v(25), t30_p(190)}, false, 2500, 95, -1},
+    {"voltage 28 + percentage 210", {t30_v(28), t30_p(210)}, false, 2800, 105, -1},
+    {"voltage 28 + alarm state 1", {t30_v(28), t30_a(1)}, false, 2800, -1, 1},
+    {"read response voltage 25 + percentage 200: battery only", {t30_v(25), t30_p(200)}, true, -1, 100, -1},
+    {"read response voltage 25", {t30_v(25)}, true, 2500, -1, -1},
+};
+
+void t30_curve() {
+    // The z2m table (lib/utils.ts:312-316) at the whole volts of the converter's range.
+    struct Pt { std::uint32_t raw; int pct; };
+    for (const Pt p : {Pt{15, 0}, Pt{18, 30}, Pt{20, 50}, Pt{22, 67}, Pt{24, 81}, Pt{25, 87}, Pt{26, 93}, Pt{27, 98}, Pt{28, 100}, Pt{29, 100}, Pt{30, 100}, Pt{31, 100}}) {
+        char what[120];
+        std::snprintf(what, sizeof what, "t30_battery: curve %u mV -> %d %%", unsigned(p.raw * 100), p.pct);
+        check(generic::battery_3v_1500_2800(p.raw * 100) == std::uint64_t(p.pct), what);
+    }
+    t30_cases("TS0203", t30_def("TS0203", "TS0203", "_TZ3000_other"), kT30CurveCases);
+    t30_cases("TS0203 AY-101Z", t30_def("TS0203 AY-101Z", "AY-101Z", "AOYAN  "), {{"voltage 25", {t30_v(25), t30_p(200)}, false, 2500, 87, -1}});
+    t30_cases("ZG-102ZA", t30_def("ZG-102ZA", "ZG-102Z", "HOBEIAN"), kT30CurveCases);
+}
+
+void t30_ts0201_filter() {
+    const PreparedDefinition* base = t30_def("TS0201", "TS0201", "_TZ3000_other");
+    t30_cases("TS0201", base, kT30FilterCases);
+    // The five fzLocal.TS0201_humidity manufacturers are the same z2m definition: the same filter.
+    for (const char* m : {"_TZ3210_ncw88jfq", "_TZ3000_ywagc4rj", "_TZ3000_isw9u95y", "_TZ3000_yupc0pb7", "_TZ3000_wol32olt"}) {
+        char label[60];
+        std::snprintf(label, sizeof label, "TS0201 %s", m);
+        t30_cases(label, t30_def(label, "TS0201", m), kT30FilterCases);
+    }
+    // `_TZ3000_lqmvrwa2` (SEDEA eTH730) is the one name z2m exempts: plain fz.battery, no filter. It is its own definition of the same model.
+    const PreparedDefinition* sedea = t30_def("TS0201 lqmvrwa2", "TS0201", "_TZ3000_lqmvrwa2");
+    t30_cases("TS0201 _TZ3000_lqmvrwa2", sedea, kT30PlainCases);
+    t30_cases("TS0201 _TZ3000_lqmvrwa2", sedea, {{"voltage 28 + percentage 200 is kept", {t30_v(28), t30_p(200)}, false, 2800, 100, -1},
+                                                  {"voltage 29 + percentage 200 is kept", {t30_v(29), t30_p(200)}, false, 2900, 100, -1}});
+    if (base && sedea) {
+        check(base != sedea && is(sedea, "TS0201") && is(base, "TS0201"), "t30_battery: TS0201 `_TZ3000_lqmvrwa2` is a second definition of the model TS0201");
+        // The split changes nothing else: same exposes and bindings (the humidity of a plain TS0201 is /100, UZ-05T "Wing" stays on the base).
+        check(sedea->exposes_count == base->exposes_count && sedea->bindings_count == base->bindings_count, "t30_battery: the `_TZ3000_lqmvrwa2` definition has the exposes and binds of TS0201");
+        const Bytes h = {0x18, 0x01, 0x0A, 0x00, 0x00, 0x21, 0x7C, 0x15};   // msRelativeHumidity 5500
+        check(f_of(t19_send(*sedea, 0x0405, 1, h, test_ctx()), "humidity") == 55.0, "t30_battery: `_TZ3000_lqmvrwa2` humidity 5500 -> 55 (plain /100)");
+        check(f_of(t19_send(*base, 0x0405, 1, h, test_ctx()), "humidity") == 55.0, "t30_battery: TS0201 humidity 5500 -> 55 (plain /100)");
+    }
+    // Another sensor's wiring did not change: kFzBattery still publishes the device's own percentage (TS0207 stays on it).
+    t30_cases("TS0207", t30_def("TS0207", "TS0207", "_TZ3000_other"), kT30PlainCases);
+}
+
+void t30_wsd500a_ih_k009() {
+    const PreparedDefinition* w = t30_def("WSD500A", "TS0201", "_TZ3000_bguser20");
+    t30_cases("WSD500A", w, kT30FilterCurveCases);
+    for (const char* m : {"_TZ3000_yd2e749y", "_TZ3000_6uzkisv2", "_TZ3000_xr3htd96", "_TZ3000_fllyghyj", "_TZ3000_saiqcn0y", "_TZ3000_bjawzodf"}) {
+        char label[60];
+        std::snprintf(label, sizeof label, "WSD500A %s", m);
+        const PreparedDefinition* x = t30_def(label, "TS0201", m);
+        check(w && x == w, "t30_battery: every WSD500A manufacturer is the one definition");
+    }
+    if (w) check(is(w, "WSD500A"), "t30_battery: _TZ3000_bguser20 is WSD500A");
+    const PreparedDefinition* ih = t30_def("IH-K009", "TS0201", "_TZ3000_dowj6gyi");
+    t30_cases("IH-K009", ih, kT30FilterKeepCases);
+    if (ih) check(is(ih, "IH-K009"), "t30_battery: _TZ3000_dowj6gyi is IH-K009");
+    // z2m's fourth fingerprint, {manufacturerName: "_TZ3000_zl1kmjqx"} (no modelID, tuya.ts:8887; white label RSH-HS06_1): the device reports TS0201, so it is
+    // on IH-K009 instead of the bare TS0201 (the hub resolves by model id: an empty one resolves nothing, so there is no model-less row to add).
+    const PreparedDefinition* rsh = t30_def("IH-K009 _TZ3000_zl1kmjqx", "TS0201", "_TZ3000_zl1kmjqx");
+    check(rsh && ih && rsh == ih, "t30_battery: TS0201 / _TZ3000_zl1kmjqx resolves to IH-K009");
+    check(find_definition("TS0201", "_TZ3000_zl1kmjqx", all()) != resolve("TS0201", "_TZ3000_other"), "t30_battery: _TZ3000_zl1kmjqx no longer falls to the bare TS0201");
+    for (const char* m : {"_TZ3000_dowj6gyi", "_TZ3000_8ybe88nf", "_TZ3000_akqdg6g7", "_TZ3000_zl1kmjqx"}) {
+        const PreparedDefinition* x = resolve("TS0201", m);
+        check(x && is(x, "IH-K009"), "t30_battery: all four IH-K009 manufacturers resolve to IH-K009");
+    }
+    // IH-K009 m.battery(): bind genPowerCfg, report batteryPercentageRemaining {HOUR, MAX, 10}, read it; the magic packet (tuyaBase) once. No voltage report.
+    if (ih) {
+        T28Cfg c;
+        check(t28_configure(*ih, c) && c.binds == std::vector<std::uint16_t>({0x0001}), "t30_battery: IH-K009 binds genPowerCfg");
+        check(c.reports.size() == 1 && t30_report_is(c.reports[0], 0x0021, 3600, 65000, 10), "t30_battery: IH-K009 reports batteryPercentageRemaining {3600, 65000, 10} only");
+        check(t30_battery_reads(c) == std::vector<Bytes>({kT30Pct}) && t30_magic_reads(c) == 1, "t30_battery: IH-K009 reads batteryPercentageRemaining after the report, the magic packet once");
+    }
+}
+
+void t30_configure_defs() {
+    struct Row { const char* label; const char* zm; const char* manu; const char* model; bool volt_report; bool reads_volt; bool optional_reports; bool magic; };
+    // z2m configure per definition (devices/tuya.ts; every call recorded by scripts/t30_z2m_vectors.js):
+    //   TS0203 / ZG-102ZA / ZP01 (try/catch): bind, pct report + read, voltage report + read      -> optional reports
+    //   IH012-RT01 / IH012-RT02 / TS0202_2 (no try/catch): the same (TS0202_2 binds nothing)      -> mandatory reports
+    //   TS0202_1 / SM0202: bind, pct report + read only
+    //   KCTW1Z: bind, read [voltage, pct], pct report + read (magic packet from tuyaBase)
+    const Row rows[] = {
+        {"TS0203", "TS0203", "_TZ3000_other", "TS0203", true, true, true, false},
+        {"ZG-102ZA", "ZG-102Z", "HOBEIAN", "ZG-102ZA", true, true, true, false},
+        {"ZP01", "TS0202", "_TZ3000_lf56vpxj", "ZP01", true, true, true, false},
+        {"IH012-RT01", "TS0202", "_TZ3000_mcxw5ehu", "IH012-RT01", true, true, false, false},
+        {"IH012-RT02", "TS0202", "_TZ3000_o4mkahkc", "IH012-RT02", true, true, false, false},
+        {"TS0202_2", "TS0202", "_TZ3210_cwamkvua", "TS0202_2", true, true, false, true},
+        {"TS0202_1", "TS0202", "_TZ3000_lltemgsf", "TS0202_1", false, false, false, false},
+        {"SM0202", "SM0202", "_TYZB01_z2umiwvq", "SM0202", false, false, false, false},
+        {"KCTW1Z", "TS0201", "_TZ3000_itnrsufe", "KCTW1Z", false, true, false, true},
+    };
+    for (const Row& r : rows) {
+        const PreparedDefinition* d = t30_def(r.label, r.zm, r.manu);
+        if (!d) continue;
+        char what[200];
+        std::snprintf(what, sizeof what, "t30_battery: %s manufacturer %s is %s", r.label, r.manu, r.model);
+        check(is(d, r.model), what);
+        T28Cfg c;
+        const bool ok = t28_configure(*d, c);
+        std::snprintf(what, sizeof what, "t30_battery: %s configure succeeds", r.label);
+        check(ok, what);
+        // Binds: genPowerCfg (z2m reporting.bind); TS0202_2 binds nothing; KCTW1Z also binds temperature / humidity in z2m (the hub supplement does).
+        const bool no_bind = std::strcmp(r.model, "TS0202_2") == 0;
+        const bool binds_pc = std::find(c.binds.begin(), c.binds.end(), 0x0001) != c.binds.end();
+        std::snprintf(what, sizeof what, "t30_battery: %s %s genPowerCfg", r.label, no_bind ? "does not bind (z2m binds nothing)" : "binds");
+        check(no_bind ? !binds_pc : binds_pc, what);
+        // Reports: batteryPercentageRemaining {3600, 65000, 0} (+ batteryVoltage for the long form), nothing else on genPowerCfg.
+        std::size_t pc = 0;
+        bool has_pct = false, has_volt = false;
+        for (const T28Cfg::Rep& x : c.reports) {
+            pc += x.cluster == 0x0001;
+            has_pct |= t30_report_is(x, 0x0021, 3600, 65000, 0);
+            has_volt |= t30_report_is(x, 0x0020, 3600, 65000, 0);
+        }
+        std::snprintf(what, sizeof what, "t30_battery: %s reports batteryPercentageRemaining {3600, 65000, 0}%s", r.label, r.volt_report ? " and batteryVoltage {3600, 65000, 0}" : " only");
+        check(pc == (r.volt_report ? 2u : 1u) && has_pct && has_volt == r.volt_report, what);
+        // Reads: the attribute read back after each reporting, percentage first; the magic packet exactly once where z2m sends it.
+        const std::vector<Bytes> want = r.reads_volt ? std::vector<Bytes>{kT30Pct, kT30Volt} : std::vector<Bytes>{kT30Pct};
+        std::snprintf(what, sizeof what, "t30_battery: %s reads %s", r.label, r.reads_volt ? "0x0021 then 0x0020" : "0x0021 only");
+        check(t30_battery_reads(c) == want, what);
+        std::snprintf(what, sizeof what, "t30_battery: %s sends the magic packet %s", r.label, r.magic ? "once" : "never");
+        check(t30_magic_reads(c) == (r.magic ? 1u : 0u), what);
+        // z2m wraps the report calls of TS0203 / ZG-102ZA / ZP01 in try/catch: a refused report must not stop the rest.
+        bool all_optional = d->reports_count > 0;
+        for (std::size_t i = 0; i < d->reports_count; ++i)
+            if (d->reports[i].cluster_id == 0x0001) all_optional &= (d->reports[i].flags & kReportFlagOptional) != 0;
+        std::snprintf(what, sizeof what, "t30_battery: %s report flags: %s (z2m %s)", r.label, r.optional_reports ? "optional" : "mandatory", r.optional_reports ? "try/catch" : "no try/catch");
+        check(all_optional == r.optional_reports, what);
+        t30_supplement_off(r.label, d);
+    }
+    // TS0202_1 / SM0202 / TS0203 bind ssIasZone as a trailing optional extra (z2m binds genPowerCfg only): a refused IAS bind must not stop the battery setup.
+    for (const Row* r : {&rows[0], &rows[6], &rows[7]}) {
+        const PreparedDefinition* d = resolve(r->zm, r->manu);
+        if (!d) continue;
+        T28Cfg c;
+        const bool ok = t30_configure_no_ias(*d, c);
+        char what[200];
+        std::snprintf(what, sizeof what, "t30_battery: %s configure still succeeds when the ssIasZone bind is refused", r->label);
+        check(ok, what);
+        std::size_t pc = 0;
+        for (const T28Cfg::Rep& x : c.reports) pc += x.cluster == 0x0001;
+        std::snprintf(what, sizeof what, "t30_battery: %s battery reports and reads still go out when the ssIasZone bind is refused", r->label);
+        check(pc == (r->volt_report ? 2u : 1u) && !t30_battery_reads(c).empty(), what);
+    }
+    // TS0202_1's own form (the brief's RED): bind 0x0001, report 0x0021 {3600, 65000, 0}, one read, no voltage.
+    if (const PreparedDefinition* d = resolve("TS0202", "_TZ3000_lltemgsf")) {
+        T28Cfg c;
+        t28_configure(*d, c);
+        check(c.binds.size() >= 1 && c.binds[0] == 0x0001, "t30_battery: TS0202_1 binds genPowerCfg first");
+        check(c.reports.size() == 1 && c.reports[0].cluster == 0x0001 && c.reports[0].attr == 0x0021 && c.reports[0].min == 3600 &&
+              c.reports[0].max == 65000 && c.reports[0].change == 0, "t30_battery: TS0202_1 reports 0x0021 {3600, 65000, 0}");
+        check(c.reads.size() == 1 && c.reads[0].cluster == 0x0001 && c.reads[0].attrs == kT30Pct, "t30_battery: TS0202_1 sends one read, 0x0021");
+        check(is(d, "TS0202_1") && d->occupancy_timeout == 90, "t30_battery: TS0202_1 keeps its 90 s occupancy timeout");
+    }
+}
+
+void t30_shared_pair() {
+    using namespace generic;
+    check(kConfigReadBatteryPctVoltCount == 2 && kConfigReadBatteryPctCount == 1, "t30_battery: the shared read pair has two steps, its first alone is the percentage read");
+    for (std::size_t i = 0; i < 2; ++i) {
+        const ConfigStep& s = kConfigReadBatteryPctVolt[i];
+        check(s.op == ConfigStepOp::Read && s.cluster_id == 0x0001 && s.endpoint == 0 && (s.flags & kStepFlagEveryEndpoint) && s.payload_len == 2,
+              "t30_battery: each shared read step is an every-endpoint genPowerCfg read of one attribute");
+    }
+    check(kConfigReadBatteryPctVolt[0].payload[0] == 0x21 && kConfigReadBatteryPctVolt[0].payload[1] == 0x00 &&
+          kConfigReadBatteryPctVolt[1].payload[0] == 0x20 && kConfigReadBatteryPctVolt[1].payload[1] == 0x00, "t30_battery: the pair reads 0x0021, then 0x0020");
+    // The unchanged neighbours still send their own, earlier reads: the generic TS0202 (z2m try/catch pair) is not touched.
+    if (const PreparedDefinition* d = resolve("TS0202", "_TZ3000_other")) {
+        T28Cfg c;
+        t28_configure(*d, c);
+        check(t30_battery_reads(c) == std::vector<Bytes>({kT30Pct, kT30Volt}), "t30_battery: the generic TS0202 still reads 0x0021 then 0x0020");
+    }
+}
+
+void t30_battery() {
+    t30_curve();
+    t30_ts0201_filter();
+    t30_wsd500a_ih_k009();
+    t30_configure_defs();
+    t30_shared_pair();
+    // The defs z2m leaves on plain fz.battery keep it (and its percentage).
+    t30_cases("TS0202_1", resolve("TS0202", "_TZ3000_lltemgsf"), kT30PlainCases);
+    t30_cases("SM0202", resolve("SM0202", "_TYZB01_z2umiwvq"), kT30PlainCases);
+    t30_cases("ZP01", resolve("TS0202", "_TZ3000_lf56vpxj"), kT30PlainCases);
+    t30_cases("IH012-RT01", resolve("TS0202", "_TZ3000_mcxw5ehu"), kT30PlainCases);
+    t30_cases("IH012-RT02", resolve("TS0202", "_TZ3000_o4mkahkc"), kT30PlainCases);
+    t30_cases("TS0202_2", resolve("TS0202", "_TZ3210_cwamkvua"), kT30PlainCases);
+    t30_cases("KCTW1Z", resolve("TS0201", "_TZ3000_itnrsufe"), kT30PlainCases);
+}
+
 }  // namespace
 
 int main() {
@@ -8967,6 +9338,7 @@ int main() {
     t27_magic();
     t28_tuya_lights();
     t29_dimmer_modules();
+    t30_battery();
     if (g_failures) { std::printf("%d check(s) failed\n", g_failures); return 1; }
     std::printf("zhc_parity_tuya_tests: all checks passed\n");
     return 0;

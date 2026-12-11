@@ -4,10 +4,13 @@
 // splits it out of TS0203 into hobeian.ts: contact from the IAS zone (command
 // and zoneStatus attribute report, inverted bit 0, tamper bit 2, battery_low
 // bit 3), battery percentage and voltage. v26.125.0 exposes tamper and
-// battery_low (fz.ias_contact_alarm_1 always published them). Not ported: the
-// 3V_1500_2800 voltage curve (the percentage comes from batteryPercentageRemaining).
+// battery_low (fz.ias_contact_alarm_1 always published them). Battery: meta.battery
+// 3V_1500_2800 (as TS0203): `battery` from batteryVoltage, the device's own percentage
+// is ignored. Configure: bind genPowerCfg, batteryPercentageRemaining + batteryVoltage
+// reports {HOUR, MAX, 0}, each read back, all in try/catch (optional reports).
 // z2m-source: hobeian.ts #ZG-102ZA.
 #include "definitions/_generic/_shared.hpp"
+#include "definitions/_generic/battery.hpp"
 #include "definitions/_shared_tables/tables.hpp"
 
 namespace zhc::devices::tuya {
@@ -33,7 +36,7 @@ constexpr FzConverter kFzContactReport{
 const FzConverter* const kFz[] = {
     &::zhc::generic::kFzIasContactAlarm,
     &kFzContactReport,
-    &::zhc::generic::kFzBattery,
+    &::zhc::generic::kFzBattery3V1500_2800,
 };
 constexpr Expose kExp[] = {
     {"contact", ExposeType::Binary, Access::State, nullptr, nullptr, nullptr, 0},
@@ -44,7 +47,10 @@ constexpr Expose kExp[] = {
 };
 constexpr const char* kM[] = { "ZG-102Z" };
 static constexpr const auto& kBind = ::zhc::shared_tables::kTbl_BindingSpec_64b585109fe5;
-static constexpr const auto& kRep = ::zhc::shared_tables::kTbl_ReportingSpec_8df786d27378;
+constexpr ReportingSpec kRep[] = {
+    {1, 0x0001, 0x0021, 0x20, 3600, 65000, 0, 0, kReportFlagOptional},
+    {1, 0x0001, 0x0020, 0x20, 3600, 65000, 0, 0, kReportFlagOptional},
+};
 }  // namespace
 
 extern const PreparedDefinition kDef_ZG_102ZA{
@@ -59,6 +65,7 @@ extern const PreparedDefinition kDef_ZG_102ZA{
     .configure=nullptr, .on_event=nullptr,
     .bindings=kBind, .bindings_count=sizeof(kBind)/sizeof(kBind[0]),
     .reports=kRep, .reports_count=sizeof(kRep)/sizeof(kRep[0]),
+    .config_steps=::zhc::generic::kConfigReadBatteryPctVolt, .config_steps_count=::zhc::generic::kConfigReadBatteryPctVoltCount,
 };
 
 }  // namespace zhc::devices::tuya

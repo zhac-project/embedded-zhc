@@ -1165,6 +1165,7 @@ extern const PreparedDefinition kDef_HD_T1000;  // Phase TC port
 extern const PreparedDefinition kDef_WSD500A;
 extern const PreparedDefinition kDef_TS0201;   // R10 W2: model-only TS0201 (UZ-05T "Wing")
 extern const PreparedDefinition kDef_TS0201_humidity10;   // R10 review: TS0201_humidity x10 manus
+extern const PreparedDefinition kDef_TS0201_lqmvrwa2;   // Task 30: the one manufacturer z2m exempts from TS0201_battery
 extern const PreparedDefinition kDef_IH_K009;
 extern const PreparedDefinition kDef_LCZ030;
 extern const PreparedDefinition kDef_KCTW1Z;
@@ -2422,6 +2423,7 @@ extern const PreparedDefinition* const kTuyaRegistry[] = {
     &kDef__TZ3000_mw1pqqqt,
     &kDef_WSD500A,
     &kDef_TS0201_humidity10,
+    &kDef_TS0201_lqmvrwa2,
     &kDef_TS0201,
     &kDef_IH_K009,
     &kDef_LCZ030,

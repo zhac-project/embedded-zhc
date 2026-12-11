@@ -3,12 +3,13 @@
 // Tier 2: Tuya IH012-RT01 — PIR motion sensor.
 // z2m-source: tuya.ts #IH012-RT01
 //   fz fzLocal.ZM35HQ_attr (sensitivity / keep_time) + battery + m.iasZoneAlarm(occupancy, alarm_1 + battery_low);
-//   tz tzLocal.ZM35HQ_attr. configure: bind genPowerCfg; battery % + voltage {1 h, MAX, 0}.
+//   tz tzLocal.ZM35HQ_attr. configure: bind genPowerCfg; battery % + voltage {1 h, MAX, 0}, each read back.
 // kFzIasZoneAlarmOccupancy = m.iasZoneAlarm([alarm_1, battery_low]): occupancy + battery_low (no tamper) from the status change,
 // a zoneStatus report and a read response. kFzIasOccupancyAlarm1Report = the zoneStatus branch of fzLocal.ZM35HQ_attr
 // (ias_occupancy_alarm_1_report): occupancy, tamper (unexposed) and battery_low on a report / read response only.
 // Not ported: m.quirkCheckinInterval (pollControl check-in; the hub has no check-in handling).
 #include "definitions/_generic/_shared.hpp"
+#include "definitions/_generic/battery.hpp"
 #include "definitions/tuya/_shared.hpp"
 #include "definitions/tuya/zm35hq.hpp"
 #include "definitions/_shared_tables/tables.hpp"
@@ -54,5 +55,6 @@ extern const PreparedDefinition kDef_IH012_RT01{
     .configure=nullptr, .on_event=nullptr,
     .bindings=kBindings, .bindings_count=sizeof(kBindings)/sizeof(kBindings[0]),
     .reports=kReports, .reports_count=sizeof(kReports)/sizeof(kReports[0]),
+    .config_steps=::zhc::generic::kConfigReadBatteryPctVolt, .config_steps_count=::zhc::generic::kConfigReadBatteryPctVoltCount,
 };
 }  // namespace zhc::devices::tuya

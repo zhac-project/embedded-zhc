@@ -13,11 +13,12 @@
 //   ssIasZone attr 0x0013 (UINT8)          ↔ sensitivity low / medium / high
 //   ssIasZone attr 0xF001 (UINT8)          ↔ keep_time 30 / 60 / 120 s
 //   genPowerCfg                            → battery %, voltage
-// Configure = bind genPowerCfg + battery % / voltage reporting (z2m wraps both
-// in try/catch, hence optional).
+// Configure = bind genPowerCfg + battery % / voltage reporting, each read back
+// (z2m wraps both in try/catch, hence optional reports; the reads never abort).
 //
 // z2m-source: tuya.ts #ZP01.
 #include "definitions/_generic/_shared.hpp"
+#include "definitions/_generic/battery.hpp"
 #include "definitions/tuya/zm35hq.hpp"
 #include "definitions/_shared_tables/tables.hpp"
 
@@ -67,6 +68,7 @@ extern const PreparedDefinition kDef_ZP01{
     .configure=nullptr, .on_event=nullptr,
     .bindings=kBindings, .bindings_count=sizeof(kBindings)/sizeof(kBindings[0]),
     .reports=kReports, .reports_count=sizeof(kReports)/sizeof(kReports[0]),
+    .config_steps=::zhc::generic::kConfigReadBatteryPctVolt, .config_steps_count=::zhc::generic::kConfigReadBatteryPctVoltCount,
 };
 
 }  // namespace zhc::devices::tuya

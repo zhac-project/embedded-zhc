@@ -3,7 +3,11 @@
 // Tier 1: Tuya KCTW1Z — auto-generated.
 // Temperature & humidity sensor with LCD
 // z2m-source: tuya.ts #KCTW1Z.
+//   fromZigbee: fz.battery (plain: no filter, no curve)
+//   configure:  tuyaBase magic packet; bind genPowerCfg (+ msTemperatureMeasurement, msRelativeHumidity: the hub supplement binds those),
+//               read genPowerCfg [batteryVoltage, batteryPercentageRemaining], batteryPercentageRemaining reporting {HOUR, MAX, 0} + read.
 #include "definitions/_generic/_shared.hpp"
+#include "definitions/_generic/battery.hpp"
 #include "definitions/_shared_tables/tables.hpp"
 #include "definitions/tuya/extend.hpp"
 
@@ -13,6 +17,8 @@ static constexpr const auto& kFz_KCTW1Z = ::zhc::shared_tables::kTbl_FzPtr_594a7
 
 constexpr const char* kModels_KCTW1Z[] = { "TS0201" };
 constexpr const char* kManus_KCTW1Z[] = { "_TZ3000_itnrsufe" };
+// reporting.batteryPercentageRemaining (no try/catch: mandatory); the reads of both battery attributes follow (kConfigReadBatteryPctVolt).
+constexpr ReportingSpec kReports_KCTW1Z[] = { {1, 0x0001, 0x0021, 0x20, 3600, 65000, 0, 0} };
 }  // namespace
 
 
@@ -33,6 +39,8 @@ extern const PreparedDefinition kDef_KCTW1Z{
     .to_zigbee=nullptr, .to_zigbee_count=0,
     .configure=::zhc::tuya::extend::tuya_base_configure(), .on_event=nullptr,
 .bindings=kAutoBindings,.bindings_count=sizeof(kAutoBindings)/sizeof(kAutoBindings[0]),
+    .reports=kReports_KCTW1Z, .reports_count=sizeof(kReports_KCTW1Z)/sizeof(kReports_KCTW1Z[0]),
+    .config_steps=::zhc::generic::kConfigReadBatteryPctVolt, .config_steps_count=::zhc::generic::kConfigReadBatteryPctVoltCount,
 };
 
 }  // namespace zhc::devices::tuya

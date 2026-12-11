@@ -4,11 +4,13 @@
 // z2m-source: tuya.ts #SM0202.
 //   fromZigbee: [fz.ias_occupancy_alarm_1_with_timeout, fz.battery]
 //   exposes:    occupancy, battery_low, battery, battery_voltage
+//   configure:  bind genPowerCfg + batteryPercentageRemaining reporting {HOUR, MAX, 0} + the read of it (no try/catch: mandatory; no voltage)
 // The generated port decoded the zone with the bare IAS decoder, which emits
 // `alarm`: the sensor never showed `occupancy`, so no motion rule could see
 // it. kFzIasMotionAlarm emits occupancy + tamper + battery_low, as z2m's
 // converter does; the "no motion" half is the hub's occupancy_timeout.
 #include "definitions/_generic/_shared.hpp"
+#include "definitions/_generic/battery.hpp"
 #include "definitions/_shared_tables/tables.hpp"
 
 namespace zhc::devices::tuya {
@@ -16,6 +18,9 @@ namespace {
 static constexpr const auto& kFz_SM0202 = ::zhc::shared_tables::kTbl_FzPtr_8f68c5d7b9da;
 
 constexpr const char* kModels_SM0202[] = { "SM0202" };
+// reporting.batteryPercentageRemaining: HOUR .. MAX, change 0; the read after it is kConfigReadBatteryPctVolt's first step. z2m binds genPowerCfg
+// only: ssIasZone {1, 0x0500} (the table's last row) stays as the trailing OPTIONAL bind, as TS0202.cpp.
+constexpr ReportingSpec kReports_SM0202[] = { {1, 0x0001, 0x0021, 0x20, 3600, 65000, 0, 0} };
 
 }  // namespace
 
@@ -42,6 +47,9 @@ extern const PreparedDefinition kDefSM0202{
     .to_zigbee=nullptr, .to_zigbee_count=0,
     .configure=nullptr, .on_event=nullptr,
 .bindings=kAutoBindings,.bindings_count=sizeof(kAutoBindings)/sizeof(kAutoBindings[0]),
+    .bindings_optional_count=1,
+    .reports=kReports_SM0202, .reports_count=sizeof(kReports_SM0202)/sizeof(kReports_SM0202[0]),
+    .config_steps=::zhc::generic::kConfigReadBatteryPctVolt, .config_steps_count=::zhc::generic::kConfigReadBatteryPctCount,
     // z2m fz.ias_occupancy_alarm_1_with_timeout: the hub clears occupancy 90 s after the last motion.
     .occupancy_timeout = 90,
 };

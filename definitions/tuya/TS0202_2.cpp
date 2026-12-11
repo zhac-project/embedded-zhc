@@ -3,8 +3,9 @@
 // Tier 2: Tuya TS0202_2 — motion sensor with scene switch.
 // z2m-source: tuya.ts #TS0202_2
 //   tuyaBase({dp}) + fz ias_occupancy_alarm_1 / battery; DP 102 light {dark: false, bright: true}, DP 101 action
-//   {single 0, double 1, hold 2}. configure: magic packet; battery % + voltage {1 h, MAX, 0} (no bind, = z2m).
+//   {single 0, double 1, hold 2}. configure: magic packet; battery % + voltage {1 h, MAX, 0}, each read back (no bind, = z2m).
 #include "definitions/_generic/_shared.hpp"
+#include "definitions/_generic/battery.hpp"
 #include "definitions/tuya/_shared.hpp"
 #include "definitions/tuya/dp.hpp"
 #include "definitions/_shared_tables/tables.hpp"
@@ -55,6 +56,13 @@ constexpr Expose kExposes[] = {
     {"action", ExposeType::Enum, Access::State, nullptr, "Triggered action (e.g. a button click)", kEnum1, sizeof(kEnum1) / sizeof(kEnum1[0]), ExposeCategory::Diagnostic},
 };
 static constexpr const auto& kReports = ::zhc::shared_tables::kTbl_ReportingSpec_8df786d27378;
+// The magic packet (tuyaBase, a Read step as kConfigStepsTuyaMagicPacket) and the read of each battery attribute after its report
+// (reporting.batteryPercentageRemaining / batteryVoltage, reporting.ts:60-69).
+constexpr ConfigStep kConfigSteps[] = {
+    {ConfigStepOp::Read, 1, 0x0000, 0x00, 0, ::zhc::tuya::kTuyaMagicPacketAttrs, sizeof(::zhc::tuya::kTuyaMagicPacketAttrs), 0},
+    ::zhc::generic::kConfigReadBatteryPctVolt[0],
+    ::zhc::generic::kConfigReadBatteryPctVolt[1],
+};
 constexpr WhiteLabel kWhiteLabels[] = {
     {"Linkoze", "LKMSZ001"},
 };
@@ -71,7 +79,7 @@ extern const PreparedDefinition kDef_TS0202_2{
     .to_zigbee=nullptr, .to_zigbee_count=0,
     .configure=nullptr, .on_event=nullptr,
     .reports=kReports, .reports_count=sizeof(kReports)/sizeof(kReports[0]),
-    .config_steps=::zhc::tuya::kConfigStepsTuyaMagicPacket,
-    .config_steps_count=::zhc::tuya::kConfigStepsTuyaMagicPacketCount,
+    .config_steps=kConfigSteps,
+    .config_steps_count=sizeof(kConfigSteps)/sizeof(kConfigSteps[0]),
 };
 }  // namespace zhc::devices::tuya

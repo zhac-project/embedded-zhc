@@ -5,26 +5,34 @@
 //   fromZigbee: [fz.ias_contact_alarm_1, fz.battery,
 //                fz.ias_contact_alarm_1_report]
 //   exposes:    contact, battery, battery_voltage, tamper, battery_low
-//   configure:  (none) — see IAS-enroll note below.
+//   meta:       battery.voltageToPercentage "3V_1500_2800": `battery` comes from batteryVoltage, the device's own percentage is ignored
+//   configure:  bind genPowerCfg, batteryPercentageRemaining and batteryVoltage reporting {HOUR, MAX, 0}, each read back, in try/catch
+//               (optional reports); the genPollCtrl unbind is not expressible and ZHAC never binds it. IAS: see the note below.
 //
 // IAS Zone enrollment is GLOBAL: the coordinator stack auto-enrolls any
 // 0x0500 device reactively (writes attr 0x0010 IAS_CIE_Address + answers
 // ZoneEnrollRequest with ZoneEnrollResponse) in
 // zhac-components/components/zigbee_mgr/zigbee_mgr.cpp
-// (zcl_maybe_respond_ias_enroll). z2m itself ships NO `configure:` for
-// this device, so there is nothing to port and no per-def config_steps
-// are needed — the bindings below are the only join-time setup. ZHC's
-// ConfigStepOp has no Write op precisely because IAS enroll never needs
-// one. kFzIasZoneAlarmContactTB covers both z2m contact converters: the
+// (zcl_maybe_respond_ias_enroll), so z2m's configure has no IAS step to port.
+// z2m binds genPowerCfg only; ZHAC keeps ssIasZone {1, 0x0500} as the LAST,
+// OPTIONAL bind (as TS0202.cpp: the earlier ruling keeps IAS binds until the
+// hub's IAS enrolment is hardware-verified), so a refused bind does not stop
+// the battery reports and reads that follow. kFzIasZoneAlarmContactTB covers both z2m contact converters: the
 // status change notification and the zoneStatus attribute report / read
 // response (fz.ias_contact_alarm_1_report).
 #include "definitions/_generic/_shared.hpp"
+#include "definitions/_generic/battery.hpp"
 #include "definitions/_shared_tables/tables.hpp"
 namespace zhc::devices::tuya {
 namespace {
 const FzConverter* const kFz[] = {
     &::zhc::generic::kFzIasZoneAlarmContactTB,  // contact + tamper + battery_low: status change, report, read response
-    &::zhc::generic::kFzBattery,          // battery (%) + voltage (mV)
+    &::zhc::generic::kFzBattery3V1500_2800,     // voltage (mV) + battery (%) from that voltage (z2m meta.battery 3V_1500_2800)
+};
+// reporting.batteryPercentageRemaining / batteryVoltage: HOUR .. MAX, change 0, inside z2m's try/catch ("Fails for some").
+constexpr ReportingSpec kReports[] = {
+    {1, 0x0001, 0x0021, 0x20, 3600, 65000, 0, 0, kReportFlagOptional},
+    {1, 0x0001, 0x0020, 0x20, 3600, 65000, 0, 0, kReportFlagOptional},
 };
 // z2m v26.115.1 moved ZG-102Z to its own HOBEIAN definition (ZG-102ZA).
 constexpr const char* kModels[] = { "TS0203", "AY-101Z" };
@@ -68,5 +76,8 @@ extern const PreparedDefinition kDefTS0203{
     .to_zigbee=nullptr,.to_zigbee_count=0,
     .configure=nullptr,.on_event=nullptr,
 .bindings=kAutoBindings,.bindings_count=sizeof(kAutoBindings)/sizeof(kAutoBindings[0]),
+    .bindings_optional_count=1,   // the trailing ssIasZone bind (z2m binds genPowerCfg only)
+    .reports=kReports, .reports_count=sizeof(kReports)/sizeof(kReports[0]),
+    .config_steps=::zhc::generic::kConfigReadBatteryPctVolt, .config_steps_count=::zhc::generic::kConfigReadBatteryPctVoltCount,
 };
 }

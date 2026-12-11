@@ -3,16 +3,25 @@
 // Tier 1: Tuya IH-K009 — auto-generated.
 // Temperature & humidity sensor
 // z2m-source: tuya.ts #IH-K009.
+//   fromZigbee: [fzLocal.TS0201_battery, fz.temperature, fz.humidity] + m.battery() (percentage / 2 unfiltered, no voltage: the TS0201_battery
+//               filter only takes `voltage` away from a dropped message)
+//   fingerprint: TS0201 + three manufacturers, and {manufacturerName: "_TZ3000_zl1kmjqx"} without a model id (white label RSH-HS06_1): the
+//               device reports TS0201 like its siblings, the hub resolves by model id, so the name joins the list.
+//   configure:  tuyaBase magic packet, m.battery(): bind genPowerCfg, batteryPercentageRemaining report {HOUR, MAX, 10} + read (no voltage).
 #include "definitions/_generic/_shared.hpp"
+#include "definitions/_generic/battery.hpp"
 #include "definitions/_shared_tables/tables.hpp"
 #include "definitions/tuya/extend.hpp"
 
 namespace zhc::devices::tuya {
 namespace {
-static constexpr const auto& kFz_IH_K009 = ::zhc::shared_tables::kTbl_FzPtr_594a7c28534a;
+// kTbl_FzPtr_594a7c28534a (plain battery) is shared with other vendors' sensors: this definition's own list.
+const FzConverter* const kFz_IH_K009[] = { &::zhc::generic::kFzTuyaTs0201BatteryKeepPercentage };
 
 constexpr const char* kModels_IH_K009[] = { "TS0201" };
-constexpr const char* kManus_IH_K009[] = { "_TZ3000_dowj6gyi", "_TZ3000_8ybe88nf", "_TZ3000_akqdg6g7" };
+constexpr const char* kManus_IH_K009[] = { "_TZ3000_dowj6gyi", "_TZ3000_8ybe88nf", "_TZ3000_akqdg6g7", "_TZ3000_zl1kmjqx" };
+// m.battery(): modernExtend.ts:393-520 percentageReportingConfig {min 1_HOUR, max MAX, change 10}, then the read of the attribute.
+constexpr ReportingSpec kReports_IH_K009[] = { {1, 0x0001, 0x0021, 0x20, 3600, 65000, 10, 0} };
 }  // namespace
 
 
@@ -37,6 +46,8 @@ extern const PreparedDefinition kDef_IH_K009{
     .to_zigbee=nullptr, .to_zigbee_count=0,
     .configure=::zhc::tuya::extend::tuya_base_configure(), .on_event=nullptr,
 .bindings=kAutoBindings,.bindings_count=sizeof(kAutoBindings)/sizeof(kAutoBindings[0]),
+    .reports=kReports_IH_K009, .reports_count=sizeof(kReports_IH_K009)/sizeof(kReports_IH_K009[0]),
+    .config_steps=::zhc::generic::kConfigReadBatteryPctVolt, .config_steps_count=::zhc::generic::kConfigReadBatteryPctCount,
 };
 
 }  // namespace zhc::devices::tuya

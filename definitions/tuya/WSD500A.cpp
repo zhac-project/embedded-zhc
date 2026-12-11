@@ -11,8 +11,12 @@
 // the generic ZCL temp/humidity converters (both /100 → VAL_FLOAT) + battery,
 // drop the spurious onOff. Mirrors the base Tuy_TS0201 def.
 //
+// Battery: z2m meta.battery.voltageToPercentage "3V_1500_2800" (the device's own percentage "is usually incorrect": battery = round(clamp(
+// 235 - 370000 / (mV + 1), 0, 100)) from batteryVoltage) behind fzLocal.TS0201_battery (a message with percentage 200 and a voltage
+// under 3.0 V is dropped): kFzTuyaTs0201Battery3V1500_2800.
 // z2m-source: tuya.ts #WSD500A.
 #include "definitions/_generic/_shared.hpp"
+#include "definitions/_generic/battery.hpp"
 #include "definitions/tuya/_shared.hpp"
 #include "definitions/_shared_tables/tables.hpp"
 #include "definitions/tuya/extend.hpp"
@@ -25,7 +29,7 @@ constexpr const char* kManus_WSD500A[] = { "_TZ3000_bguser20", "_TZ3000_yd2e749y
 
 const FzConverter* const kFz_WSD500A[] = {
     &::zhc::tuya::kFzTuyaMcuSyncTime,
-    &::zhc::generic::kFzBattery,        // genPowerCfg 0x0020/0x0021
+    &::zhc::generic::kFzTuyaTs0201Battery3V1500_2800,   // genPowerCfg 0x0020: voltage + the curve's battery
     &::zhc::generic::kFzTemperature,    // msTemperatureMeasurement 0x0402 (/100)
     &::zhc::generic::kFzHumidity,       // msRelativeHumidity 0x0405 (/100)
 };

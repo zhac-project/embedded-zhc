@@ -2,13 +2,26 @@
 // SPDX-License-Identifier: Apache-2.0
 // Tier 1: Tuya TS0201 — temperature + humidity + battery sensor.
 // z2m-source: tuya.ts #TS0201.
+//   fromZigbee: [fzLocal.TS0201_battery, fz.temperature, fzLocal.TS0201_humidity]
+// TS0201_battery (tuya.ts:1912-1927) drops a message with batteryPercentageRemaining == 200 and a batteryVoltage under 30 (3.0 V) for every
+// manufacturer but `_TZ3000_lqmvrwa2`, which is its own definition below (a converter cannot see the manufacturer name): plain fz.battery.
 #include "definitions/_generic/_shared.hpp"
+#include "definitions/_generic/battery.hpp"
 #include "definitions/_shared_tables/tables.hpp"
 
 namespace zhc::devices::tuya {
 namespace {
 
-static constexpr const auto& kFz_TS0201 = ::zhc::shared_tables::kTbl_FzPtr_b1744f3b84a6;
+// kTbl_FzPtr_b1744f3b84a6 (plain battery, temperature, humidity) serves other vendors' sensors and the `_TZ3000_lqmvrwa2` definition.
+const FzConverter* const kFz_TS0201[] = {
+    &::zhc::generic::kFzTuyaTs0201Battery,
+    &::zhc::generic::kFzTemperature,
+    &::zhc::generic::kFzHumidity,
+};
+static constexpr const auto& kFz_TS0201_sedea = ::zhc::shared_tables::kTbl_FzPtr_b1744f3b84a6;
+constexpr const char* kManus_TS0201_sedea[] = { "_TZ3000_lqmvrwa2" };
+// z2m whiteLabel SEDEA eTH730 is this fingerprint (`_TZ3000_lqmvrwa2`).
+constexpr WhiteLabel kWhiteLabels_TS0201_sedea[] = { {"SEDEA", "eTH730"} };
 
 constexpr const char* kModels_TS0201[] = { "TS0201", "SNTZ003", "TY0201" };
 
@@ -17,7 +30,7 @@ constexpr ::zhc::generic::ZclAttrRow kHumidity10Rows[] = { { 0x0000, "humidity",
 constexpr ::zhc::generic::ZclAttrMap kHumidity10Map{ kHumidity10Rows, 1, 0 };
 constexpr FzConverter kFzHumidity10 = ::zhc::generic::zcl_attr_fz("msRelativeHumidity", &kHumidity10Map);
 const FzConverter* const kFz_TS0201_humidity10[] = {
-    &::zhc::generic::kFzBattery,
+    &::zhc::generic::kFzTuyaTs0201Battery,
     &::zhc::generic::kFzTemperature,
     &kFzHumidity10,
 };
@@ -51,6 +64,30 @@ extern const PreparedDefinition kDef_TS0201{
     .white_labels_count       = sizeof(kWhiteLabels_TS0201)/sizeof(kWhiteLabels_TS0201[0]),
     .from_zigbee              = kFz_TS0201,
     .from_zigbee_count        = sizeof(kFz_TS0201)/sizeof(kFz_TS0201[0]),
+    .to_zigbee                = nullptr,
+    .to_zigbee_count          = 0,
+    .configure                = nullptr,
+    .on_event                 = nullptr,
+    .bindings                 = kBindings_TS0201,
+    .bindings_count           = sizeof(kBindings_TS0201)/sizeof(kBindings_TS0201[0]),
+};
+
+// `_TZ3000_lqmvrwa2` (SEDEA eTH730): z2m's TS0201 without the TS0201_battery filter (the manufacturer is exempt, tuya.ts:1921), so plain fz.battery.
+extern const PreparedDefinition kDef_TS0201_lqmvrwa2{
+    .zigbee_models            = kModels_TS0201,
+    .zigbee_models_count      = sizeof(kModels_TS0201)/sizeof(kModels_TS0201[0]),
+    .manufacturer_name_prefix = nullptr,
+    .manufacturer_names       = kManus_TS0201_sedea,
+    .manufacturer_names_count = sizeof(kManus_TS0201_sedea)/sizeof(kManus_TS0201_sedea[0]),
+    .model                    = "TS0201",
+    .vendor                   = "Tuya",
+    .meta                     = nullptr,
+    .exposes                  = kExposes_TS0201,
+    .exposes_count            = sizeof(kExposes_TS0201)/sizeof(kExposes_TS0201[0]),
+    .white_labels             = kWhiteLabels_TS0201_sedea,
+    .white_labels_count       = sizeof(kWhiteLabels_TS0201_sedea)/sizeof(kWhiteLabels_TS0201_sedea[0]),
+    .from_zigbee              = kFz_TS0201_sedea,
+    .from_zigbee_count        = sizeof(kFz_TS0201_sedea)/sizeof(kFz_TS0201_sedea[0]),
     .to_zigbee                = nullptr,
     .to_zigbee_count          = 0,
     .configure                = nullptr,

@@ -3,8 +3,9 @@
 // Tier 2: Tuya IH012-RT02 — PIR motion sensor.
 // z2m-source: tuya.ts #IH012-RT02
 //   fz ias_occupancy_alarm_1 + fzLocal.ZM35HQ_attr + battery; tz tzLocal.ZM35HQ_attr.
-//   configure: bind genPowerCfg; battery % + voltage {1 h, MAX, 0}. Not ported: m.quirkCheckinInterval.
+//   configure: bind genPowerCfg; battery % + voltage {1 h, MAX, 0}, each read back. Not ported: m.quirkCheckinInterval.
 #include "definitions/_generic/_shared.hpp"
+#include "definitions/_generic/battery.hpp"
 #include "definitions/tuya/_shared.hpp"
 #include "definitions/tuya/zm35hq.hpp"
 #include "definitions/_shared_tables/tables.hpp"
@@ -48,5 +49,6 @@ extern const PreparedDefinition kDef_IH012_RT02{
     .configure=nullptr, .on_event=nullptr,
     .bindings=kBindings, .bindings_count=sizeof(kBindings)/sizeof(kBindings[0]),
     .reports=kReports, .reports_count=sizeof(kReports)/sizeof(kReports[0]),
+    .config_steps=::zhc::generic::kConfigReadBatteryPctVolt, .config_steps_count=::zhc::generic::kConfigReadBatteryPctVoltCount,
 };
 }  // namespace zhc::devices::tuya
