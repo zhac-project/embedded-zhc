@@ -31,6 +31,12 @@
 // publishes `gas` and `tamper` (command only); TS0205 `smoke` + `tamper` (no battery_low) from the command, an attribute report and a
 // read response; SM0212 `gas_alarm_1` (bit 0) and `gas_alarm_2` (bit 1) + tamper + battery_low; TS0203 `contact` (!bit 0) + tamper +
 // battery_low also from zoneStatus reports; SNTZ007 `contact` instead of `alarm`.
+//
+// Task 6: water leak and contact sensors. WLS-100z (tuya.ts:9588, lib/legacy.ts:3600 wls100z_water_leak; TS0601 /
+// _TZE200_jthf7vb6): DP1 `water_leak = value < 1`, DP4 `battery`, binds genBasic. ZG-102MV (tuya.ts:30154; Excellux / CAT0001,
+// tuyaBase({dp: true})): DP7 contact (trueFalseInvert), DP3 vibration, DP4 battery, DP6 vibration_sensitivity 0..50, no IAS.
+// TS0207_water_leak_detector (tuya.ts:6145): exposes water_leak, battery_low, battery, tamper; configure binds genPowerCfg,
+// batteryPercentageRemaining {HOUR, MAX, 0} + read.
 #include <algorithm>
 #include <cmath>
 #include <cstdint>
@@ -1009,6 +1015,136 @@ void t5_ias_safety() {
     t5_sntz007();
 }
 
+// ── Task 6: water leak and contact sensors ──────────────────────────
+bool binds(const PreparedDefinition& d, std::uint8_t ep, std::uint16_t cluster) {
+    for (std::size_t i = 0; i < d.bindings_count; ++i)
+        if (d.bindings[i].endpoint == ep && d.bindings[i].cluster_id == cluster) return true;
+    return false;
+}
+
+// WLS-100z: fromZigbee [fz.ignore_tuya_raw, legacy.fromZigbee.wls100z_water_leak] (legacy.ts:3600-3620): DP1 `water_leak = value
+// < 1` (getDataValue: a bool, an enum or a value datapoint alike), DP4 `battery = value`, any other datapoint is ignored.
+// exposes [e.battery(), e.water_leak()]; tuyaBase({bindBasicOnConfigure: true}) binds genBasic only.
+void t6_wls100z() {
+    const PreparedDefinition* d = resolve("TS0601", "_TZE200_jthf7vb6");
+    if (!d) { check(false, "t6_water_contact: TS0601/_TZE200_jthf7vb6 resolves"); return; }
+    if (!is(d, "WLS-100z")) check(false, "t6_water_contact: TS0601/_TZE200_jthf7vb6 resolves to WLS-100z");
+    RuntimeContext& ctx = test_ctx();
+    check(d->vendor && std::strcmp(d->vendor, "Tuya") == 0, "t6_water_contact: WLS-100z vendor Tuya");
+    struct Wire { const char* what; std::uint8_t type; std::vector<std::uint8_t> zero, one; };
+    const Wire wires[] = {
+        {"bool", 0x01, {0x00}, {0x01}},
+        {"value", 0x02, {0, 0, 0, 0}, {0, 0, 0, 1}},
+        {"enum", 0x04, {0x00}, {0x01}},
+    };
+    for (const Wire& w : wires) {
+        char what[120];
+        std::snprintf(what, sizeof what, "t6_water_contact: WLS-100z DP1 %s 0 -> water_leak true", w.what);
+        check(b_is(tuya_report(*d, 1, w.type, w.zero, ctx), "water_leak", true), what);
+        std::snprintf(what, sizeof what, "t6_water_contact: WLS-100z DP1 %s 1 -> water_leak false", w.what);
+        check(b_is(tuya_report(*d, 1, w.type, w.one, ctx), "water_leak", false), what);
+    }
+    check(i_of(tuya_report(*d, 4, 0x02, {0, 0, 0, 60}, ctx), "battery", 60), "t6_water_contact: WLS-100z DP4 value 60 -> battery 60");
+    // The gas sensor rows are gone: DP1 no longer publishes `gas`, DP2 nothing.
+    DispatchResult r = tuya_report(*d, 1, 0x01, {0x00}, ctx);
+    check(!has(r, "gas") && !has(r, "state"), "t6_water_contact: WLS-100z DP1 publishes no `gas` / `state`");
+    r = tuya_report(*d, 2, 0x02, {0, 0, 0, 5}, ctx);
+    check(!has(r, "gas_value") && !has(r, "water_leak"), "t6_water_contact: WLS-100z DP2 is ignored");
+    check(only_row(*d, 1, "water_leak", TuyaDpType::Bool) && only_row(*d, 4, "battery", TuyaDpType::Numeric),
+          "t6_water_contact: WLS-100z DP1 and DP4 are one row each");
+    check(d->exposes_count == 2 && find_expose(*d, "battery") && find_expose(*d, "water_leak"),
+          "t6_water_contact: WLS-100z exposes exactly battery and water_leak");
+    check(binary_state(*d, "water_leak"), "t6_water_contact: WLS-100z water_leak is Binary, State");
+    const Expose* bat = find_expose(*d, "battery");
+    check(bat && bat->type == ExposeType::Numeric && bat->access == Access::State && bat->unit && std::strcmp(bat->unit, "%") == 0,
+          "t6_water_contact: WLS-100z battery is Numeric, State, %");
+    check(binds(*d, 1, 0x0000), "t6_water_contact: WLS-100z binds genBasic on endpoint 1");
+    check(!binds(*d, 1, 0x0006) && !bound_to(*d, 0xEF00), "t6_water_contact: WLS-100z no longer binds genOnOff (z2m binds genBasic only)");
+    check(d->tuya_legacy_datapoints, "t6_water_contact: WLS-100z keeps the legacy datapoint path (no retransmit filter)");
+    // TS0601_gas carried this one name only: it is gone with it.
+    check(!named("TS0601_gas"), "t6_water_contact: no TS0601_gas definition is left");
+}
+
+// ZG-102MV: tuya.ts:30154-30178, tuyaBase({dp: true}); DPs [4 battery raw], [7 contact trueFalseInvert], [3 vibration raw],
+// [6 vibration_sensitivity raw]. A Tuya datapoint device: no IAS zone.
+void t6_zg102mv() {
+    const PreparedDefinition* d = resolve("Excellux", "CAT0001");
+    if (!d || !is(d, "ZG-102MV")) { check(false, "t6_water_contact: Excellux/CAT0001 resolves to ZG-102MV"); return; }
+    RuntimeContext& ctx = test_ctx();
+    check(d->vendor && std::strcmp(d->vendor, "Excellux") == 0, "t6_water_contact: ZG-102MV vendor Excellux");
+    check(b_is(tuya_report(*d, 7, 0x01, {0x01}, ctx), "contact", false), "t6_water_contact: ZG-102MV DP7 bool 1 -> contact false");
+    check(b_is(tuya_report(*d, 7, 0x01, {0x00}, ctx), "contact", true), "t6_water_contact: ZG-102MV DP7 bool 0 -> contact true");
+    check(b_is(tuya_report(*d, 3, 0x01, {0x01}, ctx), "vibration", true), "t6_water_contact: ZG-102MV DP3 bool 1 -> vibration true");
+    check(b_is(tuya_report(*d, 3, 0x01, {0x00}, ctx), "vibration", false), "t6_water_contact: ZG-102MV DP3 bool 0 -> vibration false");
+    check(i_of(tuya_report(*d, 4, 0x02, {0, 0, 0, 80}, ctx), "battery", 80), "t6_water_contact: ZG-102MV DP4 value 80 -> battery 80");
+    check(i_of(tuya_report(*d, 6, 0x02, {0, 0, 0, 25}, ctx), "vibration_sensitivity", 25),
+          "t6_water_contact: ZG-102MV DP6 value 25 -> vibration_sensitivity 25");
+    // z2m sends a number as a value datapoint (type 0x02, 4 bytes).
+    bytes_are(encode(*d, "vibration_sensitivity", uval(25), ctx), tuya_frame({6, 0x02, 0, 4, 0, 0, 0, 25}),
+              "t6_water_contact: ZG-102MV vibration_sensitivity 25 -> DP6 value 25");
+    check(d->exposes_count == 4 && binary_state(*d, "contact") && binary_state(*d, "vibration") && find_expose(*d, "battery") &&
+          find_expose(*d, "vibration_sensitivity"), "t6_water_contact: ZG-102MV exposes contact, vibration, battery, vibration_sensitivity");
+    const Expose* vs = find_expose(*d, "vibration_sensitivity");
+    check(vs && vs->type == ExposeType::Numeric && vs->access == Access::StateSet && vs->value_min == 0 && vs->value_max == 50 &&
+          vs->value_step == 1, "t6_water_contact: ZG-102MV vibration_sensitivity is Numeric, StateSet, 0..50 step 1");
+    const Expose* bat = find_expose(*d, "battery");
+    check(bat && bat->type == ExposeType::Numeric && bat->access == Access::State && bat->unit && std::strcmp(bat->unit, "%") == 0,
+          "t6_water_contact: ZG-102MV battery is Numeric, State, %");
+    for (const char* k : {"alarm", "tamper", "battery_low"}) {
+        char what[100];
+        std::snprintf(what, sizeof what, "t6_water_contact: ZG-102MV no `%s` expose (z2m has none)", k);
+        check(!find_expose(*d, k), what);
+    }
+    check(!bound_to(*d, 0x0500) && d->bindings_count == 0, "t6_water_contact: ZG-102MV binds no ssIasZone (z2m: datapoints only)");
+    // An IAS zone status change is not this device's: it publishes nothing.
+    const DispatchResult r = zcl(*d, 0x0500, ias_change(0x0001), ctx);
+    check(r.merged.count == 0, "t6_water_contact: ZG-102MV decodes no IAS zone frame");
+}
+
+// TS0207_water_leak_detector: tuya.ts:6145-6203. exposes water_leak, battery_low, battery, tamper (no voltage); zigbeeModel
+// TS0207, FNB54-WTS08ML1.0, AY222Z, HS222Z; configure binds genPowerCfg, reporting.batteryPercentageRemaining (constants.ts
+// repInterval HOUR 3600, MAX 65000, change 0) and the read of 0x0021 that function does.
+void t6_ts0207() {
+    const PreparedDefinition* d = resolve("TS0207", "_TZ3000_t6ts0207");
+    if (!d || !is(d, "TS0207")) { check(false, "t6_water_contact: TS0207 resolves to TS0207"); return; }
+    check(!find_expose(*d, "voltage"), "t6_water_contact: TS0207 has no `voltage` expose");
+    check(d->exposes_count == 4 && binary_state(*d, "water_leak") && binary_state(*d, "battery_low") && binary_state(*d, "tamper") &&
+          find_expose(*d, "battery"), "t6_water_contact: TS0207 exposes water_leak, battery_low, battery, tamper");
+    bool rb = false;
+    for (std::size_t i = 0; i < d->zigbee_models_count; ++i)
+        if (std::strcmp(d->zigbee_models[i], "RB-SM0D1") == 0) rb = true;
+    check(!rb, "t6_water_contact: TS0207 zigbeeModel list has no RB-SM0D1 (in no z2m definition)");
+    for (const char* zm : {"TS0207", "FNB54-WTS08ML1.0", "AY222Z", "HS222Z"}) {
+        char what[100];
+        std::snprintf(what, sizeof what, "t6_water_contact: TS0207 still resolves %s", zm);
+        check(is(resolve(zm, "_TZ3000_t6ts0207"), "TS0207"), what);
+    }
+    check(bound_to(*d, 0x0001), "t6_water_contact: TS0207 binds genPowerCfg");
+    bool report = false;
+    for (std::size_t i = 0; i < d->reports_count; ++i) {
+        const ReportingSpec& s = d->reports[i];
+        if (s.endpoint == 1 && s.cluster_id == 0x0001 && s.attr_id == 0x0021 && s.min_interval == 3600 && s.max_interval == 65000 &&
+            s.reportable_change == 0 && !(s.flags & kReportFlagOptional)) report = true;
+    }
+    check(d->reports_count == 1 && report, "t6_water_contact: TS0207 reports batteryPercentageRemaining {3600, 65000, 0} (mandatory)");
+    bool read = false;
+    for (std::size_t i = 0; i < d->config_steps_count; ++i) {
+        const ConfigStep& s = d->config_steps[i];
+        if (s.op == ConfigStepOp::Read && s.cluster_id == 0x0001 && s.payload_len == 2 && s.payload[0] == 0x21 && s.payload[1] == 0x00) read = true;
+    }
+    check(d->config_steps_count == 1 && read, "t6_water_contact: TS0207 reads batteryPercentageRemaining (0x0021) after the report");
+    // Unchanged: the water-leak decode.
+    RuntimeContext& ctx = test_ctx();
+    const DispatchResult r = zcl(*d, 0x0500, ias_change(0x0001), ctx);
+    check(b_is(r, "water_leak", true), "t6_water_contact: TS0207 status change 0x0001 still -> water_leak true");
+}
+
+void t6_water_contact() {
+    t6_wls100z();
+    t6_zg102mv();
+    t6_ts0207();
+}
+
 }  // namespace
 
 int main() {
@@ -1018,6 +1154,7 @@ int main() {
     t3_smoke_rows();
     t4_gas_rows();
     t5_ias_safety();
+    t6_water_contact();
     if (g_failures) { std::printf("%d check(s) failed\n", g_failures); return 1; }
     std::printf("zhc_parity_tuya_tests: all checks passed\n");
     return 0;

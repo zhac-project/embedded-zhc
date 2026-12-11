@@ -123,7 +123,7 @@ add_library(zhc_definitions OBJECT
     definitions/tuya/TZE200_pir_illum.cpp
     definitions/tuya/TZE200_presence_zone.cpp
     definitions/tuya/TZE200_door2.cpp
-    definitions/tuya/TZE200_gas.cpp
+    definitions/tuya/WLS_100z.cpp
     definitions/tuya/TZE200_volume_alarm.cpp
     definitions/tuya/TZE200_nw1r9hp6.cpp
     definitions/tuya/TZE200_window.cpp

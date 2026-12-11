@@ -980,7 +980,7 @@ extern const PreparedDefinition kDefTZE200_g1o5lwkd;
 extern const PreparedDefinition kDefTZE200_garage;
 extern const PreparedDefinition kDefTZE200_garage_opener;
 extern const PreparedDefinition kDefTZE200_garden_timer;
-extern const PreparedDefinition kDefTZE200_gas;
+extern const PreparedDefinition kDefWLS_100z;
 extern const PreparedDefinition kDefTZE200_gas_det;
 extern const PreparedDefinition kDefTZE200_gate;
 extern const PreparedDefinition kDefTZE200_glass;
@@ -2228,7 +2228,7 @@ extern const PreparedDefinition* const kTuyaRegistry[] = {
     &kDefTZE200_garage,
     &kDefTZE200_garage_opener,
     &kDefTZE200_garden_timer,
-    &kDefTZE200_gas,
+    &kDefWLS_100z,
     &kDefTZE200_gas_det,
     &kDefTZE200_gate,
     &kDefTZE200_glass,
