@@ -1,8 +1,11 @@
 // SPDX-FileCopyrightText: 2025-2026 Evgenij Cjura and project contributors
 // SPDX-License-Identifier: Apache-2.0
 // Auto-generated from z2m devices/tuya.ts (fingerprint TS0601 / _TZE284_yrwmnya3).
+// z2m-source: tuya.ts #M9-zigbee-SL-2
+// Edited by hand for z2m parity (Tuya round 2026-12-11); the generator is retired.
 #include "definitions/tuya/_shared.hpp"
 #include "definitions/tuya/extend.hpp"
+#include "definitions/tuya/dp_extra.hpp"
 #include "definitions/_shared_tables/tables_tuya.hpp"
 namespace zhc::devices::tuya {
 namespace {
@@ -26,15 +29,15 @@ static constexpr const auto& kEnum__TZE284_yrwmnya3_power_on_behavior_l3_dp41 = 
 static constexpr const auto& kEnum__TZE284_yrwmnya3_power_on_behavior_l4_dp42 = ::zhc::shared_tables::kTbl_TuyaEnumEntry_e6908795ae10;
 
 constexpr ::zhc::tuya::TuyaDpMapEntry kEntries__TZE284_yrwmnya3[] = {
-    { 1, "action", ::zhc::TuyaDpType::Numeric, 1, nullptr, 0, 0 },
-    { 2, "action", ::zhc::TuyaDpType::Numeric, 1, nullptr, 0, 0 },
-    { 3, "action", ::zhc::TuyaDpType::Numeric, 1, nullptr, 0, 0 },
-    { 4, "action", ::zhc::TuyaDpType::Numeric, 1, nullptr, 0, 0 },
-    { 5, "action", ::zhc::TuyaDpType::Numeric, 1, nullptr, 0, 0 },
-    { 6, "action", ::zhc::TuyaDpType::Numeric, 1, nullptr, 0, 0 },
-    { 7, "action", ::zhc::TuyaDpType::Numeric, 1, nullptr, 0, 0 },
-    { 8, "action", ::zhc::TuyaDpType::Numeric, 1, nullptr, 0, 0 },
-    { 17, "action", ::zhc::TuyaDpType::Numeric, 1, nullptr, 0, 0 },
+    ::zhc::tuya::dp::static_label(1, "action", "scene_1"),
+    ::zhc::tuya::dp::static_label(2, "action", "scene_2"),
+    ::zhc::tuya::dp::static_label(3, "action", "scene_3"),
+    ::zhc::tuya::dp::static_label(4, "action", "scene_4"),
+    ::zhc::tuya::dp::static_label(5, "action", "scene_5"),
+    ::zhc::tuya::dp::static_label(6, "action", "scene_6"),
+    ::zhc::tuya::dp::static_label(7, "action", "scene_7"),
+    ::zhc::tuya::dp::static_label(8, "action", "scene_8"),
+    ::zhc::tuya::dp::static_label(17, "action", "scene_0"),
     { 18, "switch_mode_l1", ::zhc::TuyaDpType::Enum, 1, kEnum__TZE284_yrwmnya3_switch_mode_l1_dp18, sizeof(kEnum__TZE284_yrwmnya3_switch_mode_l1_dp18)/sizeof(kEnum__TZE284_yrwmnya3_switch_mode_l1_dp18[0]) },
     { 19, "switch_mode_l2", ::zhc::TuyaDpType::Enum, 1, kEnum__TZE284_yrwmnya3_switch_mode_l2_dp19, sizeof(kEnum__TZE284_yrwmnya3_switch_mode_l2_dp19)/sizeof(kEnum__TZE284_yrwmnya3_switch_mode_l2_dp19[0]) },
     { 20, "switch_mode_l3", ::zhc::TuyaDpType::Enum, 1, kEnum__TZE284_yrwmnya3_switch_mode_l3_dp20, sizeof(kEnum__TZE284_yrwmnya3_switch_mode_l3_dp20)/sizeof(kEnum__TZE284_yrwmnya3_switch_mode_l3_dp20[0]) },

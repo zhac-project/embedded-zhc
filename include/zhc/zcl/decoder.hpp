@@ -25,11 +25,22 @@ namespace zhc {
 // resolve well-known attributes. Pass `{}` when the caller only wants the
 // decimal-string fallback.
 //
+// `accept_tuya_data_request` (default false): the caller's definition has
+// `tuya_accepts_data_request`. Only then is a manuSpecificTuya (0xEF00)
+// cluster-specific command 0x00 a Tuya DP frame (family TuyaDp, the same DP
+// list as a report, after the 2-byte sequence) and only when it comes with the
+// direction bit clear: z2m's `commandDataRequest` is herdsman's client-to-server
+// command 0 (zclFrame.ts:132-137), a frame the DEVICE sends the way a gateway
+// would (the M9Pro panel, the smart scene knob); with the direction bit set the
+// command is not a request in herdsman either. Without the flag command 0x00
+// stays a plain ZCL command, as it always was.
+//
 // Returns false on malformed frames (header truncated, value-length
 // mismatch, scratch / payload overflow). On failure `out` is partially
 // populated but not safe to consume.
 bool decode_frame(const InboundApsFrame& frame,
                   std::span<const AttrKeyEntry> known,
-                  DecodedMessage& out);
+                  DecodedMessage& out,
+                  bool accept_tuya_data_request = false);
 
 }  // namespace zhc

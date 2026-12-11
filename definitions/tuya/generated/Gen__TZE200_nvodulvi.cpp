@@ -2,8 +2,10 @@
 // SPDX-License-Identifier: Apache-2.0
 // z2m-source: tuya.ts #M9-zigbee-SL
 // Auto-generated from z2m devices/tuya.ts (fingerprint TS0601 / _TZE200_nvodulvi).
+// Edited by hand for z2m parity (Tuya round 2026-12-11); the generator is retired.
 #include "definitions/tuya/_shared.hpp"
 #include "definitions/tuya/extend.hpp"
+#include "definitions/tuya/dp_extra.hpp"
 #include "definitions/_shared_tables/tables_tuya.hpp"
 namespace zhc::devices::tuya {
 namespace {
@@ -70,16 +72,16 @@ constexpr ::zhc::tuya::TuyaDpMapEntry kEntries__TZE200_nvodulvi[] = {
     { 32, "power_on_behavior_l4", ::zhc::TuyaDpType::Enum, 1, kEnum__TZE200_nvodulvi_power_on_behavior_l4_dp32, sizeof(kEnum__TZE200_nvodulvi_power_on_behavior_l4_dp32)/sizeof(kEnum__TZE200_nvodulvi_power_on_behavior_l4_dp32[0]) },
     { 33, "power_on_behavior_l5", ::zhc::TuyaDpType::Enum, 1, kEnum__TZE200_nvodulvi_power_on_behavior_l5_dp33, sizeof(kEnum__TZE200_nvodulvi_power_on_behavior_l5_dp33)/sizeof(kEnum__TZE200_nvodulvi_power_on_behavior_l5_dp33[0]) },
     { 34, "power_on_behavior_l6", ::zhc::TuyaDpType::Enum, 1, kEnum__TZE200_nvodulvi_power_on_behavior_l6_dp34, sizeof(kEnum__TZE200_nvodulvi_power_on_behavior_l6_dp34)/sizeof(kEnum__TZE200_nvodulvi_power_on_behavior_l6_dp34[0]) },
-    { 101, "action", ::zhc::TuyaDpType::Numeric, 1, nullptr, 0, 0 },
-    { 102, "action", ::zhc::TuyaDpType::Numeric, 1, nullptr, 0, 0 },
-    { 103, "action", ::zhc::TuyaDpType::Numeric, 1, nullptr, 0, 0 },
-    { 104, "action", ::zhc::TuyaDpType::Numeric, 1, nullptr, 0, 0 },
+    ::zhc::tuya::dp::static_label(101, "action", "scene_1"),
+    ::zhc::tuya::dp::static_label(102, "action", "scene_2"),
+    ::zhc::tuya::dp::static_label(103, "action", "scene_3"),
+    ::zhc::tuya::dp::static_label(104, "action", "scene_4"),
     { 105, "presence", ::zhc::TuyaDpType::Bool, 1, nullptr, 0, 0 },
     { 106, "delay", ::zhc::TuyaDpType::Numeric, 1, nullptr, 0, 0 },
-    { 108, "action", ::zhc::TuyaDpType::Numeric, 1, nullptr, 0, 0 },
-    { 109, "action", ::zhc::TuyaDpType::Numeric, 1, nullptr, 0, 0 },
-    { 110, "action", ::zhc::TuyaDpType::Numeric, 1, nullptr, 0, 0 },
-    { 111, "action", ::zhc::TuyaDpType::Numeric, 1, nullptr, 0, 0 },
+    ::zhc::tuya::dp::static_label(108, "action", "scene_5"),
+    ::zhc::tuya::dp::static_label(109, "action", "scene_6"),
+    ::zhc::tuya::dp::static_label(110, "action", "scene_7"),
+    ::zhc::tuya::dp::static_label(111, "action", "scene_8"),
     { 112, "state_l7", ::zhc::TuyaDpType::Bool, 1, nullptr, 0, 0 },
     { 113, "state_l8", ::zhc::TuyaDpType::Bool, 1, nullptr, 0, 0 },
     { 114, "switch_mode_l1", ::zhc::TuyaDpType::Enum, 1, kEnum__TZE200_nvodulvi_switch_mode_l1_dp114, sizeof(kEnum__TZE200_nvodulvi_switch_mode_l1_dp114)/sizeof(kEnum__TZE200_nvodulvi_switch_mode_l1_dp114[0]) },

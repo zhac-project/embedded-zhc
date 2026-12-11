@@ -448,7 +448,20 @@ struct ZHC_PACKED_TABLE PreparedDefinition {
     // dataQuery (0xEF00 cmd 0x03) so the MCU reports every DP at once. Set
     // from z2m per def, never inferred from `bindings` (z2m binds no 0xEF00).
     // Sits in the padding byte before `occupancy_timeout` (host and 32-bit).
-    bool                 tuya_query_on_configure = false;
+    // A one-bit field, like `tuya_accepts_data_request` after it: the two share
+    // that byte, so the 5,500 tables do not grow (on the packed 32-bit layout
+    // there is no tail padding left: one more byte costs 4 per definition).
+    bool                 tuya_query_on_configure : 1 = false;
+
+    // z2m fromZigbee converters on manuSpecificTuya `commandDataRequest`
+    // (0xEF00 cmd 0x00 sent BY the device, direction client to server as
+    // herdsman parses it: fzLocal.TS0601_smart_thermostat_command, the smart
+    // scene knob's curtain command). decode_frame() classifies such a frame as a
+    // Tuya DP frame only when its caller passes this flag (the hub: the
+    // matched definition's); without it cmd 0x00 stays a plain ZCL command and
+    // nothing of the definition reads it. Default false: every other definition
+    // ignores cmd 0x00. Shares the byte of `tuya_query_on_configure`.
+    bool                 tuya_accepts_data_request : 1 = false;
 
     // Hub-side meter polling for devices that never report their meter
     // (z2m `electricityMeasurementPoll`). OR of kMeterPoll* bits; 0 = no

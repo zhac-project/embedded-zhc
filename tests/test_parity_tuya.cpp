@@ -85,6 +85,14 @@
 // TS004F (:9097-9179): the 21-value list, command_on / off / step / move / stop / step_color_temperature, event-mode write at configure,
 // m.battery({voltage: true}) (bind + report). YSR-MINI-Z (:16830) and ERS-10TZBVK-AA (:16987, fzLocal.command_stop_move_raw :2460): the same
 // converters; commandStopMove with no payload is `hue_stop`.
+//
+// Task 20: fixed scene labels and the device-sent dataRequest. z2m valueConverter.static(label) (lib/tuya.ts:1784-1790) publishes `label` for ANY
+// report of its datapoint, whatever the value or wire type, and has no write. M8Pro DP1-4 (tuya.ts:17269-17272) scene_1..4; M9-zigbee-SL (:20727-20736)
+// DP101-104 scene_1..4, DP108-111 scene_5..8; M9-zigbee-SL-2 (:20779-20787) DP1-8 scene_1..8, DP17 scene_0; smart_scene_knob (:26895-26898) DP1-4;
+// F3-Pro (:28274-28281) DP1-8; M9Pro (:28819-28823) DP1-4 scene_1..4, DP17 scene_0. Y1_IN drops DP183 (`[183, null, null]`, :17307). TO-6 W/B exposes
+// `action` scene_1..scene_6 (:7900). fzLocal.TS0601_smart_thermostat_command (:2362-2389, M9Pro `fromZigbee` :28953) reads manuSpecificTuya
+// commandDataRequest (0xEF00 cmd 0x00; herdsman parses it from a frame whose direction is client to server, zclFrame.ts:132-137), the FIRST datapoint
+// only: DP1 `thermostat` = data[0] ? ON : OFF, DP2 `current_heating_setpoint` = data[3], DP5 `fan_mode` = data[0]; anything else publishes nothing.
 #include <algorithm>
 #include <cmath>
 #include <cstdint>
@@ -148,6 +156,7 @@
 #include "zhc/runtime/dispatch.hpp"
 #include "zhc/types.hpp"
 #include "zhc/zcl/decoder.hpp"
+#include "zhc/zcl/header.hpp"
 #include "zhc/zcl/tuya_dp.hpp"
 #include "definitions/_generic/command_actions.hpp"
 #include "definitions/_generic/_shared.hpp"
@@ -4392,6 +4401,250 @@ void t19_remotes() {
     t19_unfiltered();
 }
 
+// ── Task 20: fixed scene labels and the device-sent dataRequest ─────
+namespace {
+
+bool t20_flag(const PreparedDefinition& d) { return d.tuya_accepts_data_request; }
+bool t20_decode(const InboundApsFrame& raw, bool accept, DecodedMessage& msg) { return decode_frame(raw, {}, msg, accept); }
+
+// What the hub's adapter does with a frame (zhc_adapter.cpp decode_frame): decode with the definition's flag, split the Tuya datapoint list
+// when the frame is a Tuya DP frame, dispatch. `accept` overrides the flag (a caller that passes the wrong one).
+struct T20Out { DispatchResult r; FrameFamily family = FrameFamily::Zcl; bool decoded = false; };
+T20Out t20_through(const PreparedDefinition& d, const Bytes& frame, RuntimeContext& ctx, int accept = -1) {
+    T20Out o{};
+    InboundApsFrame raw{};
+    raw.cluster_id = 0xEF00; raw.src_endpoint = 1; raw.dst_endpoint = 1; raw.linkquality = 200;
+    raw.data = std::span<const std::uint8_t>(frame.data(), frame.size());
+    DecodedMessage msg{};
+    o.decoded = t20_decode(raw, accept < 0 ? t20_flag(d) : accept != 0, msg);
+    if (!o.decoded) return o;
+    o.family = msg.family;
+    TuyaDpRecord dps[16];
+    std::size_t n = 0;
+    if (msg.family == FrameFamily::TuyaDp) {
+        ZclHeader hdr{}; std::size_t hlen = 0;
+        if (parse_zcl_header(raw.data, hdr, hlen) && raw.data.size() >= hlen + 2)
+            parse_tuya_dp_stream(raw.data.subspan(hlen + 2), std::span<TuyaDpRecord>(dps, 16), n);
+    }
+    o.r = dispatch_from_zigbee(msg, std::span<const TuyaDpRecord>(dps, n), d, raw, ctx);
+    return o;
+}
+// A frame as the device sends it: frame control, TSN, command, sequence 0x0001, then the datapoint records.
+Bytes t20_frame(std::uint8_t fc, std::uint8_t tsn, std::uint8_t cmd, std::initializer_list<std::uint8_t> dps) {
+    Bytes f = {fc, tsn, cmd, 0x00, 0x01};
+    f.insert(f.end(), dps.begin(), dps.end());
+    return f;
+}
+constexpr std::uint8_t kClientToServer = 0x01;   // cluster-specific, direction bit clear: how herdsman reads commandDataRequest
+constexpr std::uint8_t kServerToClient = 0x09;   // cluster-specific, direction bit set: what a report carries
+
+// A report of `dp` in each wire type a firmware may use (enum 0, bool true, value 1) publishes `want` under `action`.
+bool t20_label_any_type(const PreparedDefinition& d, std::uint8_t dp, const char* want, RuntimeContext& ctx) {
+    return s_is(tuya_report(d, dp, 0x04, {0}, ctx), "action", want) &&
+           s_is(tuya_report(d, dp, 0x01, {1}, ctx), "action", want) &&
+           s_is(tuya_report(d, dp, 0x02, {0, 0, 0, 1}, ctx), "action", want);
+}
+struct T20Scene { std::uint8_t dp; const char* label; };
+void t20_def_labels(const char* model_id, const char* manu, const char* who, std::initializer_list<T20Scene> rows,
+                    std::initializer_list<std::uint8_t> not_scenes) {
+    RuntimeContext& ctx = test_ctx();
+    char what[200];
+    const PreparedDefinition* d = resolve(model_id, manu);
+    if (!d) { std::snprintf(what, sizeof what, "t20_scene_labels: %s (%s / %s) resolves", who, model_id, manu); check(false, what); return; }
+    for (const T20Scene& r : rows) {
+        std::snprintf(what, sizeof what, "t20_scene_labels: %s %s DP%u (any value, any wire type) -> action \"%s\"", who, manu, r.dp, r.label);
+        check(t20_label_any_type(*d, r.dp, r.label, ctx), what);
+    }
+    for (std::uint8_t dp : not_scenes) {
+        std::snprintf(what, sizeof what, "t20_scene_labels: %s %s DP%u is no scene datapoint in z2m: no `action`", who, manu, dp);
+        check(!has(tuya_report(*d, dp, 0x01, {1}, ctx), "action"), what);
+    }
+    std::snprintf(what, sizeof what, "t20_scene_labels: %s `action` takes no write (z2m static has no `to`)", who);
+    check(!encode(*d, "action", str("scene_1"), ctx).ok, what);
+    const Expose* ex = find_expose(*d, "action");
+    std::snprintf(what, sizeof what, "t20_scene_labels: %s still exposes `action` as a State Enum", who);
+    check(ex && ex->type == ExposeType::Enum && ex->access == Access::State, what);
+}
+
+void t20_scene_labels() {
+    RuntimeContext& ctx = test_ctx();
+    // M8Pro (tuya.ts:17269-17272).
+    t20_def_labels("TS0601", "_TZE284_atuj3i0w", "M8Pro", {{1, "scene_1"}, {2, "scene_2"}, {3, "scene_3"}, {4, "scene_4"}}, {5, 17});
+    // M9-zigbee-SL (tuya.ts:20727-20736): the scene buttons are DP101-104 and DP108-111; DP1-6 are the switches (state_l1..l6), not scenes.
+    for (const char* manu : {"_TZE200_nvodulvi", "_TZE284_nvodulvi"})
+        t20_def_labels("TS0601", manu, "M9-zigbee-SL",
+                       {{101, "scene_1"}, {102, "scene_2"}, {103, "scene_3"}, {104, "scene_4"},
+                        {108, "scene_5"}, {109, "scene_6"}, {110, "scene_7"}, {111, "scene_8"}},
+                       {1, 2, 17, 105, 107});
+    {
+        const PreparedDefinition* d = resolve("TS0601", "_TZE200_nvodulvi");
+        if (d) {
+            check(b_is(tuya_report(*d, 1, 0x01, {1}, ctx), "state_l1", true) && !has(tuya_report(*d, 1, 0x01, {1}, ctx), "action"),
+                  "t20_scene_labels: M9-zigbee-SL DP1 is state_l1 (z2m :20689), not scene_1");
+            check(b_is(tuya_report(*d, 105, 0x01, {1}, ctx), "presence", true),
+                  "t20_scene_labels: M9-zigbee-SL DP105 stays presence");
+        }
+    }
+    // M9-zigbee-SL-2 (tuya.ts:20779-20787): DP1-8 scene_1..8 and DP17 scene_0; DP9 is not a datapoint of z2m's list.
+    t20_def_labels("TS0601", "_TZE284_yrwmnya3", "M9-zigbee-SL-2",
+                   {{1, "scene_1"}, {2, "scene_2"}, {3, "scene_3"}, {4, "scene_4"}, {5, "scene_5"}, {6, "scene_6"}, {7, "scene_7"},
+                    {8, "scene_8"}, {17, "scene_0"}}, {9, 101});
+    // F3-Pro (tuya.ts:28274-28281), both fingerprints (one shared datapoint table).
+    for (const char* manu : {"_TZE284_7zazvlyn", "_TZE284_idn2htgu"})
+        t20_def_labels("TS0601", manu, "F3-Pro",
+                       {{1, "scene_1"}, {2, "scene_2"}, {3, "scene_3"}, {4, "scene_4"}, {5, "scene_5"}, {6, "scene_6"}, {7, "scene_7"},
+                        {8, "scene_8"}}, {9, 17});
+    // M9Pro (tuya.ts:28819-28823).
+    t20_def_labels("TS0601", "_TZE284_iwyqtclw", "M9Pro",
+                   {{1, "scene_1"}, {2, "scene_2"}, {3, "scene_3"}, {4, "scene_4"}, {17, "scene_0"}}, {5});
+    // The smart scene knob (tuya.ts:26895-26898).
+    t20_def_labels("TS0601", "_TZE284_nj7sfid2", "TS0601_smart_scene_knob",
+                   {{1, "scene_1"}, {2, "scene_2"}, {3, "scene_3"}, {4, "scene_4"}}, {5});
+}
+
+void t20_y1_in() {
+    RuntimeContext& ctx = test_ctx();
+    const PreparedDefinition* d = resolve("TS0601", "_TZE204_bmdsp6bs");
+    if (!d) { check(false, "t20_y1_in: TS0601 / _TZE204_bmdsp6bs resolves"); return; }
+    // z2m `[183, null, null]` (tuya.ts:17307): claimed and dropped, never published as `dp_183`.
+    const std::vector<std::pair<std::uint8_t, Bytes>> wires = {{0x02, {0, 0, 0, 1}}, {0x01, {1}}, {0x04, {1}}};
+    for (const auto& w : wires) {
+        const DispatchResult r = tuya_report(*d, 183, w.first, w.second, ctx);
+        check(!has(r, "dp_183") && r.merged.count == 0, "t20_y1_in: DP183 publishes nothing (no dp_183)");
+    }
+    check(approx(f_of(tuya_report(*d, 182, 0x02, {0, 0, 0, 25}, ctx), "target_distance"), 2.5), "t20_y1_in: DP182 25 -> target_distance 2.5 (unchanged)");
+    check(b_is(tuya_report(*d, 1, 0x01, {1}, ctx), "presence", true), "t20_y1_in: DP1 -> presence (unchanged)");
+}
+
+void t20_to6_action() {
+    const PreparedDefinition* d = resolve("TS0601", "_TZE200_rqhnxkqu");
+    if (!d) { check(false, "t20_to6_action: TS0601 / _TZE200_rqhnxkqu resolves"); return; }
+    const Expose* a = find_expose(*d, "action");
+    check(a && a->access == Access::State && t10_options_are(a, {"scene_1", "scene_2", "scene_3", "scene_4", "scene_5", "scene_6"}),
+          "t20_to6_action: TO-6 W/B exposes `action` as a State Enum scene_1..scene_6 (tuya.ts:7900)");
+    RuntimeContext& ctx = test_ctx();
+    // The decode was already z2m's lookup({scene_N: enum(0)}) (:7994-7999): enum 0 -> scene_N, still so.
+    for (std::uint8_t n = 1; n <= 6; ++n) {
+        char want[16], what[96];
+        std::snprintf(want, sizeof want, "scene_%u", n);
+        std::snprintf(what, sizeof what, "t20_to6_action: DP%u enum 0 -> action \"%s\" (unchanged)", n, want);
+        check(s_is(tuya_report(*d, n, 0x04, {0}, ctx), "action", want), what);
+    }
+}
+
+void t20_data_request() {
+    char what[220];
+    const PreparedDefinition* m9 = resolve("TS0601", "_TZE284_iwyqtclw");
+    const PreparedDefinition* m8 = resolve("TS0601", "_TZE284_atuj3i0w");
+    if (!m9 || !m8) { check(false, "t20_data_request: M9Pro and M8Pro resolve"); return; }
+
+    // The flag: only the M9Pro (z2m fromZigbee :28953) sets it. The smart scene knob's curtain command (:2247, group-addressed, needs kept state)
+    // is not ported here, so the knob stays without.
+    check(t20_flag(*m9), "t20_data_request: M9Pro sets tuya_accepts_data_request");
+    std::size_t flagged = 0;
+    for (const PreparedDefinition* d : registries()) if (t20_flag(*d)) ++flagged;
+    check(flagged == 1, "t20_data_request: exactly one registered definition accepts a device-sent dataRequest (the M9Pro)");
+    check(!t20_flag(*m8), "t20_data_request: M8Pro does not");
+    const PreparedDefinition* knob = resolve("TS0601", "_TZE284_nj7sfid2");
+    check(knob && !t20_flag(*knob), "t20_data_request: the smart scene knob does not (its curtain command is deferred)");
+
+    // The decoder: cmd 0x00 from the device (direction client to server, herdsman's commandDataRequest) is a Tuya DP frame only when asked.
+    {
+        const Bytes f = t20_frame(kClientToServer, 7, 0x00, {1, 0x01, 0, 1, 1});
+        InboundApsFrame raw{};
+        raw.cluster_id = 0xEF00; raw.src_endpoint = 1; raw.dst_endpoint = 1; raw.data = std::span<const std::uint8_t>(f.data(), f.size());
+        DecodedMessage a{}, b{}, c{};
+        check(decode_frame(raw, {}, a) && a.family == FrameFamily::Zcl,
+              "t20_data_request: decode_frame without the flag leaves cmd 0x00 a plain ZCL command (as before)");
+        check(t20_decode(raw, false, b) && b.family == FrameFamily::Zcl,
+              "t20_data_request: decode_frame(accept = false) leaves cmd 0x00 a plain ZCL command");
+        check(t20_decode(raw, true, c) && c.family == FrameFamily::TuyaDp && c.command_id == 0x00 && c.direction == Direction::ClientToServer,
+              "t20_data_request: decode_frame(accept = true) reads cmd 0x00 from the device as a Tuya DP frame");
+        // A frame carrying the other direction (the coordinator-side reading of cmd 0x00 never is device data here) and other clusters stay as they were.
+        const Bytes up = t20_frame(kServerToClient, 7, 0x00, {1, 0x01, 0, 1, 1});
+        raw.data = std::span<const std::uint8_t>(up.data(), up.size());
+        DecodedMessage e{};
+        check(t20_decode(raw, true, e) && e.family == FrameFamily::Zcl,
+              "t20_data_request: cmd 0x00 with the direction bit set (server to client) is never a Tuya DP frame, flag or not");
+        raw.data = std::span<const std::uint8_t>(f.data(), f.size());
+        raw.cluster_id = 0x0006;
+        DecodedMessage g{};
+        check(t20_decode(raw, true, g) && g.family == FrameFamily::Zcl, "t20_data_request: cmd 0x00 on another cluster is untouched");
+        // The report commands decode as before with the flag on.
+        raw.cluster_id = 0xEF00;
+        const Bytes rep = t20_frame(kServerToClient, 8, 0x02, {1, 0x04, 0, 1, 0});
+        raw.data = std::span<const std::uint8_t>(rep.data(), rep.size());
+        DecodedMessage h{}, i{};
+        check(t20_decode(raw, false, h) && h.family == FrameFamily::TuyaDp && t20_decode(raw, true, i) && i.family == FrameFamily::TuyaDp,
+              "t20_data_request: a dataReport (cmd 0x02) is a Tuya DP frame with or without the flag");
+    }
+
+    // The M9Pro's own converter (fzLocal.TS0601_smart_thermostat_command, tuya.ts:2362-2389): the first datapoint only.
+    RuntimeContext& ctx = test_ctx();
+    auto m9_req = [&](std::initializer_list<std::uint8_t> dps) { return t20_through(*m9, t20_frame(kClientToServer, 9, 0x00, dps), ctx); };
+    check(b_is(m9_req({1, 0x01, 0, 1, 1}).r, "thermostat", true), "t20_data_request: M9Pro cmd 0x00 DP1 data[0] = 1 -> thermostat true (z2m ON)");
+    check(b_is(m9_req({1, 0x01, 0, 1, 0}).r, "thermostat", false), "t20_data_request: M9Pro cmd 0x00 DP1 data[0] = 0 -> thermostat false (z2m OFF)");
+    check(b_is(m9_req({1, 0x04, 0, 1, 2}).r, "thermostat", true), "t20_data_request: M9Pro cmd 0x00 DP1 data[0] = 2 (enum type) -> thermostat true: any non-zero byte is ON");
+    check(i_of(m9_req({2, 0x02, 0, 4, 0, 0, 0, 22}).r, "current_heating_setpoint", 22),
+          "t20_data_request: M9Pro cmd 0x00 DP2 value 22 -> current_heating_setpoint 22 (data[3])");
+    check(i_of(m9_req({2, 0x02, 0, 4, 0x12, 0x34, 0x56, 0x78}).r, "current_heating_setpoint", 0x78),
+          "t20_data_request: M9Pro cmd 0x00 DP2 -> byte 3 of the data only, as z2m's data[3]");
+    check(!has(m9_req({2, 0x02, 0, 2, 0, 22}).r, "current_heating_setpoint"),
+          "t20_data_request: M9Pro cmd 0x00 DP2 with fewer than 4 bytes publishes nothing (z2m data[3] is undefined)");
+    check(i_of(m9_req({5, 0x04, 0, 1, 2}).r, "fan_mode", 2), "t20_data_request: M9Pro cmd 0x00 DP5 enum 2 -> fan_mode 2 (data[0])");
+    {
+        const T20Out o = m9_req({3, 0x01, 0, 1, 1});
+        check(o.family == FrameFamily::TuyaDp && o.r.merged.count == 0 && !o.r.any_matched,
+              "t20_data_request: M9Pro cmd 0x00 DP3 publishes nothing (z2m returns undefined; no dp_3 either)");
+    }
+    {
+        const T20Out o = m9_req({1, 0x01, 0, 1, 1, 2, 0x02, 0, 4, 0, 0, 0, 22});
+        check(b_is(o.r, "thermostat", true) && !has(o.r, "current_heating_setpoint"),
+              "t20_data_request: M9Pro cmd 0x00 reads only the first datapoint (z2m dpValues[0])");
+        const T20Out p = m9_req({3, 0x01, 0, 1, 1, 1, 0x01, 0, 1, 1});
+        check(p.r.merged.count == 0, "t20_data_request: M9Pro cmd 0x00 with a leading unknown datapoint publishes nothing (dpValues[0] is DP3)");
+    }
+    // A request is not a scene press: DP1 on cmd 0x00 is the thermostat switch, DP1 on a dataReport is scene_1.
+    check(!has(m9_req({1, 0x04, 0, 1, 0}).r, "action"), "t20_data_request: M9Pro cmd 0x00 DP1 publishes no `action`");
+    check(s_is(t20_through(*m9, t20_frame(kServerToClient, 10, 0x02, {1, 0x04, 0, 1, 0}), ctx).r, "action", "scene_1"),
+          "t20_data_request: M9Pro dataReport DP1 -> action scene_1 (frame path)");
+    // Direction bit set: not decoded as device data even for the flagged def.
+    {
+        const T20Out o = t20_through(*m9, t20_frame(kServerToClient, 11, 0x00, {1, 0x01, 0, 1, 1}), ctx);
+        check(o.family == FrameFamily::Zcl && o.r.merged.count == 0, "t20_data_request: M9Pro cmd 0x00 with the direction bit set publishes nothing");
+    }
+    // A definition without the flag ignores cmd 0x00 (also when its caller passes the wrong flag: no converter of it reads such a frame, no dp_N row).
+    for (const PreparedDefinition* d : {m8, knob}) {
+        const char* who = d == m8 ? "M8Pro" : "smart scene knob";
+        for (std::uint8_t dp : std::initializer_list<std::uint8_t>{1, 2, 5}) {
+            const Bytes f = t20_frame(kClientToServer, 12, 0x00, {dp, 0x01, 0, 1, 1});
+            const T20Out plain = t20_through(*d, f, ctx);
+            std::snprintf(what, sizeof what, "t20_data_request: %s cmd 0x00 DP%u: not a DP frame, nothing published", who, dp);
+            check(plain.family == FrameFamily::Zcl && plain.r.merged.count == 0, what);
+            const T20Out forced = t20_through(*d, f, ctx, 1);
+            std::snprintf(what, sizeof what, "t20_data_request: %s cmd 0x00 DP%u decoded with the wrong flag still publishes nothing (no action, no dp_N)", who, dp);
+            check(forced.r.merged.count == 0, what);
+        }
+    }
+    // The retransmit filter (z2m hasAlreadyProcessedMessage) is tuya.fz.datapoints': z2m's fzLocal command converter has none, and a request's
+    // TSN neither starts the 10 s window of a later report.
+    {
+        RuntimeStore<1> st{};
+        RuntimeContext& c = t19_ctx(st);
+        g_t19_now = 20000;
+        const Bytes req = t20_frame(kClientToServer, 7, 0x00, {1, 0x01, 0, 1, 1});
+        check(b_is(t20_through(*m9, req, c).r, "thermostat", true) && b_is(t20_through(*m9, req, c).r, "thermostat", true),
+              "t20_data_request: M9Pro the same cmd 0x00 frame (same TSN) twice publishes twice, as z2m's converter has no TSN filter");
+        const Bytes rep = t20_frame(kServerToClient, 7, 0x02, {1, 0x04, 0, 1, 0});
+        check(s_is(t20_through(*m9, rep, c).r, "action", "scene_1"),
+              "t20_data_request: M9Pro a dataReport with the TSN of an earlier request still publishes");
+        check(!has(t20_through(*m9, rep, c).r, "action"),
+              "t20_data_request: M9Pro the same dataReport again is a retransmit and is dropped (the filter still works)");
+    }
+}
+
+}  // namespace
+
 int main() {
     t1_ae720k_state();
     t2_pa44z_match();
@@ -4414,6 +4667,10 @@ int main() {
     t17_announce_poll();
     t18_ias_rest();
     t19_remotes();
+    t20_scene_labels();
+    t20_y1_in();
+    t20_to6_action();
+    t20_data_request();
     if (g_failures) { std::printf("%d check(s) failed\n", g_failures); return 1; }
     std::printf("zhc_parity_tuya_tests: all checks passed\n");
     return 0;

@@ -1,16 +1,19 @@
 // SPDX-FileCopyrightText: 2025-2026 Evgenij Cjura and project contributors
 // SPDX-License-Identifier: Apache-2.0
 // Auto-generated from z2m devices/tuya.ts (fingerprint TS0601 / _TZE284_nj7sfid2).
+// z2m-source: tuya.ts #TS0601_smart_scene_knob
+// Edited by hand for z2m parity (Tuya round 2026-12-11); the generator is retired.
 #include "definitions/tuya/_shared.hpp"
 #include "definitions/tuya/extend.hpp"
+#include "definitions/tuya/dp_extra.hpp"
 namespace zhc::devices::tuya {
 namespace {
 
 constexpr ::zhc::tuya::TuyaDpMapEntry kEntries__TZE284_nj7sfid2[] = {
-    { 1, "action", ::zhc::TuyaDpType::Numeric, 1, nullptr, 0, 0 },
-    { 2, "action", ::zhc::TuyaDpType::Numeric, 1, nullptr, 0, 0 },
-    { 3, "action", ::zhc::TuyaDpType::Numeric, 1, nullptr, 0, 0 },
-    { 4, "action", ::zhc::TuyaDpType::Numeric, 1, nullptr, 0, 0 },
+    ::zhc::tuya::dp::static_label(1, "action", "scene_1"),
+    ::zhc::tuya::dp::static_label(2, "action", "scene_2"),
+    ::zhc::tuya::dp::static_label(3, "action", "scene_3"),
+    ::zhc::tuya::dp::static_label(4, "action", "scene_4"),
     { 52, "binding_confirmation", ::zhc::TuyaDpType::Numeric, 1, nullptr, 0, 0 },
     { 102, "binding_config", ::zhc::TuyaDpType::Numeric, 1, nullptr, 0, 0 },
 };

@@ -25,7 +25,8 @@ MessageType classify_foundation_cmd(std::uint8_t command_id) {
 
 bool decode_frame(const InboundApsFrame& frame,
                   std::span<const AttrKeyEntry> known,
-                  DecodedMessage& out) {
+                  DecodedMessage& out,
+                  bool accept_tuya_data_request) {
     out = DecodedMessage{};
 
     ZclHeader hdr{};
@@ -39,12 +40,16 @@ bool decode_frame(const InboundApsFrame& frame,
     // are classified as normal Zcl so cluster-specific FzConverters
     // match them without going through the DP parser. 0x0A is
     // herdsman's `dataReportAlt`: newer _TZE284_ devices send their
-    // datapoints with it, same payload as dataReport (0x02).
+    // datapoints with it, same payload as dataReport (0x02). 0x00 is the
+    // device-sent dataRequest (z2m commandDataRequest): a DP frame only for a
+    // definition that reads it, and only with the direction bit clear, which
+    // is how herdsman reads command 0 (see decode_frame in decoder.hpp).
     const bool is_tuya_dp_cmd =
         hdr.command_id == 0x01 ||
         hdr.command_id == 0x02 ||
         hdr.command_id == 0x06 ||
-        hdr.command_id == 0x0A;
+        hdr.command_id == 0x0A ||
+        (accept_tuya_data_request && hdr.command_id == 0x00 && !hdr.direction_server_to_client);
     out.family = (frame.cluster_id == CLUSTER_TUYA &&
                    hdr.cluster_specific && is_tuya_dp_cmd)
                  ? FrameFamily::TuyaDp

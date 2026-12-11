@@ -290,8 +290,12 @@ DispatchResult dispatch_from_zigbee(const DecodedMessage& msg,
     // sent in the last 10 s (five kept, not re-armed) is dropped whole — checked once per frame here, so the
     // datapoint converters of one definition do not see each other's TSN — unless meta.publishDuplicateTransaction,
     // or the z2m definition reads datapoints with legacy fz converters (no filter there).
+    // A device-sent dataRequest (cmd 0x00, def.tuya_accepts_data_request; decode_frame) is read by z2m's own fzLocal converter, which has no such
+    // filter; its TSN is the sender's, so it neither starts a window nor is dropped by one, and its datapoints are commands to other devices,
+    // not state: never surfaced as a raw `dp_<id>` either.
+    const bool data_request = msg.family == FrameFamily::TuyaDp && msg.command_id == 0x00;
     bool dp_duplicate = false;
-    if (msg.family == FrameFamily::TuyaDp && !def.publish_duplicate_transaction && !def.tuya_legacy_datapoints)
+    if (msg.family == FrameFamily::TuyaDp && !data_request && !def.publish_duplicate_transaction && !def.tuya_legacy_datapoints)
         if (DeviceRuntimeState* st = ctx.device_state())
             dp_duplicate = already_processed(*st, msg.src_endpoint, msg.transaction_sequence, ctx.now());
     if (dp_duplicate) result.any_matched = true;   // handled: dropped, as z2m
@@ -328,7 +332,7 @@ DispatchResult dispatch_from_zigbee(const DecodedMessage& msg,
     // No converter claimed this frame. If it carried Tuya datapoints, surface
     // them as `dp_<id>` rather than dropping silently — un-ported / placeholder
     // devices become diagnosable (and usable in rules) instead of invisible.
-    if (!result.any_matched && !tuya_dps.empty()) {
+    if (!result.any_matched && !tuya_dps.empty() && !data_request) {
         FixedPayload<ZHC_FIXED_PAYLOAD_CAP> scratch{};
         if (emit_unmapped_tuya_dps(tuya_dps, ctx, scratch)) {
             result.any_matched = true;

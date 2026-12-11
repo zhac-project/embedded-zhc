@@ -1,8 +1,11 @@
 // SPDX-FileCopyrightText: 2025-2026 Evgenij Cjura and project contributors
 // SPDX-License-Identifier: Apache-2.0
 // Auto-generated from z2m devices/tuya.ts (fingerprint TS0601 / _TZE284_iwyqtclw).
+// z2m-source: tuya.ts #M9Pro
+// Edited by hand for z2m parity (Tuya round 2026-12-11); the generator is retired.
 #include "definitions/tuya/_shared.hpp"
 #include "definitions/tuya/extend.hpp"
+#include "definitions/tuya/dp_extra.hpp"
 #include "definitions/_shared_tables/tables_tuya.hpp"
 namespace zhc::devices::tuya {
 namespace {
@@ -50,11 +53,11 @@ constexpr ::zhc::tuya::TuyaEnumEntry kEnum__TZE284_iwyqtclw_scene_switch_dp102[]
 };
 
 constexpr ::zhc::tuya::TuyaDpMapEntry kEntries__TZE284_iwyqtclw[] = {
-    { 1, "action", ::zhc::TuyaDpType::Numeric, 1, nullptr, 0, 0 },
-    { 2, "action", ::zhc::TuyaDpType::Numeric, 1, nullptr, 0, 0 },
-    { 3, "action", ::zhc::TuyaDpType::Numeric, 1, nullptr, 0, 0 },
-    { 4, "action", ::zhc::TuyaDpType::Numeric, 1, nullptr, 0, 0 },
-    { 17, "action", ::zhc::TuyaDpType::Numeric, 1, nullptr, 0, 0 },
+    ::zhc::tuya::dp::static_label(1, "action", "scene_1"),
+    ::zhc::tuya::dp::static_label(2, "action", "scene_2"),
+    ::zhc::tuya::dp::static_label(3, "action", "scene_3"),
+    ::zhc::tuya::dp::static_label(4, "action", "scene_4"),
+    ::zhc::tuya::dp::static_label(17, "action", "scene_0"),
     { 18, "mode_l1", ::zhc::TuyaDpType::Enum, 1, kEnum__TZE284_iwyqtclw_mode_l1_dp18, sizeof(kEnum__TZE284_iwyqtclw_mode_l1_dp18)/sizeof(kEnum__TZE284_iwyqtclw_mode_l1_dp18[0]) },
     { 19, "mode_l2", ::zhc::TuyaDpType::Enum, 1, kEnum__TZE284_iwyqtclw_mode_l2_dp19, sizeof(kEnum__TZE284_iwyqtclw_mode_l2_dp19)/sizeof(kEnum__TZE284_iwyqtclw_mode_l2_dp19[0]) },
     { 20, "mode_l3", ::zhc::TuyaDpType::Enum, 1, kEnum__TZE284_iwyqtclw_mode_l3_dp20, sizeof(kEnum__TZE284_iwyqtclw_mode_l3_dp20)/sizeof(kEnum__TZE284_iwyqtclw_mode_l3_dp20[0]) },
@@ -83,6 +86,46 @@ constexpr ::zhc::tuya::TuyaDpMapEntry kEntries__TZE284_iwyqtclw[] = {
     { 127, "thermostat", ::zhc::TuyaDpType::Bool, 1, nullptr, 0, 0 },
 };
 constexpr ::zhc::tuya::TuyaDatapointMap kMap__TZE284_iwyqtclw{ kEntries__TZE284_iwyqtclw, 31 };
+// z2m fzLocal.TS0601_smart_thermostat_command (tuya.ts:2362-2389, `fromZigbee` :28953): the panel sends manuSpecificTuya
+// commandDataRequest (0xEF00 cmd 0x00; decode_frame with tuya_accepts_data_request) and z2m reads the raw bytes of the FIRST datapoint only:
+// DP1 `thermostat` = data[0] ? ON : OFF (a Bool, as the DP127 `thermostat` row), DP2 `current_heating_setpoint` = data[3], DP5 `fan_mode` =
+// data[0]. Any other datapoint, or a first datapoint too short for its byte, publishes nothing (z2m returns undefined).
+bool fz_m9pro_thermostat_command(std::span<const TuyaDpRecord> dps, const DecodedMessage&, const FzConverter&,
+                                 const PreparedDefinition&, RuntimeContext&, FixedPayload<ZHC_FIXED_PAYLOAD_CAP>& out) {
+    if (dps.empty()) return false;
+    const TuyaDpRecord& r = dps[0];
+    Value v{};
+    if (r.dp_id == 1) {
+        v.type = ValueType::Bool; v.b = !r.value.empty() && r.value[0] != 0;
+        out.put("thermostat", v);
+        return true;
+    }
+    if (r.dp_id == 2 && r.value.size() > 3) {
+        v.type = ValueType::Uint; v.u = r.value[3];
+        out.put("current_heating_setpoint", v);
+        return true;
+    }
+    if (r.dp_id == 5 && !r.value.empty()) {
+        v.type = ValueType::Uint; v.u = r.value[0];
+        out.put("fan_mode", v);
+        return true;
+    }
+    return false;
+}
+// From the device, so client to server (herdsman reads command 0 of the cluster in that direction only).
+constexpr FzConverter kFzM9ProThermostatCommand{
+    .family            = FrameFamily::TuyaDp,
+    .cluster           = "manuSpecificTuya",
+    .type_mask         = type_bit(MessageType::Command),
+    .command_id        = 0x00,
+    .attr_id           = WILDCARD_ATTR_ID,
+    .endpoint          = WILDCARD_ENDPOINT,
+    .frame_flags_mask  = 0,
+    .frame_flags_value = 0,
+    .direction         = Direction::ClientToServer,
+    .fn                = { .tuya_fn = &fz_m9pro_thermostat_command },
+    .user_config       = nullptr,
+};
 constexpr FzConverter kFzDp__TZE284_iwyqtclw{
     .family            = FrameFamily::TuyaDp,
     .cluster           = "manuSpecificTuya",
@@ -99,6 +142,7 @@ constexpr FzConverter kFzDp__TZE284_iwyqtclw{
 const FzConverter* const kFz__TZE284_iwyqtclw[] = {
     &::zhc::tuya::kFzTuyaMcuSyncTime,
     &kFzDp__TZE284_iwyqtclw,
+    &kFzM9ProThermostatCommand,
 };
 constexpr TzConverter kTzDp__TZE284_iwyqtclw{
     .key         = nullptr,                // wildcard — claims any mapped key
@@ -201,5 +245,6 @@ extern const PreparedDefinition kDefGen__TZE284_iwyqtclw{
     .to_zigbee=kTz__TZE284_iwyqtclw,
     .to_zigbee_count=sizeof(kTz__TZE284_iwyqtclw)/sizeof(kTz__TZE284_iwyqtclw[0]),
     .configure=::zhc::tuya::extend::tuya_base_configure(),
-    .on_event=nullptr };
+    .on_event=nullptr,
+    .tuya_accepts_data_request=true };
 }  // namespace zhc::devices::tuya

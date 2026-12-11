@@ -1,8 +1,11 @@
 // SPDX-FileCopyrightText: 2025-2026 Evgenij Cjura and project contributors
 // SPDX-License-Identifier: Apache-2.0
 // Auto-generated from z2m devices/tuya.ts (fingerprint TS0601 / _TZE204_bmdsp6bs).
+// z2m-source: tuya.ts #Y1_IN
+// Edited by hand for z2m parity (Tuya round 2026-12-11); the generator is retired.
 #include "definitions/tuya/_shared.hpp"
 #include "definitions/tuya/extend.hpp"
+#include "definitions/tuya/dp.hpp"
 namespace zhc::devices::tuya {
 namespace {
 
@@ -13,8 +16,9 @@ constexpr ::zhc::tuya::TuyaDpMapEntry kEntries__TZE204_bmdsp6bs[] = {
     { 110, "keep_sensitivity", ::zhc::TuyaDpType::Numeric, 1, nullptr, 0, 0 },
     { 114, "trigger_sensitivity", ::zhc::TuyaDpType::Numeric, 1, nullptr, 0, 0 },
     { 182, "target_distance", ::zhc::TuyaDpType::Numeric, 10, nullptr, 0, 0 },
+    ::zhc::tuya::dp::ignored(183),   // z2m `[183, null, null]` (tuya.ts:17307): claimed, never published as dp_183
 };
-constexpr ::zhc::tuya::TuyaDatapointMap kMap__TZE204_bmdsp6bs{ kEntries__TZE204_bmdsp6bs, 6 };
+constexpr ::zhc::tuya::TuyaDatapointMap kMap__TZE204_bmdsp6bs{ kEntries__TZE204_bmdsp6bs, 7 };
 constexpr FzConverter kFzDp__TZE204_bmdsp6bs{
     .family            = FrameFamily::TuyaDp,
     .cluster           = "manuSpecificTuya",

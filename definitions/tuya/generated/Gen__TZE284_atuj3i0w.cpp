@@ -1,8 +1,11 @@
 // SPDX-FileCopyrightText: 2025-2026 Evgenij Cjura and project contributors
 // SPDX-License-Identifier: Apache-2.0
 // Auto-generated from z2m devices/tuya.ts (fingerprint TS0601 / _TZE284_atuj3i0w).
+// z2m-source: tuya.ts #M8Pro
+// Edited by hand for z2m parity (Tuya round 2026-12-11); the generator is retired.
 #include "definitions/tuya/_shared.hpp"
 #include "definitions/tuya/extend.hpp"
+#include "definitions/tuya/dp_extra.hpp"
 #include "definitions/_shared_tables/tables_tuya.hpp"
 namespace zhc::devices::tuya {
 namespace {
@@ -30,10 +33,10 @@ constexpr ::zhc::tuya::TuyaDpMapEntry kEntries__TZE284_atuj3i0w[] = {
     { 19, "mode_l2", ::zhc::TuyaDpType::Enum, 1, kEnum__TZE284_atuj3i0w_mode_l2_dp19, sizeof(kEnum__TZE284_atuj3i0w_mode_l2_dp19)/sizeof(kEnum__TZE284_atuj3i0w_mode_l2_dp19[0]) },
     { 20, "mode_l3", ::zhc::TuyaDpType::Enum, 1, kEnum__TZE284_atuj3i0w_mode_l3_dp20, sizeof(kEnum__TZE284_atuj3i0w_mode_l3_dp20)/sizeof(kEnum__TZE284_atuj3i0w_mode_l3_dp20[0]) },
     { 21, "mode_l4", ::zhc::TuyaDpType::Enum, 1, kEnum__TZE284_atuj3i0w_mode_l4_dp21, sizeof(kEnum__TZE284_atuj3i0w_mode_l4_dp21)/sizeof(kEnum__TZE284_atuj3i0w_mode_l4_dp21[0]) },
-    { 1, "action", ::zhc::TuyaDpType::Numeric, 1, nullptr, 0, 0 },
-    { 2, "action", ::zhc::TuyaDpType::Numeric, 1, nullptr, 0, 0 },
-    { 3, "action", ::zhc::TuyaDpType::Numeric, 1, nullptr, 0, 0 },
-    { 4, "action", ::zhc::TuyaDpType::Numeric, 1, nullptr, 0, 0 },
+    ::zhc::tuya::dp::static_label(1, "action", "scene_1"),
+    ::zhc::tuya::dp::static_label(2, "action", "scene_2"),
+    ::zhc::tuya::dp::static_label(3, "action", "scene_3"),
+    ::zhc::tuya::dp::static_label(4, "action", "scene_4"),
     { 101, "backlight", ::zhc::TuyaDpType::Bool, 1, nullptr, 0, 0 },
     { 36, "backlight_switch", ::zhc::TuyaDpType::Bool, 1, nullptr, 0, 0 },
     { 37, "indicator_switch", ::zhc::TuyaDpType::Enum, 1, kEnum__TZE284_atuj3i0w_indicator_switch_dp37, sizeof(kEnum__TZE284_atuj3i0w_indicator_switch_dp37)/sizeof(kEnum__TZE284_atuj3i0w_indicator_switch_dp37[0]) },

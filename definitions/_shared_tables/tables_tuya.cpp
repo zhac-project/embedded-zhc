@@ -307,15 +307,16 @@ constexpr ::zhc::tuya::TuyaDpMapEntry kTbl_TuyaDpMapEntry_TS0601_cover_10[4] = {
     // z2m TS0601_cover_10 / Moes ZC-LS02 DP5: lookup({normal: false, reversed: true}) over a boolean datapoint.
     { 5, "motor_direction", ::zhc::TuyaDpType::Bool, 1, ::zhc::shared_tables::kTbl_TuyaEnumEntry_7632ffaebe7f, sizeof(::zhc::shared_tables::kTbl_TuyaEnumEntry_7632ffaebe7f)/sizeof(::zhc::shared_tables::kTbl_TuyaEnumEntry_7632ffaebe7f[0]), ::zhc::tuya::kTuyaDpFlagBoolEnum },
 };
+// z2m F3-Pro (tuya.ts:28274-28281): DP1-8 valueConverter.static("scene_N"); both users are F3-Pro fingerprints.
 constexpr ::zhc::tuya::TuyaDpMapEntry kTbl_TuyaDpMapEntry_21daab62825d[53] = {
-    { 1, "action", ::zhc::TuyaDpType::Numeric, 1, nullptr, 0, 0 },
-    { 2, "action", ::zhc::TuyaDpType::Numeric, 1, nullptr, 0, 0 },
-    { 3, "action", ::zhc::TuyaDpType::Numeric, 1, nullptr, 0, 0 },
-    { 4, "action", ::zhc::TuyaDpType::Numeric, 1, nullptr, 0, 0 },
-    { 5, "action", ::zhc::TuyaDpType::Numeric, 1, nullptr, 0, 0 },
-    { 6, "action", ::zhc::TuyaDpType::Numeric, 1, nullptr, 0, 0 },
-    { 7, "action", ::zhc::TuyaDpType::Numeric, 1, nullptr, 0, 0 },
-    { 8, "action", ::zhc::TuyaDpType::Numeric, 1, nullptr, 0, 0 },
+    ::zhc::tuya::dp::static_label(1, "action", "scene_1"),
+    ::zhc::tuya::dp::static_label(2, "action", "scene_2"),
+    ::zhc::tuya::dp::static_label(3, "action", "scene_3"),
+    ::zhc::tuya::dp::static_label(4, "action", "scene_4"),
+    ::zhc::tuya::dp::static_label(5, "action", "scene_5"),
+    ::zhc::tuya::dp::static_label(6, "action", "scene_6"),
+    ::zhc::tuya::dp::static_label(7, "action", "scene_7"),
+    ::zhc::tuya::dp::static_label(8, "action", "scene_8"),
     { 102, "led_bright_l1", ::zhc::TuyaDpType::Numeric, 1, nullptr, 0, 0 },
     { 103, "led_bright_l2", ::zhc::TuyaDpType::Numeric, 1, nullptr, 0, 0 },
     { 105, "led_bright_l3", ::zhc::TuyaDpType::Numeric, 1, nullptr, 0, 0 },

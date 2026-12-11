@@ -79,6 +79,7 @@ constexpr const char* kOpts_TO_6_W_B_mode_3[] = { "switch_3", "scene_3" };
 constexpr const char* kOpts_TO_6_W_B_mode_4[] = { "switch_4", "scene_4" };
 constexpr const char* kOpts_TO_6_W_B_mode_5[] = { "switch_5", "scene_5" };
 constexpr const char* kOpts_TO_6_W_B_mode_6[] = { "switch_6", "scene_6" };
+constexpr const char* kOpts_TO_6_W_B_action[] = { "scene_1", "scene_2", "scene_3", "scene_4", "scene_5", "scene_6" };
 constexpr const char* kOpts_TO_6_W_B_indicator_status[] = { "off", "relay", "invert" };
 constexpr const char* kOpts_TO_6_W_B_power_on_behavior[] = { "off", "on", "previous" };
 constexpr const char* kOpts_TO_6_W_B_vibration_gear[] = { "off", "low", "medium", "high" };
@@ -90,6 +91,7 @@ constexpr Expose kExp_TO_6_W_B[] = {
     {"mode_4", ExposeType::Enum, ::zhc::Access::StateSet, nullptr, nullptr, kOpts_TO_6_W_B_mode_4, 2},
     {"mode_5", ExposeType::Enum, ::zhc::Access::StateSet, nullptr, nullptr, kOpts_TO_6_W_B_mode_5, 2},
     {"mode_6", ExposeType::Enum, ::zhc::Access::StateSet, nullptr, nullptr, kOpts_TO_6_W_B_mode_6, 2},
+    {"action", ExposeType::Enum, ::zhc::Access::State, nullptr, "Triggered action (e.g. a button click)", kOpts_TO_6_W_B_action, 6, ExposeCategory::Diagnostic},   // tuya.ts:7900
     {"state_l1", ExposeType::Binary, ::zhc::Access::StateSet, nullptr, nullptr, nullptr, 0},
     {"state_l2", ExposeType::Binary, ::zhc::Access::StateSet, nullptr, nullptr, nullptr, 0},
     {"state_l3", ExposeType::Binary, ::zhc::Access::StateSet, nullptr, nullptr, nullptr, 0},
