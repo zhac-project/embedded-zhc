@@ -369,8 +369,18 @@ void t2_pa44z_match() {
     const Fp fps[] = {{"_TZE200_m9skfctm", m9s}, {"_TZE284_qvzsq3s2", qvz}};
     for (const Fp& f : fps) {
         char what[120];
-        // z2m trueFalse0: wire 0 = smoke detected, 1 = all clear.
-        DispatchResult r = tuya_report(*f.d, 1, 0x01, {0x00}, ctx);
+        // z2m trueFalse0 (`v === 0`): wire 0 = smoke detected, 1 = all clear. The device sends DP1 as an enum (Tuya
+        // smoke_sensor_status, type 0x04): that is the wire type z2m reads and the safety-relevant one.
+        DispatchResult r = tuya_report(*f.d, 1, 0x04, {0x00}, ctx);
+        std::snprintf(what, sizeof what, "t2_pa44z_match: %s DP1 enum 0 -> smoke true", f.name);
+        check(b_is(r, "smoke", true), what);
+        r = tuya_report(*f.d, 1, 0x04, {0x01}, ctx);
+        std::snprintf(what, sizeof what, "t2_pa44z_match: %s DP1 enum 1 -> smoke false", f.name);
+        check(b_is(r, "smoke", false), what);
+        // A bool-typed DP1 (not what the device sends): z2m's getDataValue gives a JS boolean, so `v === 0` is false for
+        // both and z2m publishes smoke false. ZHAC reads it as 0 / 1 (the shared table's Bool row takes any wire type),
+        // which keeps an alarm reported that way visible; pinned here as the ZHAC behaviour, not as z2m parity.
+        r = tuya_report(*f.d, 1, 0x01, {0x00}, ctx);
         std::snprintf(what, sizeof what, "t2_pa44z_match: %s DP1 bool 0 -> smoke true", f.name);
         check(b_is(r, "smoke", true), what);
         r = tuya_report(*f.d, 1, 0x01, {0x01}, ctx);

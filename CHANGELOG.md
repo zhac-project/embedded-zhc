@@ -1348,7 +1348,7 @@ misaligned). The P4 rev3x image is about 94 % of its 6 MB app slot. The definiti
   sensitivities, `presence_keep_time` and `led_indicator` keep decoding from that cluster, and
   `led_indicator` now also decodes when the sensor reports it as a boolean.
 - ACMELEC AE-720K air conditioner controller: switching on from the web UI no longer switches it off. The `state` write now reads a Bool, the number 1 and the words ON / on as on (two frames 220 ms apart, as z2m) and a Bool false, 0, OFF / off as off; a word or number it does not read stays off, as in z2m.
-- Tuya PA-44Z and SA12IZL smoke alarms were on the wrong definitions. PA-44Z (`_TZE200_m9skfctm`, `_TZE284_qvzsq3s2`) now uses the PA-44Z definition: `smoke` is true when the alarm is raised (it was reversed, so a healthy device raised a fire alarm), `battery` comes from DP15 (it was DP14, which this device does not send). SA12IZL (`_TZE200_5d3vhjro`) was a metering plug; it now shows `smoke`, `battery`, `battery_level`, `alarm` and `silence_siren`, and `alarm` / `silence_siren` can be set, as in z2m. Re-interview these devices.
+- Tuya PA-44Z and SA12IZL smoke alarms were on the wrong definitions. PA-44Z (`_TZE200_m9skfctm`, `_TZE284_qvzsq3s2`) now uses the same definition as `_TZE200_rccxox8p` (its model name reads `PA-44Z` after the model-name round): `smoke` is true when the alarm is raised (it was reversed, so a healthy device raised a fire alarm), `battery` comes from DP15 (it was DP14, which this device does not send). SA12IZL (`_TZE200_5d3vhjro`) was a metering plug; it now shows `smoke`, `battery`, `battery_level`, `alarm` and `silence_siren`, and `alarm` / `silence_siren` can be set, as in z2m. Re-interview these devices.
 
 ## [v2026120401] - 2026-12-04
 
