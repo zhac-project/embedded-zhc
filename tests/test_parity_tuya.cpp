@@ -8860,7 +8860,7 @@ void t29_fix1_tyzs1l() {
     t28_frames_are(t28_send(*d, ctx, {b0, st_off}), {{0x0008, level(0)}, f_fx}, "t29_dimmer_modules: TYZS1L {brightness 0, state OFF}: [moveToLevelWithOnOff 0, offWithEffect]");
     // A brightness z2m refuses is dropped, the state still goes; the others are as before.
     t28_frames_are(t28_send(*d, ctx, {st_off, b300}), {f_fx}, "t29_dimmer_modules: TYZS1L {state OFF, brightness 300}: the state alone");
-    t28_frames_are(t28_send(*d, ctx, {st_on, b100}), {{0x0008, level(255)}, {0x0008, level(100)}}, "t29_dimmer_modules: TYZS1L {state ON, brightness 100}: [255, 100] as z2m");
+    t28_frames_are(t28_send(*d, ctx, {st_on, b100}), {{0x0008, level(255)}, {0x0008, level(100)}}, "t29_dimmer_modules: TYZS1L {state ON, brightness 100}: state converter then brightness converter (z2m calls the same two; its key sort sends [100, 255])");
     t28_frames_are(t28_send(*d, ctx, {st_off}), {f_fx}, "t29_dimmer_modules: TYZS1L {state OFF}: offWithEffect alone");
     t28_frames_are(t28_send(*d, ctx, {b100}), {{0x0008, level(100)}}, "t29_dimmer_modules: TYZS1L {brightness 100}: moveToLevelWithOnOff 100 alone");
     // colorloop / stop_colorloop (tz.effect): moveHue {mode, rate 17 / 1, options 0 / 0}; the expose keeps the six values.
