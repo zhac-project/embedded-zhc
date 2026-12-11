@@ -11,6 +11,7 @@ namespace {
 static constexpr const auto& kEnum__TZE204_wc2w9t1s_preset_dp2 = ::zhc::shared_tables::kTbl_TuyaEnumEntry_5eccfabae18d;
 
 constexpr ::zhc::tuya::TuyaDpMapEntry kEntries__TZE204_wc2w9t1s[] = {
+    { 1, "system_mode", ::zhc::TuyaDpType::Bool, 1, ::zhc::shared_tables::kTbl_TuyaEnumEntry_c6300a48af75, 2, ::zhc::tuya::kTuyaDpFlagBoolEnum },
     { 2, "preset", ::zhc::TuyaDpType::Enum, 1, kEnum__TZE204_wc2w9t1s_preset_dp2, sizeof(kEnum__TZE204_wc2w9t1s_preset_dp2)/sizeof(kEnum__TZE204_wc2w9t1s_preset_dp2[0]) },
     { 10, "frost", ::zhc::TuyaDpType::Bool, 1, nullptr, 0, 0 },
     { 16, "current_heating_setpoint", ::zhc::TuyaDpType::Numeric, 10, nullptr, 0, 0 },
@@ -30,7 +31,7 @@ constexpr ::zhc::tuya::TuyaDpMapEntry kEntries__TZE204_wc2w9t1s[] = {
     { 112, "deadzone_temperature", ::zhc::TuyaDpType::Numeric, 10, nullptr, 0, 0 },
     { 116, "eco_temperature", ::zhc::TuyaDpType::Numeric, 10, nullptr, 0, 0 },
 };
-constexpr ::zhc::tuya::TuyaDatapointMap kMap__TZE204_wc2w9t1s{ kEntries__TZE204_wc2w9t1s, 18 };
+constexpr ::zhc::tuya::TuyaDatapointMap kMap__TZE204_wc2w9t1s{ kEntries__TZE204_wc2w9t1s, sizeof(kEntries__TZE204_wc2w9t1s)/sizeof(kEntries__TZE204_wc2w9t1s[0]) };
 constexpr FzConverter kFzDp__TZE204_wc2w9t1s{
     .family            = FrameFamily::TuyaDp,
     .cluster           = "manuSpecificTuya",

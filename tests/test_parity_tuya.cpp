@@ -157,6 +157,14 @@
 // published as 105 %). IH-K009 also has m.battery() (percentage / 2 unfiltered, bind + report {HOUR, MAX, 10} + read). Configure: TS0203 / ZP01 /
 // IH012-RT01 / IH012-RT02 / TS0202_2 / ZG-102ZA report and read back percentage then voltage, TS0202_1 / SM0202 the percentage only, KCTW1Z the
 // percentage (and reads voltage). Expected values: scripts/t30_z2m_vectors.js (z2m's own converters; task-30-z2m-vectors.txt).
+//
+// Task 31: thermostat `system_mode` (tuya.ts: BAC-001 :9508, BAC-002-ALZB :9309, L2-T-F-MF :30624; lib/tuya.ts:2863 TV02SystemMode, :2960
+// thermostatSystemModeAndPresetMap). BAC-001 / BAC-002-ALZB / L2-T-F-MF: DP1 power + DP2 mode {cool, heat, fan_only} are ONE `system_mode` ("off" while the
+// power is off, else the kept mode, else cool / cool / fan_only; BAC-001's DP2 report follows the power, the other two do not); a write is DP1 false for
+// "off", else DP1 true and then DP2 enum (the DP2 frame goes only when the DP1 frame did). About 30 more ids read `system_mode` from a Bool datapoint
+// (lookup({heat: true, off: false}); thermosphere {off, auto}). Pro Line X10 DP111 reads `Number(v) === 1 ? "heat" : "cool"` (a bool echo too). TV02-Zigbee
+// system_mode "off" / heating_stop ON write DP107 true, anything else DP2 enum 1. GTZ10 DP2 is preset + system_mode. Expected values:
+// scripts/t31_z2m_vectors.js (z2m's own converters; task-31-z2m-vectors.txt).
 #include <algorithm>
 #include <cmath>
 #include <cstdint>
@@ -9353,6 +9361,286 @@ void t30_battery() {
     t30_cases("KCTW1Z", resolve("TS0201", "_TZ3000_itnrsufe"), kT30PlainCases);
 }
 
+// ── Task 31: system_mode, the cross-DP expander and the Bool rows ───
+// Expected values: zhac-tools/parity/tuya_2026_12_11/scripts/t31_z2m_vectors.js (z2m's own converters; task-31-z2m-vectors.txt).
+// BAC-001 (tuya.ts:9508-9560, bac001SystemMode :618), BAC-002-ALZB (:9309-9444) and L2-T-F-MF (:30624-30735): DP1 is the power, DP2 the mode
+// {cool 0, heat 1, fan_only 2}; the published system_mode is "off" while the power is off, else the kept mode (`system_mode_device`), else the
+// default (cool / cool / fan_only). BAC-001 keeps `power_state_device` and its DP2 reports follow it; BAC-002 and L2-T-F-MF do not (a DP2 report
+// publishes its mode whatever the power). A write is DP1 false for "off", else DP1 true and then DP2 enum.
+struct T31Dp { std::uint8_t dp, type; Bytes data; };
+DispatchResult t31_dps(const PreparedDefinition& d, const std::vector<T31Dp>& dps, RuntimeContext& ctx) {
+    std::vector<TuyaDpRecord> recs;
+    for (const T31Dp& x : dps) recs.push_back({x.dp, x.type, std::span<const std::uint8_t>(x.data.data(), x.data.size())});
+    DecodedMessage msg{};
+    msg.family = FrameFamily::TuyaDp; msg.cluster = "manuSpecificTuya"; msg.type = MessageType::Command;
+    msg.direction = Direction::ServerToClient; msg.command_id = 0x02; msg.src_endpoint = 1;
+    msg.transaction_sequence = 0x0001;
+    InboundApsFrame raw{};
+    raw.cluster_id = 0xEF00; raw.src_endpoint = 1;
+    return dispatch_from_zigbee(msg, std::span<const TuyaDpRecord>(recs.data(), recs.size()), d, raw, ctx);
+}
+T31Dp t31_b(std::uint8_t dp, bool v) { return {dp, 0x01, {std::uint8_t(v ? 1 : 0)}}; }
+T31Dp t31_e(std::uint8_t dp, std::uint8_t v) { return {dp, 0x04, {v}}; }
+Bytes t31_wb(std::uint8_t dp, bool v) { return tuya_frame({dp, 0x01, 0x00, 0x01, std::uint8_t(v ? 1 : 0)}); }
+Bytes t31_we(std::uint8_t dp, std::uint8_t v) { return tuya_frame({dp, 0x04, 0x00, 0x01, v}); }
+bool t31_no(const DispatchResult& r, const char* key) { return r.merged.find(key) == nullptr; }
+
+struct T31Cross { const char* label; const char* mfr; const char* fallback; bool follows_power; };
+void t31_cross(const T31Cross& c) {
+    const PreparedDefinition* d = resolve("TS0601", c.mfr);
+    char w[200];
+    auto W = [&](const char* s) { std::snprintf(w, sizeof w, "t31_system_mode: %s %s: %s", c.label, c.mfr, s); return w; };
+    if (!d) { check(false, W("resolves")); return; }
+    const char* kModes[] = {"cool", "heat", "fan_only"};
+    // Expose: the four words, settable.
+    const Expose* ex = find_expose(*d, "system_mode");
+    check(ex && ex->type == ExposeType::Enum && ex->access == Access::StateSet && ex->enum_count == 4 &&
+              std::strcmp(ex->enum_values[0], "off") == 0 && std::strcmp(ex->enum_values[1], "cool") == 0 &&
+              std::strcmp(ex->enum_values[2], "heat") == 0 && std::strcmp(ex->enum_values[3], "fan_only") == 0,
+          W("exposes system_mode [off, cool, heat, fan_only] StateSet"));
+
+    // Unknown DP2 (nothing kept, a host with no state hook too): DP1 true publishes the default mode, DP1 false "off".
+    for (bool hook : {true, false}) {
+        RuntimeContext& ctx = hook ? t21_ctx({}) : test_ctx();
+        const DispatchResult r1 = t31_dps(*d, {t31_b(1, true)}, ctx);
+        check(s_is(r1, "system_mode", c.fallback) && t31_no(r1, "system_mode_device"), W(hook ? "DP1 true, nothing kept -> the default mode" : "DP1 true, no state hook -> the default mode"));
+        RuntimeContext& ctx2 = hook ? t21_ctx({}) : test_ctx();
+        const DispatchResult r0 = t31_dps(*d, {t31_b(1, false)}, ctx2);
+        check(s_is(r0, "system_mode", "off"), W("DP1 false -> off"));
+        check(c.follows_power ? b_is(r0, "power_state_device", false) : t31_no(r0, "power_state_device"),
+              W(c.follows_power ? "DP1 false keeps power_state_device false" : "no power_state_device key"));
+    }
+    // A kept mode wins over the default; a kept text no row names is no mode.
+    for (int m = 0; m < 3; ++m) {
+        RuntimeContext& ctx = t21_ctx({{"system_mode_device", kModes[m]}});
+        const DispatchResult r = t31_dps(*d, {t31_b(1, true)}, ctx);
+        char what[80]; std::snprintf(what, sizeof what, "DP1 true with kept %s -> %s", kModes[m], kModes[m]);
+        check(s_is(r, "system_mode", kModes[m]), W(what));
+    }
+    check(s_is(t31_dps(*d, {t31_b(1, true)}, t21_ctx({{"system_mode_device", "dry"}})), "system_mode", c.fallback), W("DP1 true with a kept text no row names -> the default mode"));
+    check(s_is(t31_dps(*d, {t31_b(1, false)}, t21_ctx({{"system_mode_device", "heat"}})), "system_mode", "off"), W("DP1 false with kept heat -> off"));
+    // DP2: the mode word, kept as system_mode_device.
+    for (int m = 0; m < 3; ++m) {
+        char what[80];
+        const DispatchResult r = t31_dps(*d, {t31_e(2, std::uint8_t(m))}, t21_ctx({}));
+        std::snprintf(what, sizeof what, "DP2 %d -> %s (+ system_mode_device)", m, kModes[m]);
+        check(s_is(r, "system_mode", kModes[m]) && s_is(r, "system_mode_device", kModes[m]), W(what));
+        const DispatchResult off = t31_dps(*d, {t31_e(2, std::uint8_t(m))}, t21_ctx({{"power_state_device", "0"}}));
+        std::snprintf(what, sizeof what, "DP2 %d with the power kept off -> %s", m, c.follows_power ? "off" : kModes[m]);
+        check(s_is(off, "system_mode", c.follows_power ? "off" : kModes[m]) && s_is(off, "system_mode_device", kModes[m]), W(what));
+        const DispatchResult on = t31_dps(*d, {t31_e(2, std::uint8_t(m))}, t21_ctx({{"power_state_device", "1"}}));
+        check(s_is(on, "system_mode", kModes[m]), W("DP2 with the power kept on -> the mode"));
+    }
+    // DP2 3 names no mode: nothing is published and nothing kept. z2m BAC-001 publishes its default ("cool", or "off" with the power kept off) and
+    // forgets the kept mode; BAC-002-ALZB and L2-T-F-MF publish nothing. The devices send no such value; a guessed "cool" would be a lie.
+    {
+        const DispatchResult r = t31_dps(*d, {t31_e(2, 3)}, t21_ctx({}));
+        check(t31_no(r, "system_mode") && t31_no(r, "system_mode_device"), W("DP2 3 (names no mode) publishes nothing and keeps nothing"));
+    }
+    // One report with both datapoints: z2m runs them in order on the same state.
+    {
+        const DispatchResult a = t31_dps(*d, {t31_e(2, 1), t31_b(1, false)}, t21_ctx({}));
+        check(s_is(a, "system_mode", "off"), W("[DP2 heat, DP1 false] -> off"));
+        const DispatchResult b = t31_dps(*d, {t31_e(2, 1), t31_b(1, true)}, t21_ctx({}));
+        check(s_is(b, "system_mode", "heat"), W("[DP2 heat, DP1 true] -> heat (DP1 reads the mode of the same report)"));
+        const DispatchResult cc = t31_dps(*d, {t31_b(1, false), t31_e(2, 1)}, t21_ctx({}));
+        check(s_is(cc, "system_mode", c.follows_power ? "off" : "heat"), W(c.follows_power ? "[DP1 false, DP2 heat] -> off" : "[DP1 false, DP2 heat] -> heat (the DP2 report is last)"));
+        const DispatchResult dd = t31_dps(*d, {t31_b(1, true), t31_e(2, 2)}, t21_ctx({}));
+        check(s_is(dd, "system_mode", "fan_only"), W("[DP1 true, DP2 fan_only] -> fan_only"));
+    }
+    // Writes. "off": DP1 false and nothing else. Any mode: DP1 true first, DP2 enum after it; the DP2 frame goes only when the DP1 frame did.
+    RuntimeContext& ctx = test_ctx();
+    {
+        const Enc3 e = encode_n(*d, "system_mode", str("off"), ctx, 0);
+        bytes_are(e, t31_wb(1, false), W("write off -> DP1 bool false"));
+        check(e.ok && e.before == 0 && e.after == 0, W("write off is one frame"));
+        check(!encode_n(*d, "system_mode", str("off"), ctx, 1).ok, W("write off has no second frame"));
+    }
+    for (int m = 0; m < 3; ++m) {
+        char what[100];
+        const Enc3 e0 = encode_n(*d, "system_mode", str(kModes[m]), ctx, 0);
+        std::snprintf(what, sizeof what, "write %s -> DP1 bool true first", kModes[m]);
+        bytes_are(e0, t31_wb(1, true), W(what));
+        check(e0.ok && e0.before == 0 && e0.after == 1, W("the mode frame is the one AFTER the power frame (it goes only when the power frame went)"));
+        const Enc3 e1 = encode_n(*d, "system_mode", str(kModes[m]), ctx, 1);
+        std::snprintf(what, sizeof what, "write %s -> then DP2 enum %d", kModes[m], m);
+        bytes_are(e1, t31_we(2, std::uint8_t(m)), W(what));
+        check(!encode_n(*d, "system_mode", str(kModes[m]), ctx, 2).ok, W("no third frame"));
+    }
+    // A word z2m cannot send is refused before any frame (z2m BAC-001 sends DP1 true and then throws; BAC-002 / L2-T-F-MF send DP1 true alone).
+    for (const char* bad : {"auto", "dry", "heat_cool"}) {
+        char what[80]; std::snprintf(what, sizeof what, "write %s is refused before DP1 goes", bad);
+        check(!encode_n(*d, "system_mode", str(bad), ctx, 0).ok, W(what));
+    }
+    check(!encode_n(*d, "system_mode", bval(true), ctx, 0).ok, W("a Bool is no mode"));
+    // The hidden state keys are never written.
+    check(!encode_n(*d, "power_state_device", bval(true), ctx, 0).ok && !encode_n(*d, "system_mode_device", str("heat"), ctx, 0).ok, W("the kept-state keys take no write"));
+}
+
+// A Bool datapoint z2m reads as lookup({<on>: true, off: false}): `on` for a report of true, "off" for false; a write sends the Bool. The expose access is
+// z2m's (the oracle's z2m_exposes.json): StateSet, but State on TR-M3Z and the 3regm3h6 family (ea.STATE, tuya.ts:25726, :27564); the key still takes a write there.
+struct T31Row { const char* label; const char* mfr; std::uint8_t dp; const char* on; bool derived_expose; Access access; };
+void t31_bool_row(const T31Row& c, const char* model_id = "TS0601") {
+    const PreparedDefinition* d = resolve(model_id, c.mfr);
+    char w[200];
+    auto W = [&](const char* s) { std::snprintf(w, sizeof w, "t31_system_mode: %s %s: %s", c.label, c.mfr, s); return w; };
+    if (!d) { check(false, W("resolves")); return; }
+    RuntimeContext& ctx = test_ctx();
+    check(s_is(t31_dps(*d, {t31_b(c.dp, true)}, ctx), "system_mode", c.on), W("DP bool true -> the on word"));
+    check(s_is(t31_dps(*d, {t31_b(c.dp, false)}, test_ctx()), "system_mode", "off"), W("DP bool false -> off"));
+    check(t31_no(t31_dps(*d, {t31_b(c.dp, true)}, test_ctx()), "system_mode_device"), W("no kept-state key"));
+    bytes_are(encode(*d, "system_mode", str("off"), ctx), t31_wb(c.dp, false), W("write off -> DP bool 0"));
+    bytes_are(encode(*d, "system_mode", str(c.on), ctx), t31_wb(c.dp, true), W("write the on word -> DP bool 1"));
+    const Enc3 e = encode_n(*d, "system_mode", str(c.on), ctx, 0);
+    check(e.ok && e.before == 0 && e.after == 0, W("one frame"));
+    for (const char* bad : {"cool", "fan_only", "dry"}) {
+        char what[60]; std::snprintf(what, sizeof what, "write %s is refused (z2m getFromLookup throws)", bad);
+        check(!encode(*d, "system_mode", str(bad), ctx).ok, W(what));
+    }
+    if (!c.derived_expose) {
+        const Expose* ex = find_expose(*d, "system_mode");
+        check(ex && ex->type == ExposeType::Enum && ex->access == c.access && ex->enum_count == 2 && std::strcmp(ex->enum_values[0], "off") == 0 &&
+                  std::strcmp(ex->enum_values[1], c.on) == 0, W("exposes system_mode [off, on word] with z2m's access"));
+    }
+}
+
+void t31_system_mode() {
+    // Cross-DP.
+    t31_cross({"BAC-001", "_TZE204_hpkusvom", "cool", true});
+    t31_cross({"BAC-002-ALZB", "_TZE200_dzuqwsyg", "cool", false});
+    t31_cross({"BAC-002-ALZB", "_TZE204_dzuqwsyg", "cool", false});
+    t31_cross({"L2-T-F-MF", "_TZE284_4vbj3fxh", "fan_only", false});
+    // BAC-001 spot checks of z2m's own run (vectors file): DP1 true with kept DP2 value 0 / 1 / 2 and the power state kept.
+    if (const PreparedDefinition* d = resolve("TS0601", "_TZE204_hpkusvom")) {
+        check(s_is(t31_dps(*d, {t31_b(1, true)}, t21_ctx({{"system_mode_device", "cool"}, {"power_state_device", "0"}})), "system_mode", "cool"), "t31_system_mode: BAC-001 DP1 true, kept cool (power was off) -> cool");
+        check(s_is(t31_dps(*d, {t31_b(1, true)}, t21_ctx({{"system_mode_device", "heat"}})), "system_mode", "heat"), "t31_system_mode: BAC-001 DP1 true, kept DP2 value 1 (heat) -> heat");
+        check(b_is(t31_dps(*d, {t31_b(1, true)}, t21_ctx({})), "power_state_device", true), "t31_system_mode: BAC-001 DP1 true keeps power_state_device true");
+    }
+    // Bool rows.
+    const T31Row rows[] = {
+        {"ZWT07", "_TZE200_g9a3awaj", 1, "heat", false, Access::StateSet},
+        {"BOT-R15W", "_TZE284_agcxaw3f", 1, "heat", true, Access::StateSet},
+        {"ZWT198 viy9ihs7", "_TZE200_viy9ihs7", 1, "heat", true, Access::StateSet},
+        {"ZWT198 lzriup1j", "_TZE204_lzriup1j", 1, "heat", false, Access::StateSet},
+        {"ZWT198 xnbkhhdr", "_TZE204_xnbkhhdr", 1, "heat", false, Access::StateSet},
+        {"ZWT198 xnbkhhdr", "_TZE284_xnbkhhdr", 1, "heat", false, Access::StateSet},
+        {"ZWT198 oh8y8pv8", "_TZE204_oh8y8pv8", 1, "heat", false, Access::StateSet},
+        {"ZWT198 gops3slb", "_TZE204_gops3slb", 1, "heat", false, Access::StateSet},
+        {"ZWT198 gops3slb", "_TZE284_gops3slb", 1, "heat", false, Access::StateSet},
+        {"ZWT198 zjhoqbrd", "_TZE204_zjhoqbrd", 1, "heat", false, Access::StateSet},
+        {"ZWT198 zjhoqbrd", "_TZE284_zjhoqbrd", 1, "heat", false, Access::StateSet},
+        {"TGM50-ZB mwomyz5n", "_TZE204_mwomyz5n", 1, "heat", true, Access::StateSet},
+        {"TGM50-ZB cvub6xbb", "_TZE204_cvub6xbb", 1, "heat", false, Access::StateSet},
+        {"TGM50-ZB cvub6xbb", "_TZE284_cvub6xbb", 1, "heat", false, Access::StateSet},
+        {"SAS936RHB-7-Z03", "_TZE284_madl8ejv", 101, "heat", false, Access::StateSet},
+        {"HD-T1000", "_TZE200_spyvfeti", 1, "heat", false, Access::StateSet},
+        {"TR-M3Z", "_TZE204_eekpf0ft", 101, "heat", true, Access::State},
+        {"TR-M3Z", "_TZE284_eekpf0ft", 101, "heat", false, Access::State},
+        {"thermostat_2", "_TZE200_0hg58wyk", 1, "heat", false, Access::StateSet},
+        {"floor_thermostat", "_TZE200_edl8pz1k", 1, "heat", false, Access::StateSet},
+        {"floor_thermostat", "_TZE204_edl8pz1k", 1, "heat", false, Access::StateSet},
+        {"PRO-900Z", "_TZE204_tagezcph", 1, "heat", false, Access::StateSet},
+        {"BOT-R9V-ZB", "_TZE204_wc2w9t1s", 1, "heat", false, Access::StateSet},
+        {"ZG-WK-DA-Wh-Zigbee", "_TZE204_atdqo4nj", 1, "heat", false, Access::StateSet},
+        {"thermosphere", "_TZE200_ha0vwoew", 1, "auto", false, Access::StateSet},
+        {"3regm3h6 family", "_TZE204_3regm3h6", 1, "heat", false, Access::State},
+        {"3regm3h6 family", "_TZE284_3regm3h6", 1, "heat", false, Access::State},
+        {"3regm3h6 family", "_TZE204_0hcjew5p", 1, "heat", false, Access::State},
+        {"3regm3h6 family", "_TZE204_6vwfjkcj", 1, "heat", false, Access::State},
+        {"3regm3h6 family", "_TZE204_ouy7vpm1", 1, "heat", false, Access::State},
+    };
+    for (const T31Row& r : rows) t31_bool_row(r);
+}
+
+// Pro Line X10 DP111 (tuya.ts:15742-15752): from `Number(v) === 1 ? "heat" : "cool"` (a bool echo and any other value too), to enum(v === "heat" ? 1 : 0).
+void t31_x10() {
+    for (const char* m : {"_TZE284_rfpyqax9", "_TZE204_rfpyqax9"}) {
+        const PreparedDefinition* d = resolve("TS0601", m);
+        char w[160];
+        auto W = [&](const char* s) { std::snprintf(w, sizeof w, "t31_x10: %s: %s", m, s); return w; };
+        if (!d) { check(false, W("resolves")); continue; }
+        RuntimeContext& ctx = test_ctx();
+        check(s_is(t31_dps(*d, {t31_e(111, 0)}, test_ctx()), "system_mode", "cool"), W("enum 0 -> cool"));
+        check(s_is(t31_dps(*d, {t31_e(111, 1)}, test_ctx()), "system_mode", "heat"), W("enum 1 -> heat"));
+        check(s_is(t31_dps(*d, {t31_e(111, 2)}, test_ctx()), "system_mode", "cool"), W("enum 2 -> cool (z2m: anything but 1)"));
+        check(s_is(t31_dps(*d, {t31_e(111, 7)}, test_ctx()), "system_mode", "cool"), W("enum 7 -> cool"));
+        check(s_is(t31_dps(*d, {t31_b(111, true)}, test_ctx()), "system_mode", "heat"), W("bool echo true -> heat"));
+        check(s_is(t31_dps(*d, {t31_b(111, false)}, test_ctx()), "system_mode", "cool"), W("bool echo false -> cool"));
+        const DispatchResult r = t31_dps(*d, {t31_e(111, 1)}, test_ctx());
+        check(r.merged.count == 1, W("one key per report (the bool twin abstains on an enum report)"));
+        const DispatchResult rb = t31_dps(*d, {t31_b(111, true)}, test_ctx());
+        check(rb.merged.count == 1, W("one key per bool report (the enum row abstains)"));
+        bytes_are(encode(*d, "system_mode", str("heat"), ctx), t31_we(111, 1), W("write heat -> enum 1"));
+        bytes_are(encode(*d, "system_mode", str("cool"), ctx), t31_we(111, 0), W("write cool -> enum 0 (an enum, not a bool)"));
+        check(!encode(*d, "system_mode", str("off"), ctx).ok, W("write off is refused"));
+    }
+}
+
+// TV02-Zigbee (lib/tuya.ts:2863-2883 TV02SystemMode.to): system_mode "off" / heating_stop "ON" -> DP107 bool true; any other -> DP2 enum 1 (manual).
+// The hub offers system_mode [off, heat] only (tuya.ts:11967): another word is refused.
+void t31_tv02() {
+    for (const char* m : {"_TZE200_sur6q7ko", "_TZE200_hue3yfsn", "_TZE200_e9ba97vf", "_TZE200_lnbfnyxd", "_TZE200_fsow0qsk", "_TZE200_lllliz3p", "_TZE200_7yoranx2",
+                          "_TZE200_kds0pmmv", "_TZE200_py4cm3he", "_TZE200_wsbfwodu", "_TZE200_x9axofse", "_TZE200_lhzapfg9", "_TZE200_k1tumq4t"}) {
+        const PreparedDefinition* d = resolve("TS0601", m);
+        char w[160];
+        auto W = [&](const char* s) { std::snprintf(w, sizeof w, "t31_tv02: %s: %s", m, s); return w; };
+        if (!d) { check(false, W("resolves")); continue; }
+        RuntimeContext& ctx = test_ctx();
+        bytes_are(encode(*d, "system_mode", str("off"), ctx), t31_wb(107, true), W("system_mode off -> DP107 bool true"));
+        bytes_are(encode(*d, "system_mode", str("heat"), ctx), t31_we(2, 1), W("system_mode heat -> DP2 enum 1 (manual), not DP107 false"));
+        check(!encode(*d, "system_mode", str("auto"), ctx).ok && !encode(*d, "system_mode", str("cool"), ctx).ok, W("another word is refused"));
+        bytes_are(encode(*d, "heating_stop", str("ON"), ctx), t31_wb(107, true), W("heating_stop ON -> DP107 bool true"));
+        bytes_are(encode(*d, "heating_stop", bval(true), ctx), t31_wb(107, true), W("heating_stop Bool true -> DP107 bool true"));
+        bytes_are(encode(*d, "heating_stop", str("OFF"), ctx), t31_we(2, 1), W("heating_stop OFF -> DP2 enum 1 (manual), not DP107 false"));
+        bytes_are(encode(*d, "heating_stop", bval(false), ctx), t31_we(2, 1), W("heating_stop Bool false -> DP2 enum 1"));
+        check(!encode(*d, "heating_stop", str("maybe"), ctx).ok && !encode(*d, "heating_stop", uval(2), ctx).ok, W("heating_stop of no Bool form is refused"));
+        // What was already right stays: the frost protection writer and the DP107 report.
+        bytes_are(encode(*d, "frost_protection", str("ON"), ctx), t31_wb(10, true), W("frost_protection ON -> DP10 bool true"));
+        bytes_are(encode(*d, "frost_protection", str("OFF"), ctx), t31_we(2, 1), W("frost_protection OFF -> DP2 enum 1"));
+        const DispatchResult r0 = t31_dps(*d, {t31_b(107, false)}, test_ctx());
+        check(s_is(r0, "system_mode", "heat") && b_is(r0, "heating_stop", false), W("DP107 false -> heat, heating_stop OFF"));
+        const DispatchResult r1 = t31_dps(*d, {t31_b(107, true)}, test_ctx());
+        check(s_is(r1, "system_mode", "off") && b_is(r1, "heating_stop", true), W("DP107 true -> off, heating_stop ON"));
+    }
+}
+
+// GTZ10 DP2 (tuya.ts:24764-24814, lib/tuya.ts:2960-2974 thermostatSystemModeAndPresetMap). Device value -> preset / system_mode:
+// 0 manual / heat, 1 auto / auto, 2 holiday / heat, 3 comfort / heat, 4 eco / heat, 5 off / off. Writes: preset {manual 0, auto 1, holiday 2,
+// comfort 3, eco 4, off 5}, system_mode {heat 0, auto 1, off 5}; any other word is refused (getFromLookup throws).
+void t31_gtz10() {
+    for (const char* m : {"_TZE200_pbo8cj0z", "_TZE200_eo6xhfbo"}) {
+        const PreparedDefinition* d = resolve("TS0601", m);
+        char w[160];
+        auto W = [&](const char* s) { std::snprintf(w, sizeof w, "t31_gtz10: %s: %s", m, s); return w; };
+        if (!d) { check(false, W("resolves")); continue; }
+        const char* preset[6] = {"manual", "auto", "holiday", "comfort", "eco", "off"};
+        const char* mode[6]   = {"heat", "auto", "heat", "heat", "heat", "off"};
+        for (int v = 0; v < 6; ++v) {
+            const DispatchResult r = t31_dps(*d, {t31_e(2, std::uint8_t(v))}, test_ctx());
+            char what[80]; std::snprintf(what, sizeof what, "DP2 %d -> preset %s, system_mode %s", v, preset[v], mode[v]);
+            check(s_is(r, "preset", preset[v]) && s_is(r, "system_mode", mode[v]), W(what));
+        }
+        check(t31_no(t31_dps(*d, {t31_e(2, 6)}, test_ctx()), "preset") && t31_no(t31_dps(*d, {t31_e(2, 6)}, test_ctx()), "system_mode"), W("DP2 6 names nothing"));
+        RuntimeContext& ctx = test_ctx();
+        for (int v = 0; v < 6; ++v) {
+            char what[80]; std::snprintf(what, sizeof what, "write preset %s -> DP2 enum %d", preset[v], v);
+            bytes_are(encode(*d, "preset", str(preset[v]), ctx), t31_we(2, std::uint8_t(v)), W(what));
+        }
+        bytes_are(encode(*d, "system_mode", str("heat"), ctx), t31_we(2, 0), W("write system_mode heat -> DP2 enum 0"));
+        bytes_are(encode(*d, "system_mode", str("auto"), ctx), t31_we(2, 1), W("write system_mode auto -> DP2 enum 1"));
+        bytes_are(encode(*d, "system_mode", str("off"), ctx), t31_we(2, 5), W("write system_mode off -> DP2 enum 5"));
+        check(!encode(*d, "system_mode", str("cool"), ctx).ok && !encode(*d, "system_mode", str("manual"), ctx).ok, W("system_mode cool / manual refused"));
+        check(!encode(*d, "preset", str("heat"), ctx).ok, W("preset heat refused"));
+    }
+}
+
+void t31_all() {
+    t31_system_mode();
+    t31_x10();
+    t31_tv02();
+    t31_gtz10();
+}
+
 }  // namespace
 
 int main() {
@@ -9396,6 +9684,7 @@ int main() {
     t28_tuya_lights();
     t29_dimmer_modules();
     t30_battery();
+    t31_all();
     if (g_failures) { std::printf("%d check(s) failed\n", g_failures); return 1; }
     std::printf("zhc_parity_tuya_tests: all checks passed\n");
     return 0;

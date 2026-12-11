@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // Auto-generated from z2m devices/tuya.ts (fingerprint TS0601 / _TZE284_4vbj3fxh).
 #include "definitions/tuya/_shared.hpp"
+#include "definitions/tuya/dp_extra.hpp"
 #include "definitions/tuya/extend.hpp"
 namespace zhc::devices::tuya {
 namespace {
@@ -13,7 +14,13 @@ constexpr ::zhc::tuya::TuyaEnumEntry kEnum__TZE284_4vbj3fxh_fan_mode_dp49[] = {
     { 3, "low" },
 };
 
+// L2-T-F-MF (tuya.ts:30688-30735): DP1 power + DP2 mode are one `system_mode`; the default while no mode is kept is fan_only (z2m comment: it would be
+// better to stay in the mode the unit was in), and a DP2 report is the mode whatever the power (dp_extra.hpp).
+constexpr ::zhc::tuya::TuyaSystemModeCfg kSysMode__TZE284_4vbj3fxh{ 1, 2, ::zhc::tuya::kTuyaFcuSystemModes, 3, "fan_only", false };
+
 constexpr ::zhc::tuya::TuyaDpMapEntry kEntries__TZE284_4vbj3fxh[] = {
+    ::zhc::tuya::dp::system_mode_power(kSysMode__TZE284_4vbj3fxh),
+    ::zhc::tuya::dp::system_mode_mode(kSysMode__TZE284_4vbj3fxh),
     { 16, "local_temperature", ::zhc::TuyaDpType::Numeric, 10, nullptr, 0, 0 },
     { 18, "min_temperature_limit", ::zhc::TuyaDpType::Numeric, 10, nullptr, 0, 0 },
     { 34, "max_temperature_limit", ::zhc::TuyaDpType::Numeric, 10, nullptr, 0, 0 },
@@ -25,7 +32,7 @@ constexpr ::zhc::tuya::TuyaDpMapEntry kEntries__TZE284_4vbj3fxh[] = {
     { 107, "eco_temperature_heating", ::zhc::TuyaDpType::Numeric, 1, nullptr, 0, 0 },
     { 109, "eco_temperature_cooling", ::zhc::TuyaDpType::Numeric, 1, nullptr, 0, 0 },
 };
-constexpr ::zhc::tuya::TuyaDatapointMap kMap__TZE284_4vbj3fxh{ kEntries__TZE284_4vbj3fxh, 10 };
+constexpr ::zhc::tuya::TuyaDatapointMap kMap__TZE284_4vbj3fxh{ kEntries__TZE284_4vbj3fxh, sizeof(kEntries__TZE284_4vbj3fxh)/sizeof(kEntries__TZE284_4vbj3fxh[0]) };
 constexpr FzConverter kFzDp__TZE284_4vbj3fxh{
     .family            = FrameFamily::TuyaDp,
     .cluster           = "manuSpecificTuya",

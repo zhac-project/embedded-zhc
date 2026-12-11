@@ -16,6 +16,7 @@ static constexpr const auto& kEnum__TZE284_eekpf0ft_running_state_dp3 = ::zhc::s
 static constexpr const auto& kEnum__TZE284_eekpf0ft_window_open_dp15_on = ::zhc::shared_tables::kTbl_TuyaEnumEntry_b694e61ab62e;   // EnumBool: the true raw value (W6-T7c2)
 
 constexpr ::zhc::tuya::TuyaDpMapEntry kEntries__TZE284_eekpf0ft[] = {
+    { 101, "system_mode", ::zhc::TuyaDpType::Bool, 1, ::zhc::shared_tables::kTbl_TuyaEnumEntry_c6300a48af75, 2, ::zhc::tuya::kTuyaDpFlagBoolEnum },
     { 2, "preset", ::zhc::TuyaDpType::Enum, 1, kEnum__TZE284_eekpf0ft_preset_dp2, sizeof(kEnum__TZE284_eekpf0ft_preset_dp2)/sizeof(kEnum__TZE284_eekpf0ft_preset_dp2[0]) },
     { 3, "running_state", ::zhc::TuyaDpType::Enum, 1, kEnum__TZE284_eekpf0ft_running_state_dp3, sizeof(kEnum__TZE284_eekpf0ft_running_state_dp3)/sizeof(kEnum__TZE284_eekpf0ft_running_state_dp3[0]) },
     { 4, "current_heating_setpoint", ::zhc::TuyaDpType::Numeric, 10, nullptr, 0, 0 },
@@ -41,7 +42,7 @@ constexpr ::zhc::tuya::TuyaDpMapEntry kEntries__TZE284_eekpf0ft[] = {
     { 104, "comfort_temperature", ::zhc::TuyaDpType::Numeric, 10, nullptr, 0, 0 },
     { 105, "frost_protection_temperature", ::zhc::TuyaDpType::Numeric, 10, nullptr, 0, 0 },
 };
-constexpr ::zhc::tuya::TuyaDatapointMap kMap__TZE284_eekpf0ft{ kEntries__TZE284_eekpf0ft, 24 };
+constexpr ::zhc::tuya::TuyaDatapointMap kMap__TZE284_eekpf0ft{ kEntries__TZE284_eekpf0ft, sizeof(kEntries__TZE284_eekpf0ft)/sizeof(kEntries__TZE284_eekpf0ft[0]) };
 constexpr FzConverter kFzDp__TZE284_eekpf0ft{
     .family            = FrameFamily::TuyaDp,
     .cluster           = "manuSpecificTuya",

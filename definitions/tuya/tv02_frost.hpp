@@ -6,8 +6,11 @@
 // as is, a plain Bool row in the definition's map); ON writes DP 10 bool true, OFF writes DP 2 enum 1 (manual mode)
 // — z2m leaves frost protection by switching the preset. Takes every Bool form the hub stores (true / false, 1 / 0,
 // "1" / "0", "true" / "false", "on" / "off" any case); anything else is refused (W6-T7c2 fix round 1, review I-1).
+// z2m valueConverter.TV02SystemMode (lib/tuya.ts:2863-2883, DP 107): system_mode "off" / heating_stop ON write DP 107 bool true, anything else
+// DP 2 enum 1 (manual): "heat" is not DP 107 false, it takes the thermostat out of its stop by switching the preset (Task 12 review M2, Task 31).
+// The hub offers system_mode [off, heat] (tuya.ts:11967), so another word is refused here; heating_stop takes every Bool form (value_as_bool).
 // Header-only; the TV02 definitions' datapoint writer uses tz_tv02_datapoints as its fn.
-// z2m-source: lib/tuya.ts valueConverter.TV02FrostProtection
+// z2m-source: lib/tuya.ts valueConverter.TV02FrostProtection / valueConverter.TV02SystemMode
 
 #include <cctype>
 #include <string_view>
@@ -29,6 +32,25 @@ inline bool tz_tv02_datapoints(std::string_view key, const Value& input, const T
                                const PreparedDefinition& def, RuntimeContext& ctx, std::span<std::uint8_t> out,
                                std::size_t& out_size) {
     out_size = 0;
+    if (key == "system_mode" || key == "heating_stop") {
+        bool stop = false;   // the heating is stopped: DP 107 true; else the preset goes to manual
+        if (key == "system_mode") {
+            if (input.type != ValueType::StringRef || !input.str) return false;
+            const std::string_view w = input.str;
+            if (w == "off") stop = true;
+            else if (w != "heat") return false;
+        } else if (!value_as_bool(input, stop)) {
+            return false;
+        }
+        if (out.size() < 10) return false;
+        out[0] = 0x01; out[1] = 0x00; out[2] = 0x00; out[3] = 0x00; out[4] = 0x01;   // as tz_tuya_datapoints: setData, tuya seq 1
+        out[5] = stop ? 107 : 2;
+        out[6] = static_cast<std::uint8_t>(stop ? TuyaDpType::Bool : TuyaDpType::Enum);
+        out[7] = 0x00; out[8] = 0x01;
+        out[9] = 1;
+        out_size = 10;
+        return true;
+    }
     if (key != "frost_protection") return tz_tuya_datapoints(key, input, self, def, ctx, out, out_size);
     int on = -1;
     if (input.type == ValueType::Bool) on = input.b ? 1 : 0;

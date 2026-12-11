@@ -3,15 +3,17 @@
 // Auto-generated from z2m devices/tuya.ts (fingerprint TS0601 / _TZE204_atdqo4nj).
 #include "definitions/tuya/_shared.hpp"
 #include "definitions/tuya/extend.hpp"
+#include "definitions/_shared_tables/tables_tuya.hpp"
 namespace zhc::devices::tuya {
 namespace {
 
 constexpr ::zhc::tuya::TuyaDpMapEntry kEntries__TZE204_atdqo4nj[] = {
+    { 1, "system_mode", ::zhc::TuyaDpType::Bool, 1, ::zhc::shared_tables::kTbl_TuyaEnumEntry_c6300a48af75, 2, ::zhc::tuya::kTuyaDpFlagBoolEnum },
     { 2, "current_heating_setpoint", ::zhc::TuyaDpType::Numeric, 10, nullptr, 0, 0 },
     { 3, "local_temperature", ::zhc::TuyaDpType::Numeric, 10, nullptr, 0, 0 },
     { 9, "child_lock", ::zhc::TuyaDpType::Bool, 1, nullptr, 0, 0 },
 };
-constexpr ::zhc::tuya::TuyaDatapointMap kMap__TZE204_atdqo4nj{ kEntries__TZE204_atdqo4nj, 3 };
+constexpr ::zhc::tuya::TuyaDatapointMap kMap__TZE204_atdqo4nj{ kEntries__TZE204_atdqo4nj, sizeof(kEntries__TZE204_atdqo4nj)/sizeof(kEntries__TZE204_atdqo4nj[0]) };
 constexpr FzConverter kFzDp__TZE204_atdqo4nj{
     .family            = FrameFamily::TuyaDp,
     .cluster           = "manuSpecificTuya",

@@ -4,6 +4,7 @@
 #include "definitions/tuya/_shared.hpp"
 #include "definitions/tuya/raw_write.hpp"
 #include "definitions/tuya/extend.hpp"
+#include "definitions/_shared_tables/tables_tuya.hpp"
 namespace zhc::devices::tuya {
 namespace {
 
@@ -14,6 +15,7 @@ constexpr ::zhc::tuya::TuyaEnumEntry kEnum__TZE200_0hg58wyk_preset_dp2[] = {
 };
 
 constexpr ::zhc::tuya::TuyaDpMapEntry kEntries__TZE200_0hg58wyk[] = {
+    { 1, "system_mode", ::zhc::TuyaDpType::Bool, 1, ::zhc::shared_tables::kTbl_TuyaEnumEntry_c6300a48af75, 2, ::zhc::tuya::kTuyaDpFlagBoolEnum },
     { 2, "preset", ::zhc::TuyaDpType::Enum, 1, kEnum__TZE200_0hg58wyk_preset_dp2, sizeof(kEnum__TZE200_0hg58wyk_preset_dp2)/sizeof(kEnum__TZE200_0hg58wyk_preset_dp2[0]) },
     { 8, "open_window", ::zhc::TuyaDpType::Bool, 1, nullptr, 0, 0 },
     { 10, "frost_protection", ::zhc::TuyaDpType::Bool, 1, nullptr, 0, 0 },
@@ -31,7 +33,7 @@ constexpr ::zhc::tuya::TuyaDpMapEntry kEntries__TZE200_0hg58wyk[] = {
     ::zhc::tuya::dp::schedule_day(106, "schedule_saturday", 4, 0),
     ::zhc::tuya::dp::schedule_day(107, "schedule_sunday", 4, 0),
 };
-constexpr ::zhc::tuya::TuyaDatapointMap kMap__TZE200_0hg58wyk{ kEntries__TZE200_0hg58wyk, 16 };
+constexpr ::zhc::tuya::TuyaDatapointMap kMap__TZE200_0hg58wyk{ kEntries__TZE200_0hg58wyk, sizeof(kEntries__TZE200_0hg58wyk)/sizeof(kEntries__TZE200_0hg58wyk[0]) };
 constexpr FzConverter kFzDp__TZE200_0hg58wyk{
     .family            = FrameFamily::TuyaDp,
     .cluster           = "manuSpecificTuya",

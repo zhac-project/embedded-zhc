@@ -30,6 +30,9 @@
 //     1750-1762): the datapoints only a V2 unit sends set a per-device flag, and twelve datapoints mean one key on a V1 unit and another
 //     on a V2 unit. See tuya_dp_expand_sdm01_variant below.
 //   kTuyaCircuitBreakerFaultTable — z2m circuitBreakerFaultList (lib/tuya.ts:315-333) for dp::fault_bitmap.
+//   dp::system_mode_power(cfg) + dp::system_mode_mode(cfg) — a thermostat whose power is a bool datapoint and whose mode is an enum datapoint,
+//     both one `system_mode` (z2m BAC-001 tuya.ts:9508-9560 + bac001SystemMode :618, BAC-002-ALZB :9309-9444, L2-T-F-MF :30624-30735).
+//     See tuya_dp_expand_system_mode_power below.
 //   dp::cover_position(dp, key) — z2m valueConverter.coverPosition: the position as reported and, as
 //     z2m's converter publishes alongside, `state` CLOSE at 0 else OPEN (z2m's invert_cover option is not
 //     offered by the hub: its default, off). Written as the plain number.
@@ -45,6 +48,7 @@
 
 #include <cstddef>
 #include <cstdint>
+#include <span>
 
 #include "definitions/tuya/_shared.hpp"
 
@@ -88,6 +92,40 @@ bool tuya_dp_expand_static_label(const TuyaDpMapEntry& e, const Value& raw, Runt
                                  FixedPayload<ZHC_FIXED_PAYLOAD_CAP>& out);
 bool tuya_dp_expand_error_or_battery_low(const TuyaDpMapEntry& e, const Value& raw, RuntimeContext& ctx,
                                          FixedPayload<ZHC_FIXED_PAYLOAD_CAP>& out);
+
+// ── system_mode from a power datapoint and a mode datapoint ──────────
+//
+// z2m keeps DP1 (power, a bool) and DP2 (mode, an enum {cool 0, heat 1, fan_only 2}) as two datapoints of ONE `system_mode`: the value
+// published is "off" while the power is off, else the mode, and the mode is kept (meta.state.system_mode_device) for the next power-on.
+// Two rows build it, the power row (decode only) and the mode row (the one a write of `system_mode` takes):
+//   power report   -> "off" when false, else the kept mode, else `fallback` (z2m `system_mode_device ?? "cool"`; L2-T-F-MF "fan_only");
+//   mode report    -> `system_mode_device` = the mode word, `system_mode` = the word, or "off" while the power is KNOWN to be off when
+//                     `follows_power` (BAC-001: bac001SystemMode reads power_state_device; BAC-002-ALZB and L2-T-F-MF return the word
+//                     whatever the power);
+//   follows_power also keeps `power_state_device` (the power report publishes it).
+// What is kept is the hub's shadow, read through RuntimeContext::state_text (nothing kept, or no hook: the power report publishes `fallback`);
+// the datapoints of ONE report see each other first (z2m runs them in order on one meta.state). A mode no row names publishes nothing
+// (z2m BAC-001 publishes its default and forgets the kept mode; the device sends no such value).
+// A write of `system_mode`: "off" is DP power false; a mode is DP power true, then DP mode enum. The enum goes as the frame AFTER the
+// power frame: the sender sends the frames before the main one whether or not they went, and the frames after it only when it did, and
+// z2m never sends the mode when the power frame failed (its await throws). A word that is no mode is refused before any frame.
+struct TuyaSystemModeCfg {
+    std::uint8_t         power_dp;
+    std::uint8_t         mode_dp;
+    const TuyaEnumEntry* modes;
+    std::uint8_t         n;
+    const char*          fallback;
+    bool                 follows_power;
+};
+// DP2 of the fan-coil thermostats (BAC-001, BAC-002-ALZB, L2-T-F-MF): z2m `["cool", "heat", "fan_only"][v]`.
+inline constexpr TuyaEnumEntry kTuyaFcuSystemModes[] = { { 0, "cool" }, { 1, "heat" }, { 2, "fan_only" } };
+bool tuya_dp_expand_system_mode_power(const TuyaDpMapEntry& e, const Value& raw, RuntimeContext& ctx,
+                                      FixedPayload<ZHC_FIXED_PAYLOAD_CAP>& out);
+bool tuya_dp_expand_system_mode_mode(const TuyaDpMapEntry& e, const Value& raw, RuntimeContext& ctx,
+                                     FixedPayload<ZHC_FIXED_PAYLOAD_CAP>& out);
+// The write of `system_mode` for a row of tuya_dp_expand_system_mode_mode (tz_tuya_datapoints calls it).
+bool tz_tuya_system_mode(const TuyaDpMapEntry& e, const Value& input, RuntimeContext& ctx, std::span<std::uint8_t> out,
+                         std::size_t& out_size);
 
 // z2m valueConverter.power: the key is published as `v > 0x0fffffff ? (0x1999999c - v) * -1 : v` (an Int; a Float when the row has a
 // divisor). A value datapoint only; any other wire type abstains like a Numeric row.
@@ -180,6 +218,16 @@ constexpr TuyaDpMapEntry value_is(std::uint8_t dp_id, const char* key, const Tuy
 // datapoint carries. The entry type (Enum) only names the datapoint; the label table is not used.
 constexpr TuyaDpMapEntry static_label(std::uint8_t dp_id, const char* key, const char* label) {
     return { dp_id, key, TuyaDpType::Enum, 1, nullptr, 0, 0, 0.0f, &tuya_dp_expand_static_label, label };
+}
+
+// The power datapoint of a TuyaSystemModeCfg (decode only) and its mode datapoint (the row that writes). `cfg` is a static constexpr.
+constexpr TuyaDpMapEntry system_mode_power(const TuyaSystemModeCfg& cfg) {
+    return { cfg.power_dp, "system_mode", TuyaDpType::Bool, 1, nullptr, 0, kTuyaDpFlagDecodeOnly, 0.0f,
+             &tuya_dp_expand_system_mode_power, &cfg };
+}
+constexpr TuyaDpMapEntry system_mode_mode(const TuyaSystemModeCfg& cfg) {
+    return { cfg.mode_dp, "system_mode", TuyaDpType::Enum, 1, cfg.modes, cfg.n, 0, 0.0f,
+             &tuya_dp_expand_system_mode_mode, &cfg };
 }
 
 // z2m `[dp, key, valueConverter.errorOrBatteryLow]` (key may be null: `[dp, null, ...]`). The entry type (Bool) is what

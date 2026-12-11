@@ -33,6 +33,7 @@ static constexpr const auto& kEnum__TZE200_viy9ihs7_sensor_dp106 = ::zhc::shared
 static constexpr const auto& kEnum__TZE200_viy9ihs7_backlight_mode_dp110 = ::zhc::shared_tables::kTbl_TuyaEnumEntry_0ca95426924a;
 
 constexpr ::zhc::tuya::TuyaDpMapEntry kEntries__TZE200_viy9ihs7[] = {
+    { 1, "system_mode", ::zhc::TuyaDpType::Bool, 1, ::zhc::shared_tables::kTbl_TuyaEnumEntry_c6300a48af75, 2, ::zhc::tuya::kTuyaDpFlagBoolEnum },
     { 2, "current_heating_setpoint", ::zhc::TuyaDpType::Numeric, 10, nullptr, 0, 0 },
     { 3, "local_temperature", ::zhc::TuyaDpType::Numeric, 10, nullptr, 0, 0 },
     { 9, "child_lock", ::zhc::TuyaDpType::Bool, 1, nullptr, 0, 0 },
@@ -48,7 +49,7 @@ constexpr ::zhc::tuya::TuyaDpMapEntry kEntries__TZE200_viy9ihs7[] = {
     ::zhc::tuya::dp::schedule_zwt198(109, "schedule_holiday", true),
     { 110, "backlight_mode", ::zhc::TuyaDpType::Enum, 1, kEnum__TZE200_viy9ihs7_backlight_mode_dp110, sizeof(kEnum__TZE200_viy9ihs7_backlight_mode_dp110)/sizeof(kEnum__TZE200_viy9ihs7_backlight_mode_dp110[0]) },
 };
-constexpr ::zhc::tuya::TuyaDatapointMap kMap__TZE200_viy9ihs7{ kEntries__TZE200_viy9ihs7, 14 };
+constexpr ::zhc::tuya::TuyaDatapointMap kMap__TZE200_viy9ihs7{ kEntries__TZE200_viy9ihs7, sizeof(kEntries__TZE200_viy9ihs7)/sizeof(kEntries__TZE200_viy9ihs7[0]) };
 constexpr FzConverter kFzDp__TZE200_viy9ihs7{
     .family            = FrameFamily::TuyaDp,
     .cluster           = "manuSpecificTuya",

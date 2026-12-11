@@ -17,7 +17,7 @@ static constexpr const auto& kEnum__TZE204_ouy7vpm1_window_dp17 = ::zhc::shared_
 static constexpr const auto& kEnum__TZE204_ouy7vpm1_device_mode_type_dp106 = ::zhc::shared_tables::kTbl_TuyaEnumEntry_1a9c736c0183;
 
 static constexpr const auto& kEntries__TZE204_ouy7vpm1 = ::zhc::shared_tables::kTbl_TuyaDpMapEntry_efe3b9907450;
-constexpr ::zhc::tuya::TuyaDatapointMap kMap__TZE204_ouy7vpm1{ kEntries__TZE204_ouy7vpm1, 32 };
+constexpr ::zhc::tuya::TuyaDatapointMap kMap__TZE204_ouy7vpm1{ kEntries__TZE204_ouy7vpm1, sizeof(kEntries__TZE204_ouy7vpm1)/sizeof(kEntries__TZE204_ouy7vpm1[0]) };
 constexpr FzConverter kFzDp__TZE204_ouy7vpm1{
     .family            = FrameFamily::TuyaDp,
     .cluster           = "manuSpecificTuya",

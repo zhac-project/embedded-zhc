@@ -18,7 +18,14 @@ constexpr ::zhc::tuya::TuyaEnumEntry kEnum__TZE200_ha0vwoew_sensor_mode_dp43[] =
     { 2, "room_with_floor_limit" },
 };
 
+// DP1 `system_mode` (tuya.ts:24622): lookup({off: false, auto: true}) over a Bool datapoint.
+constexpr ::zhc::tuya::TuyaEnumEntry kEnum__TZE200_ha0vwoew_system_mode_dp1[] = {
+    { 0, "off" },
+    { 1, "auto" },
+};
+
 constexpr ::zhc::tuya::TuyaDpMapEntry kEntries__TZE200_ha0vwoew[] = {
+    { 1, "system_mode", ::zhc::TuyaDpType::Bool, 1, kEnum__TZE200_ha0vwoew_system_mode_dp1, sizeof(kEnum__TZE200_ha0vwoew_system_mode_dp1)/sizeof(kEnum__TZE200_ha0vwoew_system_mode_dp1[0]), ::zhc::tuya::kTuyaDpFlagBoolEnum },
     { 2, "current_heating_setpoint", ::zhc::TuyaDpType::Numeric, 10, nullptr, 0, 0 },
     { 4, "boost", ::zhc::TuyaDpType::Enum, 1, kEnum__TZE200_ha0vwoew_boost_dp4, sizeof(kEnum__TZE200_ha0vwoew_boost_dp4)/sizeof(kEnum__TZE200_ha0vwoew_boost_dp4[0]) },
     { 45, "open_window_drop_limit", ::zhc::TuyaDpType::Numeric, 10, nullptr, 0, 0 },

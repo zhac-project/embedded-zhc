@@ -1639,6 +1639,8 @@ bool tz_tuya_datapoints(std::string_view key,
     if (!entry) return false;
     // dp::static_label: z2m valueConverter.static has only `from`, so the key is decode only.
     if (entry->expand == &tuya_dp_expand_static_label) return false;
+    // dp::system_mode_mode: the power + mode pair, written as two frames (dp_extra.hpp).
+    if (entry->expand == &tuya_dp_expand_system_mode_mode) return tz_tuya_system_mode(*entry, input, ctx, out, out_size);
 
     std::uint8_t val[4];
     std::uint16_t val_len = 0;

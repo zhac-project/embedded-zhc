@@ -6,12 +6,15 @@
 // z2m-source: tuya.ts #Pro Line X10.
 #include "definitions/tuya/_shared.hpp"
 #include "definitions/tuya/dp.hpp"
+#include "definitions/tuya/dp_extra.hpp"
 #include "definitions/tuya/extend.hpp"
 #include "definitions/tuya/factories.hpp"
 
 namespace zhc::devices::tuya {
 namespace {
-constexpr ::zhc::tuya::TuyaEnumEntry kSystemMode111[] = { {0,"cool"}, {1,"heat"} };
+// z2m (tuya.ts:15742-15752): from `Number(v) === 1 ? "heat" : "cool"`, to enum(v === "heat" ? 1 : 0). "heat" first, "cool" last: the Enum row's
+// LookupFallback publishes the LAST word for any other value, and the Bool row (DP 111 "is sometimes echoed as bool", tuya.ts:15741) reads true as heat.
+constexpr ::zhc::tuya::TuyaEnumEntry kSystemMode111[] = { {1,"heat"}, {0,"cool"} };
 struct cfg {
     static constexpr ::zhc::tuya::TuyaDpMapEntry e[] = {
         ::zhc::tuya::dp::binary(33, "power"),
@@ -25,7 +28,11 @@ struct cfg {
         ::zhc::tuya::dp::binary(108, "zone_8"),
         ::zhc::tuya::dp::binary(109, "pump"),
         ::zhc::tuya::dp::binary(110, "boiler"),
-        ::zhc::tuya::dp::enum_lookup(111, "system_mode", kSystemMode111, 2),
+        // The Bool twin goes FIRST: a Bool row also reads an enum report (any non-zero is true), so on an enum report the Enum row, listed
+        // after it, has the last word (value 2 or 7: "cool" by the fallback, not "heat"). It never takes a write (DecodeOnly).
+        { 111, "system_mode", ::zhc::TuyaDpType::Bool, 1, kSystemMode111, 2,
+          static_cast<std::uint16_t>(::zhc::tuya::kTuyaDpFlagBoolEnum | ::zhc::tuya::kTuyaDpFlagDecodeOnly) },
+        { 111, "system_mode", ::zhc::TuyaDpType::Enum, 1, kSystemMode111, 2, ::zhc::tuya::kTuyaDpFlagLookupFallback },
     };
     static constexpr ::zhc::tuya::TuyaDatapointMap dp_map{ e, sizeof(e)/sizeof(e[0]) };
 };

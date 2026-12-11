@@ -33,7 +33,7 @@ static constexpr const auto& kEnum__TZE204_mwomyz5n_sensor_dp106 = ::zhc::shared
 static constexpr const auto& kEnum__TZE204_mwomyz5n_backlight_mode_dp110 = ::zhc::shared_tables::kTbl_TuyaEnumEntry_2f9884ab2966;
 
 static constexpr const auto& kEntries__TZE204_mwomyz5n = ::zhc::shared_tables::kTbl_TuyaDpMapEntry_6a80a3162e56;
-constexpr ::zhc::tuya::TuyaDatapointMap kMap__TZE204_mwomyz5n{ kEntries__TZE204_mwomyz5n, 12 };
+constexpr ::zhc::tuya::TuyaDatapointMap kMap__TZE204_mwomyz5n{ kEntries__TZE204_mwomyz5n, sizeof(kEntries__TZE204_mwomyz5n)/sizeof(kEntries__TZE204_mwomyz5n[0]) };
 constexpr FzConverter kFzDp__TZE204_mwomyz5n{
     .family            = FrameFamily::TuyaDp,
     .cluster           = "manuSpecificTuya",

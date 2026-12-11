@@ -34,6 +34,7 @@ constexpr ::zhc::tuya::TuyaEnumEntry kEnum__TZE284_agcxaw3f_preset_dp4[] = {
 static constexpr const auto& kEnum__TZE284_agcxaw3f_running_state_dp101 = ::zhc::shared_tables::kTbl_TuyaEnumEntry_2cce4939179a;
 
 constexpr ::zhc::tuya::TuyaDpMapEntry kEntries__TZE284_agcxaw3f[] = {
+    { 1, "system_mode", ::zhc::TuyaDpType::Bool, 1, ::zhc::shared_tables::kTbl_TuyaEnumEntry_c6300a48af75, 2, ::zhc::tuya::kTuyaDpFlagBoolEnum },
     { 2, "current_heating_setpoint", ::zhc::TuyaDpType::Numeric, 10, nullptr, 0, 0 },
     { 3, "local_temperature", ::zhc::TuyaDpType::Numeric, 10, nullptr, 0, 0 },
     { 4, "preset", ::zhc::TuyaDpType::Enum, 1, kEnum__TZE284_agcxaw3f_preset_dp4, sizeof(kEnum__TZE284_agcxaw3f_preset_dp4)/sizeof(kEnum__TZE284_agcxaw3f_preset_dp4[0]) },
@@ -46,7 +47,7 @@ constexpr ::zhc::tuya::TuyaDpMapEntry kEntries__TZE284_agcxaw3f[] = {
     { 107, "temperature_delta", ::zhc::TuyaDpType::Numeric, 10, nullptr, 0, 0 },
     { 113, "battery", ::zhc::TuyaDpType::Numeric, 1, nullptr, 0, 0 },
 };
-constexpr ::zhc::tuya::TuyaDatapointMap kMap__TZE284_agcxaw3f{ kEntries__TZE284_agcxaw3f, 11 };
+constexpr ::zhc::tuya::TuyaDatapointMap kMap__TZE284_agcxaw3f{ kEntries__TZE284_agcxaw3f, sizeof(kEntries__TZE284_agcxaw3f)/sizeof(kEntries__TZE284_agcxaw3f[0]) };
 constexpr FzConverter kFzDp__TZE284_agcxaw3f{
     .family            = FrameFamily::TuyaDp,
     .cluster           = "manuSpecificTuya",

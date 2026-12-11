@@ -4,20 +4,11 @@
 // (z2m v26.92.0 parity, added v26.89.0).
 // z2m-source: tuya.ts #BAC-001  (fingerprint TS0601 / _TZE204_hpkusvom)
 //
-// PARTIAL PORT — system_mode is DEFERRED, deliberately:
-//   Upstream models system_mode as a COMPOSITE of two datapoints. DP1 is a
-//   bare bool with a null key whose only job is to stash `power_state_device`
-//   in converter state; DP2 stashes `system_mode_device`; the published
-//   system_mode is `bac001SystemMode(meta)` computed from both. The write path
-//   is equally cross-DP: setting "off" sends DP1=false, anything else sends
-//   DP1=true AND then DP2=<enum>.
-//   A TuyaDpMapEntry is a 1:1 DP<->key mapping with no cross-DP state and no
-//   multi-DP write, so wiring DP2 alone would publish a mode that contradicts
-//   the device whenever it is powered off, and writing it would leave the unit
-//   off. Reporting nothing is better than reporting a lie. Needs a composite-DP
-//   hook before this can be honoured.
+// system_mode is z2m's composite of two datapoints (dp::system_mode_power / system_mode_mode, dp_extra.hpp): DP1 is the power (a bool), DP2
+// the mode {cool 0, heat 1, fan_only 2}; the published value is "off" while the power is off (power_state_device, kept), else the kept
+// mode (system_mode_device), else "cool". A write is DP1 false for "off", else DP1 true and then DP2.
 //
-// Ported and correct: setpoint, measured temperature, calibration, fan mode.
+// Also: setpoint, measured temperature, calibration, fan mode.
 //
 // DP27 local_temperature_calibration: z2m's inline converter is the signed
 // 32-bit two's-complement pass-through (`v > 0x7fffffff ? v - 0x100000000 : v`)
@@ -26,6 +17,7 @@
 // 4ace25e; see the Task 12 calibration ticket.
 #include "definitions/tuya/_shared.hpp"
 #include "definitions/tuya/dp.hpp"
+#include "definitions/tuya/dp_extra.hpp"
 #include "definitions/tuya/extend.hpp"
 #include "definitions/tuya/factories.hpp"
 #include "definitions/_shared_tables/tables_tuya.hpp"
@@ -34,9 +26,13 @@ namespace {
 
 static constexpr const auto& kFanMode = ::zhc::shared_tables::kTbl_TuyaEnumEntry_25f810d475bb;
 
+// BAC-001: a DP2 report follows the power (bac001SystemMode reads power_state_device); the default mode is cool.
+static constexpr ::zhc::tuya::TuyaSystemModeCfg kSysMode{ 1, 2, ::zhc::tuya::kTuyaFcuSystemModes, 3, "cool", true };
+
 struct cfg {
     static constexpr ::zhc::tuya::TuyaDpMapEntry e[] = {
-        // DP1 + DP2 (system_mode composite) DEFERRED — see file header.
+        ::zhc::tuya::dp::system_mode_power(kSysMode),
+        ::zhc::tuya::dp::system_mode_mode(kSysMode),
         ::zhc::tuya::dp::numeric(16, "current_heating_setpoint", 10),
         ::zhc::tuya::dp::numeric(24, "local_temperature", 10),
         ::zhc::tuya::dp::numeric(27, "local_temperature_calibration", 1),
@@ -47,8 +43,10 @@ struct cfg {
 using FX = ::zhc::tuya::factory::TuyaRw<cfg>;
 
 constexpr const char* kFanModeOpts[] = { "low", "medium", "high", "auto" };
+constexpr const char* kSystemModeOpts[] = { "off", "cool", "heat", "fan_only" };
 
 constexpr Expose kExp[] = {
+    { "system_mode",                   ExposeType::Enum,    ::zhc::Access::StateSet, nullptr, "System mode",                   kSystemModeOpts, 4 },
     { "local_temperature",             ExposeType::Numeric, ::zhc::Access::State,    "°C",    "Measured room temperature",      nullptr,       0 },
     { "current_heating_setpoint",      ExposeType::Numeric, ::zhc::Access::StateSet, "°C",    "Target temperature",             nullptr,       0 },
     { "local_temperature_calibration", ExposeType::Numeric, ::zhc::Access::StateSet, "°C",    "Temperature calibration offset", nullptr,       0 },

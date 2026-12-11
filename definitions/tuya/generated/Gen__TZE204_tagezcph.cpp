@@ -26,6 +26,7 @@ constexpr ::zhc::tuya::TuyaEnumEntry kEnum__TZE204_tagezcph_factory_reset_dp28[]
 };
 
 constexpr ::zhc::tuya::TuyaDpMapEntry kEntries__TZE204_tagezcph[] = {
+    { 1, "system_mode", ::zhc::TuyaDpType::Bool, 1, ::zhc::shared_tables::kTbl_TuyaEnumEntry_c6300a48af75, 2, ::zhc::tuya::kTuyaDpFlagBoolEnum },
     { 2, "preset", ::zhc::TuyaDpType::Enum, 1, kEnum__TZE204_tagezcph_preset_dp2, sizeof(kEnum__TZE204_tagezcph_preset_dp2)/sizeof(kEnum__TZE204_tagezcph_preset_dp2[0]) },
     { 16, "current_heating_setpoint", ::zhc::TuyaDpType::Numeric, 10, nullptr, 0, 0 },
     { 19, "max_temperature", ::zhc::TuyaDpType::Numeric, 10, nullptr, 0, 0 },

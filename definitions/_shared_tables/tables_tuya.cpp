@@ -442,7 +442,12 @@ constexpr ::zhc::tuya::TuyaDpMapEntry kTbl_TuyaDpMapEntry_347d18d67967[9] = {
     { 103, "induction_mode", ::zhc::TuyaDpType::Bool, 1, nullptr, 0, 0 },
     { 105, "momentary_1", ::zhc::TuyaDpType::Numeric, 1, nullptr, 0, 0 },
 };
-constexpr ::zhc::tuya::TuyaDpMapEntry kTbl_TuyaDpMapEntry_3530b6c2e695[9] = {
+// BAC-002-ALZB (tuya.ts:9309-9444): DP1 power + DP2 mode {cool, heat, fan_only} are one `system_mode`; a DP2 report is the mode whatever the power
+// (unlike BAC-001) and the default while none is kept is cool (dp_extra.hpp).
+constexpr ::zhc::tuya::TuyaSystemModeCfg kBac002SystemMode{ 1, 2, ::zhc::tuya::kTuyaFcuSystemModes, 3, "cool", false };
+constexpr ::zhc::tuya::TuyaDpMapEntry kTbl_TuyaDpMapEntry_3530b6c2e695[11] = {
+    ::zhc::tuya::dp::system_mode_power(kBac002SystemMode),
+    ::zhc::tuya::dp::system_mode_mode(kBac002SystemMode),
     { 16, "current_heating_setpoint", ::zhc::TuyaDpType::Numeric, 1, nullptr, 0, 0 },
     { 19, "max_temperature", ::zhc::TuyaDpType::Numeric, 1, nullptr, 0, 0 },
     { 24, "local_temperature", ::zhc::TuyaDpType::Numeric, 10, nullptr, 0, 0 },
@@ -888,7 +893,8 @@ constexpr ::zhc::tuya::TuyaDpMapEntry kTbl_TuyaDpMapEntry_67e3cff990d4[13] = {
     { 108, "sleep", ::zhc::TuyaDpType::Bool, 1, nullptr, 0, 0 },
     { 109, "radar_switch", ::zhc::TuyaDpType::Bool, 1, nullptr, 0, 0 },
 };
-constexpr ::zhc::tuya::TuyaDpMapEntry kTbl_TuyaDpMapEntry_6a80a3162e56[12] = {
+constexpr ::zhc::tuya::TuyaDpMapEntry kTbl_TuyaDpMapEntry_6a80a3162e56[13] = {
+    { 1, "system_mode", ::zhc::TuyaDpType::Bool, 1, ::zhc::shared_tables::kTbl_TuyaEnumEntry_c6300a48af75, 2, ::zhc::tuya::kTuyaDpFlagBoolEnum },
     { 2, "current_heating_setpoint", ::zhc::TuyaDpType::Numeric, 10, nullptr, 0, 0 },
     { 3, "local_temperature", ::zhc::TuyaDpType::Numeric, 10, nullptr, 0, 0 },
     { 4, "preset", ::zhc::TuyaDpType::Enum, 1, ::zhc::shared_tables::kTbl_TuyaEnumEntry_105bbff3b179, sizeof(::zhc::shared_tables::kTbl_TuyaEnumEntry_105bbff3b179)/sizeof(::zhc::shared_tables::kTbl_TuyaEnumEntry_105bbff3b179[0]) },
@@ -1049,9 +1055,18 @@ constexpr ::zhc::tuya::TuyaDpMapEntry kTbl_TuyaDpMapEntry_7f525f37d765[8] = {
     { 15, "battery", ::zhc::TuyaDpType::Numeric, 1, nullptr, 0, 0 },
     { 21, "ringtone", ::zhc::TuyaDpType::Enum, 1, ::zhc::shared_tables::kTbl_TuyaEnumEntry_72f172480f3c, sizeof(::zhc::shared_tables::kTbl_TuyaEnumEntry_72f172480f3c)/sizeof(::zhc::shared_tables::kTbl_TuyaEnumEntry_72f172480f3c[0]) },
 };
+// GTZ10 DP2 (tuya.ts:24764-24814, thermostatSystemModeAndPresetMap lib/tuya.ts:2960): one enum, two keys. Read: 0 manual / heat, 1 auto / auto, 2 holiday / heat,
+// 3 comfort / heat, 4 eco / heat, 5 off / off. Write: preset {manual 0, auto 1, holiday 2, comfort 3, eco 4, off 5}, system_mode {heat 0, auto 1, off 5} (the
+// first row of a word is the one written, so one table does both).
+constexpr ::zhc::tuya::TuyaEnumEntry kTbl_GTZ10_preset[6] = {
+    { 0, "manual" }, { 1, "auto" }, { 2, "holiday" }, { 3, "comfort" }, { 4, "eco" }, { 5, "off" },
+};
+constexpr ::zhc::tuya::TuyaEnumEntry kTbl_GTZ10_system_mode[6] = {
+    { 0, "heat" }, { 1, "auto" }, { 2, "heat" }, { 3, "heat" }, { 4, "heat" }, { 5, "off" },
+};
 constexpr ::zhc::tuya::TuyaDpMapEntry kTbl_TuyaDpMapEntry_824ef6367cfd[45] = {
-    { 2, "preset", ::zhc::TuyaDpType::Raw, 1, nullptr, 0, 0 },
-    { 2, "system_mode", ::zhc::TuyaDpType::Raw, 1, nullptr, 0, 0 },
+    { 2, "preset", ::zhc::TuyaDpType::Enum, 1, kTbl_GTZ10_preset, sizeof(kTbl_GTZ10_preset)/sizeof(kTbl_GTZ10_preset[0]) },
+    { 2, "system_mode", ::zhc::TuyaDpType::Enum, 1, kTbl_GTZ10_system_mode, sizeof(kTbl_GTZ10_system_mode)/sizeof(kTbl_GTZ10_system_mode[0]) },
     { 4, "current_heating_setpoint", ::zhc::TuyaDpType::Numeric, 10, nullptr, 0, 0 },
     { 5, "local_temperature", ::zhc::TuyaDpType::Numeric, 10, nullptr, 0, 0 },
     { 6, "battery", ::zhc::TuyaDpType::Numeric, 1, nullptr, 0, 0 },
@@ -1457,7 +1472,8 @@ constexpr ::zhc::tuya::TuyaDpMapEntry kTbl_TuyaDpMapEntry_babfe4ba171a[14] = {
 };
 // ZWT198 / ZWT100-BH (z2m tuya.ts:15992): the table above with DP109 as the two halves of ZWT198_schedule (raw_write.hpp). _TZE284_aaeaifez (AVATTO ZWT100,
 // avatto.ts:674, another converter set) shares the table above and keeps its plain Raw rows.
-constexpr ::zhc::tuya::TuyaDpMapEntry kTbl_ZWT198_TuyaDpMapEntry[14] = {
+constexpr ::zhc::tuya::TuyaDpMapEntry kTbl_ZWT198_TuyaDpMapEntry[15] = {
+    { 1, "system_mode", ::zhc::TuyaDpType::Bool, 1, ::zhc::shared_tables::kTbl_TuyaEnumEntry_c6300a48af75, 2, ::zhc::tuya::kTuyaDpFlagBoolEnum },
     { 2, "current_heating_setpoint", ::zhc::TuyaDpType::Numeric, 10, nullptr, 0, 0 },
     { 3, "local_temperature", ::zhc::TuyaDpType::Numeric, 10, nullptr, 0, 0 },
     { 9, "child_lock", ::zhc::TuyaDpType::Bool, 1, nullptr, 0, 0 },
@@ -1582,7 +1598,8 @@ constexpr ::zhc::tuya::TuyaDpMapEntry kTbl_TuyaDpMapEntry_c15c4c2f9348[8] = {
     { 104, "child_lock", ::zhc::TuyaDpType::Bool, 1, nullptr, 0, 0 },
     { 105, "minimum_speed", ::zhc::TuyaDpType::Numeric, 1, nullptr, 0, 0 },
 };
-constexpr ::zhc::tuya::TuyaDpMapEntry kTbl_TuyaDpMapEntry_c216aa6a4131[15] = {
+constexpr ::zhc::tuya::TuyaDpMapEntry kTbl_TuyaDpMapEntry_c216aa6a4131[16] = {
+    { 1, "system_mode", ::zhc::TuyaDpType::Bool, 1, ::zhc::shared_tables::kTbl_TuyaEnumEntry_c6300a48af75, 2, ::zhc::tuya::kTuyaDpFlagBoolEnum },
     { 2, "preset", ::zhc::TuyaDpType::Enum, 1, ::zhc::shared_tables::kTbl_TuyaEnumEntry_194998109966, sizeof(::zhc::shared_tables::kTbl_TuyaEnumEntry_194998109966)/sizeof(::zhc::shared_tables::kTbl_TuyaEnumEntry_194998109966[0]) },
     { 16, "current_heating_setpoint", ::zhc::TuyaDpType::Numeric, 10, nullptr, 0, 0 },
     { 24, "device_temperature", ::zhc::TuyaDpType::Numeric, 10, nullptr, 0, 0 },
@@ -2119,7 +2136,8 @@ constexpr ::zhc::tuya::TuyaDpMapEntry kTbl_TuyaDpMapEntry_eecd392c4de3[23] = {
     { 127, "energy_c", ::zhc::TuyaDpType::Numeric, 100, nullptr, 0, 0 },
     { 128, "energy_produced_c", ::zhc::TuyaDpType::Numeric, 100, nullptr, 0, 0 },
 };
-constexpr ::zhc::tuya::TuyaDpMapEntry kTbl_TuyaDpMapEntry_efe3b9907450[32] = {
+constexpr ::zhc::tuya::TuyaDpMapEntry kTbl_TuyaDpMapEntry_efe3b9907450[33] = {
+    { 1, "system_mode", ::zhc::TuyaDpType::Bool, 1, ::zhc::shared_tables::kTbl_TuyaEnumEntry_c6300a48af75, 2, ::zhc::tuya::kTuyaDpFlagBoolEnum },
     { 1, "state", ::zhc::TuyaDpType::Bool, 1, nullptr, 0, 0 },
     { 2, "mode", ::zhc::TuyaDpType::Enum, 1, ::zhc::shared_tables::kTbl_TuyaEnumEntry_616cb4def771, sizeof(::zhc::shared_tables::kTbl_TuyaEnumEntry_616cb4def771)/sizeof(::zhc::shared_tables::kTbl_TuyaEnumEntry_616cb4def771[0]) },
     { 2, "preset", ::zhc::TuyaDpType::Enum, 1, ::zhc::shared_tables::kTbl_TuyaEnumEntry_616cb4def771, sizeof(::zhc::shared_tables::kTbl_TuyaEnumEntry_616cb4def771)/sizeof(::zhc::shared_tables::kTbl_TuyaEnumEntry_616cb4def771[0]) },

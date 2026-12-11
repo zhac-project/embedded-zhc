@@ -20,9 +20,8 @@ constexpr ::zhc::tuya::TuyaEnumEntry kEnum_HD_T1000_work_mode_dp2[] = {
 static constexpr const auto& kEnum_HD_T1000_running_state_dp3 = ::zhc::shared_tables::kTbl_TuyaEnumEntry_0ec3430de470;
 
 constexpr ::zhc::tuya::TuyaDpMapEntry kEntries_HD_T1000[] = {
-    // DP1 system_mode — z2m maps bool {heat:true, off:false}. Emitted as
-    // Bool here; downstream maps to "heat"/"off" via shadow formatter.
-    { 1, "system_mode", ::zhc::TuyaDpType::Bool, 1, nullptr, 0, 0 },
+    // DP1 system_mode — z2m lookup({heat: true, off: false}) over a Bool datapoint (tuya.ts:30787): the words off / heat.
+    { 1, "system_mode", ::zhc::TuyaDpType::Bool, 1, ::zhc::shared_tables::kTbl_TuyaEnumEntry_c6300a48af75, 2, ::zhc::tuya::kTuyaDpFlagBoolEnum },
     { 2, "work_mode", ::zhc::TuyaDpType::Enum, 1,
         kEnum_HD_T1000_work_mode_dp2,
         sizeof(kEnum_HD_T1000_work_mode_dp2)/sizeof(kEnum_HD_T1000_work_mode_dp2[0]) },
@@ -76,8 +75,9 @@ const TzConverter* const kTz_HD_T1000[] = { &kTzDp_HD_T1000 };
 constexpr const char* kModels_HD_T1000[] = { "TS0601" };
 constexpr const char* kManus_HD_T1000[]  = { "_TZE200_spyvfeti" };
 
+constexpr const char* kSystemModeOpts[] = { "off", "heat" };
 constexpr Expose kAutoExposes[] = {
-    {"system_mode",                    ExposeType::Binary,  Access::StateSet, nullptr, nullptr, nullptr, 0},
+    {"system_mode",                    ExposeType::Enum,    Access::StateSet, nullptr, nullptr, kSystemModeOpts, 2},
     {"work_mode",                      ExposeType::Enum,    Access::StateSet, nullptr, nullptr, nullptr, 0},
     {"running_state",                  ExposeType::Enum,    Access::State,    nullptr, nullptr, nullptr, 0},
     {"current_heating_setpoint",       ExposeType::Numeric, Access::StateSet, "°C",    nullptr, nullptr, 0},

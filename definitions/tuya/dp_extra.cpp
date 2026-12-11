@@ -7,6 +7,7 @@
 #include "zhc/runtime/dispatch.hpp"   // RuntimeContext::alloc_str
 
 #include <cmath>
+#include <cstring>
 
 namespace zhc::tuya {
 
@@ -145,6 +146,97 @@ bool tuya_dp_expand_sdm01_variant(const TuyaDpMapEntry& e, const Value& raw, Run
     if (st && st->scratch[kSdm01V2Slot]) put_scaled(out, v2->key, raw.i, v2->divisor);
     else                                 put_scaled(out, e.out_key, raw.i, e.divisor);
     return true;
+}
+
+// ── system_mode from a power datapoint and a mode datapoint (see dp_extra.hpp) ──
+namespace {
+constexpr const char* kKeyMode  = "system_mode_device";   // z2m meta.state.system_mode_device
+constexpr const char* kKeyPower = "power_state_device";   // z2m meta.state.power_state_device
+
+// The last value this report put under `key` (z2m runs the datapoints of one report in order on one meta.state).
+const Value* last_put(const FixedPayload<ZHC_FIXED_PAYLOAD_CAP>& out, const char* key) {
+    for (int i = static_cast<int>(out.count) - 1; i >= 0; --i)
+        if (out.items[i].key && std::strcmp(out.items[i].key, key) == 0) return &out.items[i].value;
+    return nullptr;
+}
+
+// The kept mode as the row's own word (static text), nullptr when none is kept or the kept text names no mode.
+const char* kept_mode(const TuyaSystemModeCfg& c, RuntimeContext& ctx, const FixedPayload<ZHC_FIXED_PAYLOAD_CAP>& out) {
+    if (const Value* v = last_put(out, kKeyMode); v && v->type == ValueType::StringRef) return v->str;
+    char b[48];
+    if (!ctx.state_text || !ctx.state_text(ctx.device_index, kKeyMode, b, sizeof b)) return nullptr;
+    b[sizeof b - 1] = '\0';
+    for (std::uint8_t i = 0; i < c.n; ++i)
+        if (std::strcmp(b, c.modes[i].label) == 0) return c.modes[i].label;
+    return nullptr;
+}
+
+// z2m `meta.state.power_state_device === false`: only a power state KNOWN to be off counts, an unknown one is on.
+bool power_known_off(RuntimeContext& ctx, const FixedPayload<ZHC_FIXED_PAYLOAD_CAP>& out) {
+    if (const Value* v = last_put(out, kKeyPower); v && v->type == ValueType::Bool) return !v->b;
+    char b[8];
+    if (!ctx.state_text || !ctx.state_text(ctx.device_index, kKeyPower, b, sizeof b)) return false;
+    b[sizeof b - 1] = '\0';
+    return b[0] == '0' && b[1] == '\0';   // the shadow answers a Bool as "1" / "0"
+}
+
+Value word(const char* s) { Value v{}; v.type = ValueType::StringRef; v.str = s; return v; }
+
+bool put_frame(std::span<std::uint8_t> out, std::size_t& n, std::uint8_t dp, TuyaDpType type, std::uint8_t v) {
+    if (out.size() < 10) return false;
+    out[0] = 0x01; out[1] = 0x00; out[2] = 0x00; out[3] = 0x00; out[4] = 0x01;   // as tz_tuya_datapoints: setData, tuya seq 1
+    out[5] = dp; out[6] = static_cast<std::uint8_t>(type); out[7] = 0x00; out[8] = 0x01; out[9] = v;
+    n = 10;
+    return true;
+}
+}  // namespace
+
+bool tuya_dp_expand_system_mode_power(const TuyaDpMapEntry& e, const Value& raw, RuntimeContext& ctx,
+                                      FixedPayload<ZHC_FIXED_PAYLOAD_CAP>& out) {
+    const auto* c = static_cast<const TuyaSystemModeCfg*>(e.expand_cfg);
+    if (!c) return false;
+    bool on;
+    switch (raw.type) {
+        case ValueType::Bool: on = raw.b; break;
+        case ValueType::Uint: on = raw.u != 0; break;
+        case ValueType::Int:  on = raw.i != 0; break;
+        default: return false;
+    }
+    if (c->follows_power) { Value p{}; p.type = ValueType::Bool; p.b = on; out.put(kKeyPower, p); }
+    const char* kept = on ? kept_mode(*c, ctx, out) : nullptr;
+    out.put("system_mode", word(!on ? "off" : kept ? kept : c->fallback));
+    return true;
+}
+
+bool tuya_dp_expand_system_mode_mode(const TuyaDpMapEntry& e, const Value& raw, RuntimeContext& ctx,
+                                     FixedPayload<ZHC_FIXED_PAYLOAD_CAP>& out) {
+    const auto* c = static_cast<const TuyaSystemModeCfg*>(e.expand_cfg);
+    if (!c || raw.type != ValueType::Uint) return false;
+    const TuyaEnumEntry* m = nullptr;
+    for (std::uint8_t i = 0; i < c->n && !m; ++i)
+        if (c->modes[i].value == raw.u) m = &c->modes[i];
+    if (!m) return false;
+    out.put(kKeyMode, word(m->label));
+    out.put("system_mode", word(c->follows_power && power_known_off(ctx, out) ? "off" : m->label));
+    return true;
+}
+
+bool tz_tuya_system_mode(const TuyaDpMapEntry& e, const Value& in, RuntimeContext& ctx, std::span<std::uint8_t> out,
+                         std::size_t& out_size) {
+    out_size = 0;
+    const auto* c = static_cast<const TuyaSystemModeCfg*>(e.expand_cfg);
+    if (!c || in.type != ValueType::StringRef || !in.str) return false;
+    const bool off = std::strcmp(in.str, "off") == 0;
+    const TuyaEnumEntry* m = nullptr;
+    for (std::uint8_t i = 0; i < c->n && !off && !m; ++i)
+        if (std::strcmp(in.str, c->modes[i].label) == 0) m = &c->modes[i];
+    if (!off && !m) return false;   // z2m BAC-001 sends DP1 true and then throws, BAC-002 / L2-T-F-MF send DP1 true alone: nothing goes here
+    if (ctx.tz_frame == 0) {
+        if (!put_frame(out, out_size, c->power_dp, TuyaDpType::Bool, off ? 0 : 1)) return false;
+        if (!off) ctx.tz_frames_after = 1;
+        return true;
+    }
+    return ctx.tz_frame == 1 && !off && put_frame(out, out_size, c->mode_dp, TuyaDpType::Enum, static_cast<std::uint8_t>(m->value));
 }
 
 // lib/tuya.ts:315-333.
