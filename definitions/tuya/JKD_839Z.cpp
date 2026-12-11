@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // Tier 3: Jikaida JKD-839Z gas sensor, TS0601 `_TZE204_mqij5jas` (z2m v26.133.0).
 // DPs: 1 gas (trueFalse0), 2 gas_value, 9 self_test_result, 16 silence.
-// tuyaBase queryOnConfigure / queryOnDeviceAnnounce (dataQuery) not ported.
+// tuyaBase queryOnConfigure (tuya_query_on_configure) and queryOnDeviceAnnounce (on_event Announce): a dataQuery.
 // z2m-source: tuya.ts #JKD-839Z.
 #include "definitions/tuya/_shared.hpp"
 #include "definitions/tuya/dp.hpp"
@@ -42,7 +42,8 @@ extern const PreparedDefinition kDef_JKD_839Z{
     .white_labels=nullptr,.white_labels_count=0,
     .from_zigbee=FX::fz_list,.from_zigbee_count=FX::fz_count,
     .to_zigbee=FX::tz_list,.to_zigbee_count=FX::tz_count,
-    .configure=::zhc::tuya::extend::tuya_base_configure(),.on_event=nullptr,
+    .configure=::zhc::tuya::extend::tuya_base_configure(),
+    .on_event=::zhc::tuya::on_event_query_on_announce,   // z2m tuyaBase({queryOnDeviceAnnounce: true}): dataQuery on a rejoin
     .tuya_query_on_configure=true,   // z2m tuyaBase({queryOnConfigure: true})
 };
 

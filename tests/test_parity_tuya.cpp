@@ -44,6 +44,12 @@
 // TS0603 (TS0603 / _TZE608_c75zqghm ...): DP1 `state` raw (a bool), DP3 trueFalseInvert, DP12 claimed and dropped, binds genBasic.
 // GDC311ZBQ1 (TS0601 / _TZE200_wfxuhoea, lib/legacy.ts:2603-2622 matsee_garage_door_opener): DP1 report -> action "trigger",
 // DP3 Boolean(!value), DP12 ignored, binds genBasic; `trigger` stays unwritable until Task 64 (owner decision).
+//
+// Task 8: dataQuery on device announce (lib/tuya.ts:4742-4752 tuyaBase queryOnDeviceAnnounce: on "deviceAnnounce" the first
+// endpoint gets manuSpecificTuya dataQuery {}). z2m sets it on TS0601_smoke_co (tuya.ts:14088), ZAS-01P (:31332) and JKD-839Z
+// (:5215) and NOT on DCR-CO (:5046, legacy converters, no tuyaBase), GA01 (:5231, tuyaBase({dp: true})) or SA12IZL (:14109,
+// tuyaBase()): those three stay without an on_event. The hub calls on_event(Announce) with ctx.configure_cmd set
+// (zhac_adapter.cpp:3206-3218).
 #include <algorithm>
 #include <cmath>
 #include <cstdint>
@@ -1336,6 +1342,82 @@ void t7_garage() {
     t7_gdc311();
 }
 
+// ── Task 8: dataQuery on device announce ────────────────────────────
+// What the definition sends for `ev`: every command the on_event hook put on the wire.
+Rec t8_announce(const PreparedDefinition& d, EventId ev) {
+    Rec r;
+    RuntimeContext& ctx = rec_ctx(r);
+    d.on_event(1, ev, ctx);
+    g_rec = nullptr;
+    return r;
+}
+
+void t8_expect_query(const PreparedDefinition* d, const char* who) {
+    char what[160];
+    std::snprintf(what, sizeof what, "t8_announce_query: %s resolves", who);
+    check(d != nullptr, what);
+    if (!d) return;
+    std::snprintf(what, sizeof what, "t8_announce_query: %s has an on_event", who);
+    check(d->on_event != nullptr, what);
+    if (!d->on_event) return;
+    const Rec a = t8_announce(*d, EventId::Announce);
+    std::snprintf(what, sizeof what, "t8_announce_query: %s Announce sends exactly one dataQuery {ep 1, 0xEF00, cmd 0x03, empty}", who);
+    check(a.cmds.size() == 1 && a.cmds[0].ep == 1 && a.cmds[0].cluster == 0xEF00 && a.cmds[0].cmd == 0x03 &&
+              a.cmds[0].payload.empty() && a.cmds[0].manu == 0, what);
+    std::snprintf(what, sizeof what, "t8_announce_query: %s Announce sends no read and no bind", who);
+    check(a.reads.empty() && a.binds.empty(), what);
+    std::snprintf(what, sizeof what, "t8_announce_query: %s FirstSeen and Checkin send nothing", who);
+    check(t8_announce(*d, EventId::FirstSeen).cmds.empty() && t8_announce(*d, EventId::Checkin).cmds.empty(), what);
+    // No send hook (the host did not set one): nothing happens, nothing crashes.
+    RuntimeContext& bare = test_ctx();
+    d->on_event(1, EventId::Announce, bare);
+}
+
+void t8_announce_query() {
+    // TS0601_smoke_co: _TZE284_6ycgarab, _TZE284_aoah6bv8 (JKD-513COM-Z), _TZE2841000000_6ycgarab (tuya.ts:14035).
+    const PreparedDefinition* smoke = resolve("TS0601", "_TZE284_6ycgarab");
+    t8_expect_query(smoke, "TS0601_smoke_co _TZE284_6ycgarab");
+    t8_expect_query(resolve("TS0601", "_TZE284_aoah6bv8"), "TS0601_smoke_co _TZE284_aoah6bv8");
+    t8_expect_query(resolve("TS0601", "_TZE2841000000_6ycgarab"), "TS0601_smoke_co _TZE2841000000_6ycgarab");
+    t8_expect_query(resolve("TS0601", "_TZE20C_ycab9txf"), "ZAS-01P");
+    t8_expect_query(resolve("TS0601", "_TZE204_mqij5jas"), "JKD-839Z");
+    // z2m queries none of these on announce: they keep no on_event.
+    struct No { const char* mfr; const char* who; };
+    const No none[] = {
+        {"_TZE200_7bztmfm1", "DCR-CO _TZE200_7bztmfm1"}, {"_TZE204_7bztmfm1", "DCR-CO _TZE204_7bztmfm1"},
+        {"_TZE200_ioxkjvuz", "GA01"}, {"_TZE200_5d3vhjro", "SA12IZL"},
+    };
+    for (const No& n : none) {
+        const PreparedDefinition* d = resolve("TS0601", n.mfr);
+        char what[120];
+        std::snprintf(what, sizeof what, "t8_announce_query: %s has no on_event (z2m has no queryOnDeviceAnnounce)", n.who);
+        check(d && !d->on_event, what);
+    }
+}
+
+// The helpers a def (and Task 17) calls: dataQuery to the endpoint given (default 1), false while the host has no send hook,
+// and the announce-only on_event.
+void t8_helper() {
+    Rec r;
+    RuntimeContext& ctx = rec_ctx(r);
+    check(zhc::tuya::send_data_query(ctx) && r.cmds.size() == 1 && r.cmds[0].ep == 1 && r.cmds[0].cluster == 0xEF00 &&
+              r.cmds[0].cmd == 0x03 && r.cmds[0].payload.empty() && r.cmds[0].manu == 0,
+          "t8_helper: send_data_query() sends cmd 0x03 on 0xEF00, endpoint 1, empty payload");
+    check(zhc::tuya::send_data_query(ctx, 2) && r.cmds.size() == 2 && r.cmds[1].ep == 2 && r.cmds[1].cmd == 0x03,
+          "t8_helper: send_data_query(ctx, 2) sends to endpoint 2");
+    ctx.configure_cmd = nullptr;
+    check(!zhc::tuya::send_data_query(ctx) && r.cmds.size() == 2, "t8_helper: send_data_query is false and sends nothing without configure_cmd");
+    g_rec = nullptr;
+    Rec r2;
+    RuntimeContext& ctx2 = rec_ctx(r2);
+    zhc::tuya::on_event_query_on_announce(7, EventId::FirstSeen, ctx2);
+    zhc::tuya::on_event_query_on_announce(7, EventId::Checkin, ctx2);
+    check(r2.cmds.empty(), "t8_helper: on_event_query_on_announce ignores FirstSeen and Checkin");
+    zhc::tuya::on_event_query_on_announce(7, EventId::Announce, ctx2);
+    check(r2.cmds.size() == 1 && r2.cmds[0].cluster == 0xEF00 && r2.cmds[0].cmd == 0x03, "t8_helper: on_event_query_on_announce sends on Announce");
+    g_rec = nullptr;
+}
+
 }  // namespace
 
 int main() {
@@ -1347,6 +1429,8 @@ int main() {
     t5_ias_safety();
     t6_water_contact();
     t7_garage();
+    t8_helper();
+    t8_announce_query();
     if (g_failures) { std::printf("%d check(s) failed\n", g_failures); return 1; }
     std::printf("zhc_parity_tuya_tests: all checks passed\n");
     return 0;

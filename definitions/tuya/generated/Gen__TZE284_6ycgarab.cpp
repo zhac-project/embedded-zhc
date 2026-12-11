@@ -83,7 +83,7 @@ extern const PreparedDefinition kDefGen__TZE284_6ycgarab{
     .to_zigbee=kTz__TZE284_6ycgarab,
     .to_zigbee_count=sizeof(kTz__TZE284_6ycgarab)/sizeof(kTz__TZE284_6ycgarab[0]),
     .configure=::zhc::tuya::extend::tuya_base_configure(),
-    .on_event=nullptr,
+    .on_event=::zhc::tuya::on_event_query_on_announce,   // z2m tuyaBase({queryOnDeviceAnnounce: true}): dataQuery on a rejoin
     .bindings=kBindings__TZE284_6ycgarab, .bindings_count=sizeof(kBindings__TZE284_6ycgarab)/sizeof(kBindings__TZE284_6ycgarab[0]),
     .tuya_query_on_configure=true,   // z2m tuyaBase({queryOnConfigure: true})
 };

@@ -1548,6 +1548,14 @@ bool value_as_bool(const Value& in, bool& out) {
     }
 }
 
+bool send_data_query(RuntimeContext& ctx, std::uint8_t endpoint) {
+    return ctx.configure_cmd && ctx.configure_cmd(ctx.device_index, endpoint, 0xEF00, 0x03, nullptr, 0, 0, 0, 0);
+}
+
+void on_event_query_on_announce(std::uint16_t, EventId event_id, RuntimeContext& ctx) {
+    if (event_id == EventId::Announce) (void)send_data_query(ctx);
+}
+
 bool tz_tuya_datapoints(std::string_view key,
                          const Value& input,
                          const TzConverter& self,

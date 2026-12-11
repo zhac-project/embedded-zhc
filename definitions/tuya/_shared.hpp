@@ -71,6 +71,17 @@ bool force_time_updates(const PreparedDefinition& def,
 // false and leaves `out` alone: the writer refuses it.
 bool value_as_bool(const Value& in, bool& out);
 
+// ── send_data_query / on_event_query_on_announce ───────────────────
+//
+// z2m tuyaBase({queryOnDeviceAnnounce: true}) (lib/tuya.ts:4742-4752): on "deviceAnnounce" it sends the
+// manuSpecificTuya dataQuery {} (0xEF00, command 0x03, empty payload) to the device's first endpoint, because some
+// MCUs report nothing after a power cut or a rejoin until asked. The hub calls a definition's on_event with
+// EventId::Announce, `ctx.configure_cmd` set, when a known device rejoins (zhac_adapter_announced).
+// `send_data_query` is false (and sends nothing) while the host gave no send hook. A definition with an on_event of
+// its own calls it from its Announce branch; one without sets `.on_event = on_event_query_on_announce`.
+bool send_data_query(RuntimeContext& ctx, std::uint8_t endpoint = 1);
+void on_event_query_on_announce(std::uint16_t device_index, EventId event_id, RuntimeContext& ctx);
+
 // ── fz_tuya_datapoints ─────────────────────────────────────────────
 //
 // Meta-driven generic for the ~287 Tuya devices that use the DP-stream
