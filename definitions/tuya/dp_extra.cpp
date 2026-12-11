@@ -111,4 +111,51 @@ bool tuya_dp_expand_error_or_battery_low(const TuyaDpMapEntry& e, const Value& r
     return true;
 }
 
+namespace {
+// The numeric emit of a value datapoint: an Int for divisor 0 / 1, a Float n / divisor above.
+void put_scaled(FixedPayload<ZHC_FIXED_PAYLOAD_CAP>& out, const char* key, std::int64_t n, std::int32_t divisor) {
+    Value v{};
+    if (divisor > 1) { v.type = ValueType::Float; v.f = static_cast<float>(n) / static_cast<float>(divisor); }
+    else             { v.type = ValueType::Int;   v.i = n; }
+    out.put(key, v);
+}
+}  // namespace
+
+bool tuya_dp_expand_power_signed(const TuyaDpMapEntry& e, const Value& raw, RuntimeContext&,
+                                 FixedPayload<ZHC_FIXED_PAYLOAD_CAP>& out) {
+    if (raw.type != ValueType::Int || !e.out_key) return false;
+    // lib/tuya.ts:1905: `v > 0x0fffffff ? (0x1999999c - v) * -1 : v`.
+    put_scaled(out, e.out_key, raw.i > 0x0fffffff ? raw.i - 0x1999999c : raw.i, e.divisor);
+    return true;
+}
+
+bool tuya_dp_expand_sdm01_v2_only(const TuyaDpMapEntry& e, const Value& raw, RuntimeContext& ctx,
+                                  FixedPayload<ZHC_FIXED_PAYLOAD_CAP>& out) {
+    if (raw.type != ValueType::Int || !e.out_key) return false;
+    if (DeviceRuntimeState* st = ctx.device_state()) st->scratch[kSdm01V2Slot] = 1;
+    put_scaled(out, e.out_key, raw.i, e.divisor);
+    return true;
+}
+
+bool tuya_dp_expand_sdm01_variant(const TuyaDpMapEntry& e, const Value& raw, RuntimeContext& ctx,
+                                  FixedPayload<ZHC_FIXED_PAYLOAD_CAP>& out) {
+    const auto* v2 = static_cast<const TuyaSdm01V2*>(e.expand_cfg);
+    if (raw.type != ValueType::Int || !e.out_key || !v2) return false;
+    DeviceRuntimeState* st = ctx.device_state();
+    if (st && st->scratch[kSdm01V2Slot]) put_scaled(out, v2->key, raw.i, v2->divisor);
+    else                                 put_scaled(out, e.out_key, raw.i, e.divisor);
+    return true;
+}
+
+// lib/tuya.ts:315-333.
+extern const char* const kTuyaCircuitBreakerFaults[] = {
+    "short_circuit", "surge", "overload", "leakage_current",
+    "temperature", "fire", "high_power", "self_test",
+    "over_current", "unbalance", "over_voltage", "under_voltage",
+    "miss_phase", "outage", "magnetism", "credit",
+    "no_balance",
+};
+extern const TuyaFaultTable kTuyaCircuitBreakerFaultTable{
+    kTuyaCircuitBreakerFaults, sizeof(kTuyaCircuitBreakerFaults) / sizeof(kTuyaCircuitBreakerFaults[0]) };
+
 }  // namespace zhc::tuya

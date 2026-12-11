@@ -12,6 +12,7 @@
 // Tied to tuya.ts:14485-14512; when the STB3L rows change (Gen__TZE204_wbhaespm.cpp), change these too.
 #include "definitions/tuya/_shared.hpp"
 #include "definitions/tuya/extend.hpp"
+#include "definitions/tuya/dp_extra.hpp"
 #include "definitions/tuya/dp.hpp"
 #include "definitions/tuya/raw_write.hpp"
 #include "definitions/_shared_tables/tables.hpp"
@@ -30,6 +31,7 @@ constexpr ::zhc::tuya::TuyaDpMapEntry kEntries_ZXB3_125[] = {
     ::zhc::tuya::dp::threshold_3(18, &::zhc::tuya::kTuyaThreshold3),
     { 21, "leakage_test", ::zhc::TuyaDpType::Bool, 1, nullptr, 0, 0 },
     { 102, "temperature", ::zhc::TuyaDpType::Numeric, 10, nullptr, 0, 0 },
+    ::zhc::tuya::dp::fault_bitmap(9, "faults", &::zhc::tuya::kTuyaCircuitBreakerFaultTable),   // z2m circuitBreakerFaults (tuya.ts:14488)
 };
 constexpr ::zhc::tuya::TuyaDatapointMap kMap_ZXB3_125{ kEntries_ZXB3_125, sizeof(kEntries_ZXB3_125)/sizeof(kEntries_ZXB3_125[0]) };
 constexpr FzConverter kFzDp_ZXB3_125{

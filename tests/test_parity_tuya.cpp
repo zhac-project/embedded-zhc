@@ -113,6 +113,13 @@
 // SPM01V1-GT, TS0601_bidirectional_energy meter). ZXB3-125 (tuya.ts:14375-14509, fingerprint with applicationVersion 74) maps DP6 / 7 / 8 to phase
 // c / b / a, STB3L-125-ZJ (same manufacturer names) to a / b / c; SDM02V1-GT DP54 is energy_l2, DP57 energy_produced_l1 (tuya.ts:20041-20042).
 // Expected values: zhac-tools/parity/tuya_2026_12_11/scripts/t25_z2m_vectors.js (z2m's own converters; output in task-25-z2m-vectors.txt).
+//
+// Task 26: signed power, breaker fault list, SDM01 unit generations. valueConverter.power (lib/tuya.ts:1901-1907: `v > 0x0fffffff ? (0x1999999c - v) * -1 :
+// v`) is on TS0601_3_phase_clamp_meter DP9 (tuya.ts:18154), TS0601_3_phase_clamp_meter_relay DP9 (:18193) and ATMS10013Z3 DP29 / DP30 (:26084-26085) and
+// nowhere else (TS0049, TS0901, ZG-WK-DA-Wh-Zigbee, though the review names them, have no such row). circuitBreakerFaults (lib/tuya.ts:3030-3042, list
+// :315-333, bit 14 `magnetism`) is on DP9 of TS0601_din_1 (:14160), RMDZB-1PNL63 (:14229), STB3L-125-ZJ (:14344), ZXB3-125 (:14488), TS0601_din_4
+// (:24249), SMKG-2KNL-SD (:28376); circuitBreakerFaults1 (bit 14 `negative_power`) stays on SPM01 / SPM02 / SPM01V2.5 / Nous D4Z / D4Z-M. SDM01
+// (:19676-19703, sdm01V2Only / sdm01Variant :1750-1762). Expected values: scripts/t26_z2m_vectors.js (z2m's own converters; task-26-z2m-vectors.txt).
 #include <algorithm>
 #include <cmath>
 #include <cstdint>
@@ -7287,6 +7294,307 @@ void t25_zxb3() {
     check(resolve("TS0601", "_TZE200_wbhaespm") != nullptr && resolve("TS0601", "_TZE284_wbhaespm") != nullptr, "t25_zxb3: _TZE200_ / _TZE284_wbhaespm still resolve");
 }
 
+// ── Task 26: signed power, breaker fault list, SDM01 V1 / V2 ────────
+// The wire value is the signed int32 of a 4-byte number datapoint (z2m convertBufferToNumber, signed); the results are z2m's own
+// (task-26-z2m-vectors.txt, "valueConverter.power").
+struct T26PowerVec { std::int64_t wire; std::int64_t want; };
+constexpr T26PowerVec kT26PowerVecs[] = {
+    {0x19999990, -12}, {500, 500}, {0, 0}, {1, 1}, {-1, -1}, {-5, -5}, {0x0fffffff, 268435455}, {0x10000000, -161061276},
+    {0x1999999b, -1}, {0x1999999c, 0}, {0x1999999d, 1}, {0x7fffffff, 1717986915}, {-2147483648LL, -2147483648LL},
+};
+
+void t26_power(const char* manu, const char* who, std::uint8_t dp, const char* key) {
+    char what[200];
+    const PreparedDefinition* d = resolve("TS0601", manu);
+    if (!d) { std::snprintf(what, sizeof what, "t26_power: %s (%s) resolves", who, manu); check(false, what); return; }
+    for (const T26PowerVec& v : kT26PowerVecs) {
+        const DispatchResult r = t13_value(*d, dp, v.wire, test_ctx());
+        std::snprintf(what, sizeof what, "t26_power: %s (%s) DP%u %lld (0x%llx) -> %s %lld", who, manu, dp, static_cast<long long>(v.wire),
+                      static_cast<unsigned long long>(v.wire) & 0xffffffffULL, key, static_cast<long long>(v.want));
+        check(i_of(r, key, v.want), what);
+    }
+    char dpkey[16]; std::snprintf(dpkey, sizeof dpkey, "dp_%u", dp);
+    check(!has(t13_value(*d, dp, 500, test_ctx()), dpkey), "t26_power: the datapoint does not surface as dp_N");
+    // z2m's valueConverter.power has no `to`: a state key, never written.
+    std::snprintf(what, sizeof what, "t26_power: %s (%s) %s is read only (a write is refused)", who, manu, key);
+    check(!encode(*d, key, ival(5), test_ctx()).ok, what);
+    const Expose* ex = find_expose(*d, key);
+    std::snprintf(what, sizeof what, "t26_power: %s (%s) exposes %s (State)", who, manu, key);
+    check(ex && ex->access == Access::State, what);
+}
+
+// A power key z2m reads with valueConverter.raw stays unsigned: the offset form is a plain 429496720.
+void t26_power_unsigned(const char* manu, const char* who, std::uint8_t dp, const char* key) {
+    char what[200];
+    const PreparedDefinition* d = resolve("TS0601", manu);
+    if (!d) { std::snprintf(what, sizeof what, "t26_power_unsigned: %s (%s) resolves", who, manu); check(false, what); return; }
+    const DispatchResult r = t13_value(*d, dp, 0x19999990, test_ctx());
+    std::snprintf(what, sizeof what, "t26_power_unsigned: %s (%s) DP%u 0x19999990 -> %s 429496720 (z2m raw, not signed)", who, manu, dp, key);
+    check(i_of(r, key, 429496720), what);
+}
+
+void t26_power_signed() {
+    t26_power("_TZE200_nslr42tt", "TS0601_3_phase_clamp_meter", 9, "power");
+    for (const char* m : {"_TZE200_x8fp01wi", "_TZE204_x8fp01wi"}) t26_power(m, "TS0601_3_phase_clamp_meter_relay", 9, "power");
+    for (const char* m : {"_TZE284_a14rjslz", "_TZE284_73llxjvf"}) {
+        t26_power(m, "ATMS10013Z3", 29, "power");
+        t26_power(m, "ATMS10013Z3", 30, "power_reactive");
+    }
+    // Not signed in z2m (valueConverter.raw): TS0601_din_1 DP103 / DP110, SDM01 DP111 and the V2-only DP29 (sdm01V2Only(raw)), the clamp meter's
+    // current, ATMS10013Z3 power factor.
+    t26_power_unsigned("_TZE200_bkkmqmyo", "TS0601_din_1", 103, "power");
+    t26_power_unsigned("_TZE200_bkkmqmyo", "TS0601_din_1", 110, "power_reactive");
+    t26_power_unsigned("_TZE204_ugekduaj", "SDM01", 111, "power");
+    t26_power_unsigned("_TZE204_ugekduaj", "SDM01", 29, "power");
+    t26_power_unsigned("_TZE284_a14rjslz", "ATMS10013Z3", 50, "power_factor");
+    // The helper by itself: the divisor is ZHAC's own (z2m has none), 1 gives an Int.
+    {
+        const tuya::TuyaDpMapEntry e = tuya::dp::power_signed(9, "p", 10);
+        FixedPayload<ZHC_FIXED_PAYLOAD_CAP> out{};
+        Value raw = ival(500);
+        check(e.expand && e.expand(e, raw, test_ctx(), out) && out.find("p") && out.find("p")->type == ValueType::Float && approx(out.find("p")->f, 50.0),
+              "t26_power_signed: dp::power_signed with a divisor of 10 publishes 500 as 50.0");
+        const tuya::TuyaDpMapEntry e1 = tuya::dp::power_signed(9, "p");
+        FixedPayload<ZHC_FIXED_PAYLOAD_CAP> o1{};
+        check(e1.expand && e1.expand(e1, ival(0x19999990), test_ctx(), o1) && o1.find("p") && o1.find("p")->type == ValueType::Int && o1.find("p")->i == -12,
+              "t26_power_signed: dp::power_signed with no divisor publishes 0x19999990 as the Int -12");
+        FixedPayload<ZHC_FIXED_PAYLOAD_CAP> o2{};
+        check(!e1.expand(e1, uval(5), test_ctx(), o2) && o2.find("p") == nullptr, "t26_power_signed: a wire type that is not a number abstains");
+    }
+}
+
+// ── breaker faults ──
+// z2m circuitBreakerFaultList (lib/tuya.ts:315-333), written out from the source: the word of bit N.
+constexpr const char* kT26Z2mFaults[] = {
+    "short_circuit", "surge", "overload", "leakage_current", "temperature", "fire", "high_power", "self_test", "over_current",
+    "unbalance", "over_voltage", "under_voltage", "miss_phase", "outage", "magnetism", "credit", "no_balance",
+};
+constexpr const char* kT26AllFaults =
+    "short_circuit,surge,overload,leakage_current,temperature,fire,high_power,self_test,over_current,unbalance,over_voltage,under_voltage,"
+    "miss_phase,outage,magnetism,credit,no_balance";
+// The bitmap and what circuitBreakerFaults answers for it (task-26-z2m-vectors.txt), joined by ",".
+struct T26FaultVec { std::uint32_t bits; const char* want; };
+constexpr T26FaultVec kT26FaultVecs[] = {
+    {(1u << 2) | (1u << 14), "overload,magnetism"}, {0, ""}, {1u << 0, "short_circuit"}, {1u << 14, "magnetism"}, {0x1ffff, kT26AllFaults},
+    {1u << 16, "no_balance"}, {1u << 17, ""}, {(1u << 17) | (1u << 3), "leakage_current"}, {0x3ffff, kT26AllFaults},
+};
+
+void t26_faults_of(const PreparedDefinition* d, const char* who) {
+    char what[240];
+    if (!d) { std::snprintf(what, sizeof what, "t26_faults: %s resolves", who); check(false, what); return; }
+    for (const T26FaultVec& v : kT26FaultVecs) {
+        const DispatchResult r = tuya_report(*d, 9, 0x05, t13_be4(v.bits), test_ctx());
+        std::snprintf(what, sizeof what, "t26_faults: %s DP9 bitmap 0x%x -> faults \"%s\"", who, v.bits, v.want);
+        check(s_is(r, "faults", v.want), what);
+    }
+    // A number datapoint (type 2) and shorter bitmaps carry the same bits (z2m getDataValue reads both as a number).
+    std::snprintf(what, sizeof what, "t26_faults: %s DP9 as a value datapoint 0x4004 -> overload,magnetism", who);
+    check(s_is(tuya_report(*d, 9, 0x02, t13_be4(0x4004), test_ctx()), "faults", "overload,magnetism"), what);
+    std::snprintf(what, sizeof what, "t26_faults: %s DP9 as a 2-byte bitmap 0x4004 -> overload,magnetism", who);
+    check(s_is(tuya_report(*d, 9, 0x05, {0x40, 0x04}, test_ctx()), "faults", "overload,magnetism"), what);
+    std::snprintf(what, sizeof what, "t26_faults: %s DP9 as a 1-byte bitmap 0x04 -> overload", who);
+    check(s_is(tuya_report(*d, 9, 0x05, {0x04}, test_ctx()), "faults", "overload"), what);
+    std::snprintf(what, sizeof what, "t26_faults: %s DP9 does not surface as dp_9 / fault_code", who);
+    const DispatchResult r = tuya_report(*d, 9, 0x05, t13_be4(0x4004), test_ctx());
+    check(!has(r, "dp_9") && !has(r, "fault_code") && !has(r, "negative_power"), what);
+    const Expose* ex = find_expose(*d, "faults");
+    std::snprintf(what, sizeof what, "t26_faults: %s exposes faults (String, State, Diagnostic)", who);
+    check(ex && ex->type == ExposeType::String && ex->access == Access::State && ex->category == ExposeCategory::Diagnostic, what);
+    // z2m `faults` is not writable.
+    std::snprintf(what, sizeof what, "t26_faults: %s faults is read only", who);
+    check(!encode(*d, "faults", ival(1), test_ctx()).ok, what);
+}
+
+void t26_faults() {
+    // The list itself.
+    check(tuya::kTuyaCircuitBreakerFaultTable.count == sizeof(kT26Z2mFaults) / sizeof(kT26Z2mFaults[0]) && sizeof(kT26Z2mFaults) / sizeof(kT26Z2mFaults[0]) == 17,
+          "t26_faults: kTuyaCircuitBreakerFaultTable has z2m's 17 words");
+    for (std::size_t i = 0; i < sizeof(kT26Z2mFaults) / sizeof(kT26Z2mFaults[0]) && i < tuya::kTuyaCircuitBreakerFaultTable.count; ++i) {
+        char what[120]; std::snprintf(what, sizeof what, "t26_faults: bit %zu is %s", i, kT26Z2mFaults[i]);
+        check(tuya::kTuyaCircuitBreakerFaults[i] && std::strcmp(tuya::kTuyaCircuitBreakerFaults[i], kT26Z2mFaults[i]) == 0, what);
+    }
+    // TS0601_din_1 (3), RMDZB-1PNL63, STB3L-125-ZJ (3), ZXB3-125 (applicationVersion 74), TS0601_din_4 (3), SMKG-2KNL-SD.
+    for (const char* m : {"_TZE200_bkkmqmyo", "_TZE200_eaac7dkw", "_TZE204_bkkmqmyo"}) {
+        char who[80]; std::snprintf(who, sizeof who, "TS0601_din_1 (%s)", m); t26_faults_of(resolve("TS0601", m), who);
+    }
+    t26_faults_of(resolve("TS0601", "_TZE204_m64smti7"), "RMDZB-1PNL63 (_TZE204_m64smti7)");
+    for (const char* m : {"_TZE200_wbhaespm", "_TZE204_wbhaespm", "_TZE284_wbhaespm"}) {
+        char who[80]; std::snprintf(who, sizeof who, "STB3L-125-ZJ (%s)", m); t26_faults_of(resolve("TS0601", m), who);
+    }
+    t26_faults_of(t25_find("_TZE204_wbhaespm", 74), "ZXB3-125 (_TZE204_wbhaespm, version 74)");
+    for (const char* m : {"_TZE204_fhvdgeuh", "_TZE200_abatw3kj", "_TZE204_4bjixefp"}) {
+        char who[80]; std::snprintf(who, sizeof who, "TS0601_din_4 (%s)", m); t26_faults_of(resolve("TS0601", m), who);
+    }
+    t26_faults_of(resolve("TS0601", "_TZE284_5m4nchbm"), "SMKG-2KNL-SD (_TZE284_5m4nchbm)");
+
+    // DS-1450WN (tuya.ts:28381-28463) has no circuitBreakerFaults row (its DP9 is countdown_plug_1): no `faults` on it.
+    for (const char* m : {"_TZE204_mvtclclq", "_TZE284_mvtclclq"}) {
+        const PreparedDefinition* d = resolve("TS0601", m);
+        check(d && !find_expose(*d, "faults") && !has(tuya_report(*d, 9, 0x05, t13_be4(0x4004), test_ctx()), "faults"),
+              "t26_faults: DS-1450WN has no faults (its z2m definition has no circuitBreakerFaults row)");
+    }
+    // The meters whose z2m converter is circuitBreakerFaults1 keep `negative_power` at bit 14 (SPM02, SPM01V2.5 here; the Nous D4Z / D4Z-M tables
+    // are pinned by their own tests), Nous D1Z keeps `magnetism` (nous.ts:531 circuitBreakerFaults).
+    for (const char* m : {"_TZE204_ves1ycwx", "_TZE204_iwn0gpzz", "_TZE200_bcusnqt8"}) {
+        const PreparedDefinition* d = resolve("TS0601", m);
+        check(d && s_is(tuya_report(*d, 9, 0x05, t13_be4(0x4004), test_ctx()), "faults", "overload,negative_power"),
+              "t26_faults: SPM01 / SPM02 / SPM01V2.5 still publish negative_power at bit 14 (z2m circuitBreakerFaults1)");
+    }
+    {
+        const PreparedDefinition* d = resolve("TS0601", "_TZE204_vfnf7zhq");
+        check(d && s_is(tuya_report(*d, 9, 0x05, t13_be4(0x4004), test_ctx()), "faults", "overload,magnetism"),
+              "t26_faults: Nous D1Z still publishes magnetism at bit 14 (z2m circuitBreakerFaults)");
+    }
+}
+
+void t26_power_faults() {
+    t26_power_signed();
+    t26_faults();
+}
+
+// ── SDM01 V1 / V2 ──
+RuntimeContext& t26_ctx(RuntimeStore<1>& st) {
+    RuntimeContext& c = test_ctx();
+    c.store = &st; c.store_get = &RuntimeStore<1>::get; c.device_index = 0;
+    return c;
+}
+// The twelve datapoints that change meaning (sdm01Variant) at the probe value 1234: (dp, V1 key, V1 value, V2 key, V2 value), from z2m.
+struct T26Variant { std::uint8_t dp; const char* v1; double v1v; const char* v2; double v2v; };
+constexpr T26Variant kT26Variants[] = {
+    {103, "current_a", 1.234, "voltage_a", 123.4},        {104, "power_a", 1234, "current_a", 1.234},
+    {105, "voltage_b", 123.4, "power_a", 1234},           {108, "voltage_c", 123.4, "power_factor_a", 1234},
+    {109, "current_c", 1.234, "energy_a", 12.34},         {110, "power_c", 1234, "energy_produced_a", 12.34},
+    {112, "energy_a", 12.34, "voltage_b", 123.4},         {113, "energy_produced_a", 12.34, "current_b", 1.234},
+    {114, "energy_b", 12.34, "power_b", 1234},            {117, "energy_produced_c", 12.34, "power_factor_b", 1234},
+    {118, "power_factor_a", 1234, "energy_b", 12.34},     {119, "power_factor_b", 1234, "energy_produced_b", 12.34},
+};
+// The datapoints that mean the same on both generations, and the ten that only a V2 sends (sdm01V2Only: they set the flag).
+struct T26Key { std::uint8_t dp; const char* key; double v; };
+constexpr T26Key kT26Plain[] = {
+    {102, "voltage_a", 123.4}, {106, "current_b", 1.234}, {107, "power_b", 1234}, {111, "power", 1234}, {115, "energy_produced_b", 12.34},
+    {116, "energy_c", 12.34}, {120, "power_factor_c", 1234}, {101, "ac_frequency", 12.34},
+};
+constexpr T26Key kT26V2Only[] = {
+    {23, "produced_energy", 12.34}, {29, "power", 1234}, {32, "ac_frequency", 12.34}, {50, "power_factor", 1234}, {121, "voltage_c", 123.4},
+    {122, "current_c", 1.234}, {123, "power_c", 1234}, {126, "power_factor_c", 1234}, {127, "energy_c", 12.34}, {128, "energy_produced_c", 12.34},
+};
+constexpr std::int64_t kT26Probe = 1234;
+
+// z2m's fz.datapoints drops a frame whose transaction number the device sent in the last 10 s (hasAlreadyProcessedMessage; the hub does the same
+// when it has a device store), so every frame here carries the next number.
+std::uint8_t g_t26_tsn = 0;
+
+// One report of several datapoints, in this order (z2m runs the converters in the order of the message).
+DispatchResult t26_report_many(const PreparedDefinition& d, std::initializer_list<std::pair<std::uint8_t, std::int64_t>> dps, RuntimeContext& ctx) {
+    std::vector<Bytes> data; data.reserve(dps.size());
+    std::vector<TuyaDpRecord> recs; recs.reserve(dps.size());
+    for (const auto& p : dps) {
+        data.push_back(t13_be4(p.second));
+        recs.push_back(TuyaDpRecord{p.first, 0x02, std::span<const std::uint8_t>(data.back().data(), data.back().size())});
+    }
+    DecodedMessage msg{};
+    msg.family = FrameFamily::TuyaDp; msg.cluster = "manuSpecificTuya"; msg.type = MessageType::Command;
+    msg.direction = Direction::ServerToClient; msg.command_id = 0x02; msg.src_endpoint = 1; msg.transaction_sequence = ++g_t26_tsn;
+    InboundApsFrame raw{};
+    raw.cluster_id = 0xEF00; raw.src_endpoint = 1;
+    return dispatch_from_zigbee(msg, std::span<const TuyaDpRecord>(recs.data(), recs.size()), d, raw, ctx);
+}
+DispatchResult t26_dp(const PreparedDefinition& d, std::uint8_t dp, std::int64_t n, RuntimeContext& ctx) { return t26_report_many(d, {{dp, n}}, ctx); }
+
+void t26_sdm01(const char* manu) {
+    char what[240];
+    const PreparedDefinition* d = resolve("TS0601", manu);
+    if (!d) { std::snprintf(what, sizeof what, "t26_sdm01: %s resolves", manu); check(false, what); return; }
+
+    // A V1 unit (or a V2 unit before its first V2-only datapoint): the V1 key for every datapoint, and the V2 key of it not at all.
+    {
+        RuntimeStore<1> st{};
+        for (const T26Variant& v : kT26Variants) {
+            const DispatchResult r = t26_dp(*d, v.dp, kT26Probe, t26_ctx(st));
+            std::snprintf(what, sizeof what, "t26_sdm01: %s V1 (no V2-only datapoint yet) DP%u %lld -> %s %.3f and not %s", manu, v.dp, static_cast<long long>(kT26Probe), v.v1, v.v1v, v.v2);
+            check(approx(f_of(r, v.v1), v.v1v) && !has(r, v.v2), what);
+        }
+        for (const T26Key& k : kT26Plain) {
+            const DispatchResult r = t26_dp(*d, k.dp, kT26Probe, t26_ctx(st));
+            std::snprintf(what, sizeof what, "t26_sdm01: %s DP%u -> %s %.3f (the same on V1 and V2)", manu, k.dp, k.key, k.v);
+            check(approx(f_of(r, k.key), k.v), what);
+        }
+        check(st.devices[0].scratch[tuya::kSdm01V2Slot] == 0, "t26_sdm01: the V1 and plain datapoints leave the V2 flag off");
+    }
+    // Each V2-only datapoint switches the unit to V2 (a fresh unit each time): its own key, then the twelve under their V2 keys.
+    for (const T26Key& first : kT26V2Only) {
+        RuntimeStore<1> st{};
+        const DispatchResult r0 = t26_dp(*d, first.dp, kT26Probe, t26_ctx(st));
+        std::snprintf(what, sizeof what, "t26_sdm01: %s V2-only DP%u -> %s %.3f", manu, first.dp, first.key, first.v);
+        check(approx(f_of(r0, first.key), first.v), what);
+        for (const T26Variant& v : kT26Variants) {
+            const DispatchResult r = t26_dp(*d, v.dp, kT26Probe, t26_ctx(st));
+            std::snprintf(what, sizeof what, "t26_sdm01: %s after V2-only DP%u: DP%u -> %s %.3f and not %s", manu, first.dp, v.dp, v.v2, v.v2v, v.v1);
+            check(approx(f_of(r, v.v2), v.v2v) && !has(r, v.v1), what);
+        }
+        for (const T26Key& k : kT26Plain) {
+            const DispatchResult r = t26_dp(*d, k.dp, kT26Probe, t26_ctx(st));
+            std::snprintf(what, sizeof what, "t26_sdm01: %s after V2-only DP%u: DP%u still -> %s %.3f", manu, first.dp, k.dp, k.key, k.v);
+            check(approx(f_of(r, k.key), k.v), what);
+        }
+    }
+    // z2m's own sequence (task-26-z2m-vectors.txt): V1 reads, the first V2-only datapoint, then V2 reads; the flag stays.
+    {
+        RuntimeStore<1> st{};
+        check(approx(f_of(t26_dp(*d, 103, 1500, t26_ctx(st)), "current_a"), 1.5), "t26_sdm01: sequence DP103 1500 -> current_a 1.5");
+        check(approx(f_of(t26_dp(*d, 23, 1234, t26_ctx(st)), "produced_energy"), 12.34), "t26_sdm01: sequence DP23 1234 -> produced_energy 12.34");
+        check(approx(f_of(t26_dp(*d, 103, 2300, t26_ctx(st)), "voltage_a"), 230.0), "t26_sdm01: sequence DP103 2300 -> voltage_a 230");
+        check(approx(f_of(t26_dp(*d, 104, 1500, t26_ctx(st)), "current_a"), 1.5), "t26_sdm01: sequence DP104 1500 -> current_a 1.5");
+        check(approx(f_of(t26_dp(*d, 29, 900, t26_ctx(st)), "power"), 900), "t26_sdm01: sequence DP29 900 -> power 900");
+        const DispatchResult r = t26_dp(*d, 103, 2301, t26_ctx(st));
+        check(approx(f_of(r, "voltage_a"), 230.1) && !has(r, "current_a"), "t26_sdm01: sequence DP103 2301 -> voltage_a 230.1");
+    }
+    // One report: the datapoints are read in order, so a V2-only datapoint switches the ones after it (z2m runs the converters in message order).
+    {
+        RuntimeStore<1> st{};
+        const DispatchResult r = t26_report_many(*d, {{103, 1500}, {23, 1234}, {104, 1500}}, t26_ctx(st));
+        check(approx(f_of(r, "current_a"), 1.5) && approx(f_of(r, "produced_energy"), 12.34) && !has(r, "voltage_a") && !has(r, "power_a"),
+              "t26_sdm01: one report [DP103, DP23, DP104]: DP103 is V1 current_a, DP104 (after DP23) is V2 current_a, no power_a / voltage_a");
+        const DispatchResult r2 = t26_report_many(*d, {{103, 2300}, {104, 1500}}, t26_ctx(st));
+        check(approx(f_of(r2, "voltage_a"), 230.0) && approx(f_of(r2, "current_a"), 1.5) && !has(r2, "power_a"), "t26_sdm01: the next report starts as V2");
+    }
+    // The flag is per device: another slot is still V1; a host with no store never leaves V1.
+    {
+        RuntimeStore<1> a{}, b{};
+        t26_dp(*d, 23, kT26Probe, t26_ctx(a));
+        check(approx(f_of(t26_dp(*d, 103, kT26Probe, t26_ctx(b)), "current_a"), 1.234), "t26_sdm01: a second device is still V1");
+        RuntimeContext& nostore = test_ctx();
+        t26_dp(*d, 23, kT26Probe, nostore);
+        const DispatchResult r = t26_dp(*d, 103, kT26Probe, test_ctx());
+        check(approx(f_of(r, "current_a"), 1.234) && !has(r, "voltage_a"), "t26_sdm01: with no device store every datapoint reads as V1");
+        // A slot the host hands to another device (RuntimeStore::reset) starts V1 again.
+        a.reset(0);
+        check(approx(f_of(t26_dp(*d, 103, kT26Probe, t26_ctx(a)), "current_a"), 1.234), "t26_sdm01: a reset slot is V1 again");
+    }
+    // No datapoint surfaces under dp_N, and none of the rows takes a write.
+    {
+        RuntimeStore<1> st{};
+        bool leaked = false, writable = false;
+        for (const T26Variant& v : kT26Variants) {
+            char key[16]; std::snprintf(key, sizeof key, "dp_%u", v.dp);
+            leaked |= has(t26_dp(*d, v.dp, kT26Probe, t26_ctx(st)), key);
+            writable |= encode(*d, v.v1, ival(5), test_ctx()).ok;
+        }
+        for (const T26Key& k : kT26V2Only) {
+            char key[16]; std::snprintf(key, sizeof key, "dp_%u", k.dp);
+            leaked |= has(t26_dp(*d, k.dp, kT26Probe, t26_ctx(st)), key);
+        }
+        check(!leaked, "t26_sdm01: no datapoint of the table surfaces as dp_N");
+        check(!writable, "t26_sdm01: the V1 / V2 keys are read only");
+    }
+    // The earlier Task 22 write still works (the DP18 template).
+    check(encode(*d, "data_report_duration", uval(60), test_ctx()).ok, "t26_sdm01: data_report_duration is still writable");
+}
+
+void t26_sdm01_v1_v2() {
+    for (const char* m : {"_TZE204_ugekduaj", "_TZE200_ugekduaj"}) t26_sdm01(m);
+}
+
 }  // namespace
 
 int main() {
@@ -7322,6 +7630,8 @@ int main() {
     t25_phases();
     t25_energy_keys();
     t25_zxb3();
+    t26_power_faults();
+    t26_sdm01_v1_v2();
     if (g_failures) { std::printf("%d check(s) failed\n", g_failures); return 1; }
     std::printf("zhc_parity_tuya_tests: all checks passed\n");
     return 0;

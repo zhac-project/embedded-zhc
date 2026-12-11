@@ -3,6 +3,7 @@
 // Auto-generated from z2m devices/tuya.ts (fingerprint TS0601 / _TZE200_nslr42tt).
 #include "definitions/tuya/_shared.hpp"
 #include "definitions/tuya/extend.hpp"
+#include "definitions/tuya/dp_extra.hpp"
 #include "definitions/tuya/dp.hpp"
 namespace zhc::devices::tuya {
 namespace {
@@ -22,7 +23,7 @@ constexpr ::zhc::tuya::TuyaDpMapEntry kEntries__TZE200_nslr42tt[] = {
     { 111, "energy_b", ::zhc::TuyaDpType::Numeric, 1000, nullptr, 0, 0 },
     { 121, "energy_c", ::zhc::TuyaDpType::Numeric, 1000, nullptr, 0, 0 },
     { 131, "current", ::zhc::TuyaDpType::Numeric, 1000, nullptr, 0, 0 },
-    { 9, "power", ::zhc::TuyaDpType::Numeric, 1, nullptr, 0, 0 },
+    ::zhc::tuya::dp::power_signed(9, "power"),   // z2m valueConverter.power (tuya.ts:18154)
     { 102, "power_factor_a", ::zhc::TuyaDpType::Numeric, 1, nullptr, 0, 0 },
     { 112, "power_factor_b", ::zhc::TuyaDpType::Numeric, 1, nullptr, 0, 0 },
     { 122, "power_factor_c", ::zhc::TuyaDpType::Numeric, 1, nullptr, 0, 0 },

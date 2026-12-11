@@ -298,7 +298,7 @@ constexpr ::zhc::tuya::TuyaDpMapEntry kTbl_TuyaDpMapEntry_213ba1459e8e[7] = {
     { 16, "state", ::zhc::TuyaDpType::Bool, 1, nullptr, 0, 0 },
     { 1, "energy", ::zhc::TuyaDpType::Numeric, 100, nullptr, 0, 0 },
     { 2, "produced_energy", ::zhc::TuyaDpType::Numeric, 100, nullptr, 0, 0 },
-    { 9, "power", ::zhc::TuyaDpType::Numeric, 1, nullptr, 0, 0 },
+    ::zhc::tuya::dp::power_signed(9, "power"),   // z2m valueConverter.power (tuya.ts:18193)
 };
 constexpr ::zhc::tuya::TuyaDpMapEntry kTbl_TuyaDpMapEntry_2175dcca809b[4] = {
     { 1, "state", ::zhc::TuyaDpType::Enum, 1, ::zhc::shared_tables::kTbl_TuyaEnumEntry_8400e3d3e17f, sizeof(::zhc::shared_tables::kTbl_TuyaEnumEntry_8400e3d3e17f)/sizeof(::zhc::shared_tables::kTbl_TuyaEnumEntry_8400e3d3e17f[0]) },
@@ -485,12 +485,13 @@ constexpr ::zhc::tuya::TuyaDpMapEntry kTbl_TuyaDpMapEntry_3c6abd7581c4[17] = {
     { 104, "clear_scene", ::zhc::TuyaDpType::Enum, 1, ::zhc::shared_tables::kTbl_TuyaEnumEntry_a5b7ece1a10c, sizeof(::zhc::shared_tables::kTbl_TuyaEnumEntry_a5b7ece1a10c)/sizeof(::zhc::shared_tables::kTbl_TuyaEnumEntry_a5b7ece1a10c[0]) },
     { 105, "rf_scene_status", ::zhc::TuyaDpType::Enum, 1, ::zhc::shared_tables::kTbl_TuyaEnumEntry_7d08f1aaa09d, sizeof(::zhc::shared_tables::kTbl_TuyaEnumEntry_7d08f1aaa09d)/sizeof(::zhc::shared_tables::kTbl_TuyaEnumEntry_7d08f1aaa09d[0]) },
 };
-constexpr ::zhc::tuya::TuyaDpMapEntry kTbl_TuyaDpMapEntry_3e9368cca323[5] = {
+constexpr ::zhc::tuya::TuyaDpMapEntry kTbl_TuyaDpMapEntry_3e9368cca323[6] = {
     ::zhc::tuya::dp::phase_variant2(6, &::zhc::tuya::kTuyaPhaseKeysPlain),
     { 16, "state", ::zhc::TuyaDpType::Bool, 1, nullptr, 0, 0 },
     { 1, "energy", ::zhc::TuyaDpType::Numeric, 100, nullptr, 0, 0 },
     { 15, "leakage", ::zhc::TuyaDpType::Numeric, 1, nullptr, 0, 0 },
     { 103, "temperature", ::zhc::TuyaDpType::Numeric, 1, nullptr, 0, 0 },
+    ::zhc::tuya::dp::fault_bitmap(9, "faults", &::zhc::tuya::kTuyaCircuitBreakerFaultTable),   // z2m circuitBreakerFaults (tuya.ts:24249)
 };
 constexpr ::zhc::tuya::TuyaDpMapEntry kTbl_TuyaDpMapEntry_42f6a0f37826[5] = {
     { 1, "state",          ::zhc::TuyaDpType::Enum, 1,
@@ -774,6 +775,20 @@ constexpr ::zhc::tuya::TuyaDpMapEntry kTbl_TuyaDpMapEntry_607a86aad407[6] = {
     { 18, "meter_id", ::zhc::TuyaDpType::Numeric, 1, nullptr, 0, 0 },
     { 20, "clear_fault", ::zhc::TuyaDpType::Bool, 1, nullptr, 0, 0 },
 };
+// SDM01 V2 readings of the twelve datapoints that mean something else on a V2 unit (z2m sdm01Variant, tuya.ts:19676-19692): the V1 reading is
+// the row's own key / divisor. A V2 unit is told by its first V2-only datapoint (dp_extra.hpp tuya_dp_expand_sdm01_variant).
+constexpr ::zhc::tuya::TuyaSdm01V2 kSdm01V2_103{ "voltage_a", 10 };
+constexpr ::zhc::tuya::TuyaSdm01V2 kSdm01V2_104{ "current_a", 1000 };
+constexpr ::zhc::tuya::TuyaSdm01V2 kSdm01V2_105{ "power_a", 1 };
+constexpr ::zhc::tuya::TuyaSdm01V2 kSdm01V2_108{ "power_factor_a", 1 };
+constexpr ::zhc::tuya::TuyaSdm01V2 kSdm01V2_109{ "energy_a", 100 };
+constexpr ::zhc::tuya::TuyaSdm01V2 kSdm01V2_110{ "energy_produced_a", 100 };
+constexpr ::zhc::tuya::TuyaSdm01V2 kSdm01V2_112{ "voltage_b", 10 };
+constexpr ::zhc::tuya::TuyaSdm01V2 kSdm01V2_113{ "current_b", 1000 };
+constexpr ::zhc::tuya::TuyaSdm01V2 kSdm01V2_114{ "power_b", 1 };
+constexpr ::zhc::tuya::TuyaSdm01V2 kSdm01V2_117{ "power_factor_b", 1 };
+constexpr ::zhc::tuya::TuyaSdm01V2 kSdm01V2_118{ "energy_b", 100 };
+constexpr ::zhc::tuya::TuyaSdm01V2 kSdm01V2_119{ "energy_produced_b", 100 };
 constexpr ::zhc::tuya::TuyaDpMapEntry kTbl_TuyaDpMapEntry_608eca51e4e5[34] = {
     { 1, "energy", ::zhc::TuyaDpType::Numeric, 100, nullptr, 0, 0 },
     { 2, "produced_energy", ::zhc::TuyaDpType::Numeric, 100, nullptr, 0, 0 },
@@ -781,35 +796,35 @@ constexpr ::zhc::tuya::TuyaDpMapEntry kTbl_TuyaDpMapEntry_608eca51e4e5[34] = {
     ::zhc::tuya::dp::report_duration(18, ::zhc::tuya::kTuyaRawWriterDurationSdm01),   // z2m tuya.ts:19622, a fixed template (x 2)
     { 101, "ac_frequency", ::zhc::TuyaDpType::Numeric, 100, nullptr, 0, 0 },
     { 102, "voltage_a", ::zhc::TuyaDpType::Numeric, 10, nullptr, 0, 0 },
-    { 103, "current_a", ::zhc::TuyaDpType::Numeric, 1000, nullptr, 0, 0 },
-    { 104, "power_a", ::zhc::TuyaDpType::Numeric, 1, nullptr, 0, 0 },
-    { 105, "voltage_b", ::zhc::TuyaDpType::Numeric, 10, nullptr, 0, 0 },
+    ::zhc::tuya::dp::sdm01_variant(103, "current_a", 1000, &kSdm01V2_103),
+    ::zhc::tuya::dp::sdm01_variant(104, "power_a", 1, &kSdm01V2_104),
+    ::zhc::tuya::dp::sdm01_variant(105, "voltage_b", 10, &kSdm01V2_105),
     { 106, "current_b", ::zhc::TuyaDpType::Numeric, 1000, nullptr, 0, 0 },
     { 107, "power_b", ::zhc::TuyaDpType::Numeric, 1, nullptr, 0, 0 },
-    { 108, "voltage_c", ::zhc::TuyaDpType::Numeric, 10, nullptr, 0, 0 },
-    { 109, "current_c", ::zhc::TuyaDpType::Numeric, 1000, nullptr, 0, 0 },
-    { 110, "power_c", ::zhc::TuyaDpType::Numeric, 1, nullptr, 0, 0 },
+    ::zhc::tuya::dp::sdm01_variant(108, "voltage_c", 10, &kSdm01V2_108),
+    ::zhc::tuya::dp::sdm01_variant(109, "current_c", 1000, &kSdm01V2_109),
+    ::zhc::tuya::dp::sdm01_variant(110, "power_c", 1, &kSdm01V2_110),
     { 111, "power", ::zhc::TuyaDpType::Numeric, 1, nullptr, 0, 0 },
-    { 112, "energy_a", ::zhc::TuyaDpType::Numeric, 100, nullptr, 0, 0 },
-    { 114, "energy_b", ::zhc::TuyaDpType::Numeric, 100, nullptr, 0, 0 },
+    ::zhc::tuya::dp::sdm01_variant(112, "energy_a", 100, &kSdm01V2_112),
+    ::zhc::tuya::dp::sdm01_variant(114, "energy_b", 100, &kSdm01V2_114),
     { 116, "energy_c", ::zhc::TuyaDpType::Numeric, 100, nullptr, 0, 0 },
-    { 113, "energy_produced_a", ::zhc::TuyaDpType::Numeric, 100, nullptr, 0, 0 },
+    ::zhc::tuya::dp::sdm01_variant(113, "energy_produced_a", 100, &kSdm01V2_113),
     { 115, "energy_produced_b", ::zhc::TuyaDpType::Numeric, 100, nullptr, 0, 0 },
-    { 117, "energy_produced_c", ::zhc::TuyaDpType::Numeric, 100, nullptr, 0, 0 },
-    { 118, "power_factor_a", ::zhc::TuyaDpType::Numeric, 1, nullptr, 0, 0 },
-    { 119, "power_factor_b", ::zhc::TuyaDpType::Numeric, 1, nullptr, 0, 0 },
+    ::zhc::tuya::dp::sdm01_variant(117, "energy_produced_c", 100, &kSdm01V2_117),
+    ::zhc::tuya::dp::sdm01_variant(118, "power_factor_a", 1, &kSdm01V2_118),
+    ::zhc::tuya::dp::sdm01_variant(119, "power_factor_b", 1, &kSdm01V2_119),
     { 120, "power_factor_c", ::zhc::TuyaDpType::Numeric, 1, nullptr, 0, 0 },
-    // SDM01 V2-only datapoints (z2m v26.133.0, #13729); a v1 unit never sends them.
-    { 23, "produced_energy", ::zhc::TuyaDpType::Numeric, 100, nullptr, 0, 0 },
-    { 29, "power", ::zhc::TuyaDpType::Numeric, 1, nullptr, 0, 0 },
-    { 32, "ac_frequency", ::zhc::TuyaDpType::Numeric, 100, nullptr, 0, 0 },
-    { 50, "power_factor", ::zhc::TuyaDpType::Numeric, 1, nullptr, 0, 0 },
-    { 121, "voltage_c", ::zhc::TuyaDpType::Numeric, 10, nullptr, 0, 0 },
-    { 122, "current_c", ::zhc::TuyaDpType::Numeric, 1000, nullptr, 0, 0 },
-    { 123, "power_c", ::zhc::TuyaDpType::Numeric, 1, nullptr, 0, 0 },
-    { 126, "power_factor_c", ::zhc::TuyaDpType::Numeric, 1, nullptr, 0, 0 },
-    { 127, "energy_c", ::zhc::TuyaDpType::Numeric, 100, nullptr, 0, 0 },
-    { 128, "energy_produced_c", ::zhc::TuyaDpType::Numeric, 100, nullptr, 0, 0 },
+    // SDM01 V2-only datapoints (z2m sdm01V2Only, tuya.ts:19694-19703): the first one switches the unit to V2 (dp_extra.hpp).
+    ::zhc::tuya::dp::sdm01_v2_only(23, "produced_energy", 100),
+    ::zhc::tuya::dp::sdm01_v2_only(29, "power", 1),
+    ::zhc::tuya::dp::sdm01_v2_only(32, "ac_frequency", 100),
+    ::zhc::tuya::dp::sdm01_v2_only(50, "power_factor", 1),
+    ::zhc::tuya::dp::sdm01_v2_only(121, "voltage_c", 10),
+    ::zhc::tuya::dp::sdm01_v2_only(122, "current_c", 1000),
+    ::zhc::tuya::dp::sdm01_v2_only(123, "power_c", 1),
+    ::zhc::tuya::dp::sdm01_v2_only(126, "power_factor_c", 1),
+    ::zhc::tuya::dp::sdm01_v2_only(127, "energy_c", 100),
+    ::zhc::tuya::dp::sdm01_v2_only(128, "energy_produced_c", 100),
 };
 constexpr ::zhc::tuya::TuyaDpMapEntry kTbl_TuyaDpMapEntry_63b66e7e831c[12] = {
     { 1, "state_l1", ::zhc::TuyaDpType::Bool, 1, nullptr, 0, 0 },
@@ -887,7 +902,7 @@ constexpr ::zhc::tuya::TuyaDpMapEntry kTbl_TuyaDpMapEntry_6a80a3162e56[12] = {
     { 107, "temperature_delta", ::zhc::TuyaDpType::Numeric, 10, nullptr, 0, 0 },
     { 110, "backlight_mode", ::zhc::TuyaDpType::Enum, 1, ::zhc::shared_tables::kTbl_TuyaEnumEntry_2f9884ab2966, sizeof(::zhc::shared_tables::kTbl_TuyaEnumEntry_2f9884ab2966)/sizeof(::zhc::shared_tables::kTbl_TuyaEnumEntry_2f9884ab2966[0]) },
 };
-constexpr ::zhc::tuya::TuyaDpMapEntry kTbl_TuyaDpMapEntry_6c068d4fd8fd[10] = {
+constexpr ::zhc::tuya::TuyaDpMapEntry kTbl_TuyaDpMapEntry_6c068d4fd8fd[11] = {
     ::zhc::tuya::dp::phase_variant1(6, &::zhc::tuya::kTuyaPhaseKeysPlain),
     { 1, "energy", ::zhc::TuyaDpType::Numeric, 100, nullptr, 0, 0 },
     { 16, "state", ::zhc::TuyaDpType::Bool, 1, nullptr, 0, 0 },
@@ -898,6 +913,7 @@ constexpr ::zhc::tuya::TuyaDpMapEntry kTbl_TuyaDpMapEntry_6c068d4fd8fd[10] = {
     { 109, "energy_reactive", ::zhc::TuyaDpType::Numeric, 100, nullptr, 0, 0 },
     { 110, "power_reactive", ::zhc::TuyaDpType::Numeric, 1, nullptr, 0, 0 },
     { 111, "power_factor", ::zhc::TuyaDpType::Numeric, 10, nullptr, 0, 0 },
+    ::zhc::tuya::dp::fault_bitmap(9, "faults", &::zhc::tuya::kTuyaCircuitBreakerFaultTable),   // z2m circuitBreakerFaults (tuya.ts:14160)
 };
 constexpr ::zhc::tuya::TuyaDpMapEntry kTbl_TuyaDpMapEntry_6c460c2ef7ce[4] = {
     { 1, "state", ::zhc::TuyaDpType::Bool, 1, nullptr, 0, 0 },

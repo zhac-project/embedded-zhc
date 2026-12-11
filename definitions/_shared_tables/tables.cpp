@@ -1586,7 +1586,7 @@ constexpr ::zhc::Expose kTbl_Expose_43c97da45e17[3] = {
     {"sensitivity", ExposeType::Numeric, Access::State, nullptr, nullptr, nullptr, 0, ExposeCategory::State, 0, 2, 0},
     {"buzzer_mute", ExposeType::String, Access::State, nullptr, nullptr, nullptr, 0},
 };
-constexpr ::zhc::Expose kTbl_Expose_465fab20b5b1[27] = {
+constexpr ::zhc::Expose kTbl_Expose_465fab20b5b1[28] = {
     {"state", ExposeType::Binary, Access::StateSet, nullptr, nullptr, nullptr, 0},
     {"energy", ExposeType::Numeric, Access::State, "kWh", nullptr, nullptr, 0},
     {"voltage_a", ExposeType::Numeric, Access::State, "V", nullptr, nullptr, 0},
@@ -1614,6 +1614,7 @@ constexpr ::zhc::Expose kTbl_Expose_465fab20b5b1[27] = {
     {"leakage_threshold", ExposeType::Numeric, Access::StateSet, "mA", nullptr, nullptr, 0, ExposeCategory::State, 10, 90, 0},
     {"high_temperature_breaker", ExposeType::Binary, Access::StateSet, nullptr, nullptr, nullptr, 0},
     {"high_temperature_threshold", ExposeType::Numeric, Access::StateSet, "°C", nullptr, nullptr, 0, ExposeCategory::State, 40, 100, 0},
+    {"faults", ExposeType::String, Access::State, nullptr, "List of current faults, comma separated; empty when none", nullptr, 0, ExposeCategory::Diagnostic},
 };
 constexpr ::zhc::Expose kTbl_Expose_4671bfa2e0c6[6] = {
     {"battery",     ExposeType::Numeric, ::zhc::Access::State,    "%",   nullptr, nullptr, 0},
@@ -1716,7 +1717,7 @@ constexpr ::zhc::Expose kTbl_Expose_530a2c69bd7f[17] = {
     { "eco_mode",                      ExposeType::Binary,  ::zhc::Access::StateSet, nullptr, nullptr, nullptr, 0 },
     { "running_state",                 ExposeType::Binary,  ::zhc::Access::State,    nullptr, nullptr, nullptr, 0 },
 };
-constexpr ::zhc::Expose kTbl_Expose_53a8b7964206[11] = {
+constexpr ::zhc::Expose kTbl_Expose_53a8b7964206[12] = {
     {"state", ExposeType::Binary, Access::StateSet, nullptr, nullptr, nullptr, 0},
     {"ac_frequency", ExposeType::Numeric, Access::State, "Hz", nullptr, nullptr, 0},
     {"energy", ExposeType::Numeric, Access::State, "kWh", nullptr, nullptr, 0},
@@ -1728,6 +1729,7 @@ constexpr ::zhc::Expose kTbl_Expose_53a8b7964206[11] = {
     {"power_reactive", ExposeType::Numeric, Access::State, "VAR", nullptr, nullptr, 0},
     {"energy_reactive", ExposeType::Numeric, Access::State, "kVArh", nullptr, nullptr, 0},
     {"total_energy", ExposeType::Numeric, Access::State, "kWh", nullptr, nullptr, 0},
+    {"faults", ExposeType::String, Access::State, nullptr, "List of current faults, comma separated; empty when none", nullptr, 0, ExposeCategory::Diagnostic},
 };
 constexpr ::zhc::Expose kTbl_Expose_53f67f2b99f4[5] = {
     {"battery", ExposeType::Numeric, Access::State, "%", nullptr, nullptr, 0},

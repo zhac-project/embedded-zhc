@@ -54,6 +54,7 @@ constexpr Expose kAutoExposes__TZE200_abatw3kj[] = {
     {"timer", ExposeType::Numeric, Access::StateSet, "s", nullptr, nullptr, 0, ExposeCategory::State, 0, 86400, 0},
     {"clear_energy", ExposeType::Binary, Access::StateSet, nullptr, nullptr, nullptr, 0},
     {"status", ExposeType::String, Access::State, nullptr, nullptr, nullptr, 0},
+    {"faults", ExposeType::String, Access::State, nullptr, "List of current faults, comma separated; empty when none", nullptr, 0, ExposeCategory::Diagnostic},
 };
 // --- end auto-generated exposes ---
 }  // namespace

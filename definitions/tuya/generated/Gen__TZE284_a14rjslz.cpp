@@ -4,6 +4,7 @@
 // Hand-fixed (z2m v26.139.0, tuya.ts #ATMS10013Z3): adds `_TZE284_73llxjvf`.
 #include "definitions/tuya/_shared.hpp"
 #include "definitions/tuya/extend.hpp"
+#include "definitions/tuya/dp_extra.hpp"
 #include "definitions/tuya/dp.hpp"
 namespace zhc::devices::tuya {
 namespace {
@@ -16,8 +17,8 @@ constexpr ::zhc::tuya::TuyaDpMapEntry kEntries__TZE284_a14rjslz[] = {
     { 1, "energy", ::zhc::TuyaDpType::Numeric, 100, nullptr, 0, 0 },
     { 23, "produced_energy", ::zhc::TuyaDpType::Numeric, 100, nullptr, 0, 0 },
     { 24, "total_energy", ::zhc::TuyaDpType::Numeric, 100, nullptr, 0, 0 },
-    { 29, "power", ::zhc::TuyaDpType::Numeric, 1, nullptr, 0, 0 },
-    { 30, "power_reactive", ::zhc::TuyaDpType::Numeric, 1, nullptr, 0, 0 },
+    ::zhc::tuya::dp::power_signed(29, "power"),   // z2m valueConverter.power (tuya.ts:26084-26085)
+    ::zhc::tuya::dp::power_signed(30, "power_reactive"),
     { 50, "power_factor", ::zhc::TuyaDpType::Numeric, 1, nullptr, 0, 0 },
 };
 constexpr ::zhc::tuya::TuyaDatapointMap kMap__TZE284_a14rjslz{ kEntries__TZE284_a14rjslz, sizeof(kEntries__TZE284_a14rjslz)/sizeof(kEntries__TZE284_a14rjslz[0]) };

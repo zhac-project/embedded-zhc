@@ -3,6 +3,8 @@
 // Auto-generated from z2m devices/tuya.ts (fingerprint TS0601 / _TZE284_5m4nchbm).
 #include "definitions/tuya/_shared.hpp"
 #include "definitions/tuya/extend.hpp"
+#include "definitions/tuya/dp.hpp"
+#include "definitions/tuya/dp_extra.hpp"
 namespace zhc::devices::tuya {
 namespace {
 
@@ -19,9 +21,9 @@ constexpr ::zhc::tuya::TuyaDpMapEntry kEntries__TZE284_5m4nchbm[] = {
     { 43, "under_voltage_threshold", ::zhc::TuyaDpType::Numeric, 1, nullptr, 0, 0 },
     { 44, "over_current_threshold", ::zhc::TuyaDpType::Numeric, 1, nullptr, 0, 0 },
     { 45, "temp_threshold", ::zhc::TuyaDpType::Numeric, 1, nullptr, 0, 0 },
-    { 9, "fault_code", ::zhc::TuyaDpType::Numeric, 1, nullptr, 0, 0 },
+    ::zhc::tuya::dp::fault_bitmap(9, "faults", &::zhc::tuya::kTuyaCircuitBreakerFaultTable),   // z2m circuitBreakerFaults (tuya.ts:28376)
 };
-constexpr ::zhc::tuya::TuyaDatapointMap kMap__TZE284_5m4nchbm{ kEntries__TZE284_5m4nchbm, 13 };
+constexpr ::zhc::tuya::TuyaDatapointMap kMap__TZE284_5m4nchbm{ kEntries__TZE284_5m4nchbm, sizeof(kEntries__TZE284_5m4nchbm)/sizeof(kEntries__TZE284_5m4nchbm[0]) };
 constexpr FzConverter kFzDp__TZE284_5m4nchbm{
     .family            = FrameFamily::TuyaDp,
     .cluster           = "manuSpecificTuya",
@@ -64,6 +66,7 @@ constexpr Expose kAutoExposes__TZE284_5m4nchbm[] = {
     {"over_current_threshold", ExposeType::Numeric, Access::StateSet, "A", nullptr, nullptr, 0, ExposeCategory::State, 1, 63, 0},
     {"leakage_threshold", ExposeType::Numeric, Access::StateSet, "mA", nullptr, nullptr, 0, ExposeCategory::State, 10, 100, 0},
     {"temp_threshold", ExposeType::Numeric, Access::StateSet, "°C", nullptr, nullptr, 0, ExposeCategory::State, 40, 150, 0},
+    {"faults", ExposeType::String, Access::State, nullptr, "List of current faults, comma separated; empty when none", nullptr, 0, ExposeCategory::Diagnostic},
 };
 // --- end auto-generated exposes ---
 }  // namespace

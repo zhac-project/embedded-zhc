@@ -24,6 +24,12 @@
 //     = the value as reported (the converter's own publish({error: v})) and, when `key` is not null, `key` = (value === 1)
 //     (a row whose z2m key is null — thermostat_3 / _5, THAH202001 — publishes `error` only). A boolean-typed report is
 //     read as true = 1 (z2m's strict === 1 would call a boolean true "not low"; the old Bool row read it as set).
+//   dp::power_signed(dp, key, divisor) — z2m valueConverter.power (lib/tuya.ts:1901-1907): `v > 0x0fffffff ? (0x1999999c - v) * -1 : v`,
+//     a meter that exports counts the negative power from 0x1999999c upwards (z2m#18603). Decode only (z2m's power has no `to`).
+//   dp::sdm01_variant(dp, v1_key, v1_divisor, &v2) / dp::sdm01_v2_only(dp, key, divisor) — the SDM01 unit generations (devices/tuya.ts:
+//     1750-1762): the datapoints only a V2 unit sends set a per-device flag, and twelve datapoints mean one key on a V1 unit and another
+//     on a V2 unit. See tuya_dp_expand_sdm01_variant below.
+//   kTuyaCircuitBreakerFaultTable — z2m circuitBreakerFaultList (lib/tuya.ts:315-333) for dp::fault_bitmap.
 //   dp::cover_position(dp, key) — z2m valueConverter.coverPosition: the position as reported and, as
 //     z2m's converter publishes alongside, `state` CLOSE at 0 else OPEN (z2m's invert_cover option is not
 //     offered by the hub: its default, off). Written as the plain number.
@@ -37,6 +43,7 @@
 // getDataValue,
 // dpValueFromString.
 
+#include <cstddef>
 #include <cstdint>
 
 #include "definitions/tuya/_shared.hpp"
@@ -81,6 +88,34 @@ bool tuya_dp_expand_static_label(const TuyaDpMapEntry& e, const Value& raw, Runt
                                  FixedPayload<ZHC_FIXED_PAYLOAD_CAP>& out);
 bool tuya_dp_expand_error_or_battery_low(const TuyaDpMapEntry& e, const Value& raw, RuntimeContext& ctx,
                                          FixedPayload<ZHC_FIXED_PAYLOAD_CAP>& out);
+
+// z2m valueConverter.power: the key is published as `v > 0x0fffffff ? (0x1999999c - v) * -1 : v` (an Int; a Float when the row has a
+// divisor). A value datapoint only; any other wire type abstains like a Numeric row.
+bool tuya_dp_expand_power_signed(const TuyaDpMapEntry& e, const Value& raw, RuntimeContext& ctx,
+                                 FixedPayload<ZHC_FIXED_PAYLOAD_CAP>& out);
+
+// SDM01 (z2m devices/tuya.ts:1750-1762, rows :19676-19703). The V1 and the V2 unit share one fingerprint and one application version; z2m
+// takes a unit for a V2 as soon as it reports a datapoint only a V2 sends (sdm01V2Only: 23, 29, 32, 50, 121, 122, 123, 126, 127, 128), keeps
+// that in the device's meta (persisted) and from then on reads twelve datapoints (103, 104, 105, 108, 109, 110, 112, 113, 114, 117, 118, 119)
+// under the V2 key and divisor (sdm01Variant). Until the first V2-only datapoint arrives (and for a V1 unit, which never sends one) the V1 key
+// applies. The flag lives in DeviceRuntimeState::scratch (a host with no store never leaves V1): it is not persisted, so after a hub restart a
+// V2 unit reads as V1 until its next V2-only datapoint, which it sends with every report cycle. The datapoints of one report are decoded in
+// the order they arrive, as in z2m: a V2-only datapoint switches the datapoints after it in the same report.
+inline constexpr std::size_t kSdm01V2Slot = 0;    // DeviceRuntimeState::scratch[0] = 1 once a V2-only datapoint was seen
+struct TuyaSdm01V2 { const char* key; std::int32_t divisor; };
+// `expand_cfg` is the `const TuyaSdm01V2*` of the V2 reading; the row's own key / divisor are the V1 reading.
+bool tuya_dp_expand_sdm01_variant(const TuyaDpMapEntry& e, const Value& raw, RuntimeContext& ctx,
+                                  FixedPayload<ZHC_FIXED_PAYLOAD_CAP>& out);
+// A V2-only datapoint: sets the flag, then publishes the row's key / divisor like a Numeric row.
+bool tuya_dp_expand_sdm01_v2_only(const TuyaDpMapEntry& e, const Value& raw, RuntimeContext& ctx,
+                                  FixedPayload<ZHC_FIXED_PAYLOAD_CAP>& out);
+
+// z2m circuitBreakerFaultList (lib/tuya.ts:315-333), the word of bit N: bit 14 is `magnetism` (circuitBreakerFaults;
+// circuitBreakerFaults1, which SPM01 / SPM02 / SPM01V2.5 / Nous D4Z use, names it `negative_power`: those keep their own tables). For
+// dp::fault_bitmap(dp, "faults", &kTuyaCircuitBreakerFaultTable): the active words in bit order joined by ",", "" when none, and a bit
+// beyond the list is ignored.
+extern const char* const kTuyaCircuitBreakerFaults[];
+extern const TuyaFaultTable kTuyaCircuitBreakerFaultTable;
 
 namespace dp {
 
@@ -151,6 +186,21 @@ constexpr TuyaDpMapEntry static_label(std::uint8_t dp_id, const char* key, const
 // a hub-derived expose list and a write of `key` see: the old `fault_alarm` / `battery_low` Bool row.
 constexpr TuyaDpMapEntry error_or_battery_low(std::uint8_t dp_id, const char* key) {
     return { dp_id, key, TuyaDpType::Bool, 1, nullptr, 0, 0, 0.0f, &tuya_dp_expand_error_or_battery_low, nullptr };
+}
+
+// z2m `[dp, key, valueConverter.power]` (tuya.ts:18154, :18193, :26084-26085): signed power. Read only.
+constexpr TuyaDpMapEntry power_signed(std::uint8_t dp_id, const char* key, std::int32_t divisor = 1) {
+    return { dp_id, key, TuyaDpType::Numeric, divisor, nullptr, 0, kTuyaDpFlagDecodeOnly, 0.0f, &tuya_dp_expand_power_signed, nullptr };
+}
+
+// z2m `[dp, null, sdm01Variant(v1Key, v1Conv, v2Key, v2Conv)]`: V1 reading in the row, V2 reading in `v2`. Read only.
+constexpr TuyaDpMapEntry sdm01_variant(std::uint8_t dp_id, const char* v1_key, std::int32_t v1_divisor, const TuyaSdm01V2* v2) {
+    return { dp_id, v1_key, TuyaDpType::Numeric, v1_divisor, nullptr, 0, kTuyaDpFlagDecodeOnly, 0.0f, &tuya_dp_expand_sdm01_variant, v2 };
+}
+
+// z2m `[dp, key, sdm01V2Only(conv)]`. Read only.
+constexpr TuyaDpMapEntry sdm01_v2_only(std::uint8_t dp_id, const char* key, std::int32_t divisor = 1) {
+    return { dp_id, key, TuyaDpType::Numeric, divisor, nullptr, 0, kTuyaDpFlagDecodeOnly, 0.0f, &tuya_dp_expand_sdm01_v2_only, nullptr };
 }
 
 }  // namespace dp

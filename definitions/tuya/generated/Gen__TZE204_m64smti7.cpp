@@ -3,6 +3,7 @@
 // Auto-generated from z2m devices/tuya.ts (fingerprint TS0601 / _TZE204_m64smti7).
 #include "definitions/tuya/_shared.hpp"
 #include "definitions/tuya/extend.hpp"
+#include "definitions/tuya/dp_extra.hpp"
 #include "definitions/tuya/dp.hpp"
 #include "definitions/tuya/raw_write.hpp"
 namespace zhc::devices::tuya {
@@ -34,6 +35,7 @@ constexpr ::zhc::tuya::TuyaDpMapEntry kEntries__TZE204_m64smti7[] = {
     ::zhc::tuya::dp::threshold_2(17, &kThreshold2__TZE204_m64smti7),
     ::zhc::tuya::dp::threshold_3(18, &kThreshold3__TZE204_m64smti7),
     { 103, "temperature", ::zhc::TuyaDpType::Numeric, 1, nullptr, 0, 0 },
+    ::zhc::tuya::dp::fault_bitmap(9, "faults", &::zhc::tuya::kTuyaCircuitBreakerFaultTable),   // z2m circuitBreakerFaults (tuya.ts:14229)
 };
 constexpr ::zhc::tuya::TuyaDatapointMap kMap__TZE204_m64smti7{ kEntries__TZE204_m64smti7, sizeof(kEntries__TZE204_m64smti7)/sizeof(kEntries__TZE204_m64smti7[0]) };
 constexpr FzConverter kFzDp__TZE204_m64smti7{
@@ -80,6 +82,7 @@ constexpr Expose kAutoExposes__TZE204_m64smti7[] = {
     {"under_voltage_threshold", ExposeType::Numeric, Access::StateSet, "V", nullptr, nullptr, 0, ExposeCategory::State, 150, 200, 0},
     {"high_temperature_breaker", ExposeType::Binary, Access::StateSet, nullptr, nullptr, nullptr, 0},
     {"high_temperature_threshold", ExposeType::Numeric, Access::StateSet, "°C", nullptr, nullptr, 0, ExposeCategory::State, 40, 100, 0},
+    {"faults", ExposeType::String, Access::State, nullptr, "List of current faults, comma separated; empty when none", nullptr, 0, ExposeCategory::Diagnostic},
 };
 // --- end auto-generated exposes ---
 }  // namespace
