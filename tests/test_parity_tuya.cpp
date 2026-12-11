@@ -144,6 +144,9 @@
 // magic packet. TS110E_1gang_1 / 2gang_1 take genOnOff `on` BEFORE the level write when the message has state "ON" or a brightness above 1. TYZS1L (zigbeeModel
 // TS0503A, any manufacturer but _TZ3000_obacbukl): led_controller `state` (ON = moveToLevelWithOnOff 255, else offWithEffect {1, 1}) and `color` {h, s} =
 // moveToHue + moveToSaturation. CSP051 / CSP052 take brightness_step (m.light). TS0901 = m.battery() + m.light(): effect and power_on_behavior, no `action`.
+// Fix round 1: TYZS1L {state OFF, brightness N} in one message ends OFF (light_onoff_brightness sees state "off": genOnOff `off`, or moveToLevelWithOnOff 0 for
+// brightness 0), TYZS1L effect takes colorloop / stop_colorloop (tz.effect), TS0901 declares m.battery() itself (battery only, bind genPowerCfg, report
+// batteryPercentageRemaining {3600, 65000, 10}, read) so the hub supplement leaves genPowerCfg alone, the state writers read their value through value_as_bool.
 // Expected values: scripts/t29_z2m_vectors.js (z2m's own converters; task-29-z2m-vectors.txt).
 #include <algorithm>
 #include <cmath>
@@ -8837,12 +8840,89 @@ void t29_ts0901() {
     t29_light_writes("TS0901", d);
 }
 
+// ── Fix round 1 ──
+void t29_fix1_tyzs1l() {
+    const PreparedDefinition* d = t29_def("TYZS1L (fix 1)", "TS0503A", "_TZ3000_other");
+    if (!d || !is(d, "TYZS1L")) return;
+    RuntimeContext& ctx = test_ctx();
+    const Bytes off_fx = {0x11, 0x00, 0x40, 0x01, 0x01}, off = {0x11, 0x00, 0x00};
+    auto level = [](std::uint8_t l) { return Bytes{0x11, 0x00, 0x04, l, 0, 0, 0, 0}; };
+    const T28Frame f_fx{0x0006, off_fx}, f_off{0x0006, off};
+    const KeyValue st_off{"state", str("OFF")}, st_off_lc{"state", str("off")}, st_on{"state", str("ON")}, b100{"brightness", uval(100)}, b200{"brightness", uval(200)},
+        b1{"brightness", uval(1)}, b0{"brightness", uval(0)}, b300{"brightness", uval(300)};
+    // z2m (task-29-z2m-vectors.txt "TYZS1L state + brightness in ONE message"): state = led_controller's offWithEffect, brightness = light_onoff_brightness which sees
+    // state "off" and sends genOnOff `off` (brightness 0: moveToLevelWithOnOff 0). Either key order, the light ends off.
+    t28_frames_are(t28_send(*d, ctx, {st_off, b100}), {f_fx, f_off}, "t29_dimmer_modules: TYZS1L {state OFF, brightness 100}: [offWithEffect, off]");
+    t28_frames_are(t28_send(*d, ctx, {b100, st_off}), {f_off, f_fx}, "t29_dimmer_modules: TYZS1L {brightness 100, state OFF}: [off, offWithEffect], ends off");
+    t28_frames_are(t28_send(*d, ctx, {st_off_lc, b200}), {f_fx, f_off}, "t29_dimmer_modules: TYZS1L {state off, brightness 200}: [offWithEffect, off]");
+    t28_frames_are(t28_send(*d, ctx, {st_off, b1}), {f_fx, f_off}, "t29_dimmer_modules: TYZS1L {state OFF, brightness 1}: [offWithEffect, off]");
+    t28_frames_are(t28_send(*d, ctx, {st_off, b0}), {f_fx, {0x0008, level(0)}}, "t29_dimmer_modules: TYZS1L {state OFF, brightness 0}: [offWithEffect, moveToLevelWithOnOff 0]");
+    t28_frames_are(t28_send(*d, ctx, {b0, st_off}), {{0x0008, level(0)}, f_fx}, "t29_dimmer_modules: TYZS1L {brightness 0, state OFF}: [moveToLevelWithOnOff 0, offWithEffect]");
+    // A brightness z2m refuses is dropped, the state still goes; the others are as before.
+    t28_frames_are(t28_send(*d, ctx, {st_off, b300}), {f_fx}, "t29_dimmer_modules: TYZS1L {state OFF, brightness 300}: the state alone");
+    t28_frames_are(t28_send(*d, ctx, {st_on, b100}), {{0x0008, level(255)}, {0x0008, level(100)}}, "t29_dimmer_modules: TYZS1L {state ON, brightness 100}: [255, 100] as z2m");
+    t28_frames_are(t28_send(*d, ctx, {st_off}), {f_fx}, "t29_dimmer_modules: TYZS1L {state OFF}: offWithEffect alone");
+    t28_frames_are(t28_send(*d, ctx, {b100}), {{0x0008, level(100)}}, "t29_dimmer_modules: TYZS1L {brightness 100}: moveToLevelWithOnOff 100 alone");
+    // colorloop / stop_colorloop (tz.effect): moveHue {mode, rate 17 / 1, options 0 / 0}; the expose keeps the six values.
+    t29_wire(encode(*d, "effect", str("colorloop"), ctx), 0x0300, {0x11, 0x00, 0x01, 0x01, 17, 0, 0}, "t29_dimmer_modules: TYZS1L effect colorloop -> moveHue {up, 17}");
+    t29_wire(encode(*d, "effect", str("stop_colorloop"), ctx), 0x0300, {0x11, 0x00, 0x01, 0x00, 1, 0, 0}, "t29_dimmer_modules: TYZS1L effect stop_colorloop -> moveHue {stop, 1}");
+    t29_wire(encode(*d, "effect", str("blink"), ctx), 0x0003, {0x11, 0x00, 0x40, 0x00, 0x00}, "t29_dimmer_modules: TYZS1L effect blink is still genIdentify");
+    const Expose* eff = find_expose(*d, "effect");
+    check(eff && eff->enum_count == 6, "t29_dimmer_modules: TYZS1L effect expose keeps the six values");
+    // value_as_bool: the numbers 0 / 1 and the words read as on / off; any other number is refused (not "on"); any other word is on, as z2m.
+    t29_wire(encode(*d, "state", uval(1), ctx), 0x0008, level(255), "t29_dimmer_modules: TYZS1L state 1 -> on");
+    t29_wire(encode(*d, "state", uval(0), ctx), 0x0006, off_fx, "t29_dimmer_modules: TYZS1L state 0 -> off");
+    t29_wire(encode(*d, "state", str("0"), ctx), 0x0006, off_fx, "t29_dimmer_modules: TYZS1L state \"0\" -> off (house rule)");
+    t29_wire(encode(*d, "state", str("false"), ctx), 0x0006, off_fx, "t29_dimmer_modules: TYZS1L state \"false\" -> off (house rule)");
+    check(!encode(*d, "state", uval(5), ctx).ok && !encode(*d, "state", ival(2), ctx).ok && !encode(*d, "state", real(0.5f), ctx).ok,
+          "t29_dimmer_modules: TYZS1L state 5 / 2 / 0.5 are refused, not read as on");
+}
+
+void t29_fix1_ts0901_battery() {
+    const PreparedDefinition* d = t29_def("TS0901 (fix 1)", "TS0901", nullptr);
+    if (!d) return;
+    // z2m m.battery() (modernExtend.ts:393-520): the expose `battery` only (0..100, diagnostic), fz genPowerCfg, bind genPowerCfg, report
+    // batteryPercentageRemaining {1 h, MAX, 10} and a read of it; no voltage.
+    t29_exposes("TS0901", d, {{"battery", ExposeType::Numeric, Access::State, 0, 100, {}}}, {"voltage"});
+    check(d->exposes_count == 5, "t29_dimmer_modules: TS0901 has the five exposes of z2m (state, brightness, effect, power_on_behavior, battery)");
+    check(i_of(t29_rep(*d, 1, 0x0001, 0x0021, 0x20, {200}), "battery", 100), "t29_dimmer_modules: TS0901 batteryPercentageRemaining 200 -> battery 100");
+    check(f_of(t29_rep(*d, 1, 0x0001, 0x0021, 0x20, {151}), "battery") == 75.5, "t29_dimmer_modules: TS0901 batteryPercentageRemaining 151 -> battery 75.5");
+    T28Cfg c;
+    check(t28_configure(*d, c) && c.binds == std::vector<std::uint16_t>({0x0001}), "t29_dimmer_modules: TS0901 binds genPowerCfg only");
+    check(c.reports.size() == 1 && c.reports[0].cluster == 0x0001 && c.reports[0].attr == 0x0021 && c.reports[0].min == 3600 && c.reports[0].max == 65000 && c.reports[0].change == 10,
+          "t29_dimmer_modules: TS0901 reports batteryPercentageRemaining {3600, 65000, 10} (and no voltage)");
+    check(c.reads.size() == 1 && c.reads[0].cluster == 0x0001 && c.reads[0].attrs == Bytes{0x21, 0x00}, "t29_dimmer_modules: TS0901 reads batteryPercentageRemaining after the report, no magic packet");
+    // What the hub supplement asks (zhc_adapter_fallback.cpp base_handles_cluster, emit_power_cfg): a bind, a from-zigbee converter on genPowerCfg or an expose named battery /
+    // voltage on the definition leaves the cluster to it, so it adds no `voltage`.
+    bool binds = false, decodes = false;
+    for (std::size_t i = 0; i < d->bindings_count; ++i) binds |= d->bindings[i].cluster_id == 0x0001;
+    for (std::size_t i = 0; i < d->from_zigbee_count; ++i) decodes |= d->from_zigbee[i] && d->from_zigbee[i]->cluster && std::strcmp(d->from_zigbee[i]->cluster, "genPowerCfg") == 0;
+    check(binds && decodes && find_expose(*d, "battery"), "t29_dimmer_modules: TS0901 handles genPowerCfg itself (bind, decoder, battery expose), so the supplement adds nothing");
+}
+
+void t29_fix1_ts110e_bool() {
+    // ts110e_is_on reads the state through value_as_bool: true / 1 / the words are ON (one frame before), false / 0 are not.
+    const PreparedDefinition* d = t29_def("TS110E_1gang_1 (fix 1)", "TS110E", "_TZ3210_zxbtub8r");
+    if (!d) return;
+    RuntimeContext& ctx = test_ctx();
+    check(encode_n(*d, "state", bval(true), ctx, 0).before == 1, "t29_dimmer_modules: TS110E state true sends the extra on");
+    check(encode_n(*d, "state", uval(1), ctx, 0).before == 1, "t29_dimmer_modules: TS110E state 1 sends the extra on");
+    check(encode_n(*d, "state", str("on"), ctx, 0).before == 1, "t29_dimmer_modules: TS110E state \"on\" sends the extra on");
+    const Enc3 f = encode_n(*d, "state", bval(false), ctx, 0);
+    check(f.ok && f.before == 0, "t29_dimmer_modules: TS110E state false sends no extra on");
+    const Enc3 z = encode_n(*d, "state", uval(0), ctx, 0);
+    check(z.ok && z.before == 0, "t29_dimmer_modules: TS110E state 0 sends no extra on");
+}
+
 void t29_dimmer_modules() {
     t29_ts1101();
     t29_ts110e();
     t29_tyzs1l();
     t29_csp();
     t29_ts0901();
+    t29_fix1_tyzs1l();
+    t29_fix1_ts0901_battery();
+    t29_fix1_ts110e_bool();
 }
 
 }  // namespace

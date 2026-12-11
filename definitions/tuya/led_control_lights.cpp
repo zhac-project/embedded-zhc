@@ -44,7 +44,7 @@
 // effect (six), do_not_disturb. `state` is led_controller's, not light_onoff_brightness': ON (and TOGGLE, any word but "off") =
 // moveToLevelWithOnOff {255, 0}, OFF = offWithEffect {1, 1}; `color` {h, s} = moveToHue then moveToSaturation, hue 0..360 and saturation
 // 0..100 mapped to 0..254, transtime 0 (the hub's key is `color_hs` "h,s"; z2m exposes no colour). brightness / brightness_move / brightness_step /
-// effect / do_not_disturb are m.light's and tuyaLight's. configure: light.ts' colour reads (no bind, no report, no magic packet).
+// effect / do_not_disturb are m.light's and tuyaLight's; a brightness in a message whose state is off sends `off` (z2m: light_onoff_brightness). configure: light.ts' colour reads (no bind, no report, no magic packet).
 // z2m-source: lidl.ts #14149505L/14149506L_2; tuya.ts #TS0505A_led, #TYZS1L; tuya.ts (lib) led_control, led_controller
 #include <cmath>
 #include <cstdlib>
@@ -380,20 +380,20 @@ constexpr FzConverter kFzLedLevelKeep{
 };
 
 // ── TYZS1L: tuya.tz.led_controller ──
-bool is_word_off(const char* s) {
-    return s && (s[0] == 'o' || s[0] == 'O') && (s[1] == 'f' || s[1] == 'F') && (s[2] == 'f' || s[2] == 'F') && !s[3];
+// `state` as a boolean (Bool, 0 / 1, the words ON / OFF / true / false / 1 / 0: value_as_bool); z2m `value.toLowerCase() === "off"` is OFF and ANY other
+// word is ON (TOGGLE included), so a string that is no boolean word is ON. Another number, a float or no string is refused.
+bool tyzs1l_is_off(const Value& in, bool& off) {
+    bool on = true;
+    if (!::zhc::tuya::value_as_bool(in, on) && (in.type != ValueType::StringRef || !in.str)) return false;
+    off = !on;
+    return true;
 }
-// `state`: z2m `value.toLowerCase() === "off"` is OFF, any other word ON. The hub also writes a Bool and 0 / 1.
 bool tz_tyzs1l_state(std::string_view key, const Value& in, const TzConverter&, const PreparedDefinition&,
                      RuntimeContext& ctx, std::span<std::uint8_t> out, std::size_t& out_size) {
     out_size = 0;
     if (key != "state") return false;
     bool off = false;
-    if (in.type == ValueType::Bool) off = !in.b;
-    else if (in.type == ValueType::Uint) off = in.u == 0;
-    else if (in.type == ValueType::Int) off = in.i == 0;
-    else if (in.type == ValueType::StringRef && in.str) off = is_word_off(in.str);
-    else return false;
+    if (!tyzs1l_is_off(in, off)) return false;
     if (off) {   // genOnOff offWithEffect {effectid 1, effectvariant 1}
         if (!led_header(out, 0x40, 2, out_size)) return false;
         out[3] = 0x01; out[4] = 0x01;
@@ -406,6 +406,26 @@ bool tz_tyzs1l_state(std::string_view key, const Value& in, const TzConverter&, 
 }
 constexpr TzConverter kTzTyzs1lState{
     .key = "state", .cluster = "genLevelCtrl", .cluster_id = 0x0008, .command_id = 0x04, .fn = &tz_tyzs1l_state, .user_config = nullptr };
+
+// m.light's brightness writer on TYZS1L. `state` is led_controller's here, so the generic writer cannot take the message's state along; z2m's
+// light_onoff_brightness reads message.state itself: "off" turns the target state off, the level is dropped (genOnOff `off`) unless it is 0 or the
+// command has a transition (moveToLevelWithOnOff 0). So {state OFF, brightness N} ends OFF in either key order (z2m: offWithEffect, then `off`).
+bool tz_tyzs1l_brightness(std::string_view key, const Value& in, const TzConverter&, const PreparedDefinition& def,
+                          RuntimeContext& ctx, std::span<std::uint8_t> out, std::size_t& out_size) {
+    if (!kTzBrightness.fn(key, in, kTzBrightness, def, ctx, out, out_size)) return false;   // the generic writer refuses what z2m throws on
+    for (std::uint8_t i = 0; ctx.tz_message && i < ctx.tz_message_count; ++i) {
+        bool off = false;
+        if (!ctx.tz_message[i].key || std::strcmp(ctx.tz_message[i].key, "state") != 0 || !tyzs1l_is_off(ctx.tz_message[i].value, off) || !off) continue;
+        if (out_size < 4 || out[2] != 0x04 || out[3] == 0) break;   // a level 0 is already moveToLevelWithOnOff 0
+        if (transition_specified(ctx)) { out[3] = 0x00; break; }    // the fade to off keeps its transition
+        if (!led_header(out, 0x00, 0, out_size)) return false;     // genOnOff off
+        ctx.tz_cluster_override = 0x0006;
+        break;
+    }
+    return true;
+}
+constexpr TzConverter kTzTyzs1lBrightness{
+    .key = "brightness", .cluster = "genLevelCtrl", .cluster_id = 0x0008, .command_id = 0x04, .fn = &tz_tyzs1l_brightness, .user_config = nullptr };
 
 // "h,s": hue 0..360, saturation 0..100 (the hub's `color_hs`).
 bool parse_hs(const char* s, double& h, double& sat) {
@@ -453,9 +473,10 @@ const TzConverter* const kTzLidl[] = {
 const TzConverter* const kTzLed[] = {
     &kTzOnOff, &kTzLedLevel, &kTzLedColourMapped, &kTzEffect, &::zhc::tuya::kTzTuyaDoNotDisturb };
 
-// led_controller [state, color] first, then m.light's brightness writers and tz.effect, then tuyaLight's do_not_disturb.
+// led_controller [state, color] first, then m.light's brightness writers and tz.effect (colorloop / stop_colorloop too, as z2m, though the expose lists
+// six values), then tuyaLight's do_not_disturb.
 const TzConverter* const kTzTyzs1l[] = {
-    &kTzTyzs1lState, &kTzTyzs1lColor, &kTzBrightness, &kTzBrightnessMove, &kTzBrightnessStep, &kTzEffect,
+    &kTzTyzs1lState, &kTzTyzs1lColor, &kTzTyzs1lBrightness, &kTzBrightnessMove, &kTzBrightnessStep, &kTzEffect, &kTzEffectColorLoop,
     &::zhc::tuya::kTzTuyaDoNotDisturb };
 constexpr Expose kExposesTyzs1l[] = {
     ::zhc::tuya::kExposeLightState, ::zhc::tuya::kExposeLightBrightness, ::zhc::tuya::kExposeLightEffect,

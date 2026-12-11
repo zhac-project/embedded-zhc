@@ -68,7 +68,8 @@ const TzConverter* const kTz_1g1[] = {
     &::zhc::tuya::kTzTuyaTs110eSwitchType,
 };
 constexpr Expose kExposes_1g1[] = {
-    ::zhc::tuya::kExposeLightState, ::zhc::tuya::kExposeLightBrightness, kAutoExposes[2], kAutoExposes[3],
+    ::zhc::tuya::kExposeLightState, ::zhc::tuya::kExposeLightBrightness, ::zhc::generic::kExposePowerOnBehavior3,
+    {"switch_type", ExposeType::Enum, Access::StateSet, nullptr, nullptr, kW6b_TS110E_1gang_1_0_v, sizeof(kW6b_TS110E_1gang_1_0_v) / sizeof(kW6b_TS110E_1gang_1_0_v[0]), ExposeCategory::Config},
     {"min_brightness", ExposeType::Numeric, Access::StateSet, nullptr, "Minimum light brightness", nullptr, 0, ExposeCategory::State, 1, 255, 0},
     {"max_brightness", ExposeType::Numeric, Access::StateSet, nullptr, "Maximum light brightness", nullptr, 0, ExposeCategory::State, 1, 255, 0},
 };

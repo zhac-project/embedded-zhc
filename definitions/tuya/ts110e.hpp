@@ -27,6 +27,7 @@
 #include <cstring>
 
 #include "definitions/_generic/_shared.hpp"
+#include "definitions/tuya/_shared.hpp"   // value_as_bool
 #include "zhc/runtime/dispatch.hpp"
 
 namespace zhc::tuya {
@@ -149,12 +150,10 @@ inline bool tz_tuya_ts110e_countdown(std::string_view, const Value& v, const TzC
 inline constexpr TzConverter kTzTuyaTs110eCountdown{ .key = "countdown", .cluster = "genOnOff",
     .cluster_id = 0x0006, .command_id = 0xF0, .fn = &tz_tuya_ts110e_countdown, .user_config = nullptr };
 
-// z2m `message.state === "ON"` (the hub also writes a Bool or a 1).
+// z2m `message.state === "ON"`: the hub writes a Bool, 0 / 1 or the words (value_as_bool); anything else is not ON.
 inline bool ts110e_is_on(const Value& v) {
-    if (v.type == ValueType::Bool) return v.b;
-    if (v.type == ValueType::Uint) return v.u == 1;
-    if (v.type == ValueType::Int) return v.i == 1;
-    return v.type == ValueType::StringRef && v.str && (v.str[0] == 'O' || v.str[0] == 'o') && (v.str[1] == 'N' || v.str[1] == 'n') && !v.str[2];
+    bool on = false;
+    return ::zhc::tuya::value_as_bool(v, on) && on;
 }
 // tuya.tz.TS110E_light_onoff_brightness (lib/tuya.ts:3563-3573): `if (message.state === "ON" || (typeof message.brightness === "number" &&
 // message.brightness > 1)) entity.command("genOnOff", "on")`, then tz.light_onoff_brightness. A wildcard converter, listed before the generic
