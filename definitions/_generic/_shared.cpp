@@ -1464,8 +1464,9 @@ namespace {
 // out tamper / battery_low (a device that reports tamper elsewhere would
 // otherwise see the zone's always-clear bit overwrite it).
 // `no_tamper`: zoneAttributes [alarm_1, battery_low] — the alarm key and battery_low, no tamper (C3007).
+// `no_battery_low`: zoneAttributes [alarm_1, tamper] — the alarm key and tamper, no battery_low (Tuya TS0205 smoke).
 struct IasAlarmLabel { const char* alarm_1; std::uint8_t bit = 0; bool invert = false; bool alarm_only = false;
-                       bool no_tamper = false; };
+                       bool no_tamper = false; bool no_battery_low = false; };
 
 bool fz_ias_typed(const DecodedMessage& msg, const FzConverter& self,
                    const PreparedDefinition&, RuntimeContext&,
@@ -1492,7 +1493,8 @@ bool fz_ias_typed(const DecodedMessage& msg, const FzConverter& self,
     if (cfg->alarm_only) return true;
     v.b = (status & 0x0004) != 0;
     if (!cfg->no_tamper) out.put("tamper", v);
-    v.b = (status & 0x0008) != 0; out.put("battery_low", v);
+    v.b = (status & 0x0008) != 0;
+    if (!cfg->no_battery_low) out.put("battery_low", v);
     return true;
 }
 
@@ -1557,6 +1559,12 @@ constexpr IasAlarmLabel kLbl_Pressure    { "pressure",        0, false, false, t
 constexpr IasAlarmLabel kLbl_ZoneContact   { "contact",    0, true,  false, true };   // contact = !bit 0
 constexpr IasAlarmLabel kLbl_ZoneOccupancy { "occupancy",  0, false, false, true };
 constexpr IasAlarmLabel kLbl_ZoneWaterLeak { "water_leak", 0, false, false, true };
+// z2m m.iasZoneAlarm({zoneType: "gas", zoneAttributes: ["alarm_1", "alarm_2", "tamper", "battery_low"]}) (Tuya SM0212): bothAlarms
+// splits the alarm into gas_alarm_1 (bit 0) and gas_alarm_2 (bit 1), neither inverted; each converter also publishes tamper + battery_low.
+constexpr IasAlarmLabel kLbl_ZoneGas1      { "gas_alarm_1", 0 };
+constexpr IasAlarmLabel kLbl_ZoneGas2      { "gas_alarm_2", 1 };
+// zoneAttributes ["alarm_1", "tamper"] (Tuya TS0205): smoke (bit 0) + tamper, no battery_low.
+constexpr IasAlarmLabel kLbl_ZoneSmokeTamper { "smoke",    0, false, false, false, true };
 
 }  // namespace
 
@@ -1626,6 +1634,12 @@ ZHC_IAS_TYPED_CVT(kFzIasPressureAlarm,  &kLbl_Pressure);   // declared in _gener
 ZHC_IAS_ZONE_ALARM_CVT(kFzIasZoneAlarmContact,   &kLbl_ZoneContact);
 ZHC_IAS_ZONE_ALARM_CVT(kFzIasZoneAlarmOccupancy, &kLbl_ZoneOccupancy);
 ZHC_IAS_ZONE_ALARM_CVT(kFzIasZoneAlarmWaterLeak, &kLbl_ZoneWaterLeak);
+ZHC_IAS_ZONE_ALARM_CVT(kFzIasZoneAlarmGas1,        &kLbl_ZoneGas1);
+ZHC_IAS_ZONE_ALARM_CVT(kFzIasZoneAlarmGas2,        &kLbl_ZoneGas2);
+ZHC_IAS_ZONE_ALARM_CVT(kFzIasZoneAlarmSmokeTamper, &kLbl_ZoneSmokeTamper);
+// zoneType "contact", zoneAttributes ["alarm_1", "tamper", "battery_low"] / fz.ias_contact_alarm_1 + _report (Tuya TS0203, SNTZ007):
+// contact = !bit 0, tamper, battery_low — the label of kFzIasContactAlarm on all three frame types.
+ZHC_IAS_ZONE_ALARM_CVT(kFzIasZoneAlarmContactTB,   &kLbl_Contact);
 #undef ZHC_IAS_ZONE_ALARM_CVT
 
 // ── ssIasAce arm / panic command decoders ───────────────────────────

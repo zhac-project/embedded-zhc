@@ -15,16 +15,15 @@
 // this device, so there is nothing to port and no per-def config_steps
 // are needed — the bindings below are the only join-time setup. ZHC's
 // ConfigStepOp has no Write op precisely because IAS enroll never needs
-// one. The `_report` (attribute-report) decode path that z2m adds is not
-// expressible with the command-only fz_ias_typed primitive; ZHC decodes
-// the ZoneStatusChangeNotification command (the post-enroll mechanism)
-// via kFzIasContactAlarm, matching the sibling Tuya IAS sensors.
+// one. kFzIasZoneAlarmContactTB covers both z2m contact converters: the
+// status change notification and the zoneStatus attribute report / read
+// response (fz.ias_contact_alarm_1_report).
 #include "definitions/_generic/_shared.hpp"
 #include "definitions/_shared_tables/tables.hpp"
 namespace zhc::devices::tuya {
 namespace {
 const FzConverter* const kFz[] = {
-    &::zhc::generic::kFzIasContactAlarm,  // contact + tamper + battery_low
+    &::zhc::generic::kFzIasZoneAlarmContactTB,  // contact + tamper + battery_low: status change, report, read response
     &::zhc::generic::kFzBattery,          // battery (%) + voltage (mV)
 };
 // z2m v26.115.1 moved ZG-102Z to its own HOBEIAN definition (ZG-102ZA).

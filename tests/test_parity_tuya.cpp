@@ -25,6 +25,12 @@
 // (`[13, null, null]`) and `_TZE28C1000000_chbyv06x` is on its definition; JKD-816COM-Z and ZB-DG03 DP11 `fault` is a plain-number
 // lookup (a value datapoint, none 0 .. power_fault 5); DCR-CO `co` and the other read-only sensor keys are State when the
 // expose list is derived from the datapoint map.
+//
+// Task 5: IAS safety sensors (tuya.ts:3449 TS0204, :3513 TS0205, :3576 TS0203, :13703 SM0212, :14705 SNTZ007; fromZigbee.ts
+// :1114 ias_gas_alarm_1, :1156 ias_contact_alarm_1, :1172 ias_contact_alarm_1_report; lib/modernExtend.ts:1819 iasZoneAlarm). TS0204
+// publishes `gas` and `tamper` (command only); TS0205 `smoke` + `tamper` (no battery_low) from the command, an attribute report and a
+// read response; SM0212 `gas_alarm_1` (bit 0) and `gas_alarm_2` (bit 1) + tamper + battery_low; TS0203 `contact` (!bit 0) + tamper +
+// battery_low also from zoneStatus reports; SNTZ007 `contact` instead of `alarm`.
 #include <algorithm>
 #include <cmath>
 #include <cstdint>
@@ -842,6 +848,167 @@ void t4_gas_rows() {
     t4_dcr_co_exposes();
 }
 
+// ── Task 5: IAS safety sensors ──────────────────────────────────────
+// ssIasZone frames as the devices send them. A fresh TSN per frame keeps the hub's duplicate filter out of the way.
+std::uint8_t g_ias_tsn = 0x40;
+// zoneStatusChangeNotification (command 0x00, server to client): zoneStatus u16, extended status, zone id, delay u16.
+Bytes ias_change(std::uint16_t zs) {
+    return {0x19, ++g_ias_tsn, 0x00, std::uint8_t(zs & 0xFF), std::uint8_t(zs >> 8), 0x00, 0x00, 0x00, 0x00};
+}
+// Report Attributes: zoneStatus (0x0002, map16 0x19).
+Bytes ias_report(std::uint16_t zs) {
+    return {0x18, ++g_ias_tsn, 0x0A, 0x02, 0x00, 0x19, std::uint8_t(zs & 0xFF), std::uint8_t(zs >> 8)};
+}
+// Read Attributes Response, status 0.
+Bytes ias_read(std::uint16_t zs) {
+    return {0x18, ++g_ias_tsn, 0x01, 0x02, 0x00, 0x00, 0x19, std::uint8_t(zs & 0xFF), std::uint8_t(zs >> 8)};
+}
+bool bound_to(const PreparedDefinition& d, std::uint16_t cluster) {
+    for (std::size_t i = 0; i < d.bindings_count; ++i)
+        if (d.bindings[i].cluster_id == cluster) return true;
+    return false;
+}
+bool binary_state(const PreparedDefinition& d, const char* key) {
+    const Expose* e = find_expose(d, key);
+    return e && e->type == ExposeType::Binary && e->access == Access::State;
+}
+
+// TS0204 (tuya.ts:3449): fromZigbee [fz.ias_gas_alarm_1] (command only: gas = bit 0, tamper = bit 2, battery_low = bit 3),
+// exposes [e.gas(), e.tamper()]; no battery converter, no configure.
+void t5_ts0204() {
+    const PreparedDefinition* d = resolve("TS0204", "_TZ3000_t5ts0204");
+    if (!d || !is(d, "TS0204")) { check(false, "t5_ias_safety: TS0204 resolves"); return; }
+    RuntimeContext& ctx = test_ctx();
+    DispatchResult r = zcl(*d, 0x0500, ias_change(0x0001), ctx);
+    check(b_is(r, "gas", true) && b_is(r, "tamper", false), "t5_ias_safety: TS0204 status change 0x0001 -> gas true");
+    r = zcl(*d, 0x0500, ias_change(0x0004), ctx);
+    check(b_is(r, "gas", false) && b_is(r, "tamper", true), "t5_ias_safety: TS0204 status change 0x0004 -> tamper true, gas false");
+    r = zcl(*d, 0x0500, ias_change(0x0000), ctx);
+    check(b_is(r, "gas", false) && b_is(r, "tamper", false), "t5_ias_safety: TS0204 status change 0x0000 -> gas false");
+    check(d->exposes_count == 2 && binary_state(*d, "gas") && binary_state(*d, "tamper"),
+          "t5_ias_safety: TS0204 exposes exactly gas and tamper (Binary, State)");
+    check(!find_expose(*d, "voltage") && !find_expose(*d, "battery"), "t5_ias_safety: TS0204 has no battery / voltage expose (z2m has none)");
+    check(!bound_to(*d, 0x0001), "t5_ias_safety: TS0204 binds no genPowerCfg (z2m has no battery and no configure)");
+}
+
+// TS0205 (tuya.ts:3513): m.iasZoneAlarm({zoneType: "smoke", zoneAttributes: ["alarm_1", "tamper"]}) decodes the command, an
+// attribute report and a read response and publishes smoke + tamper only. Only `_TZ3210_up3pngle` binds and reports
+// genPowerCfg (tuya.ts:3531-3538; the generic one fails, z2m issue 22421).
+void t5_ts0205() {
+    const PreparedDefinition* bare = resolve("TS0205", "_TYZB01_wqcac7lo");
+    const PreparedDefinition* up   = resolve("TS0205", "_TZ3210_up3pngle");
+    if (!bare || !up || bare == up || !is(bare, "TS0205") || !is(up, "TS0205")) { check(false, "t5_ias_safety: both TS0205 definitions resolve"); return; }
+    RuntimeContext& ctx = test_ctx();
+    for (const PreparedDefinition* d : {bare, up}) {
+        const char* who = d == up ? "TS0205 _TZ3210_up3pngle" : "TS0205";
+        char what[160];
+        DispatchResult r = zcl(*d, 0x0500, ias_report(0x0001), ctx);
+        std::snprintf(what, sizeof what, "t5_ias_safety: %s attribute report 0x0001 -> smoke true, tamper false, no battery_low", who);
+        check(b_is(r, "smoke", true) && b_is(r, "tamper", false) && !has(r, "battery_low"), what);
+        r = zcl(*d, 0x0500, ias_change(0x0005), ctx);
+        std::snprintf(what, sizeof what, "t5_ias_safety: %s status change 0x0005 -> smoke and tamper, no battery_low", who);
+        check(b_is(r, "smoke", true) && b_is(r, "tamper", true) && !has(r, "battery_low"), what);
+        r = zcl(*d, 0x0500, ias_read(0x0004), ctx);
+        std::snprintf(what, sizeof what, "t5_ias_safety: %s read response 0x0004 -> smoke false, tamper true", who);
+        check(b_is(r, "smoke", false) && b_is(r, "tamper", true) && !has(r, "battery_low"), what);
+        r = zcl(*d, 0x0500, ias_report(0x0008), ctx);
+        std::snprintf(what, sizeof what, "t5_ias_safety: %s battery_low bit (0x0008) is not published", who);
+        check(b_is(r, "smoke", false) && !has(r, "battery_low"), what);
+        std::snprintf(what, sizeof what, "t5_ias_safety: %s exposes smoke, tamper and battery", who);
+        check(binary_state(*d, "smoke") && binary_state(*d, "tamper") && find_expose(*d, "battery") && !find_expose(*d, "battery_low"), what);
+    }
+    check(bare->bindings_count == 0 && bare->reports_count == 0 && bare->config_steps_count == 0,
+          "t5_ias_safety: generic TS0205 binds, reports and reads nothing (z2m configures only _TZ3210_up3pngle)");
+    check(bound_to(*up, 0x0001) && up->reports_count == 1 && up->config_steps_count == 1,
+          "t5_ias_safety: _TZ3210_up3pngle keeps its genPowerCfg bind, battery report and read");
+}
+
+// SM0212 (tuya.ts:13703): m.iasZoneAlarm({zoneType: "gas", zoneAttributes: ["alarm_1", "alarm_2", "tamper", "battery_low"]}):
+// gas_alarm_1 = bit 0, gas_alarm_2 = bit 1, tamper = bit 2, battery_low = bit 3, from the command, an attribute report and a read
+// response (modernExtend.ts:1857-1962, no inversion for zoneType gas).
+void t5_sm0212() {
+    const PreparedDefinition* d = resolve("SM0212", "_TZ3000_t5sm0212");
+    if (!d || !is(d, "SM0212")) { check(false, "t5_ias_safety: SM0212 resolves"); return; }
+    RuntimeContext& ctx = test_ctx();
+    DispatchResult r = zcl(*d, 0x0500, ias_change(0x0002), ctx);
+    check(b_is(r, "gas_alarm_2", true) && b_is(r, "gas_alarm_1", false), "t5_ias_safety: SM0212 status change 0x0002 -> gas_alarm_2 true, gas_alarm_1 false");
+    r = zcl(*d, 0x0500, ias_report(0x0001), ctx);
+    check(b_is(r, "gas_alarm_1", true) && b_is(r, "gas_alarm_2", false), "t5_ias_safety: SM0212 attribute report 0x0001 -> gas_alarm_1 true, gas_alarm_2 false");
+    r = zcl(*d, 0x0500, ias_read(0x000C), ctx);
+    check(b_is(r, "tamper", true) && b_is(r, "battery_low", true) && b_is(r, "gas_alarm_1", false) && b_is(r, "gas_alarm_2", false),
+          "t5_ias_safety: SM0212 read response 0x000C -> tamper and battery_low true");
+    r = zcl(*d, 0x0500, ias_change(0x0003), ctx);
+    check(b_is(r, "gas_alarm_1", true) && b_is(r, "gas_alarm_2", true), "t5_ias_safety: SM0212 status change 0x0003 -> both alarms");
+    check(!has(r, "alarm") && !has(r, "gas"), "t5_ias_safety: SM0212 publishes neither `alarm` nor `gas`");
+    for (const char* k : {"gas_alarm_1", "gas_alarm_2", "tamper", "battery_low"}) {
+        char what[100];
+        std::snprintf(what, sizeof what, "t5_ias_safety: SM0212 exposes %s (Binary, State)", k);
+        check(binary_state(*d, k), what);
+    }
+    check(!find_expose(*d, "alarm"), "t5_ias_safety: SM0212 no longer exposes `alarm`");
+    check(bound_to(*d, 0x0500), "t5_ias_safety: SM0212 keeps its ssIasZone bind");
+}
+
+// TS0203 (tuya.ts:3576): fromZigbee [fz.ias_contact_alarm_1, fz.battery, fz.ias_contact_alarm_1_report]: contact = !bit 0, tamper
+// = bit 2, battery_low = bit 3 from the command and from a zoneStatus attribute report / read response (fromZigbee.ts:1172).
+void t5_ts0203() {
+    for (const char* model : {"TS0203", "AY-101Z"}) {
+        const PreparedDefinition* d = resolve(model, "_TZ3000_decxrtwa");
+        char what[160];
+        if (!d || !is(d, "TS0203")) { std::snprintf(what, sizeof what, "t5_ias_safety: %s resolves to TS0203", model); check(false, what); continue; }
+        RuntimeContext& ctx = test_ctx();
+        DispatchResult r = zcl(*d, 0x0500, ias_report(0x0000), ctx);
+        std::snprintf(what, sizeof what, "t5_ias_safety: %s attribute report 0x0000 -> contact true", model);
+        check(b_is(r, "contact", true) && b_is(r, "tamper", false) && b_is(r, "battery_low", false), what);
+        r = zcl(*d, 0x0500, ias_report(0x0001), ctx);
+        std::snprintf(what, sizeof what, "t5_ias_safety: %s attribute report 0x0001 -> contact false", model);
+        check(b_is(r, "contact", false), what);
+        r = zcl(*d, 0x0500, ias_report(0x000C), ctx);
+        std::snprintf(what, sizeof what, "t5_ias_safety: %s attribute report 0x000C -> tamper and battery_low true, contact true", model);
+        check(b_is(r, "tamper", true) && b_is(r, "battery_low", true) && b_is(r, "contact", true), what);
+        r = zcl(*d, 0x0500, ias_read(0x0001), ctx);
+        std::snprintf(what, sizeof what, "t5_ias_safety: %s read response 0x0001 -> contact false", model);
+        check(b_is(r, "contact", false), what);
+        // Unchanged: the status change notification (fz.ias_contact_alarm_1).
+        r = zcl(*d, 0x0500, ias_change(0x0001), ctx);
+        std::snprintf(what, sizeof what, "t5_ias_safety: %s status change 0x0001 still -> contact false", model);
+        check(b_is(r, "contact", false) && b_is(r, "tamper", false), what);
+        r = zcl(*d, 0x0500, ias_change(0x000C), ctx);
+        std::snprintf(what, sizeof what, "t5_ias_safety: %s status change 0x000C still -> tamper and battery_low", model);
+        check(b_is(r, "tamper", true) && b_is(r, "battery_low", true) && b_is(r, "contact", true), what);
+        // Not a zoneStatus report: a Default Response on the cluster gives nothing.
+        r = zcl(*d, 0x0500, {0x18, ++g_ias_tsn, 0x0B, 0x02, 0x00}, ctx);
+        std::snprintf(what, sizeof what, "t5_ias_safety: %s Default Response gives no state", model);
+        check(!has(r, "contact") && !has(r, "tamper") && !has(r, "battery_low"), what);
+    }
+}
+
+// SNTZ007 (tuya.ts:14705, zigbeeModel RH3001): fromZigbee [fz.ias_contact_alarm_1, fz.battery], exposes [e.contact(), e.battery_low(),
+// e.tamper(), e.battery()]. The status change publishes `contact` = !bit 0, not a bare `alarm`.
+void t5_sntz007() {
+    const PreparedDefinition* d = resolve("RH3001", "_TZ3000_t5sntz007");
+    if (!d || !is(d, "SNTZ007")) { check(false, "t5_ias_safety: RH3001 resolves to SNTZ007"); return; }
+    RuntimeContext& ctx = test_ctx();
+    DispatchResult r = zcl(*d, 0x0500, ias_change(0x0001), ctx);
+    check(b_is(r, "contact", false) && b_is(r, "tamper", false) && b_is(r, "battery_low", false) && !has(r, "alarm"),
+          "t5_ias_safety: SNTZ007 status change 0x0001 -> contact false, no alarm");
+    r = zcl(*d, 0x0500, ias_change(0x000C), ctx);
+    check(b_is(r, "contact", true) && b_is(r, "tamper", true) && b_is(r, "battery_low", true),
+          "t5_ias_safety: SNTZ007 status change 0x000C -> contact true, tamper, battery_low");
+    check(binary_state(*d, "contact") && binary_state(*d, "tamper") && binary_state(*d, "battery_low") && find_expose(*d, "battery"),
+          "t5_ias_safety: SNTZ007 exposes contact, tamper, battery_low (Binary, State) and battery");
+    check(!find_expose(*d, "alarm"), "t5_ias_safety: SNTZ007 no longer exposes `alarm`");
+    check(bound_to(*d, 0x0500) && bound_to(*d, 0x0001), "t5_ias_safety: SNTZ007 keeps its ssIasZone and genPowerCfg binds");
+}
+
+void t5_ias_safety() {
+    t5_ts0204();
+    t5_ts0205();
+    t5_sm0212();
+    t5_ts0203();
+    t5_sntz007();
+}
+
 }  // namespace
 
 int main() {
@@ -850,6 +1017,7 @@ int main() {
     t2_sa12izl();
     t3_smoke_rows();
     t4_gas_rows();
+    t5_ias_safety();
     if (g_failures) { std::printf("%d check(s) failed\n", g_failures); return 1; }
     std::printf("zhc_parity_tuya_tests: all checks passed\n");
     return 0;

@@ -319,6 +319,16 @@ extern const FzConverter kFzIasOccupancyAlarm2;
 extern const FzConverter kFzIasZoneAlarmContact;
 extern const FzConverter kFzIasZoneAlarmOccupancy;
 extern const FzConverter kFzIasZoneAlarmWaterLeak;
+// Same three frame types (status change, zoneStatus report, read response), other label sets:
+//   kFzIasZoneAlarmGas1 / Gas2   `gas_alarm_1` (bit 0) / `gas_alarm_2` (bit 1) + tamper + battery_low, not inverted — z2m
+//                                m.iasZoneAlarm({zoneType:"gas", zoneAttributes:["alarm_1","alarm_2","tamper","battery_low"]}), Tuya SM0212.
+//   kFzIasZoneAlarmSmokeTamper   `smoke` (bit 0) + tamper, NO battery_low — zoneAttributes ["alarm_1","tamper"], Tuya TS0205.
+//   kFzIasZoneAlarmContactTB     `contact` (!bit 0) + tamper + battery_low — zoneAttributes ["alarm_1","tamper","battery_low"] and
+//                                fz.ias_contact_alarm_1 + fz.ias_contact_alarm_1_report, Tuya TS0203 / SNTZ007.
+extern const FzConverter kFzIasZoneAlarmGas1;
+extern const FzConverter kFzIasZoneAlarmGas2;
+extern const FzConverter kFzIasZoneAlarmSmokeTamper;
+extern const FzConverter kFzIasZoneAlarmContactTB;
 
 // ColorCtrl move-style command decoders (z2m fz.command_move_hue /
 // fz.command_move_to_color / fz.command_move_color_temperature).
