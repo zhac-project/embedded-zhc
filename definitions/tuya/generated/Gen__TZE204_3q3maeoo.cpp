@@ -93,7 +93,7 @@ extern const PreparedDefinition kDefGen__TZE204_3q3maeoo{
     .zigbee_models=kM__TZE204_3q3maeoo,.zigbee_models_count=1,
     .manufacturer_name_prefix=nullptr,
     .manufacturer_names=kN__TZE204_3q3maeoo,.manufacturer_names_count=1,
-    .model="TS0601__TZE204_3q3maeoo",.vendor="Tuya",
+    .model="PO-BOCO-ELEC",.vendor="Powernity / Xanlite",
     .meta=nullptr,.exposes=kAutoExposes__TZE204_3q3maeoo,.exposes_count=sizeof(kAutoExposes__TZE204_3q3maeoo)/sizeof(kAutoExposes__TZE204_3q3maeoo[0]),
     .white_labels=nullptr,.white_labels_count=0,
     .from_zigbee=kFz__TZE204_3q3maeoo,

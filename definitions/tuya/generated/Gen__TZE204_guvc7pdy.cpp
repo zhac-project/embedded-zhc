@@ -39,7 +39,7 @@ extern const PreparedDefinition kDefGen__TZE204_guvc7pdy{
     .zigbee_models=kMGen__TZE204_guvc7pdy,.zigbee_models_count=1,
     .manufacturer_name_prefix=nullptr,
     .manufacturer_names=kNGen__TZE204_guvc7pdy,.manufacturer_names_count=1,
-    .model="TS0601__TZE204_guvc7pdy",.vendor="Tuya",
+    .model="TS0601_cover_1",.vendor="Tuya",
     .meta=nullptr,.exposes=::zhc::tuya::kLegacyTuyaCoverOptionsExposes, .exposes_count=sizeof(::zhc::tuya::kLegacyTuyaCoverOptionsExposes)/sizeof(::zhc::tuya::kLegacyTuyaCoverOptionsExposes[0]),
     .white_labels=kWhiteLabels_Gen_TZE204_guvc7pdy, .white_labels_count=sizeof(kWhiteLabels_Gen_TZE204_guvc7pdy)/sizeof(kWhiteLabels_Gen_TZE204_guvc7pdy[0]),
     .from_zigbee=kH5FzList, .from_zigbee_count=sizeof(kH5FzList)/sizeof(kH5FzList[0]),

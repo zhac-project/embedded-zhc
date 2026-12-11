@@ -78,7 +78,7 @@ extern const PreparedDefinition kDefGen__TZE284_a14rjslz{
     .zigbee_models=kM__TZE284_a14rjslz,.zigbee_models_count=1,
     .manufacturer_name_prefix=nullptr,
     .manufacturer_names=kN__TZE284_a14rjslz,.manufacturer_names_count=sizeof(kN__TZE284_a14rjslz)/sizeof(kN__TZE284_a14rjslz[0]),
-    .model="TS0601__TZE284_a14rjslz",.vendor="Tuya",
+    .model="ATMS10013Z3",.vendor="Ourtop",
     .meta=nullptr,.exposes=kAutoExposes__TZE284_a14rjslz,.exposes_count=sizeof(kAutoExposes__TZE284_a14rjslz)/sizeof(kAutoExposes__TZE284_a14rjslz[0]),
     .white_labels=kWhiteLabels_Gen_TZE284_a14rjslz, .white_labels_count=sizeof(kWhiteLabels_Gen_TZE284_a14rjslz)/sizeof(kWhiteLabels_Gen_TZE284_a14rjslz[0]),
     .from_zigbee=kFz__TZE284_a14rjslz,

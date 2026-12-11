@@ -48,7 +48,7 @@ extern const PreparedDefinition kDefGen__TZE204_bkkmqmyo{
     .zigbee_models=kM__TZE204_bkkmqmyo,.zigbee_models_count=1,
     .manufacturer_name_prefix=nullptr,
     .manufacturer_names=kN__TZE204_bkkmqmyo,.manufacturer_names_count=1,
-    .model="TS0601__TZE204_bkkmqmyo",.vendor="Tuya",
+    .model="TS0601_din_1",.vendor="Tuya",
     .meta=nullptr,.exposes=kAutoExposes__TZE204_bkkmqmyo,.exposes_count=sizeof(kAutoExposes__TZE204_bkkmqmyo)/sizeof(kAutoExposes__TZE204_bkkmqmyo[0]),
     .white_labels=kWhiteLabels_Gen_TZE204_bkkmqmyo, .white_labels_count=sizeof(kWhiteLabels_Gen_TZE204_bkkmqmyo)/sizeof(kWhiteLabels_Gen_TZE204_bkkmqmyo[0]),
     .from_zigbee=kFz__TZE204_bkkmqmyo,

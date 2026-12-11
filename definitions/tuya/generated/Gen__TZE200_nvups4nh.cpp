@@ -58,7 +58,7 @@ extern const PreparedDefinition kDefGen__TZE200_nvups4nh{
     .zigbee_models=kM__TZE200_nvups4nh,.zigbee_models_count=1,
     .manufacturer_name_prefix=nullptr,
     .manufacturer_names=kN__TZE200_nvups4nh,.manufacturer_names_count=1,
-    .model="TS0601__TZE200_nvups4nh",.vendor="Tuya",
+    .model="TS0601_contact_temperature_humidity_sensor",.vendor="Tuya",
     .meta=nullptr,.exposes=kAutoExposes__TZE200_nvups4nh,.exposes_count=sizeof(kAutoExposes__TZE200_nvups4nh)/sizeof(kAutoExposes__TZE200_nvups4nh[0]),
     .white_labels=kWhiteLabels_Gen_TZE200_nvups4nh, .white_labels_count=sizeof(kWhiteLabels_Gen_TZE200_nvups4nh)/sizeof(kWhiteLabels_Gen_TZE200_nvups4nh[0]),
     .from_zigbee=kFz__TZE200_nvups4nh,

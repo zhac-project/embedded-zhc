@@ -64,7 +64,7 @@ extern const PreparedDefinition kDefGen__TZE200_0j5jma9b{
     .zigbee_models=kM__TZE200_0j5jma9b,.zigbee_models_count=1,
     .manufacturer_name_prefix=nullptr,
     .manufacturer_names=kN__TZE200_0j5jma9b,.manufacturer_names_count=1,
-    .model="TS0601__TZE200_0j5jma9b",.vendor="Tuya",
+    .model="ZS-TYG3-SM-61Z",.vendor="Tuya",
     .meta=nullptr,.exposes=kAutoExposes__TZE200_0j5jma9b,.exposes_count=sizeof(kAutoExposes__TZE200_0j5jma9b)/sizeof(kAutoExposes__TZE200_0j5jma9b[0]),
     .white_labels=nullptr,.white_labels_count=0,
     .from_zigbee=kFz__TZE200_0j5jma9b,

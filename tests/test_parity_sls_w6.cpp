@@ -184,9 +184,12 @@ const PreparedDefinition* resolve(const char* zm, const char* manu, std::span<co
     return find_definition(zm, manu, all(), eps);
 }
 bool is(const PreparedDefinition* d, const char* model) { return d && d->model && std::strcmp(d->model, model) == 0; }
+// The first registered definition with this `.model`. A generated name `<model id>_<manufacturer>` (what the generator called a
+// definition before Task 32 gave them z2m's names, e.g. TS0601__TZE284_mul9abs3) is the definition registered for that fingerprint.
 const PreparedDefinition* named(const char* model) {
     for (const PreparedDefinition* d : registries())
         if (is(d, model)) return d;
+    if (const char* sep = std::strstr(model, "__")) return resolve(std::string(model, sep).c_str(), sep + 1);
     return nullptr;
 }
 const Expose* find_expose(const PreparedDefinition& d, const char* name) {
@@ -698,7 +701,7 @@ void w6_t1_any_manufacturer() {
     check(is(resolve("HS206Z", "SomeOtherCo"), "HS206Z"), "w6_t1: HS206Z with any manufacturer");
     check(is(resolve("CO_V15", nullptr), "HS1CA-M"), "w6_t1: CO_V15 without a manufacturer → HS1CA-M");
     check(is(resolve("ZG-204ZK", "HOBEIAN"), "ZG-204ZK"), "w6_t1: ZG-204ZK + HOBEIAN");
-    check(is(resolve("owvfni3", "_TZE200_zzzzzzzz"), "TS0601_cover"), "w6_t1: owvfni3 any manufacturer → TS0601_cover");
+    check(is(resolve("owvfni3", "_TZE200_zzzzzzzz"), "TS0601_cover_1"), "w6_t1: owvfni3 any manufacturer → TS0601_cover_1");
     // No twin left: a manufacturer-gated definition followed by an ungated one with the same model and converters
     // (fingerprint-split siblings, both gated, are fine).
     const auto gated = [](const PreparedDefinition* d) { return d->manufacturer_name_prefix || d->manufacturer_names_count; };
@@ -1686,8 +1689,8 @@ void w6_t4_listed() {
     }
     // Fix round 1 M-1: SYZB-6W (_TZE284_tdhnhhiy) is z2m nova_digital.ts SYZB-6W (DPs 1–6, 14, 16): no countdowns.
     check(named("SYZB-6W") && !find_expose(*named("SYZB-6W"), "countdown_l1"), "w6_t4: SYZB-6W has no countdown_l1 (z2m)");
-    for (const char* m : {"TS0601_switch_6_gang"}) {
-        const PreparedDefinition* d = named(m);
+    for (const char* m : {"_TZE284_znkkcauq"}) {   // z2m TS0601_switch_6_gang (Task 32: twelve definitions carry that name now; this is the one with DP 7-12)
+        const PreparedDefinition* d = resolve("TS0601", m);
         check(d && exposes_all(*d, {"countdown_l1", "countdown_l2", "countdown_l3", "countdown_l4", "countdown_l5",
                                     "countdown_l6"}, "w6_t4: 6-gang countdown exposes"), "w6_t4: 6-gang countdown_l1–l6");
         if (d) {

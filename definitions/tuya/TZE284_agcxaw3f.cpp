@@ -81,7 +81,7 @@ extern const PreparedDefinition kDef__TZE284_agcxaw3f{
     .zigbee_models=kM__TZE284_agcxaw3f,.zigbee_models_count=1,
     .manufacturer_name_prefix=nullptr,
     .manufacturer_names=kN__TZE284_agcxaw3f,.manufacturer_names_count=1,
-    .model="TS0601__TZE284_agcxaw3f",.vendor="Tuya",
+    .model="BOT-R15W",.vendor="Tuya",
     .meta=nullptr,.exposes=nullptr,.exposes_count=0,
     .white_labels=nullptr,.white_labels_count=0,
     .from_zigbee=kFz__TZE284_agcxaw3f,

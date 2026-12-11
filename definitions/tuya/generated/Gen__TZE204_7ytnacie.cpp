@@ -92,7 +92,7 @@ extern const PreparedDefinition kDefGen__TZE204_7ytnacie{
     .zigbee_models=kM__TZE204_7ytnacie,.zigbee_models_count=1,
     .manufacturer_name_prefix=nullptr,
     .manufacturer_names=kN__TZE204_7ytnacie,.manufacturer_names_count=sizeof(kN__TZE204_7ytnacie)/sizeof(kN__TZE204_7ytnacie[0]),
-    .model="TS0601__TZE204_7ytnacie",.vendor="Tuya",
+    .model="TS0601_4gang_7ytnacie",.vendor="Tuya",
     .meta=nullptr,.exposes=kAutoExposes__TZE204_7ytnacie,.exposes_count=sizeof(kAutoExposes__TZE204_7ytnacie)/sizeof(kAutoExposes__TZE204_7ytnacie[0]),
     .white_labels=nullptr,.white_labels_count=0,
     .from_zigbee=kFz__TZE204_7ytnacie,

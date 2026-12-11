@@ -55,7 +55,7 @@ extern const PreparedDefinition kDefGen__TZE200_ubgdwsnr{
     .zigbee_models=kM__TZE200_ubgdwsnr,.zigbee_models_count=1,
     .manufacturer_name_prefix=nullptr,
     .manufacturer_names=kN__TZE200_ubgdwsnr,.manufacturer_names_count=1,
-    .model="TS110E__TZE200_ubgdwsnr",.vendor="Tuya",
+    .model="EKAC-T3096Z",.vendor="Ekaza",
     .meta=nullptr,.exposes=kAutoExposes__TZE200_ubgdwsnr,.exposes_count=sizeof(kAutoExposes__TZE200_ubgdwsnr)/sizeof(kAutoExposes__TZE200_ubgdwsnr[0]),
     .white_labels=nullptr,.white_labels_count=0,
     .from_zigbee=kFz__TZE200_ubgdwsnr,

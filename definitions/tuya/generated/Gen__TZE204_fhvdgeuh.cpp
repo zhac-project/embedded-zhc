@@ -64,7 +64,7 @@ extern const PreparedDefinition kDefGen__TZE204_fhvdgeuh{
     .zigbee_models=kM__TZE204_fhvdgeuh,.zigbee_models_count=1,
     .manufacturer_name_prefix=nullptr,
     .manufacturer_names=kN__TZE204_fhvdgeuh,.manufacturer_names_count=1,
-    .model="TS0601__TZE204_fhvdgeuh",.vendor="Tuya",
+    .model="TS0601_din_4",.vendor="Tuya",
     .meta=nullptr,.exposes=kAutoExposes__TZE204_fhvdgeuh,.exposes_count=sizeof(kAutoExposes__TZE204_fhvdgeuh)/sizeof(kAutoExposes__TZE204_fhvdgeuh[0]),
     .white_labels=kWhiteLabels_Gen_TZE204_fhvdgeuh, .white_labels_count=sizeof(kWhiteLabels_Gen_TZE204_fhvdgeuh)/sizeof(kWhiteLabels_Gen_TZE204_fhvdgeuh[0]),
     .from_zigbee=kFz__TZE204_fhvdgeuh,

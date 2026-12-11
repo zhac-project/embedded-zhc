@@ -93,7 +93,7 @@ extern const PreparedDefinition kDefGen__TZE200_hvaxb2tc{
     .zigbee_models=kM__TZE200_hvaxb2tc,.zigbee_models_count=1,
     .manufacturer_name_prefix=nullptr,
     .manufacturer_names=kN__TZE200_hvaxb2tc,.manufacturer_names_count=1,
-    .model="TS0601__TZE200_hvaxb2tc",.vendor="Tuya",
+    .model="TS0601_thermostat_5",.vendor="Tuya",
     .meta=nullptr,.exposes=kAutoExposes__TZE200_hvaxb2tc,.exposes_count=sizeof(kAutoExposes__TZE200_hvaxb2tc)/sizeof(kAutoExposes__TZE200_hvaxb2tc[0]),
     .white_labels=kWhiteLabels_Gen_TZE200_hvaxb2tc, .white_labels_count=sizeof(kWhiteLabels_Gen_TZE200_hvaxb2tc)/sizeof(kWhiteLabels_Gen_TZE200_hvaxb2tc[0]),
     .from_zigbee=kFz__TZE200_hvaxb2tc,

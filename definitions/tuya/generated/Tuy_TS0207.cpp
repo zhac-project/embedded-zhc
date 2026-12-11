@@ -59,7 +59,7 @@ extern const PreparedDefinition kDef_TS0207{
     .manufacturer_name_prefix = nullptr,
     .manufacturer_names       = nullptr,
     .manufacturer_names_count = 0,
-    .model                    = "TS0207",
+    .model                    = "TS0207_water_leak_detector",
     .vendor                   = "Tuya",
     .meta                     = nullptr,
     .exposes                  = kExposes_TS0207,

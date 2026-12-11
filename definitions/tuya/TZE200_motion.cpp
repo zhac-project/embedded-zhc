@@ -27,7 +27,7 @@ static constexpr const auto& kAutoBindings = ::zhc::shared_tables::kTbl_BindingS
 extern const PreparedDefinition kDefTZE200_motion{
     .zigbee_models=kModels,.zigbee_models_count=1,
     .manufacturer_name_prefix=nullptr,.manufacturer_names=kManu,.manufacturer_names_count=1,
-    .model="TS0601_motion",.vendor="Tuya",
+    .model="TS0601_motion_sensor",.vendor="Tuya",
     .meta=nullptr,.exposes=kAutoExposes,.exposes_count=sizeof(kAutoExposes)/sizeof(kAutoExposes[0]),
     .white_labels=nullptr,.white_labels_count=0,
     .from_zigbee=FX::fz_list,.from_zigbee_count=FX::fz_count,

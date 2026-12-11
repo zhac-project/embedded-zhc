@@ -120,7 +120,7 @@ extern const PreparedDefinition kDefGen__TZE284_yrwmnya3{
     .zigbee_models=kM__TZE284_yrwmnya3,.zigbee_models_count=1,
     .manufacturer_name_prefix=nullptr,
     .manufacturer_names=kN__TZE284_yrwmnya3,.manufacturer_names_count=1,
-    .model="TS0601__TZE284_yrwmnya3",.vendor="Tuya",
+    .model="M9-zigbee-SL-2",.vendor="Tuya",
     .meta=nullptr,.exposes=kAutoExposes__TZE284_yrwmnya3,.exposes_count=sizeof(kAutoExposes__TZE284_yrwmnya3)/sizeof(kAutoExposes__TZE284_yrwmnya3[0]),
     .white_labels=nullptr,.white_labels_count=0,
     .from_zigbee=kFz__TZE284_yrwmnya3,

@@ -48,7 +48,7 @@ extern const PreparedDefinition kDefGen__TZE204_ex3rcdha{
     .zigbee_models=kM__TZE204_ex3rcdha,.zigbee_models_count=1,
     .manufacturer_name_prefix=nullptr,
     .manufacturer_names=kN__TZE204_ex3rcdha,.manufacturer_names_count=1,
-    .model="TS0601__TZE204_ex3rcdha",.vendor="Tuya",
+    .model="ZY_HPS01",.vendor="Tuya",
     .meta=nullptr,.exposes=kAutoExposes__TZE204_ex3rcdha,.exposes_count=sizeof(kAutoExposes__TZE204_ex3rcdha)/sizeof(kAutoExposes__TZE204_ex3rcdha[0]),
     .white_labels=kWhiteLabels_Gen_TZE204_ex3rcdha, .white_labels_count=sizeof(kWhiteLabels_Gen_TZE204_ex3rcdha)/sizeof(kWhiteLabels_Gen_TZE204_ex3rcdha[0]),
     .from_zigbee=kFz__TZE204_ex3rcdha,

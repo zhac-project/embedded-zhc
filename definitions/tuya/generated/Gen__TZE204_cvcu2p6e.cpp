@@ -100,7 +100,7 @@ extern const PreparedDefinition kDefGen__TZE204_cvcu2p6e{
     .zigbee_models=kM__TZE204_cvcu2p6e,.zigbee_models_count=1,
     .manufacturer_name_prefix=nullptr,
     .manufacturer_names=kN__TZE204_cvcu2p6e,.manufacturer_names_count=1,
-    .model="TS0601__TZE204_cvcu2p6e",.vendor="Tuya",
+    .model="TRV601",.vendor="Tuya",
     .meta=nullptr,.exposes=kAutoExposes__TZE204_cvcu2p6e,.exposes_count=sizeof(kAutoExposes__TZE204_cvcu2p6e)/sizeof(kAutoExposes__TZE204_cvcu2p6e[0]),
     .white_labels=kWhiteLabels_Gen_TZE204_cvcu2p6e, .white_labels_count=sizeof(kWhiteLabels_Gen_TZE204_cvcu2p6e)/sizeof(kWhiteLabels_Gen_TZE204_cvcu2p6e[0]),
     .from_zigbee=kFz__TZE204_cvcu2p6e,

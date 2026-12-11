@@ -73,7 +73,7 @@ extern const PreparedDefinition kDefGen__TZE284_ogx8u5z6{
     .zigbee_models=kM__TZE284_ogx8u5z6,.zigbee_models_count=1,
     .manufacturer_name_prefix=nullptr,
     .manufacturer_names=kN__TZE284_ogx8u5z6,.manufacturer_names_count=1,
-    .model="TS0601__TZE284_ogx8u5z6",.vendor="Tuya",
+    .model="TS0601_thermostat_3",.vendor="Tuya",
     .meta=nullptr,.exposes=kAutoExposes__TZE284_ogx8u5z6,.exposes_count=sizeof(kAutoExposes__TZE284_ogx8u5z6)/sizeof(kAutoExposes__TZE284_ogx8u5z6[0]),
     .white_labels=kWhiteLabels_Gen_TZE284_ogx8u5z6, .white_labels_count=sizeof(kWhiteLabels_Gen_TZE284_ogx8u5z6)/sizeof(kWhiteLabels_Gen_TZE284_ogx8u5z6[0]),
     .from_zigbee=kFz__TZE284_ogx8u5z6,

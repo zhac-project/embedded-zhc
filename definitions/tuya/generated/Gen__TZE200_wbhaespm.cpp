@@ -66,7 +66,7 @@ extern const PreparedDefinition kDefGen__TZE200_wbhaespm{
     .zigbee_models=kM__TZE200_wbhaespm,.zigbee_models_count=1,
     .manufacturer_name_prefix=nullptr,
     .manufacturer_names=kN__TZE200_wbhaespm,.manufacturer_names_count=1,
-    .model="TS0601__TZE200_wbhaespm",.vendor="Tuya",
+    .model="STB3L-125-ZJ",.vendor="SUTON",
     .meta=nullptr,.exposes=kAutoExposes__TZE200_wbhaespm,.exposes_count=sizeof(kAutoExposes__TZE200_wbhaespm)/sizeof(kAutoExposes__TZE200_wbhaespm[0]),
     .white_labels=kWhiteLabels_Gen_TZE200_wbhaespm, .white_labels_count=sizeof(kWhiteLabels_Gen_TZE200_wbhaespm)/sizeof(kWhiteLabels_Gen_TZE200_wbhaespm[0]),
     .from_zigbee=kFz__TZE200_wbhaespm,

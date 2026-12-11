@@ -51,7 +51,7 @@ extern const PreparedDefinition kDefGen__TZE204_a8z0g46u{
     .zigbee_models=kM__TZE204_a8z0g46u,.zigbee_models_count=1,
     .manufacturer_name_prefix=nullptr,
     .manufacturer_names=kN__TZE204_a8z0g46u,.manufacturer_names_count=1,
-    .model="TS0601__TZE204_a8z0g46u",.vendor="Tuya",
+    .model="YY-LT500",.vendor="Tuya",
     .meta=nullptr,.exposes=kAutoExposes__TZE204_a8z0g46u,.exposes_count=sizeof(kAutoExposes__TZE204_a8z0g46u)/sizeof(kAutoExposes__TZE204_a8z0g46u[0]),
     .white_labels=nullptr,.white_labels_count=0,
     .from_zigbee=kFz__TZE204_a8z0g46u,

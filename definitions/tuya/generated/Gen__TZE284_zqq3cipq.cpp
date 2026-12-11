@@ -87,7 +87,7 @@ extern const PreparedDefinition kDefGen__TZE284_zqq3cipq{
     .zigbee_models=kM__TZE284_zqq3cipq,.zigbee_models_count=1,
     .manufacturer_name_prefix=nullptr,
     .manufacturer_names=kN__TZE284_zqq3cipq,.manufacturer_names_count=1,
-    .model="TS0601__TZE284_zqq3cipq",.vendor="Tuya",
+    .model="PN16",.vendor="ZSVIOT",
     .meta=nullptr,.exposes=kAutoExposes__TZE284_zqq3cipq,.exposes_count=sizeof(kAutoExposes__TZE284_zqq3cipq)/sizeof(kAutoExposes__TZE284_zqq3cipq[0]),
     .white_labels=nullptr,.white_labels_count=0,
     .from_zigbee=kFz__TZE284_zqq3cipq,

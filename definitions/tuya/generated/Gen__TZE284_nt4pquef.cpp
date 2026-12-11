@@ -60,7 +60,7 @@ extern const PreparedDefinition kDefGen__TZE284_nt4pquef{
     .zigbee_models=kM__TZE284_nt4pquef,.zigbee_models_count=1,
     .manufacturer_name_prefix=nullptr,
     .manufacturer_names=kN__TZE284_nt4pquef,.manufacturer_names_count=1,
-    .model="TS0601__TZE284_nt4pquef",.vendor="Tuya",
+    .model="SGS02Z",.vendor="Tuya",
     .meta=nullptr,.exposes=kAutoExposes__TZE284_nt4pquef,.exposes_count=sizeof(kAutoExposes__TZE284_nt4pquef)/sizeof(kAutoExposes__TZE284_nt4pquef[0]),
     .white_labels=nullptr,.white_labels_count=0,
     .from_zigbee=kFz__TZE284_nt4pquef,

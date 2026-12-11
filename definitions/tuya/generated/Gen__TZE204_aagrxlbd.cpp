@@ -48,7 +48,7 @@ extern const PreparedDefinition kDefGen__TZE204_aagrxlbd{
     .zigbee_models=kM__TZE204_aagrxlbd,.zigbee_models_count=1,
     .manufacturer_name_prefix=nullptr,
     .manufacturer_names=kN__TZE204_aagrxlbd,.manufacturer_names_count=1,
-    .model="TS0601__TZE204_aagrxlbd",.vendor="Tuya",
+    .model="TS0601_switch_4_gang_1",.vendor="Tuya",
     .meta=nullptr,.exposes=kAutoExposes__TZE204_aagrxlbd,.exposes_count=sizeof(kAutoExposes__TZE204_aagrxlbd)/sizeof(kAutoExposes__TZE204_aagrxlbd[0]),
     .white_labels=kWhiteLabels_Gen_TZE204_aagrxlbd, .white_labels_count=sizeof(kWhiteLabels_Gen_TZE204_aagrxlbd)/sizeof(kWhiteLabels_Gen_TZE204_aagrxlbd[0]),
     .from_zigbee=kFz__TZE204_aagrxlbd,

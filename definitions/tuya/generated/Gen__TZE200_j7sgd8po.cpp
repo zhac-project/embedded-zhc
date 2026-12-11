@@ -124,7 +124,7 @@ extern const PreparedDefinition kDefGen__TZE200_j7sgd8po{
     .zigbee_models=kM__TZE200_j7sgd8po,.zigbee_models_count=1,
     .manufacturer_name_prefix=nullptr,
     .manufacturer_names=kN__TZE200_j7sgd8po,.manufacturer_names_count=1,
-    .model="TS0601__TZE200_j7sgd8po",.vendor="Tuya",
+    .model="S8",.vendor="SODA",
     .meta=nullptr,.exposes=kAutoExposes__TZE200_j7sgd8po,.exposes_count=sizeof(kAutoExposes__TZE200_j7sgd8po)/sizeof(kAutoExposes__TZE200_j7sgd8po[0]),
     .white_labels=nullptr,.white_labels_count=0,
     .from_zigbee=kFz__TZE200_j7sgd8po,

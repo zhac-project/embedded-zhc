@@ -42,7 +42,7 @@ static constexpr const auto& kWhiteLabels_TZE200_cover = ::zhc::shared_tables::k
 constexpr FingerprintPair kFpCow[] = { {"owvfni3", nullptr} };
 extern const PreparedDefinition kDefTZE200_cover{
     .zigbee_models=kM,.zigbee_models_count=1,.manufacturer_name_prefix=nullptr,
-    .manufacturer_names=kN,.manufacturer_names_count=1,.model="TS0601_cover",
+    .manufacturer_names=kN,.manufacturer_names_count=1,.model="TS0601_cover_1",
     .vendor="Tuya",.meta=nullptr,.exposes=::zhc::tuya::kLegacyTuyaCoverOptionsExposes,.exposes_count=3,
     .white_labels=kWhiteLabels_TZE200_cover, .white_labels_count=sizeof(kWhiteLabels_TZE200_cover)/sizeof(kWhiteLabels_TZE200_cover[0]),
     .from_zigbee=kFzCow,.from_zigbee_count=sizeof(kFzCow)/sizeof(kFzCow[0]),

@@ -63,7 +63,7 @@ extern const PreparedDefinition kDefGen__TZE284_d4h8j2n6{
     .zigbee_models=kM__TZE284_d4h8j2n6,.zigbee_models_count=1,
     .manufacturer_name_prefix=nullptr,
     .manufacturer_names=kN__TZE284_d4h8j2n6,.manufacturer_names_count=sizeof(kN__TZE284_d4h8j2n6)/sizeof(kN__TZE284_d4h8j2n6[0]),
-    .model="ZP-301Z__TZE284_d4h8j2n6",.vendor="Tuya",
+    .model="ZP-301Z",.vendor="Arteco",
     .meta=nullptr,.exposes=kAutoExposes__TZE284_d4h8j2n6,.exposes_count=sizeof(kAutoExposes__TZE284_d4h8j2n6)/sizeof(kAutoExposes__TZE284_d4h8j2n6[0]),
     .white_labels=nullptr,.white_labels_count=0,
     .from_zigbee=kFz__TZE284_d4h8j2n6,

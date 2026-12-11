@@ -100,7 +100,7 @@ extern const PreparedDefinition kDefGen__TZE210_inpjmc0h{
     .zigbee_models=kM__TZE210_inpjmc0h,.zigbee_models_count=sizeof(kM__TZE210_inpjmc0h)/sizeof(kM__TZE210_inpjmc0h[0]),
     .manufacturer_name_prefix=nullptr,
     .manufacturer_names=kN__TZE210_inpjmc0h,.manufacturer_names_count=sizeof(kN__TZE210_inpjmc0h)/sizeof(kN__TZE210_inpjmc0h[0]),
-    .model="TS0301__TZE210_inpjmc0h",.vendor="Tuya",
+    .model="TS0301_dual_rail",.vendor="Tuya",
     .meta=nullptr,.exposes=kAutoExposes__TZE210_inpjmc0h,.exposes_count=sizeof(kAutoExposes__TZE210_inpjmc0h)/sizeof(kAutoExposes__TZE210_inpjmc0h[0]),
     .white_labels=kWL__TZE210_inpjmc0h,.white_labels_count=sizeof(kWL__TZE210_inpjmc0h)/sizeof(kWL__TZE210_inpjmc0h[0]),
     .from_zigbee=kFz__TZE210_inpjmc0h,

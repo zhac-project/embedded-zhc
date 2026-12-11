@@ -48,7 +48,7 @@ extern const PreparedDefinition kDefGen__TZE204_iadro9bf{
     .zigbee_models=kM__TZE204_iadro9bf,.zigbee_models_count=1,
     .manufacturer_name_prefix=nullptr,
     .manufacturer_names=kN__TZE204_iadro9bf,.manufacturer_names_count=1,
-    .model="TS0601__TZE204_iadro9bf",.vendor="Tuya",
+    .model="ZY-M100-S_2",.vendor="Tuya",
     .meta=nullptr,.exposes=kAutoExposes__TZE204_iadro9bf,.exposes_count=sizeof(kAutoExposes__TZE204_iadro9bf)/sizeof(kAutoExposes__TZE204_iadro9bf[0]),
     .white_labels=kWhiteLabels_Gen_TZE204_iadro9bf, .white_labels_count=sizeof(kWhiteLabels_Gen_TZE204_iadro9bf)/sizeof(kWhiteLabels_Gen_TZE204_iadro9bf[0]),
     .from_zigbee=kFz__TZE204_iadro9bf,

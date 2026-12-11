@@ -56,7 +56,7 @@ extern const PreparedDefinition kDefGen__TZE284_o9ofysmo{
     .zigbee_models=kM__TZE284_o9ofysmo,.zigbee_models_count=1,
     .manufacturer_name_prefix=nullptr,
     .manufacturer_names=kN__TZE284_o9ofysmo,.manufacturer_names_count=1,
-    .model="TS0601__TZE284_o9ofysmo",.vendor="Tuya",
+    .model="ZS-301Z",.vendor="Arteco",
     .meta=nullptr,.exposes=kAutoExposes__TZE284_o9ofysmo,.exposes_count=sizeof(kAutoExposes__TZE284_o9ofysmo)/sizeof(kAutoExposes__TZE284_o9ofysmo[0]),
     .white_labels=nullptr,.white_labels_count=0,
     .from_zigbee=kFz__TZE284_o9ofysmo,

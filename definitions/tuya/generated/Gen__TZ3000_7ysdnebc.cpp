@@ -61,7 +61,7 @@ extern const PreparedDefinition kDefGen__TZ3000_7ysdnebc{
     .zigbee_models=kModels,.zigbee_models_count=sizeof(kModels)/sizeof(kModels[0]),
     .manufacturer_name_prefix=nullptr,
     .manufacturer_names=kManus,.manufacturer_names_count=sizeof(kManus)/sizeof(kManus[0]),
-    .model="TS1101__TZ3000_7ysdnebc",.vendor="Tuya",
+    .model="TS1101_dimmer_module_2ch",.vendor="Tuya",
     .meta=nullptr,.exposes=kExposes,.exposes_count=sizeof(kExposes)/sizeof(kExposes[0]),
     .white_labels=kWhiteLabels,.white_labels_count=sizeof(kWhiteLabels)/sizeof(kWhiteLabels[0]),
     .from_zigbee=kFz,.from_zigbee_count=sizeof(kFz)/sizeof(kFz[0]),

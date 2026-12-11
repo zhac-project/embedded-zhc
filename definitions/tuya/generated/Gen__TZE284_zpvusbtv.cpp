@@ -83,7 +83,7 @@ extern const PreparedDefinition kDefGen__TZE284_zpvusbtv{
     .zigbee_models=kM__TZE284_zpvusbtv,.zigbee_models_count=1,
     .manufacturer_name_prefix=nullptr,
     .manufacturer_names=kN__TZE284_zpvusbtv,.manufacturer_names_count=sizeof(kN__TZE284_zpvusbtv)/sizeof(kN__TZE284_zpvusbtv[0]),
-    .model="TS0601__TZE284_zpvusbtv",.vendor="Tuya",
+    .model="ZN2S-RS02E",.vendor="Tuya",
     .meta=nullptr,.exposes=kAutoExposes__TZE284_zpvusbtv,.exposes_count=sizeof(kAutoExposes__TZE284_zpvusbtv)/sizeof(kAutoExposes__TZE284_zpvusbtv[0]),
     .white_labels=nullptr,.white_labels_count=0,
     .from_zigbee=kFz__TZE284_zpvusbtv,

@@ -63,7 +63,7 @@ extern const PreparedDefinition kDefGen__TZE284_g1enhdsi{
     .zigbee_models=kM__TZE284_g1enhdsi,.zigbee_models_count=1,
     .manufacturer_name_prefix=nullptr,
     .manufacturer_names=kN__TZE284_g1enhdsi,.manufacturer_names_count=1,
-    .model="TS0601__TZE284_g1enhdsi",.vendor="Tuya",
+    .model="TS0601_switch_6_gang",.vendor="Tuya",
     .meta=nullptr,.exposes=kAutoExposes__TZE284_g1enhdsi,.exposes_count=sizeof(kAutoExposes__TZE284_g1enhdsi)/sizeof(kAutoExposes__TZE284_g1enhdsi[0]),
     .white_labels=kWhiteLabels_Gen_TZE284_g1enhdsi, .white_labels_count=sizeof(kWhiteLabels_Gen_TZE284_g1enhdsi)/sizeof(kWhiteLabels_Gen_TZE284_g1enhdsi[0]),
     .from_zigbee=kFz__TZE284_g1enhdsi,

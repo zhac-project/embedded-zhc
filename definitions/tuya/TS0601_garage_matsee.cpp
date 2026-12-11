@@ -33,7 +33,7 @@ constexpr BindingSpec kBind[]={{1,0x0000}};   // genBasic
 }
 extern const PreparedDefinition kDefTS0601_garage_matsee{
     .zigbee_models=kM,.zigbee_models_count=1,.manufacturer_name_prefix=nullptr,
-    .manufacturer_names=kN,.manufacturer_names_count=2,.model="TS0601_garage_door_opener_2",
+    .manufacturer_names=kN,.manufacturer_names_count=2,.model="GDC311ZBQ1",
     .vendor="Tuya",.meta=nullptr,.exposes=kExp,.exposes_count=sizeof(kExp)/sizeof(kExp[0]),
     .white_labels=nullptr,.white_labels_count=0,
     .from_zigbee=FX::fz_list,.from_zigbee_count=FX::fz_count,

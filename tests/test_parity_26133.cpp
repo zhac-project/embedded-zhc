@@ -511,9 +511,9 @@ void dead_controls() {
 
 void registry_fixes() {
     std::printf("registry\n");
-    resolves({"FNB54-WTS08ML1.0", "_TZ3000_x", "TS0207"});
-    resolves({"AY222Z", "AOYAN", "TS0207"});
-    resolves({"HS222Z", "HYSYIOT", "TS0207"});
+    resolves({"FNB54-WTS08ML1.0", "_TZ3000_x", "TS0207_water_leak_detector"});
+    resolves({"AY222Z", "AOYAN", "TS0207_water_leak_detector"});
+    resolves({"HS222Z", "HYSYIOT", "TS0207_water_leak_detector"});
     check(claims("_TZE284_1di7ujzp") == 1, "_TZE284_1di7ujzp registered once");
     for (const char* manu : {"_TZE284_1di7ujzp", "_TZE284_pfbtmgo1"}) {
         const PreparedDefinition& d = def_for("TS0601", manu);
@@ -679,7 +679,7 @@ void w2_hhst001() {
     std::printf("W2 HHST001\n");
     for (const char* manu : {"_TZE204_q12rv9gj", "_TZE284_zgisddrg", "_TZE284_6l44ypoc", "_TZE284_ksqviprv", "_TZE284_qvmmpbye"}) {
         const PreparedDefinition& d = def_for("TS0601", manu);
-        if (!has_manu(d, manu) || std::strcmp(d.model, "TS0601__TZE204_q12rv9gj") != 0 ||
+        if (!has_manu(d, manu) || std::strcmp(d.model, "HHST001") != 0 ||
             ::zhc::tuya::time_start(d, manu, "TS0601") != 1) {
             std::printf("  %s\n", manu); check(false, "HHST001 fingerprint + timeStart 1970");
         }
@@ -1126,8 +1126,8 @@ void w2_b2_hy607w() {
 
 void w2_b2_cover4() {
     std::printf("W2 b2: TS0601_cover_4 / Moes AM43 (_TZE200_icka1clh, _TZE200_zah67ekd, F03)\n");
-    resolves({"TS0601", "_TZE200_icka1clh", "TS0601__TZE200_icka1clh"});
-    resolves({"TS0601", "_TZE200_zah67ekd", "TS0601__TZE200_icka1clh"});
+    resolves({"TS0601", "_TZE200_icka1clh", "TS0601_cover_4"});
+    resolves({"TS0601", "_TZE200_zah67ekd", "TS0601_cover_4"});
     check(claims("_TZE200_zah67ekd") == 1, "_TZE200_zah67ekd listed once (shares TS0601_cover_4 upstream)");
     const PreparedDefinition& d = def_for("TS0601", "_TZE200_icka1clh");
     check(has_wl(d, "Moes", "AM43-0.45/40-ES-EB"), "cover_4 white label Moes AM43-0.45/40-ES-EB");

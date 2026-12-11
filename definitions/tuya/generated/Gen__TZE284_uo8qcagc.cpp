@@ -46,7 +46,7 @@ extern const PreparedDefinition kDefGen__TZE284_uo8qcagc{
     .zigbee_models=kM__TZE284_uo8qcagc,.zigbee_models_count=1,
     .manufacturer_name_prefix=nullptr,
     .manufacturer_names=kN__TZE284_uo8qcagc,.manufacturer_names_count=1,
-    .model="TS0601__TZE284_uo8qcagc",.vendor="Tuya",
+    .model="TS0601_gas_sensor_4",.vendor="Tuya",
     .meta=nullptr,.exposes=kAutoExposes__TZE284_uo8qcagc,.exposes_count=sizeof(kAutoExposes__TZE284_uo8qcagc)/sizeof(kAutoExposes__TZE284_uo8qcagc[0]),
     .white_labels=nullptr,.white_labels_count=0,
     .from_zigbee=kFz__TZE284_uo8qcagc,

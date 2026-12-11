@@ -54,7 +54,7 @@ extern const PreparedDefinition kDefGen__TZE284_ikul00sx{
     .zigbee_models=kM__TZE284_ikul00sx,.zigbee_models_count=1,
     .manufacturer_name_prefix=nullptr,
     .manufacturer_names=kN__TZE284_ikul00sx,.manufacturer_names_count=1,
-    .model="TS0601__TZE284_ikul00sx",.vendor="Tuya",
+    .model="TS0601_fan_5_levels_and_light_5_levels",.vendor="Tuya",
     .meta=nullptr,.exposes=kAutoExposes__TZE284_ikul00sx,.exposes_count=sizeof(kAutoExposes__TZE284_ikul00sx)/sizeof(kAutoExposes__TZE284_ikul00sx[0]),
     .white_labels=nullptr,.white_labels_count=0,
     .from_zigbee=kFz__TZE284_ikul00sx,

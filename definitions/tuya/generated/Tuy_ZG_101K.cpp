@@ -62,7 +62,7 @@ extern const PreparedDefinition kDef_ZG_101K{
     .zigbee_models=kModels, .zigbee_models_count=sizeof(kModels)/sizeof(kModels[0]),
     .manufacturer_name_prefix=nullptr,
     .manufacturer_names=kManus, .manufacturer_names_count=sizeof(kManus)/sizeof(kManus[0]),
-    .model="ZG-101K", .vendor="Tuya",
+    .model="ZG-101K", .vendor="Excellux",
     .meta=nullptr, .exposes=kExp, .exposes_count=sizeof(kExp)/sizeof(kExp[0]),
     .white_labels=nullptr, .white_labels_count=0,
     .from_zigbee=kFz, .from_zigbee_count=sizeof(kFz)/sizeof(kFz[0]),

@@ -74,7 +74,7 @@ extern const PreparedDefinition kDefGen__TZE284_nj7sfid2{
     .zigbee_models=kM__TZE284_nj7sfid2,.zigbee_models_count=1,
     .manufacturer_name_prefix=nullptr,
     .manufacturer_names=kN__TZE284_nj7sfid2,.manufacturer_names_count=1,
-    .model="TS0601__TZE284_nj7sfid2",.vendor="Tuya",
+    .model="TS0601_smart_scene_knob",.vendor="Tuya",
     .meta=nullptr,.exposes=kAutoExposes__TZE284_nj7sfid2,.exposes_count=sizeof(kAutoExposes__TZE284_nj7sfid2)/sizeof(kAutoExposes__TZE284_nj7sfid2[0]),
     .white_labels=nullptr,.white_labels_count=0,
     .from_zigbee=kFz__TZE284_nj7sfid2,

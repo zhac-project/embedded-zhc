@@ -1835,7 +1835,7 @@ const OracleRow kOracleRows[] = {
     {"QS-Zigbee-SEC01-Mod", "SlackyDiy", {"power_on_behavior"}, false, {"off", "on", "toggle", "previous"}},
     {"QS-Zigbee-SEC01-U", "Tuya", {"power_on_behavior"}, false, {"off", "previous", "on"}},
     {"QS-Zigbee-SEC02-U", "Tuya", {"power_on_behavior"}, false, {"off", "previous", "on"}},
-    {"QZ-4x4-6 W/B", "Tuya", {"power_on_behavior"}, false, {"off", "on", "previous"}},
+    {"QZ-4x4-6 W/B", "Nova Digital", {"power_on_behavior"}, false, {"off", "on", "previous"}},
     {"R11W2Z", "Orvibo", {"power_on_behavior"}, false, {"off", "previous"}},
     {"R30W3Z", "Orvibo", {"power_on_behavior"}, false, {"off", "previous"}},
     {"RB 145", "Innr", {"power_on_behavior"}, true, {"off", "on", "toggle", "previous"}},

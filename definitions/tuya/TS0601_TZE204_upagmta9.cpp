@@ -68,7 +68,7 @@ extern const PreparedDefinition kDef_TS0601_TZE204_upagmta9{
     .zigbee_models=kM__TZE204_upagmta9,.zigbee_models_count=1,
     .manufacturer_name_prefix=nullptr,
     .manufacturer_names=kN__TZE204_upagmta9,.manufacturer_names_count=1,
-    .model="TS0601__TZE204_upagmta9",.vendor="Tuya",
+    .model="TS0601_temperature_humidity_sensor_2",.vendor="Tuya",
     .meta=nullptr,
     .exposes=kExp__TZE204_upagmta9,.exposes_count=sizeof(kExp__TZE204_upagmta9)/sizeof(kExp__TZE204_upagmta9[0]),
     .white_labels=kWhiteLabels__TZE204_upagmta9, .white_labels_count=sizeof(kWhiteLabels__TZE204_upagmta9)/sizeof(kWhiteLabels__TZE204_upagmta9[0]),

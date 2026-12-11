@@ -76,7 +76,7 @@ extern const PreparedDefinition kDefGen__TZE200_seq9cm6u{
     .zigbee_models=kM__TZE200_seq9cm6u,.zigbee_models_count=1,
     .manufacturer_name_prefix=nullptr,
     .manufacturer_names=kN__TZE200_seq9cm6u,.manufacturer_names_count=1,
-    .model="TS0601__TZE200_seq9cm6u",.vendor="Tuya",
+    .model="TS0601_bed_presence_sensor",.vendor="Tuya",
     .meta=nullptr,.exposes=kAutoExposes__TZE200_seq9cm6u,.exposes_count=sizeof(kAutoExposes__TZE200_seq9cm6u)/sizeof(kAutoExposes__TZE200_seq9cm6u[0]),
     .white_labels=nullptr,.white_labels_count=0,
     .from_zigbee=kFz__TZE200_seq9cm6u,

@@ -94,7 +94,7 @@ extern const PreparedDefinition kDefGen__TZE204_wc2w9t1s{
     .zigbee_models=kM__TZE204_wc2w9t1s,.zigbee_models_count=1,
     .manufacturer_name_prefix=nullptr,
     .manufacturer_names=kN__TZE204_wc2w9t1s,.manufacturer_names_count=1,
-    .model="TS0601__TZE204_wc2w9t1s",.vendor="Tuya",
+    .model="BOT-R9V-ZB",.vendor="Beok",
     .meta=nullptr,.exposes=kAutoExposes__TZE204_wc2w9t1s,.exposes_count=sizeof(kAutoExposes__TZE204_wc2w9t1s)/sizeof(kAutoExposes__TZE204_wc2w9t1s[0]),
     .white_labels=nullptr,.white_labels_count=0,
     .from_zigbee=kFz__TZE204_wc2w9t1s,

@@ -78,7 +78,7 @@ extern const PreparedDefinition kDef_THAH202001{
     .zigbee_models=kM_THAH202001,.zigbee_models_count=sizeof(kM_THAH202001)/sizeof(kM_THAH202001[0]),
     .manufacturer_name_prefix=nullptr,
     .manufacturer_names=kN_THAH202001,.manufacturer_names_count=sizeof(kN_THAH202001)/sizeof(kN_THAH202001[0]),
-    .model="THAH202001",.vendor="Tuya",.meta=nullptr,
+    .model="THAH202001",.vendor="THALEOS",.meta=nullptr,
     .exposes=kExp_THAH202001,.exposes_count=sizeof(kExp_THAH202001)/sizeof(kExp_THAH202001[0]),
     .white_labels=nullptr,.white_labels_count=0,
     .from_zigbee=FX::fz_list,.from_zigbee_count=FX::fz_count,

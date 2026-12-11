@@ -67,7 +67,7 @@ extern const PreparedDefinition kDefGen__TZE200_ip2akl4w{
     .zigbee_models=kM__TZE200_ip2akl4w,.zigbee_models_count=1,
     .manufacturer_name_prefix=nullptr,
     .manufacturer_names=kN__TZE200_ip2akl4w,.manufacturer_names_count=sizeof(kN__TZE200_ip2akl4w)/sizeof(kN__TZE200_ip2akl4w[0]),
-    .model="TS0601__TZE200_ip2akl4w",.vendor="Tuya",
+    .model="TS0601_dimmer_1_gang_1",.vendor="Tuya",
     .meta=nullptr,.exposes=kAutoExposes__TZE200_ip2akl4w,.exposes_count=sizeof(kAutoExposes__TZE200_ip2akl4w)/sizeof(kAutoExposes__TZE200_ip2akl4w[0]),
     .white_labels=kWhiteLabels_Gen_TZE200_ip2akl4w, .white_labels_count=sizeof(kWhiteLabels_Gen_TZE200_ip2akl4w)/sizeof(kWhiteLabels_Gen_TZE200_ip2akl4w[0]),
     .from_zigbee=kFz__TZE200_ip2akl4w,

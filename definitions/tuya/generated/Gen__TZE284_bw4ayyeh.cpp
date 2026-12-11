@@ -75,7 +75,7 @@ extern const PreparedDefinition kDefGen__TZE284_bw4ayyeh{
     .zigbee_models=kM__TZE284_bw4ayyeh,.zigbee_models_count=1,
     .manufacturer_name_prefix=nullptr,
     .manufacturer_names=kN__TZE284_bw4ayyeh,.manufacturer_names_count=1,
-    .model="TS0601__TZE284_bw4ayyeh",.vendor="Tuya",
+    .model="ZD24_Presence_Sensor",.vendor="Tuya",
     .meta=nullptr,.exposes=kAutoExposes__TZE284_bw4ayyeh,.exposes_count=sizeof(kAutoExposes__TZE284_bw4ayyeh)/sizeof(kAutoExposes__TZE284_bw4ayyeh[0]),
     .white_labels=nullptr,.white_labels_count=0,
     .from_zigbee=kFz__TZE284_bw4ayyeh,

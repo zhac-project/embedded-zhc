@@ -47,7 +47,7 @@ constexpr Expose kExp[]={
 }
 extern const PreparedDefinition kDefTS0601_air_house_keeper{
     .zigbee_models=kM,.zigbee_models_count=1,.manufacturer_name_prefix=nullptr,
-    .manufacturer_names=kN,.manufacturer_names_count=2,.model="TS0601_air_house_keeper",
+    .manufacturer_names=kN,.manufacturer_names_count=2,.model="TS0601_smart_air_house_keeper",
     .vendor="Tuya",.meta=nullptr,.exposes=kExp,.exposes_count=sizeof(kExp)/sizeof(kExp[0]),
     .white_labels=nullptr,.white_labels_count=0,
     .from_zigbee=FX::fz_list,.from_zigbee_count=FX::fz_count,

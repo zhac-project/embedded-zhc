@@ -73,7 +73,7 @@ extern const PreparedDefinition kDefGen_ZG_101Z{
     .zigbee_models=kModelsGen_ZG_101Z,.zigbee_models_count=sizeof(kModelsGen_ZG_101Z)/sizeof(kModelsGen_ZG_101Z[0]),
     .manufacturer_name_prefix=nullptr,.manufacturer_names=kManusGen_ZG_101Z,
     .manufacturer_names_count=sizeof(kManusGen_ZG_101Z)/sizeof(kManusGen_ZG_101Z[0]),
-    .model="ZG-101Z",.vendor="Tuya",
+    .model="ZG-101Z",.vendor="Loginovo",
     .meta=nullptr,.exposes=kAutoExposes,.exposes_count=sizeof(kAutoExposes)/sizeof(kAutoExposes[0]),
     .white_labels=nullptr,.white_labels_count=0,
     .from_zigbee=kFzGen_ZG_101Z,.from_zigbee_count=sizeof(kFzGen_ZG_101Z)/sizeof(kFzGen_ZG_101Z[0]),

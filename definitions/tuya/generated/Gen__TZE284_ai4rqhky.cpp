@@ -55,7 +55,7 @@ extern const PreparedDefinition kDefGen__TZE284_ai4rqhky{
     .zigbee_models=kM__TZE284_ai4rqhky,.zigbee_models_count=1,
     .manufacturer_name_prefix=nullptr,
     .manufacturer_names=kN__TZE284_ai4rqhky,.manufacturer_names_count=1,
-    .model="TS0601__TZE284_ai4rqhky",.vendor="Tuya",
+    .model="HS2SA-1",.vendor="Heiman",
     .meta=nullptr,.exposes=kAutoExposes__TZE284_ai4rqhky,.exposes_count=sizeof(kAutoExposes__TZE284_ai4rqhky)/sizeof(kAutoExposes__TZE284_ai4rqhky[0]),
     .white_labels=nullptr,.white_labels_count=0,
     .from_zigbee=kFz__TZE284_ai4rqhky,

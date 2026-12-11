@@ -75,7 +75,7 @@ extern const PreparedDefinition kDefGen__TZE200_4mh6tyyo{
     .zigbee_models=kM__TZE200_4mh6tyyo,.zigbee_models_count=1,
     .manufacturer_name_prefix=nullptr,
     .manufacturer_names=kN__TZE200_4mh6tyyo,.manufacturer_names_count=1,
-    .model="TS0601__TZE200_4mh6tyyo",.vendor="Tuya",
+    .model="TS0601_dimmer_1_gang_1",.vendor="Tuya",
     .meta=nullptr,.exposes=kAutoExposes__TZE200_4mh6tyyo,.exposes_count=sizeof(kAutoExposes__TZE200_4mh6tyyo)/sizeof(kAutoExposes__TZE200_4mh6tyyo[0]),
     .white_labels=kWhiteLabels_Gen_TZE200_4mh6tyyo, .white_labels_count=sizeof(kWhiteLabels_Gen_TZE200_4mh6tyyo)/sizeof(kWhiteLabels_Gen_TZE200_4mh6tyyo[0]),
     .from_zigbee=kFz__TZE200_4mh6tyyo,

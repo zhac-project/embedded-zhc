@@ -97,7 +97,7 @@ extern const PreparedDefinition kDef_TOQCB2_80_lyqazpe6{
     .zigbee_models=kM__TZE204_lyqazpe6,.zigbee_models_count=sizeof(kM__TZE204_lyqazpe6)/sizeof(kM__TZE204_lyqazpe6[0]),
     .manufacturer_name_prefix=nullptr,
     .manufacturer_names=kN__TZE204_lyqazpe6,.manufacturer_names_count=sizeof(kN__TZE204_lyqazpe6)/sizeof(kN__TZE204_lyqazpe6[0]),
-    .model="TOQCB2-80",.vendor="Tuya",
+    .model="TOQCB2-80",.vendor="Chayo",
     .meta=nullptr,.exposes=kAutoExposes__TZE204_lyqazpe6,.exposes_count=sizeof(kAutoExposes__TZE204_lyqazpe6)/sizeof(kAutoExposes__TZE204_lyqazpe6[0]),
     .white_labels=nullptr,.white_labels_count=0,
     .from_zigbee=kFz__TZE204_lyqazpe6,

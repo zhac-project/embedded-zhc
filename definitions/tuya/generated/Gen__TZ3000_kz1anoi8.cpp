@@ -37,7 +37,7 @@ extern const PreparedDefinition kDefGen__TZ3000_kz1anoi8{
     .zigbee_models=kMGen__TZ3000_kz1anoi8,.zigbee_models_count=1,
     .manufacturer_name_prefix=nullptr,
     .manufacturer_names=kNGen__TZ3000_kz1anoi8,.manufacturer_names_count=1,
-    .model="TS0049__TZ3000_kz1anoi8",.vendor="Tuya",
+    .model="HZ-WT02",.vendor="Haozee",
     .meta=nullptr,.exposes=kExp_min_TS0049__TZ3000_kz1anoi8_Gen__TZ3000_kz1anoi8, .exposes_count=sizeof(kExp_min_TS0049__TZ3000_kz1anoi8_Gen__TZ3000_kz1anoi8)/sizeof(kExp_min_TS0049__TZ3000_kz1anoi8_Gen__TZ3000_kz1anoi8[0]),
     .white_labels=nullptr,.white_labels_count=0,
     .from_zigbee=kFz_min_TS0049__TZ3000_kz1anoi8_Gen__TZ3000_kz1anoi8, .from_zigbee_count=sizeof(kFz_min_TS0049__TZ3000_kz1anoi8_Gen__TZ3000_kz1anoi8)/sizeof(kFz_min_TS0049__TZ3000_kz1anoi8_Gen__TZ3000_kz1anoi8[0]),

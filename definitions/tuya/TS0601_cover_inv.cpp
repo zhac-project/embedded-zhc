@@ -35,7 +35,7 @@ constexpr const char* kN[]={"_TZE200_nogaemzt","_TZE200_xuzcvlku","_TZE200_r0jdj
 }
 extern const PreparedDefinition kDefTS0601_cover_inv{
     .zigbee_models=kM,.zigbee_models_count=1,.manufacturer_name_prefix=nullptr,
-    .manufacturer_names=kN,.manufacturer_names_count=3,.model="TS0601_cover",
+    .manufacturer_names=kN,.manufacturer_names_count=3,.model="TS0601_cover_1",
     .vendor="Tuya",.meta=nullptr,.exposes=::zhc::tuya::kLegacyTuyaCoverOptionsExposes,.exposes_count=3,
     .white_labels=nullptr,.white_labels_count=0,
     .from_zigbee=kFzInv,.from_zigbee_count=sizeof(kFzInv)/sizeof(kFzInv[0]),

@@ -63,7 +63,7 @@ extern const PreparedDefinition kDefGen__TZE204_zenj4lxv{
     .zigbee_models=kM__TZE204_zenj4lxv,.zigbee_models_count=1,
     .manufacturer_name_prefix=nullptr,
     .manufacturer_names=kN__TZE204_zenj4lxv,.manufacturer_names_count=1,
-    .model="TS0601__TZE204_zenj4lxv",.vendor="Tuya",
+    .model="TS0601_dimmer_2",.vendor="Tuya",
     .meta=nullptr,.exposes=kAutoExposes__TZE204_zenj4lxv,.exposes_count=sizeof(kAutoExposes__TZE204_zenj4lxv)/sizeof(kAutoExposes__TZE204_zenj4lxv[0]),
     .white_labels=kWhiteLabels_Gen_TZE204_zenj4lxv, .white_labels_count=sizeof(kWhiteLabels_Gen_TZE204_zenj4lxv)/sizeof(kWhiteLabels_Gen_TZE204_zenj4lxv[0]),
     .from_zigbee=kFz__TZE204_zenj4lxv,

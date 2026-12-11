@@ -59,7 +59,7 @@ extern const PreparedDefinition kDefGen__TZE200_r32ctezx{
     .zigbee_models=kM__TZE200_r32ctezx,.zigbee_models_count=1,
     .manufacturer_name_prefix=nullptr,
     .manufacturer_names=kN__TZE200_r32ctezx,.manufacturer_names_count=sizeof(kN__TZE200_r32ctezx)/sizeof(kN__TZE200_r32ctezx[0]),
-    .model="TS0601__TZE200_r32ctezx",.vendor="Tuya",
+    .model="TS0601_fan_switch",.vendor="Tuya",
     .meta=nullptr,.exposes=kAutoExposes__TZE200_r32ctezx,.exposes_count=sizeof(kAutoExposes__TZE200_r32ctezx)/sizeof(kAutoExposes__TZE200_r32ctezx[0]),
     .white_labels=kWhiteLabels_Gen_TZE200_r32ctezx, .white_labels_count=sizeof(kWhiteLabels_Gen_TZE200_r32ctezx)/sizeof(kWhiteLabels_Gen_TZE200_r32ctezx[0]),
     .from_zigbee=kFz__TZE200_r32ctezx,

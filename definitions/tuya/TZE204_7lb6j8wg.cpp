@@ -46,7 +46,7 @@ extern const PreparedDefinition kDef_TZE204_7lb6j8wg{
     .zigbee_models=kM,.zigbee_models_count=sizeof(kM)/sizeof(kM[0]),
     .manufacturer_name_prefix=nullptr,
     .manufacturer_names=kN,.manufacturer_names_count=sizeof(kN)/sizeof(kN[0]),
-    .model="_TZE204_7lb6j8wg",.vendor="Semicom",.meta=nullptr,
+    .model="_TZE204_7lb6j8wg",.vendor="Tuya",.meta=nullptr,
     .exposes=kExp,.exposes_count=sizeof(kExp)/sizeof(kExp[0]),
     .white_labels=nullptr,.white_labels_count=0,
     .from_zigbee=FX::fz_list,.from_zigbee_count=FX::fz_count,

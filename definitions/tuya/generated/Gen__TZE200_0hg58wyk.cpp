@@ -94,7 +94,7 @@ extern const PreparedDefinition kDefGen__TZE200_0hg58wyk{
     .zigbee_models=kM__TZE200_0hg58wyk,.zigbee_models_count=1,
     .manufacturer_name_prefix=nullptr,
     .manufacturer_names=kN__TZE200_0hg58wyk,.manufacturer_names_count=1,
-    .model="TS0601__TZE200_0hg58wyk",.vendor="Tuya",
+    .model="TS0601_thermostat_2",.vendor="Tuya",
     .meta=nullptr,.exposes=kAutoExposes__TZE200_0hg58wyk,.exposes_count=sizeof(kAutoExposes__TZE200_0hg58wyk)/sizeof(kAutoExposes__TZE200_0hg58wyk[0]),
     .white_labels=kWhiteLabels_Gen_TZE200_0hg58wyk, .white_labels_count=sizeof(kWhiteLabels_Gen_TZE200_0hg58wyk)/sizeof(kWhiteLabels_Gen_TZE200_0hg58wyk[0]),
     .from_zigbee=kFz__TZE200_0hg58wyk,

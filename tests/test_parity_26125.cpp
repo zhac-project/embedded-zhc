@@ -459,14 +459,14 @@ void detections() {
     std::printf("wave 2 detections\n");
     const Want w[] = {
         {"TS0225", "_TZ3210_ekjc2rzh", "TS0225_EKAZA"},
-        {"TS0601", "_TZE284_hkdl5fmv", "TS0601_din_hoch"},
+        {"TS0601", "_TZE284_hkdl5fmv", "TS0601_rcbo"},
         {"TS0601", "_TZE28C1000000_19jwhi8c", "ZN-USC1U-HT"},
         {"TS0601", "_TZE28C1000000_yxun3xvr", "TS0601_1gang_switch"},
-        {"TS0601", "_TZE204_zpvusbtv", "TS0601__TZE284_zpvusbtv"},
+        {"TS0601", "_TZE204_zpvusbtv", "ZN2S-RS02E"},
         {"TS0601", "_TZE204_rfpyqax9", "Pro Line X10"},
         {"TS0601", "_TZE284_goecjd1t", "ZWPM16"},
-        {"TS0601", "_TZE284_adlblwab", "TS0601__TZE204_adlblwab"},
-        {"TS0601", "_TZE284_xc7dve2g", "TS0601__TZE284_68utemio"},
+        {"TS0601", "_TZE284_adlblwab", "TS0601_switch_8_2"},
+        {"TS0601", "_TZE284_xc7dve2g", "TS0601_dimmer_1_gang_1"},
         {"TS0601", "_TZE2841000000_8se38w3c", "TZ-ZT01_GA4"},
         {"929004276603", "Signify Netherlands B.V.", "929004276602"},
         {"LCX048", "Signify Netherlands B.V.", "929004284702"},

@@ -69,7 +69,7 @@ extern const PreparedDefinition kDefGen__TZ3210_cm9mbpr1{
     .zigbee_models=kM__TZ3210_cm9mbpr1,.zigbee_models_count=1,
     .manufacturer_name_prefix=nullptr,
     .manufacturer_names=kN__TZ3210_cm9mbpr1,.manufacturer_names_count=1,
-    .model="TS0001__TZ3210_cm9mbpr1",.vendor="Tuya",
+    .model="TS0001_fingerbot",.vendor="Tuya",
     .meta=nullptr,.exposes=kAutoExposes__TZ3210_cm9mbpr1,.exposes_count=sizeof(kAutoExposes__TZ3210_cm9mbpr1)/sizeof(kAutoExposes__TZ3210_cm9mbpr1[0]),
     .white_labels=kWhiteLabels_Gen_TZ3210_cm9mbpr1, .white_labels_count=sizeof(kWhiteLabels_Gen_TZ3210_cm9mbpr1)/sizeof(kWhiteLabels_Gen_TZ3210_cm9mbpr1[0]),
     .from_zigbee=kFz__TZ3210_cm9mbpr1,

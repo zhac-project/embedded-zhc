@@ -56,7 +56,7 @@ extern const PreparedDefinition kDefGen__TZE204_byzdayie{
     .zigbee_models=kM__TZE204_byzdayie,.zigbee_models_count=1,
     .manufacturer_name_prefix=nullptr,
     .manufacturer_names=kN__TZE204_byzdayie,.manufacturer_names_count=1,
-    .model="TS0601__TZE204_byzdayie",.vendor="Tuya",
+    .model="DDS238-1-Z1",.vendor="TOMZN",
     .meta=nullptr,.exposes=kAutoExposes__TZE204_byzdayie,.exposes_count=sizeof(kAutoExposes__TZE204_byzdayie)/sizeof(kAutoExposes__TZE204_byzdayie[0]),
     .white_labels=nullptr,.white_labels_count=0,
     .from_zigbee=kFz__TZE204_byzdayie,

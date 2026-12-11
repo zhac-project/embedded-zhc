@@ -48,7 +48,7 @@ extern const PreparedDefinition kDefGen__TZE200_x8fp01wi{
     .zigbee_models=kM__TZE200_x8fp01wi,.zigbee_models_count=1,
     .manufacturer_name_prefix=nullptr,
     .manufacturer_names=kN__TZE200_x8fp01wi,.manufacturer_names_count=1,
-    .model="TS0601__TZE200_x8fp01wi",.vendor="Tuya",
+    .model="TS0601_3_phase_clamp_meter_relay",.vendor="Tuya",
     .meta=nullptr,.exposes=kAutoExposes__TZE200_x8fp01wi,.exposes_count=sizeof(kAutoExposes__TZE200_x8fp01wi)/sizeof(kAutoExposes__TZE200_x8fp01wi[0]),
     .white_labels=kWhiteLabels_Gen_TZE200_x8fp01wi, .white_labels_count=sizeof(kWhiteLabels_Gen_TZE200_x8fp01wi)/sizeof(kWhiteLabels_Gen_TZE200_x8fp01wi[0]),
     .from_zigbee=kFz__TZE200_x8fp01wi,

@@ -86,7 +86,7 @@ extern const PreparedDefinition kDefGen__TZE284_tuhfx7tf{
     .zigbee_models=kM__TZE284_tuhfx7tf,.zigbee_models_count=1,
     .manufacturer_name_prefix=nullptr,
     .manufacturer_names=kN__TZE284_tuhfx7tf,.manufacturer_names_count=1,
-    .model="TS0601__TZE284_tuhfx7tf",.vendor="Tuya",
+    .model="TOWSMR1",.vendor="Chayo",
     .meta=nullptr,.exposes=kAutoExposes__TZE284_tuhfx7tf,.exposes_count=sizeof(kAutoExposes__TZE284_tuhfx7tf)/sizeof(kAutoExposes__TZE284_tuhfx7tf[0]),
     .white_labels=kWhiteLabels_Gen_TZE284_tuhfx7tf, .white_labels_count=sizeof(kWhiteLabels_Gen_TZE284_tuhfx7tf)/sizeof(kWhiteLabels_Gen_TZE284_tuhfx7tf[0]),
     .from_zigbee=kFz__TZE284_tuhfx7tf,

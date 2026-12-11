@@ -25,7 +25,7 @@ extern const PreparedDefinition kDef_CSP043{
     .zigbee_models=kModels_CSP043, .zigbee_models_count=sizeof(kModels_CSP043)/sizeof(kModels_CSP043[0]),
     .manufacturer_name_prefix=nullptr,
     .manufacturer_names=kManus_CSP043, .manufacturer_names_count=sizeof(kManus_CSP043)/sizeof(kManus_CSP043[0]),
-    .model="CSP043", .vendor="Tuya",
+    .model="CSP043", .vendor="ClickSmart+",
     .meta=nullptr, .exposes=kAutoExposes, .exposes_count=sizeof(kAutoExposes)/sizeof(kAutoExposes[0]),
     .white_labels=nullptr, .white_labels_count=0,
     .from_zigbee=kFz_CSP043, .from_zigbee_count=sizeof(kFz_CSP043)/sizeof(kFz_CSP043[0]),

@@ -54,7 +54,7 @@ extern const PreparedDefinition kDefGen__TZE200_kvpwq8z7{
     .zigbee_models=kM__TZE200_kvpwq8z7,.zigbee_models_count=1,
     .manufacturer_name_prefix=nullptr,
     .manufacturer_names=kN__TZE200_kvpwq8z7,.manufacturer_names_count=1,
-    .model="TS0601__TZE200_kvpwq8z7",.vendor="Tuya",
+    .model="TS0601_gas_sensor_1",.vendor="Tuya",
     .meta=nullptr,.exposes=kAutoExposes__TZE200_kvpwq8z7,.exposes_count=sizeof(kAutoExposes__TZE200_kvpwq8z7)/sizeof(kAutoExposes__TZE200_kvpwq8z7[0]),
     .white_labels=nullptr,.white_labels_count=0,
     .from_zigbee=kFz__TZE200_kvpwq8z7,

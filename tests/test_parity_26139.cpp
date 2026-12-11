@@ -369,8 +369,8 @@ void w1_owner_pins() {
 // TS0601_smart_human_presence_sensor_1 (tuya.ts:17147, 17161).
 void w1_presence_sensor_1() {
     std::printf("W1 TS0601_smart_human_presence_sensor_1\n");
-    resolves({"TS0601", "_TZE200_ikvncluo", "TS0601_radar_presence"});
-    resolves({"TS0601", "_TZE284_xpq2rzhq", "TS0601_radar_presence"});
+    resolves({"TS0601", "_TZE200_ikvncluo", "TS0601_smart_human_presence_sensor_1"});
+    resolves({"TS0601", "_TZE284_xpq2rzhq", "TS0601_smart_human_presence_sensor_1"});
     const PreparedDefinition& d = def_for("TS0601", "_TZE200_ikvncluo");
     check(bool_is(dp_bool(d, 1, true), "presence", true) && approx(float_of(dp_num(d, 9, 150), "target_distance"), 1.5f),
           "ikvncluo DP1 presence, DP9 target_distance /100");
@@ -465,15 +465,15 @@ void w1_detections() {
     for (const char* manu : {"_TZE204_fjms2pi9", "_TZE284_fjms2pi9", "_TZE28C1000000_fjms2pi9"})
         resolves({"TS0601", manu, "ZDMS16-2"});
     check(has_wl(def_for("TS0601", "_TZE204_o9gyszw2"), "Nova Digital", "MS-DM-ZB-2"), "Nova Digital MS-DM-ZB-2 white label");
-    resolves({"TS0601", "_TZE284_q9xty0ad", "TS0601__TZE204_q9xty0ad"});
+    resolves({"TS0601", "_TZE284_q9xty0ad", "_TZE204_q9xty0ad"});
     resolves({"TS0601", "_TZE2841000000_s4ihi63r", "E6"});
     check(::zhc::tuya::time_start(def_for("TS0601", "_TZE2841000000_s4ihi63r"), "_TZE2841000000_s4ihi63r", "TS0601") == 1,
           "Nous E6 s4ihi63r timeStart 1970");
-    resolves({"TS0601", "_TZE284_73llxjvf", "TS0601__TZE284_a14rjslz"});   // Ourtop ATMS10013Z3
-    resolves({"TS0301", "_TZE210_yqwse3h5", "TS0301__TZE210_inpjmc0h"});   // TS0301_dual_rail
-    resolves({"YKV24SAED", "Yooksmart", "TS0301__TZE210_inpjmc0h"});
+    resolves({"TS0601", "_TZE284_73llxjvf", "ATMS10013Z3"});   // Ourtop ATMS10013Z3
+    resolves({"TS0301", "_TZE210_yqwse3h5", "TS0301_dual_rail"});   // TS0301_dual_rail
+    resolves({"YKV24SAED", "Yooksmart", "TS0301_dual_rail"});
     check(has_wl(def_for("TS0301", "_TZE210_inpjmc0h"), "Yooksmart", "YKV24SAED"), "Yooksmart YKV24SAED white label");
-    resolves({"TS0601", "_TZE284_sdvbnmj5", "TS0601__TZE284_zm8zpwas"});   // Novato ZPV-01
+    resolves({"TS0601", "_TZE284_sdvbnmj5", "ZPV-01"});   // Novato ZPV-01
 }
 
 // 72 (S part): HYSYIOT rebrands of HOBEIAN models (#13953).
@@ -2098,7 +2098,7 @@ void w5_w1_leftovers() {
           is_dp(encode(r, "fading_time", num(30)), 102, 0x02, 300) && is_dp(encode(r, "radar_sensitivity", num(7)), 2, 0x02, 7),
           "tshps radar config writes");
     check(str_is(dp_enum(r, 6, 1), "self_test", "check_success"), "tshps radar DP6 self_test");
-    resolves({"TS0601", "_TZE200_ztc6ggyl", "TS0601_radar_presence"});
+    resolves({"TS0601", "_TZE200_ztc6ggyl", "TS0601_smart_human_presence_sensor_1"});
     check(approx(float_of(dp_num(def_for("TS0601", "_TZE200_ztc6ggyl"), 4, 450), "maximum_range"), 4.5f),
           "_TZE200_ztc6ggyl DP4 = maximum_range (the tshps map)");
     // W6-T6b: z2m 26.139 gives led_indication_type to SBDV-00197 / SBDV-00200 only (sdevicesExtend.ledIndicationType;

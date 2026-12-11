@@ -75,7 +75,7 @@ extern const PreparedDefinition kDef_TZE284_0kihjsys{
     .zigbee_models=kM,.zigbee_models_count=1,
     .manufacturer_name_prefix=nullptr,
     .manufacturer_names=kN,.manufacturer_names_count=1,
-    .model="_TZE284_0kihjsys",.vendor="Tuya",
+    .model="_TZE284_0kihjsys",.vendor="EyZEE",
     .meta=nullptr,
     .exposes=kExp,.exposes_count=sizeof(kExp)/sizeof(kExp[0]),
     .white_labels=nullptr,.white_labels_count=0,

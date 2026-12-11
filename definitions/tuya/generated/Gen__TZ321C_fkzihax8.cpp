@@ -87,7 +87,7 @@ extern const PreparedDefinition kDefGen__TZ321C_fkzihax8{
     .zigbee_models=kM__TZ321C_fkzihax8,.zigbee_models_count=1,
     .manufacturer_name_prefix=nullptr,
     .manufacturer_names=kN__TZ321C_fkzihax8,.manufacturer_names_count=1,
-    .model="TS0225__TZ321C_fkzihax8",.vendor="Tuya",
+    .model="MTD085-ZB",.vendor="LeapMMW",
     .meta=nullptr,.exposes=kAutoExposes__TZ321C_fkzihax8,.exposes_count=sizeof(kAutoExposes__TZ321C_fkzihax8)/sizeof(kAutoExposes__TZ321C_fkzihax8[0]),
     .white_labels=nullptr,.white_labels_count=0,
     .from_zigbee=kFz__TZ321C_fkzihax8,

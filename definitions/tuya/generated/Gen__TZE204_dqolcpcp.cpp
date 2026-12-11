@@ -46,7 +46,7 @@ extern const PreparedDefinition kDefGen__TZE204_dqolcpcp{
     .zigbee_models=kM__TZE204_dqolcpcp,.zigbee_models_count=1,
     .manufacturer_name_prefix=nullptr,
     .manufacturer_names=kN__TZE204_dqolcpcp,.manufacturer_names_count=1,
-    .model="TS0601__TZE204_dqolcpcp",.vendor="Tuya",
+    .model="TS0601_switch_12",.vendor="ZYXH",
     .meta=nullptr,.exposes=kAutoExposes__TZE204_dqolcpcp,.exposes_count=sizeof(kAutoExposes__TZE204_dqolcpcp)/sizeof(kAutoExposes__TZE204_dqolcpcp[0]),
     .white_labels=nullptr,.white_labels_count=0,
     .from_zigbee=kFz__TZE204_dqolcpcp,

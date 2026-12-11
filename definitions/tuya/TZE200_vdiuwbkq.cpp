@@ -60,7 +60,7 @@ extern const PreparedDefinition kDef_TZE200_vdiuwbkq{
     .zigbee_models=kM__TZE200_vdiuwbkq,.zigbee_models_count=1,
     .manufacturer_name_prefix=nullptr,
     .manufacturer_names=kN__TZE200_vdiuwbkq,.manufacturer_names_count=1,
-    .model="TS0601__TZE200_vdiuwbkq",.vendor="Tuya",
+    .model="M515EGBZTN",.vendor="Quoya",
     .meta=nullptr,.exposes=nullptr,.exposes_count=0,
     .white_labels=nullptr,.white_labels_count=0,
     .from_zigbee=kFz__TZE200_vdiuwbkq,

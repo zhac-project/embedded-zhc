@@ -64,7 +64,7 @@ extern const PreparedDefinition kDefGen__TZ3210_3ulg9kpo{
     .zigbee_models=kM__TZ3210_3ulg9kpo,.zigbee_models_count=1,
     .manufacturer_name_prefix=nullptr,
     .manufacturer_names=kN__TZ3210_3ulg9kpo,.manufacturer_names_count=1,
-    .model="TS0021__TZ3210_3ulg9kpo",.vendor="Tuya",
+    .model="LKWSZ211",.vendor="Linkoze",
     .meta=nullptr,.exposes=kAutoExposes__TZ3210_3ulg9kpo,.exposes_count=sizeof(kAutoExposes__TZ3210_3ulg9kpo)/sizeof(kAutoExposes__TZ3210_3ulg9kpo[0]),
     .white_labels=nullptr,.white_labels_count=0,
     .from_zigbee=kFz__TZ3210_3ulg9kpo,

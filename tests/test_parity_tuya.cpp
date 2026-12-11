@@ -76,6 +76,11 @@
 // decoder had, now under `occupancy`), TS0210 (ias_vibration_alarm_1_with_timeout: vibration + tamper + battery_low, false after 90 s; the
 // `sensitivity` writer is tzLocal.TS0210_sensitivity, tuya.ts:1708: toNumber -> ssIasZone 0x0013 as given).
 //
+// Task 32: model and vendor names as z2m. The generated `TSxxxx__<manufacturer>` names (and the other hand-made ones) of ~630 registered
+// Tuya definitions are z2m's `model` / `vendor` of the definition that lists their fingerprint (tuya.ts, scripts/rename_models.py); rules and
+// the UI see these strings. Sample pins by fingerprint, and a registry walk: no generated name is left on a Tuya definition except the listed
+// ones (stubs of the wrong-definition entries that Tasks 37-44 replace, a def that serves two z2m models, fingerprints tuya.ts does not list).
+//
 // Task 19: scene remotes. z2m utils.hasAlreadyProcessedMessage (lib/utils.ts:107-160) is the first line of every fz.command_* (fromZigbee.ts:
 // 1311-1760) and of the m.commandsOnOff / commandsWindowCovering / commandsScenes extends (lib/modernExtend.ts:769, :1756, :2767): a frame whose
 // ZCL transaction number the same endpoint of the same device sent in the last 10 s is dropped (store key `<ieee>-<endpoint id>`, five numbers, a
@@ -166,6 +171,7 @@
 // system_mode "off" / heating_stop ON write DP107 true, anything else DP2 enum 1. GTZ10 DP2 is preset + system_mode. Expected values:
 // scripts/t31_z2m_vectors.js (z2m's own converters; task-31-z2m-vectors.txt).
 #include <algorithm>
+#include <cctype>
 #include <cmath>
 #include <cstdint>
 #include <cstdio>
@@ -1323,7 +1329,7 @@ bool t6_configure(const PreparedDefinition& d, std::uint16_t refuse, T6Cfg& out)
 // repInterval HOUR 3600, MAX 65000, change 0) and the read of 0x0021 that function does.
 void t6_ts0207() {
     const PreparedDefinition* d = resolve("TS0207", "_TZ3000_t6ts0207");
-    if (!d || !is(d, "TS0207")) { check(false, "t6_water_contact: TS0207 resolves to TS0207"); return; }
+    if (!d || !is(d, "TS0207_water_leak_detector")) { check(false, "t6_water_contact: TS0207 resolves to TS0207_water_leak_detector"); return; }
     check(!find_expose(*d, "voltage"), "t6_water_contact: TS0207 has no `voltage` expose");
     check(d->exposes_count == 4 && binary_state(*d, "water_leak") && binary_state(*d, "battery_low") && binary_state(*d, "tamper") &&
           find_expose(*d, "battery"), "t6_water_contact: TS0207 exposes water_leak, battery_low, battery, tamper");
@@ -1334,7 +1340,7 @@ void t6_ts0207() {
     for (const char* zm : {"TS0207", "FNB54-WTS08ML1.0", "AY222Z", "HS222Z"}) {
         char what[100];
         std::snprintf(what, sizeof what, "t6_water_contact: TS0207 still resolves %s", zm);
-        check(is(resolve(zm, "_TZ3000_t6ts0207"), "TS0207"), what);
+        check(is(resolve(zm, "_TZ3000_t6ts0207"), "TS0207_water_leak_detector"), what);
     }
     check(bound_to(*d, 0x0001), "t6_water_contact: TS0207 binds genPowerCfg");
     bool report = false;
@@ -9644,6 +9650,84 @@ void t31_all() {
     t31_gtz10();
 }
 
+
+// ---- Task 32: model and vendor names as z2m ----------------------------------------------------------------------
+// Expected (model, vendor) are z2m's: the `model:` / `vendor:` of the tuya.ts definition that lists the fingerprint.
+struct T32Pin { const char* model_id; const char* mfr; const char* model; const char* vendor; const char* z2m; };
+
+void t32_model_names() {
+    static const T32Pin kPins[] = {
+        {"TS0601", "_TZE204_v6iczj35", "ZB-DG03", "Spacetronik", "tuya.ts:5247-5248"},
+        {"TS0601", "_TZE204_ai4rqhky", "HS2SA-1", "Heiman", "tuya.ts:13848-13849"},
+        {"TS0601", "_TZE284_mul9abs3", "AE-720K", "ACMELEC", "tuya.ts:25956-25957"},
+        {"TS0601", "_TZE200_0zaf1cr8", "TS0601_smoke_1", "Tuya", "tuya.ts:13817-13818"},
+        {"TS0601", "_TZE200_ioxkjvuz", "GA01", "Meian", "tuya.ts:5228-5229"},
+        {"TS0601", "_TZE284_6ycgarab", "TS0601_smoke_co", "Tuya", "tuya.ts:14036-14037"},
+        {"TS0601", "_TZE200_dhke3p9w", "F00YK04-18-1", "FORIA", "tuya.ts:4552-4553"},
+        // hand-made names that were not z2m's: another model name, only the vendor, a raw fingerprint as the model
+        {"TS0601", "_TZE200_wfxuhoea", "GDC311ZBQ1", "Tuya", "tuya.ts:16490-16492"},
+        {"TS0601", "_TZE284_hkdl5fmv", "TS0601_rcbo", "Tuya", "tuya.ts:16891-16893"},
+        {"TS0601", "_TZE204_tgl8i2np", "TS0601_cover_12", "Tuya", "tuya.ts:27796-27798"},
+        {"TS0601", "_TZE284_a0hirjnh", "TS0601_cover_12", "Tuya", "tuya.ts:27796-27798"},
+        {"TS0601", "_TZE284_zofmmt9s", "ZSM-01", "Novato", "tuya.ts:3373-3375"},
+        {"TS0601", "_TZE284_hyssaqjk", "QZ-4x4-6 W/B", "Nova Digital", "tuya.ts:7812-7814"},
+        {"TS0601", "_TZE200_rgeapp2c", "_TZE200_rgeapp2c", "Tuya", "tuya.ts:10652-10654"},
+    };
+    for (const T32Pin& p : kPins) {
+        const PreparedDefinition* d = resolve(p.model_id, p.mfr);
+        char w[240];
+        std::snprintf(w, sizeof w, "t32_model_names: %s/%s -> model %s (z2m %s)", p.model_id, p.mfr, p.model, p.z2m);
+        check(d && d->model && std::strcmp(d->model, p.model) == 0, w);
+        std::snprintf(w, sizeof w, "t32_model_names: %s/%s -> vendor %s (z2m %s)", p.model_id, p.mfr, p.vendor, p.z2m);
+        check(d && d->vendor && std::strcmp(d->vendor, p.vendor) == 0, w);
+    }
+    // The brand z2m spells NEO / TNCE (tuya.ts:22083, :14177) is spelled Neo / Tnce by the other ZHAC definitions of that brand: these two
+    // definitions get the model only and keep their vendor until the casing is settled for the whole brand.
+    const PreparedDefinition* neo = resolve("TS0601", "_TZE204_kyhbrfyl");
+    check(is(neo, "NAS-PS09B2"), "t32_model_names: _TZE204_kyhbrfyl -> model NAS-PS09B2 (tuya.ts:22081-22083)");
+    const PreparedDefinition* tnce = resolve("TS0601", "_TZE204_m64smti7");
+    check(is(tnce, "RMDZB-1PNL63"), "t32_model_names: _TZE204_m64smti7 -> model RMDZB-1PNL63 (tuya.ts:14175-14177)");
+}
+
+// A registered definition whose model is still `TSxxxx__<manufacturer>` after the rename: none, except these. Each one is either a stub
+// SYNTHESIS S4 sends to its own task (Tasks 37-44 repoint or replace it and name the result), the def that serves two z2m models
+// (STB3L-125-ZJ / ZXB3-125), or serves a fingerprint tuya.ts does not list (z2m names it in another brand file).
+bool t32_generated(const char* model) {
+    if (std::strlen(model) < 8 || model[0] != 'T' || model[1] != 'S' || model[6] != '_' || model[7] != '_') return false;
+    for (int i = 2; i < 6; ++i)
+        if (!std::isxdigit(static_cast<unsigned char>(model[i])) || std::islower(static_cast<unsigned char>(model[i]))) return false;
+    return true;
+}
+
+void t32_no_generated_names() {
+    static const char* const kLeft[] = {
+        "TS004F__TZ3000_402vrq2i", "TS1002__TZ3000_etufnltx", "TS004F__TZ3000_gwkzibhs", "TS0601__TZ3000_kkerjand", "TS0601__TZ3000_uim07oem",
+        "TS0601__TZE200_2dpplnsn", "TS0601__TZE200_f1pvdgoh", "TS0601__TZE200_ghynnvos", "TS0601__TZE200_me6wtiqs", "TS0601__TZE200_npj9bug3",
+        "TS0601__TZE200_wrmhp6b3", "TS0601__TZE200_wv90ladg", "TS0601__TZE200_xby0s3ta", "TS0601__TZE200_znzs7yaw", "TS0601__TZE200_zyrdrmno",
+        "TS0601__TZE204_bvfld3xc", "TS0601__TZE204_wbhaespm", "TS0601__TZE284_5ys44kzo", "TS0601__TZE284_aaeaifez", "TS0601__TZE284_awepdiwi",
+        "TS0601__TZE284_koxaopnk",
+    };
+    int generated = 0, unexpected = 0;
+    for (std::size_t i = 0; i < devices::tuya::kTuyaRegistryCount; ++i) {
+        const PreparedDefinition* d = devices::tuya::kTuyaRegistry[i];
+        if (!d || !d->model || !t32_generated(d->model)) continue;
+        ++generated;
+        bool listed = false;
+        for (const char* l : kLeft) listed |= std::strcmp(l, d->model) == 0;
+        if (!listed) {
+            ++unexpected;
+            if (unexpected <= 10) std::printf("  t32: Tuya definition still named %s\n", d->model);
+        }
+    }
+    check(unexpected == 0, "t32_no_generated_names: no Tuya definition keeps a generated TSxxxx__<manufacturer> model but the listed ones");
+    check(generated <= static_cast<int>(sizeof(kLeft) / sizeof(kLeft[0])), "t32_no_generated_names: the listed ones are at most 21 (later tasks only shrink the list)");
+}
+
+void t32_all() {
+    t32_model_names();
+    t32_no_generated_names();
+}
+
 }  // namespace
 
 int main() {
@@ -9688,6 +9772,7 @@ int main() {
     t29_dimmer_modules();
     t30_battery();
     t31_all();
+    t32_all();
     if (g_failures) { std::printf("%d check(s) failed\n", g_failures); return 1; }
     std::printf("zhc_parity_tuya_tests: all checks passed\n");
     return 0;

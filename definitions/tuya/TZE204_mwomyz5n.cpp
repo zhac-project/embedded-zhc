@@ -67,7 +67,7 @@ extern const PreparedDefinition kDef__TZE204_mwomyz5n{
     .zigbee_models=kM__TZE204_mwomyz5n,.zigbee_models_count=1,
     .manufacturer_name_prefix=nullptr,
     .manufacturer_names=kN__TZE204_mwomyz5n,.manufacturer_names_count=1,
-    .model="TS0601__TZE204_mwomyz5n",.vendor="Tuya",
+    .model="TGM50-ZB",.vendor="Tuya",
     .meta=nullptr,.exposes=nullptr,.exposes_count=0,
     .white_labels=nullptr,.white_labels_count=0,
     .from_zigbee=kFz__TZE204_mwomyz5n,

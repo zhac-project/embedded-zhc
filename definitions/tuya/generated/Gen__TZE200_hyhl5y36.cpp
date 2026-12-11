@@ -90,7 +90,7 @@ extern const PreparedDefinition kDefGen__TZE200_hyhl5y36{
     .zigbee_models=kM__TZE200_hyhl5y36,.zigbee_models_count=1,
     .manufacturer_name_prefix=nullptr,
     .manufacturer_names=kN__TZE200_hyhl5y36,.manufacturer_names_count=1,
-    .model="TS0601__TZE200_hyhl5y36",.vendor="Tuya",
+    .model="MSA201Z",.vendor="Merrytek",
     .meta=nullptr,.exposes=kAutoExposes__TZE200_hyhl5y36,.exposes_count=sizeof(kAutoExposes__TZE200_hyhl5y36)/sizeof(kAutoExposes__TZE200_hyhl5y36[0]),
     .white_labels=nullptr,.white_labels_count=0,
     .from_zigbee=kFz__TZE200_hyhl5y36,

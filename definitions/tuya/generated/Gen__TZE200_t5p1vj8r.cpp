@@ -55,7 +55,7 @@ extern const PreparedDefinition kDefGen__TZE200_t5p1vj8r{
     .zigbee_models=kM__TZE200_t5p1vj8r,.zigbee_models_count=1,
     .manufacturer_name_prefix=nullptr,
     .manufacturer_names=kN__TZE200_t5p1vj8r,.manufacturer_names_count=1,
-    .model="TS0601__TZE200_t5p1vj8r",.vendor="Tuya",
+    .model="TS0601_smoke_4",.vendor="Tuya",
     .meta=nullptr,.exposes=kAutoExposes__TZE200_t5p1vj8r,.exposes_count=sizeof(kAutoExposes__TZE200_t5p1vj8r)/sizeof(kAutoExposes__TZE200_t5p1vj8r[0]),
     .white_labels=nullptr,.white_labels_count=0,
     .from_zigbee=kFz__TZE200_t5p1vj8r,

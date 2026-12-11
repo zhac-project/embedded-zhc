@@ -23,7 +23,7 @@ constexpr const char* kN[]={"_TZE200_whkgqxse"};
 }
 extern const PreparedDefinition kDefTS0601_nous_lcd_th{
     .zigbee_models=kM,.zigbee_models_count=1,.manufacturer_name_prefix=nullptr,
-    .manufacturer_names=kN,.manufacturer_names_count=1,.model="TS0601_nous_lcd_th",
+    .manufacturer_names=kN,.manufacturer_names_count=1,.model="JM-TRH-ZGB-V1",
     .vendor="Tuya",.meta=nullptr,.exposes=nullptr,.exposes_count=0,
     .white_labels=nullptr,.white_labels_count=0,
     .from_zigbee=FX::fz_list,.from_zigbee_count=FX::fz_count,

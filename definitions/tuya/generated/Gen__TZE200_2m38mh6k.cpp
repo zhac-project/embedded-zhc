@@ -25,7 +25,7 @@ extern const PreparedDefinition kDefGen__TZE200_2m38mh6k{
     .zigbee_models=kMGen__TZE200_2m38mh6k,.zigbee_models_count=1,
     .manufacturer_name_prefix=nullptr,
     .manufacturer_names=kNGen__TZE200_2m38mh6k,.manufacturer_names_count=1,
-    .model="TS0601__TZE200_2m38mh6k",.vendor="Tuya",
+    .model="SS9600ZB",.vendor="Tuya",
     .meta=nullptr,.exposes=kExp_min_TS0601__TZE200_2m38mh6k_Gen__TZE200_2m38mh6k, .exposes_count=sizeof(kExp_min_TS0601__TZE200_2m38mh6k_Gen__TZE200_2m38mh6k)/sizeof(kExp_min_TS0601__TZE200_2m38mh6k_Gen__TZE200_2m38mh6k[0]),
     .white_labels=nullptr,.white_labels_count=0,
     .from_zigbee=kFz_min_TS0601__TZE200_2m38mh6k_Gen__TZE200_2m38mh6k, .from_zigbee_count=sizeof(kFz_min_TS0601__TZE200_2m38mh6k_Gen__TZE200_2m38mh6k)/sizeof(kFz_min_TS0601__TZE200_2m38mh6k_Gen__TZE200_2m38mh6k[0]),

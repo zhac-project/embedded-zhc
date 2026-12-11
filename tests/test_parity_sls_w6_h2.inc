@@ -27,11 +27,32 @@ const H2Write kW6H2Fix1[] = {
 #include "test_parity_sls_w6_h2_fix1.inc"
 };
 
+// Task 32: a row names its definition by (model, nth registered definition with that model). Those model names became z2m's, which several
+// definitions share, so these (model, nth) pairs no longer find the definition they were written for. Each is named here by a fingerprint
+// it lists (find_definition returns that definition for it; checked against the registry before the rename). A generated name
+// `<model id>_<manufacturer>` that no definition carries any more (TS0601__TZE200_2odrmqwq ...) is handled by named().
+struct T32Selector { const char* model; int nth; const char* model_id; const char* mfr; };
+const T32Selector kT32Selectors[] = {
+    {"TS0601_cover", 1, "TS0601", "_TZE200_nogaemzt"},      // TS0601_cover_inv.cpp, now TS0601_cover_1
+    {"TS0601_cover", 2, "TS0601", "_TZE200_cowvfni3"},      // TZE200_cover.cpp, now TS0601_cover_1
+    {"TS0601_cover", 3, "TS0601", "_TZE200_eegnwoyw"},      // kDefTS0601_cover_2, now TS0601_cover_2
+    {"TS0601_cover_1", 0, "TS0601", "_TZE204_wzre8hu2"},    // kDef_TS0601_cover_1_tilt: the first of 51 definitions with this name now
+    {"TS0601_bqcqqjpb", 0, "TS0601", "_TZE200_bqcqqjpb"},
+    {"TS0601_door2", 0, "TS0601", "_TZE200_3i3exuay"},
+    {"TS0601_multi_outlet", 0, "TS0601", "_TZE200_fdtjuw7u"},
+    {"TS0601_nueqqe6k", 0, "TS0601", "_TZE200_nueqqe6k"},
+    {"TS0601_relay_power", 0, "TS0601", "_TZE200_fctwhugx"},
+    {"TS0601_roller_shade", 0, "TS0601", "_TZE200_rddyvrci"},
+    {"TS0601_zpzndjez", 0, "TS0601", "_TZE200_zpzndjez"},
+};
+
 const PreparedDefinition* nth_named(const char* model, int nth) {
+    for (const T32Selector& t : kT32Selectors)
+        if (t.nth == nth && std::strcmp(t.model, model) == 0) return resolve(t.model_id, t.mfr);
     int n = 0;
     for (const PreparedDefinition* d : registries())
         if (is(d, model) && n++ == nth) return d;
-    return nullptr;
+    return nth == 0 ? named(model) : nullptr;   // a generated name no definition carries any more
 }
 
 int g_w6_shadowed = 0;   // rows whose key an earlier keyed converter claims on the dispatch path

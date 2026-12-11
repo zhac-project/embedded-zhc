@@ -26,7 +26,7 @@ constexpr const char* kN[]={"_TZE200_zl1kmjqx"};
 extern const PreparedDefinition kDefTS0601_th_sensor_zl{
     .zigbee_models=kM,.zigbee_models_count=1,.manufacturer_name_prefix=nullptr,
     .manufacturer_names=kN,.manufacturer_names_count=1,
-    .model="TS0601_temperature_humidity_sensor_zl1kmjqx",
+    .model="TS0601_temperature_humidity_sensor_1",
     .vendor="Tuya",.meta=nullptr,.exposes=nullptr,.exposes_count=0,
     .white_labels=nullptr,.white_labels_count=0,
     .from_zigbee=FX::fz_list,.from_zigbee_count=FX::fz_count,

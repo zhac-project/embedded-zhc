@@ -70,7 +70,7 @@ extern const PreparedDefinition kDef_BHT_209_GCZB{
     .zigbee_models=kM,.zigbee_models_count=1,
     .manufacturer_name_prefix=nullptr,
     .manufacturer_names=kN,.manufacturer_names_count=1,
-    .model="BHT-209-GCZB",.vendor="Tuya",
+    .model="BHT-209-GCZB",.vendor="Beca",
     .meta=nullptr,
     .exposes=kExp,.exposes_count=sizeof(kExp)/sizeof(kExp[0]),
     .white_labels=nullptr,.white_labels_count=0,

@@ -65,7 +65,7 @@ extern const PreparedDefinition kDefGen__TZ3210_p68kms0l{
     .zigbee_models=kM__TZ3210_p68kms0l,.zigbee_models_count=1,
     .manufacturer_name_prefix=nullptr,
     .manufacturer_names=kN__TZ3210_p68kms0l,.manufacturer_names_count=1,
-    .model="TS0207__TZ3210_p68kms0l",.vendor="Tuya",
+    .model="RB-SRAIN01",.vendor="Tuya",
     .meta=nullptr,.exposes=kAutoExposes__TZ3210_p68kms0l,.exposes_count=sizeof(kAutoExposes__TZ3210_p68kms0l)/sizeof(kAutoExposes__TZ3210_p68kms0l[0]),
     .white_labels=nullptr,.white_labels_count=0,
     .from_zigbee=kFz__TZ3210_p68kms0l,

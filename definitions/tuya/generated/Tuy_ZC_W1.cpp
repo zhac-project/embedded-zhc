@@ -44,7 +44,7 @@ extern const PreparedDefinition kDef_ZC_W1{
     .zigbee_models=kModels_ZC_W1, .zigbee_models_count=sizeof(kModels_ZC_W1)/sizeof(kModels_ZC_W1[0]),
     .manufacturer_name_prefix=nullptr,
     .manufacturer_names=kManus_ZC_W1, .manufacturer_names_count=sizeof(kManus_ZC_W1)/sizeof(kManus_ZC_W1[0]),
-    .model="ZC-W1", .vendor="Tuya",
+    .model="ZC-W1", .vendor="iHseno",
     .meta=nullptr, .exposes=kAutoExposes, .exposes_count=sizeof(kAutoExposes)/sizeof(kAutoExposes[0]),
     .white_labels=nullptr, .white_labels_count=0,
     .from_zigbee=kFz_ZC_W1, .from_zigbee_count=sizeof(kFz_ZC_W1)/sizeof(kFz_ZC_W1[0]),

@@ -74,7 +74,7 @@ extern const PreparedDefinition kDefGen__TZ3218_7fiyo3kv{
     .zigbee_models=kM__TZ3218_7fiyo3kv,.zigbee_models_count=1,
     .manufacturer_name_prefix=nullptr,
     .manufacturer_names=kN__TZ3218_7fiyo3kv,.manufacturer_names_count=1,
-    .model="TS000F__TZ3218_7fiyo3kv",.vendor="Tuya",
+    .model="TYZGTH1CH-D1RF",.vendor="Mumubiz",
     .meta=nullptr,.exposes=kAutoExposes__TZ3218_7fiyo3kv,.exposes_count=sizeof(kAutoExposes__TZ3218_7fiyo3kv)/sizeof(kAutoExposes__TZ3218_7fiyo3kv[0]),
     .white_labels=nullptr,.white_labels_count=0,
     .from_zigbee=kFz__TZ3218_7fiyo3kv,

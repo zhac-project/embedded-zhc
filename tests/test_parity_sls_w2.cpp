@@ -2190,10 +2190,16 @@ void w2_t4_misc() {
 // z2m's own configure does. Expected rows = z2m's configure run against a mock device (the C5
 // reviewer's oracle, z2m_configure.js, re-run recording every item's endpoint, interval and change).
 
-// The registered definition with this `.model`, in the hub's registry order.
+// The registered definition with this `.model`, in the hub's registry order. A generated name `<model id>_<manufacturer>` (what the
+// generator called a definition before Task 32 gave them z2m's names, e.g. TS0601__TZE200_4mh6tyyo) is the definition registered for
+// that fingerprint: the rows below keep selecting the same definitions.
 const PreparedDefinition& def_model(const char* model) {
     for (const PreparedDefinition* d : all())
         if (d && d->model && std::strcmp(d->model, model) == 0) return *d;
+    if (const char* sep = std::strstr(model, "__")) {
+        const std::string zm(model, sep);
+        if (const PreparedDefinition* d = find_definition(zm.c_str(), sep + 1, all())) return *d;
+    }
     static const PreparedDefinition kNone{};
     std::printf("  model %s is not registered\n", model);
     check(false, "definition registered");

@@ -42,7 +42,7 @@ extern const PreparedDefinition kDefGen__TZE608_fmemczv1{
     .zigbee_models=kM__TZE608_fmemczv1,.zigbee_models_count=1,
     .manufacturer_name_prefix=nullptr,
     .manufacturer_names=kN__TZE608_fmemczv1,.manufacturer_names_count=1,
-    .model="TS0603__TZE608_fmemczv1",.vendor="Tuya",
+    .model="TS0603",.vendor="Tuya",
     .meta=nullptr,.exposes=kAutoExposes__TZE608_fmemczv1,.exposes_count=sizeof(kAutoExposes__TZE608_fmemczv1)/sizeof(kAutoExposes__TZE608_fmemczv1[0]),
     .white_labels=nullptr,.white_labels_count=0,
     .from_zigbee=kFz__TZE608_fmemczv1,

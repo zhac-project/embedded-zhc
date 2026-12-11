@@ -70,7 +70,7 @@ extern const PreparedDefinition kDef__TZE204_mpbki2zm{
     .zigbee_models=kM__TZE204_mpbki2zm,.zigbee_models_count=1,
     .manufacturer_name_prefix=nullptr,
     .manufacturer_names=kN__TZE204_mpbki2zm,.manufacturer_names_count=sizeof(kN__TZE204_mpbki2zm)/sizeof(kN__TZE204_mpbki2zm[0]),
-    .model="TS0601__TZE204_mpbki2zm",.vendor="Tuya",
+    .model="TYBAC-006",.vendor="Tuya",
     .meta=nullptr,.exposes=nullptr,.exposes_count=0,
     .white_labels=nullptr,.white_labels_count=0,
     .from_zigbee=kFz__TZE204_mpbki2zm,

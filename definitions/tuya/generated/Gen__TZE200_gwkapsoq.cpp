@@ -63,7 +63,7 @@ extern const PreparedDefinition kDefGen__TZE200_gwkapsoq{
     .zigbee_models=kM__TZE200_gwkapsoq,.zigbee_models_count=1,
     .manufacturer_name_prefix=nullptr,
     .manufacturer_names=kN__TZE200_gwkapsoq,.manufacturer_names_count=1,
-    .model="TS0601__TZE200_gwkapsoq",.vendor="Tuya",
+    .model="TS0601_dimmer_2",.vendor="Tuya",
     .meta=nullptr,.exposes=kAutoExposes__TZE200_gwkapsoq,.exposes_count=sizeof(kAutoExposes__TZE200_gwkapsoq)/sizeof(kAutoExposes__TZE200_gwkapsoq[0]),
     .white_labels=kWhiteLabels_Gen_TZE200_gwkapsoq, .white_labels_count=sizeof(kWhiteLabels_Gen_TZE200_gwkapsoq)/sizeof(kWhiteLabels_Gen_TZE200_gwkapsoq[0]),
     .from_zigbee=kFz__TZE200_gwkapsoq,

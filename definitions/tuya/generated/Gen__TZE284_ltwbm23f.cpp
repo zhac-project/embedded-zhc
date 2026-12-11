@@ -95,7 +95,7 @@ extern const PreparedDefinition kDefGen__TZE284_ltwbm23f{
     .zigbee_models=kM__TZE284_ltwbm23f,.zigbee_models_count=1,
     .manufacturer_name_prefix=nullptr,
     .manufacturer_names=kN__TZE284_ltwbm23f,.manufacturer_names_count=1,
-    .model="TS0601__TZE284_ltwbm23f",.vendor="Tuya",
+    .model="TRV602Z",.vendor="Tuya",
     .meta=nullptr,.exposes=kAutoExposes__TZE284_ltwbm23f,.exposes_count=sizeof(kAutoExposes__TZE284_ltwbm23f)/sizeof(kAutoExposes__TZE284_ltwbm23f[0]),
     .white_labels=kWhiteLabels_Gen_TZE284_ltwbm23f, .white_labels_count=sizeof(kWhiteLabels_Gen_TZE284_ltwbm23f)/sizeof(kWhiteLabels_Gen_TZE284_ltwbm23f[0]),
     .from_zigbee=kFz__TZE284_ltwbm23f,

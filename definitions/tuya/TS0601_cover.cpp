@@ -78,7 +78,7 @@ extern const PreparedDefinition kDefTS0601_cover{
 };
 extern const PreparedDefinition kDefTS0601_cover_2{
     .zigbee_models=kM,.zigbee_models_count=sizeof(kM)/sizeof(kM[0]),.manufacturer_name_prefix=nullptr,
-    .manufacturer_names=kN2,.manufacturer_names_count=sizeof(kN2)/sizeof(kN2[0]),.model="TS0601_cover",
+    .manufacturer_names=kN2,.manufacturer_names_count=sizeof(kN2)/sizeof(kN2[0]),.model="TS0601_cover_2",
     .vendor="Tuya",.meta=nullptr,.exposes=kExp2,.exposes_count=sizeof(kExp2)/sizeof(kExp2[0]),
     .white_labels=nullptr,.white_labels_count=0,
     .from_zigbee=kFzCover,.from_zigbee_count=sizeof(kFzCover)/sizeof(kFzCover[0]),

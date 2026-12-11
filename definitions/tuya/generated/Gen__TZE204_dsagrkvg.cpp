@@ -52,7 +52,7 @@ extern const PreparedDefinition kDefGen__TZE204_dsagrkvg{
     .zigbee_models=kM__TZE204_dsagrkvg,.zigbee_models_count=1,
     .manufacturer_name_prefix=nullptr,
     .manufacturer_names=kN__TZE204_dsagrkvg,.manufacturer_names_count=1,
-    .model="TS0601__TZE204_dsagrkvg",.vendor="Tuya",
+    .model="ZPV-01",.vendor="Novato",
     .meta=nullptr,.exposes=kAutoExposes__TZE204_dsagrkvg,.exposes_count=sizeof(kAutoExposes__TZE204_dsagrkvg)/sizeof(kAutoExposes__TZE204_dsagrkvg[0]),
     .white_labels=nullptr,.white_labels_count=0,
     .from_zigbee=kFz__TZE204_dsagrkvg,

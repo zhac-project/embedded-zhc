@@ -66,7 +66,7 @@ extern const PreparedDefinition kDefGen__TZE204_n9ctkb6j{
     .zigbee_models=kM__TZE204_n9ctkb6j,.zigbee_models_count=1,
     .manufacturer_name_prefix=nullptr,
     .manufacturer_names=kN__TZE204_n9ctkb6j,.manufacturer_names_count=1,
-    .model="TS0601__TZE204_n9ctkb6j",.vendor="Tuya",
+    .model="TS0601_dimmer_1_gang_1",.vendor="Tuya",
     .meta=nullptr,.exposes=kAutoExposes__TZE204_n9ctkb6j,.exposes_count=sizeof(kAutoExposes__TZE204_n9ctkb6j)/sizeof(kAutoExposes__TZE204_n9ctkb6j[0]),
     .white_labels=kWhiteLabels_Gen_TZE204_n9ctkb6j, .white_labels_count=sizeof(kWhiteLabels_Gen_TZE204_n9ctkb6j)/sizeof(kWhiteLabels_Gen_TZE204_n9ctkb6j[0]),
     .from_zigbee=kFz__TZE204_n9ctkb6j,

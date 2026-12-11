@@ -106,7 +106,7 @@ extern const PreparedDefinition kDef_TZE200_icka1clh{
     .zigbee_models=kM__TZE200_icka1clh,.zigbee_models_count=1,
     .manufacturer_name_prefix=nullptr,
     .manufacturer_names=kN__TZE200_icka1clh,.manufacturer_names_count=sizeof(kN__TZE200_icka1clh)/sizeof(kN__TZE200_icka1clh[0]),
-    .model="TS0601__TZE200_icka1clh",.vendor="Tuya",
+    .model="TS0601_cover_4",.vendor="Tuya",
     .meta=nullptr,.exposes=kExposes__TZE200_icka1clh,.exposes_count=sizeof(kExposes__TZE200_icka1clh)/sizeof(kExposes__TZE200_icka1clh[0]),
     .white_labels=kWhiteLabels_Gen_TZE200_icka1clh, .white_labels_count=sizeof(kWhiteLabels_Gen_TZE200_icka1clh)/sizeof(kWhiteLabels_Gen_TZE200_icka1clh[0]),
     .from_zigbee=kFz__TZE200_icka1clh,

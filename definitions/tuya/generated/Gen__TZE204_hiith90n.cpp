@@ -47,7 +47,7 @@ extern const PreparedDefinition kDefGen__TZE204_hiith90n{
     .zigbee_models=kM__TZE204_hiith90n,.zigbee_models_count=1,
     .manufacturer_name_prefix=nullptr,
     .manufacturer_names=kN__TZE204_hiith90n,.manufacturer_names_count=1,
-    .model="TS0601__TZE204_hiith90n",.vendor="Tuya",
+    .model="R3 Smart Switch",.vendor="Tuya",
     .meta=nullptr,.exposes=kAutoExposes__TZE204_hiith90n,.exposes_count=sizeof(kAutoExposes__TZE204_hiith90n)/sizeof(kAutoExposes__TZE204_hiith90n[0]),
     .white_labels=nullptr,.white_labels_count=0,
     .from_zigbee=kFz__TZE204_hiith90n,

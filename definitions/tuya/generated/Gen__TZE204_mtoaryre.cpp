@@ -78,7 +78,7 @@ extern const PreparedDefinition kDefGen__TZE204_mtoaryre{
     .zigbee_models=kM__TZE204_mtoaryre,.zigbee_models_count=1,
     .manufacturer_name_prefix=nullptr,
     .manufacturer_names=kN__TZE204_mtoaryre,.manufacturer_names_count=1,
-    .model="TS0601__TZE204_mtoaryre",.vendor="Tuya",
+    .model="MTG075-ZB-RL",.vendor="Tuya",
     .meta=nullptr,.exposes=kAutoExposes__TZE204_mtoaryre,.exposes_count=sizeof(kAutoExposes__TZE204_mtoaryre)/sizeof(kAutoExposes__TZE204_mtoaryre[0]),
     .white_labels=kWhiteLabels_Gen_TZE204_mtoaryre, .white_labels_count=sizeof(kWhiteLabels_Gen_TZE204_mtoaryre)/sizeof(kWhiteLabels_Gen_TZE204_mtoaryre[0]),
     .from_zigbee=kFz__TZE204_mtoaryre,

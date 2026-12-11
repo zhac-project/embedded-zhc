@@ -48,7 +48,7 @@ extern const PreparedDefinition kDefGen__TZE200_iq4ygaai{
     .zigbee_models=kM__TZE200_iq4ygaai,.zigbee_models_count=1,
     .manufacturer_name_prefix=nullptr,
     .manufacturer_names=kN__TZE200_iq4ygaai,.manufacturer_names_count=1,
-    .model="TS0201__TZE200_iq4ygaai",.vendor="Tuya",
+    .model="THS317-ET-TY",.vendor="Tuya",
     .meta=nullptr,.exposes=kAutoExposes__TZE200_iq4ygaai,.exposes_count=sizeof(kAutoExposes__TZE200_iq4ygaai)/sizeof(kAutoExposes__TZE200_iq4ygaai[0]),
     .white_labels=kWhiteLabels_Gen_TZE200_iq4ygaai, .white_labels_count=sizeof(kWhiteLabels_Gen_TZE200_iq4ygaai)/sizeof(kWhiteLabels_Gen_TZE200_iq4ygaai[0]),
     .from_zigbee=kFz__TZE200_iq4ygaai,

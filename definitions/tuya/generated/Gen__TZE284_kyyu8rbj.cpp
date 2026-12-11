@@ -78,7 +78,7 @@ extern const PreparedDefinition kDefGen__TZE284_kyyu8rbj{
     .zigbee_models=kM__TZE284_kyyu8rbj,.zigbee_models_count=1,
     .manufacturer_name_prefix=nullptr,
     .manufacturer_names=kN__TZE284_kyyu8rbj,.manufacturer_names_count=sizeof(kN__TZE284_kyyu8rbj)/sizeof(kN__TZE284_kyyu8rbj[0]),
-    .model="TS0601__TZE284_kyyu8rbj",.vendor="Tuya",
+    .model="ME201WZ",.vendor="Tuya",
     .meta=nullptr,.exposes=kAutoExposes__TZE284_kyyu8rbj,.exposes_count=sizeof(kAutoExposes__TZE284_kyyu8rbj)/sizeof(kAutoExposes__TZE284_kyyu8rbj[0]),
     .white_labels=kWhiteLabels_Gen_TZE284_kyyu8rbj, .white_labels_count=sizeof(kWhiteLabels_Gen_TZE284_kyyu8rbj)/sizeof(kWhiteLabels_Gen_TZE284_kyyu8rbj[0]),
     .from_zigbee=kFz__TZE284_kyyu8rbj,

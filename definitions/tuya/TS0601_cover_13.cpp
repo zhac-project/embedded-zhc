@@ -76,7 +76,7 @@ constexpr Expose kExp14[]={
 }
 extern const PreparedDefinition kDef_TS0601_cover_13{
     .zigbee_models=kM,.zigbee_models_count=sizeof(kM)/sizeof(kM[0]),.manufacturer_name_prefix=nullptr,
-    .manufacturer_names=kN13,.manufacturer_names_count=sizeof(kN13)/sizeof(kN13[0]),.model="TS0601_cover_13",
+    .manufacturer_names=kN13,.manufacturer_names_count=sizeof(kN13)/sizeof(kN13[0]),.model="TS0601_cover_12",
     .vendor="Tuya",.meta=nullptr,.exposes=kExp13,.exposes_count=sizeof(kExp13)/sizeof(kExp13[0]),
     .white_labels=nullptr,.white_labels_count=0,
     .from_zigbee=FX13::fz_list,.from_zigbee_count=FX13::fz_count,
@@ -84,7 +84,7 @@ extern const PreparedDefinition kDef_TS0601_cover_13{
     .configure=::zhc::tuya::extend::tuya_base_configure(),.on_event=nullptr };
 extern const PreparedDefinition kDef_TS0601_cover_14{
     .zigbee_models=kM,.zigbee_models_count=sizeof(kM)/sizeof(kM[0]),.manufacturer_name_prefix=nullptr,
-    .manufacturer_names=kN14,.manufacturer_names_count=sizeof(kN14)/sizeof(kN14[0]),.model="TS0601_cover_14",
+    .manufacturer_names=kN14,.manufacturer_names_count=sizeof(kN14)/sizeof(kN14[0]),.model="TS0601_cover_12",
     .vendor="Tuya",.meta=nullptr,.exposes=kExp14,.exposes_count=sizeof(kExp14)/sizeof(kExp14[0]),
     .white_labels=nullptr,.white_labels_count=0,
     .from_zigbee=FX14::fz_list,.from_zigbee_count=FX14::fz_count,
