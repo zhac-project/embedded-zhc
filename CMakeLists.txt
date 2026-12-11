@@ -69,7 +69,6 @@ add_library(zhc_definitions OBJECT
     definitions/tuya/TZE200_0nmiizme.cpp
     definitions/tuya/TZE200_cjbofhxw.cpp
     definitions/tuya/TZE200_temp.cpp
-    definitions/tuya/TZE200_smoke.cpp
     definitions/tuya/TZE200_co2.cpp
     definitions/tuya/TZE200_motion.cpp
     definitions/tuya/TZE200_alarm.cpp

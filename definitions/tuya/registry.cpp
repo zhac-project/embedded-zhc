@@ -1069,7 +1069,6 @@ extern const PreparedDefinition kDef_TS011F_5;
 extern const PreparedDefinition kDef_TS011F_GPO;
 extern const PreparedDefinition kDefTZE200_sleep_v2;
 extern const PreparedDefinition kDefTZE200_smart_breaker;
-extern const PreparedDefinition kDefTZE200_smoke;
 extern const PreparedDefinition kDefTZE200_smoke2;
 extern const PreparedDefinition kDefTZE200_nw1r9hp6;
 extern const PreparedDefinition kDefTZE200_snow;
@@ -2317,7 +2316,6 @@ extern const PreparedDefinition* const kTuyaRegistry[] = {
     &kDef_TS011F_GPO,
     &kDefTZE200_sleep_v2,
     &kDefTZE200_smart_breaker,
-    &kDefTZE200_smoke,
     &kDefTZE200_smoke2,
     &kDefTZE200_nw1r9hp6,
     &kDefTZE200_snow,

@@ -9,6 +9,12 @@
 // Task 1: ACMELEC AE-720K (TS0601 / _TZE284_mul9abs3, tuya.ts:25956, tz acmelec_ae720k_state_double_on :1067): the
 // `state` writer takes a Bool, the number 1 and the words ON / on as ON (two frames, 220 ms apart) and Bool false,
 // 0, OFF / off as OFF (one frame); a value it does not know stays OFF, as in z2m (anything but "on" is DP1 false).
+//
+// Task 2: smoke alarms on the wrong definition. PA-44Z (tuya.ts:13877-13900; TS0601 / _TZE200_m9skfctm, _TZE200_rccxox8p,
+// _TZE284_rccxox8p, _TZE2841000000_rccxox8p, _TZE284_qvzsq3s2): DP1 smoke is trueFalse0 (wire 0 = alarm), DP15 battery.
+// SA12IZL (tuya.ts:14095-14111, lib/legacy.ts:1252-1279 fz, :4033-4047 tz; TS0601 / _TZE200_5d3vhjro): DP1 smoke
+// (`value === 0`, so an enum or a value datapoint), DP15 battery, DP16 silence_siren, DP20 alarm {0: true, 1: false};
+// writes DP16 bool, DP20 enum (`value ? 0 : 1`).
 #include <algorithm>
 #include <cmath>
 #include <cstdint>
@@ -343,10 +349,106 @@ void t1_ae720k_state() {
     }
 }
 
+// ── Task 2: PA-44Z and SA12IZL smoke alarms ─────────────────────────
+// PA-44Z: z2m lists five TS0601 manufacturer names on one definition (tuya.ts:13871-13877). Two of them
+// (_TZE200_m9skfctm, _TZE284_qvzsq3s2) were on a wrong plug-style definition ("TS0601_smoke") with a DP1 smoke that
+// was not inverted and a battery on DP14.
+void t2_pa44z_match() {
+    const PreparedDefinition* rcc = resolve("TS0601", "_TZE200_rccxox8p");
+    const PreparedDefinition* m9s = resolve("TS0601", "_TZE200_m9skfctm");
+    const PreparedDefinition* qvz = resolve("TS0601", "_TZE284_qvzsq3s2");
+    if (!rcc || !m9s || !qvz) { check(false, "t2_pa44z_match: _TZE200_rccxox8p, _TZE200_m9skfctm, _TZE284_qvzsq3s2 resolve"); return; }
+    check(m9s == rcc, "t2_pa44z_match: _TZE200_m9skfctm is the _TZE200_rccxox8p definition");
+    check(qvz == rcc, "t2_pa44z_match: _TZE284_qvzsq3s2 is the _TZE200_rccxox8p definition");
+    check(resolve("TS0601", "_TZE284_rccxox8p") != nullptr, "t2_pa44z_match: _TZE284_rccxox8p still resolves");
+    check(resolve("TS0601", "_TZE2841000000_rccxox8p") != nullptr, "t2_pa44z_match: _TZE2841000000_rccxox8p still resolves");
+    check(named("TS0601_smoke") == nullptr, "t2_pa44z_match: no TS0601_smoke definition is registered any more");
+
+    RuntimeContext& ctx = test_ctx();
+    struct Fp { const char* name; const PreparedDefinition* d; };
+    const Fp fps[] = {{"_TZE200_m9skfctm", m9s}, {"_TZE284_qvzsq3s2", qvz}};
+    for (const Fp& f : fps) {
+        char what[120];
+        // z2m trueFalse0: wire 0 = smoke detected, 1 = all clear.
+        DispatchResult r = tuya_report(*f.d, 1, 0x01, {0x00}, ctx);
+        std::snprintf(what, sizeof what, "t2_pa44z_match: %s DP1 bool 0 -> smoke true", f.name);
+        check(b_is(r, "smoke", true), what);
+        r = tuya_report(*f.d, 1, 0x01, {0x01}, ctx);
+        std::snprintf(what, sizeof what, "t2_pa44z_match: %s DP1 bool 1 -> smoke false", f.name);
+        check(b_is(r, "smoke", false), what);
+        // z2m: [15, "battery", raw]; there is no battery datapoint 14.
+        r = tuya_report(*f.d, 15, 0x02, {0x00, 0x00, 0x00, 85}, ctx);
+        std::snprintf(what, sizeof what, "t2_pa44z_match: %s DP15 value 85 -> battery 85", f.name);
+        check(i_of(r, "battery", 85), what);
+        r = tuya_report(*f.d, 14, 0x02, {0x00, 0x00, 0x00, 55}, ctx);
+        std::snprintf(what, sizeof what, "t2_pa44z_match: %s DP14 publishes no battery", f.name);
+        check(!has(r, "battery"), what);
+    }
+}
+
+// SA12IZL (z2m "Smart smoke alarm"): `_TZE200_5d3vhjro` was a metering plug (state, energy, current, power).
+void t2_sa12izl() {
+    const PreparedDefinition* d = resolve("TS0601", "_TZE200_5d3vhjro");
+    if (!d) { check(false, "t2_sa12izl: TS0601/_TZE200_5d3vhjro resolves"); return; }
+    check(is(d, "SA12IZL"), "t2_sa12izl: model SA12IZL");
+    check(d->vendor && std::strcmp(d->vendor, "Tuya") == 0, "t2_sa12izl: vendor Tuya");
+    check(d->tuya_legacy_datapoints, "t2_sa12izl: legacy Tuya datapoints (z2m legacy fz: no retransmit filter)");
+
+    // z2m exposes (tuya.ts:14103-14108): battery, smoke, battery_level, alarm, silence_siren.
+    check(d->exposes_count == 5, "t2_sa12izl: exactly the five z2m exposes");
+    const Expose* bat = find_expose(*d, "battery");
+    const Expose* smk = find_expose(*d, "smoke");
+    const Expose* lvl = find_expose(*d, "battery_level");
+    const Expose* alm = find_expose(*d, "alarm");
+    const Expose* sil = find_expose(*d, "silence_siren");
+    check(bat && bat->type == ExposeType::Numeric && bat->access == Access::State, "t2_sa12izl: battery Numeric, State");
+    check(smk && smk->type == ExposeType::Binary && smk->access == Access::State, "t2_sa12izl: smoke Binary, State");
+    check(lvl && lvl->type == ExposeType::Enum && lvl->access == Access::State && lvl->enum_count == 3 &&
+          std::strcmp(lvl->enum_values[0], "low") == 0 && std::strcmp(lvl->enum_values[1], "middle") == 0 &&
+          std::strcmp(lvl->enum_values[2], "high") == 0, "t2_sa12izl: battery_level Enum low / middle / high, State");
+    check(alm && alm->type == ExposeType::Binary && alm->access == Access::StateSet, "t2_sa12izl: alarm Binary, StateSet");
+    check(sil && sil->type == ExposeType::Binary && sil->access == Access::StateSet, "t2_sa12izl: silence_siren Binary, StateSet");
+    check(find_expose(*d, "state") == nullptr, "t2_sa12izl: no plug `state` expose");
+
+    RuntimeContext& ctx = test_ctx();
+    // legacy.ts:1261: `smoke = (value === 0)` on a number: an enum (type 4) or a value (type 2) datapoint.
+    DispatchResult r = tuya_report(*d, 1, 0x04, {0x00}, ctx);
+    check(b_is(r, "smoke", true), "t2_sa12izl: DP1 enum 0 -> smoke true");
+    r = tuya_report(*d, 1, 0x04, {0x01}, ctx);
+    check(b_is(r, "smoke", false), "t2_sa12izl: DP1 enum 1 -> smoke false");
+    r = tuya_report(*d, 1, 0x02, {0x00, 0x00, 0x00, 0x00}, ctx);
+    check(b_is(r, "smoke", true), "t2_sa12izl: DP1 value 0 -> smoke true");
+    r = tuya_report(*d, 1, 0x02, {0x00, 0x00, 0x00, 0x01}, ctx);
+    check(b_is(r, "smoke", false), "t2_sa12izl: DP1 value 1 -> smoke false");
+    r = tuya_report(*d, 15, 0x02, {0x00, 0x00, 0x00, 70}, ctx);
+    check(i_of(r, "battery", 70), "t2_sa12izl: DP15 value 70 -> battery 70");
+    r = tuya_report(*d, 16, 0x01, {0x01}, ctx);
+    check(b_is(r, "silence_siren", true), "t2_sa12izl: DP16 bool 1 -> silence_siren true");
+    r = tuya_report(*d, 16, 0x01, {0x00}, ctx);
+    check(b_is(r, "silence_siren", false), "t2_sa12izl: DP16 bool 0 -> silence_siren false");
+    r = tuya_report(*d, 20, 0x04, {0x00}, ctx);
+    check(b_is(r, "alarm", true), "t2_sa12izl: DP20 enum 0 -> alarm true");
+    r = tuya_report(*d, 20, 0x04, {0x01}, ctx);
+    check(b_is(r, "alarm", false), "t2_sa12izl: DP20 enum 1 -> alarm false");
+    // The plug datapoints are gone: z2m's SA12IZL fz reads only DP1 / 15 / 16 / 20.
+    r = tuya_report(*d, 19, 0x02, {0x00, 0x00, 0x03, 0xE8}, ctx);
+    check(!has(r, "power") && !has(r, "state"), "t2_sa12izl: DP19 no longer publishes power");
+    r = tuya_report(*d, 1, 0x01, {0x01}, ctx);
+    check(!has(r, "state"), "t2_sa12izl: DP1 no longer publishes the plug `state`");
+
+    // legacy.ts:4033-4047: silence_siren -> sendDataPointBool(16, value); alarm -> sendDataPointEnum(20, value ? 0 : 1).
+    bytes_are(encode(*d, "silence_siren", bval(true), ctx), tuya_frame({16, 0x01, 0, 1, 1}), "t2_sa12izl: silence_siren true -> DP16 bool 1");
+    bytes_are(encode(*d, "silence_siren", bval(false), ctx), tuya_frame({16, 0x01, 0, 1, 0}), "t2_sa12izl: silence_siren false -> DP16 bool 0");
+    bytes_are(encode(*d, "alarm", bval(true), ctx), tuya_frame({20, 0x04, 0, 1, 0}), "t2_sa12izl: alarm true -> DP20 enum 0");
+    bytes_are(encode(*d, "alarm", bval(false), ctx), tuya_frame({20, 0x04, 0, 1, 1}), "t2_sa12izl: alarm false -> DP20 enum 1");
+}
+
 }  // namespace
 
 int main() {
     t1_ae720k_state();
+    t2_pa44z_match();
+    t2_sa12izl();
     if (g_failures) { std::printf("%d check(s) failed\n", g_failures); return 1; }
     std::printf("zhc_parity_tuya_tests: all checks passed\n");
     return 0;
