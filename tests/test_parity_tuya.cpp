@@ -124,8 +124,16 @@
 #include "zhc/zcl/tuya_dp.hpp"
 #include "definitions/tuya/_shared.hpp"
 #include "definitions/tuya/dp.hpp"
+#include "definitions/tuya/dp_extra.hpp"
 #include "test_ctx.hpp"
 
+// Task 10: sirens and emergency buttons. TS0224 (tuya.ts:18517-18532, tzLocal.TS0224 :1283-1299): `light` = genOnOff on / off with no
+// payload, `volume` = ssIasWd attribute 2 type 0x0a {mute 0, low 10, medium 30, high 50}, no `action`. YXZBSL (tuya.ts:20916-21024; TS0601 /
+// _TZE204_k7mfgaen, _TZE204_fncxk3ob, _TZE284_fncxk3ob): DP1 `type` lookup {sound 0, light 1, sound+light 2, normal 3}, DP6 `power_type`
+// lookup({cable: false, battery: true}). ZA03 (:24278-24380; _TZE204_hcxvyxa5): DP21 `ringtone` "ringtone 1".."ringtone 32" = enum 0..31.
+// TS0601_sos (:6725-6738, lib/tuya.ts:1784 valueConverter.static; _TZE284_2baujqot): DP23 -> action "emergency" whatever it carries.
+// TS0218 (:3549-3556; fromZigbee.ts:1734-1743 command_emergency, :426-476 battery): ssIasAce command 0x02 -> action "emergency", genPowerCfg
+// 0x0021 raw / 2 -> battery, action an enum, no genOnOff bind. `dp::static_label` is shared with 07P4 and Moes SFL02-Z-2 (their labels stay).
 using namespace zhc;
 
 namespace {
@@ -1587,6 +1595,201 @@ void t9_ts0216() {
     t9_encode(*generic, *sbpc);
 }
 
+// ── Task 10: sirens and emergency buttons ───────────────────────────
+const char* const kT10Ringtones = "ringtone ";
+
+bool t10_options_are(const Expose* e, std::initializer_list<const char*> want) {
+    if (!e || e->type != ExposeType::Enum || e->enum_count != want.size()) return false;
+    std::size_t i = 0;
+    for (const char* w : want) {
+        if (!e->enum_values[i] || std::strcmp(e->enum_values[i], w) != 0) return false;
+        ++i;
+    }
+    return true;
+}
+
+// TS0224: tuya.ts:18517-18532. `light` and `volume` exposed STATE_SET, writes as tzLocal.TS0224, no `action`, no Tuya binds.
+void t10_ts0224() {
+    RuntimeContext& ctx = test_ctx();
+    const PreparedDefinition* d = resolve("TS0224", "_TZ3000_t10any");
+    if (!d || !is(d, "TS0224")) { check(false, "t10_ts0224: TS0224 resolves"); return; }
+    const Expose* light = find_expose(*d, "light");
+    check(light && light->type == ExposeType::Binary && light->access == Access::StateSet, "t10_ts0224: `light` is a Binary the hub can set");
+    const Expose* vol = find_expose(*d, "volume");
+    check(vol && vol->access == Access::StateSet && t10_options_are(vol, {"mute", "low", "medium", "high"}),
+          "t10_ts0224: `volume` is an Enum mute / low / medium / high the hub can set");
+    check(!find_expose(*d, "action"), "t10_ts0224: no `action` expose (z2m has none)");
+    check(find_expose(*d, "warning") && find_expose(*d, "max_duration"), "t10_ts0224: m.iasWarning still exposes warning + max_duration");
+    check(!bound_to(*d, 0xEF00) && !bound_to(*d, 0x0006), "t10_ts0224: binds neither 0xEF00 nor genOnOff (z2m has no configure)");
+    // An on/off toggle is no remote action: the Tuya action decoder is gone.
+    const DispatchResult tg = zcl(*d, 0x0006, {0x01, ++g_ias_tsn, 0x02}, ctx);
+    check(!has(tg, "action"), "t10_ts0224: a genOnOff command publishes no `action`");
+    // light: entity.command("genOnOff", value.toLowerCase() === "on" ? "on" : "off", {}) — command 0x01 / 0x00, empty payload.
+    for (const char* on : {"ON", "on", "On"}) {
+        char what[96]; std::snprintf(what, sizeof what, "t10_ts0224: light \"%s\" -> genOnOff on (0x01), no payload", on);
+        const Enc e = encode(*d, "light", str(on), ctx);
+        bytes_are(e, {0x01, 0x00, 0x01}, what);
+        if (e.ok) check(e.cluster == 0x0006, "t10_ts0224: light goes to genOnOff");
+    }
+    for (const char* off : {"OFF", "off", "banana"}) {   // any word but "on" is off in z2m
+        char what[96]; std::snprintf(what, sizeof what, "t10_ts0224: light \"%s\" -> genOnOff off (0x00), no payload", off);
+        bytes_are(encode(*d, "light", str(off), ctx), {0x01, 0x00, 0x00}, what);
+    }
+    bytes_are(encode(*d, "light", bval(true), ctx), {0x01, 0x00, 0x01}, "t10_ts0224: light true (the web UI's ON) -> genOnOff on");
+    bytes_are(encode(*d, "light", bval(false), ctx), {0x01, 0x00, 0x00}, "t10_ts0224: light false -> genOnOff off");
+    // volume: write ssIasWd attribute 0x0002, type 0x0a (data24), the value 3 bytes little-endian.
+    struct Vol { const char* word; std::uint8_t raw; };
+    for (const Vol& v : {Vol{"mute", 0}, Vol{"low", 10}, Vol{"medium", 30}, Vol{"high", 50}}) {
+        char what[96]; std::snprintf(what, sizeof what, "t10_ts0224: volume \"%s\" -> write 0x0002 type 0x0a value %u", v.word, v.raw);
+        const Enc e = encode(*d, "volume", str(v.word), ctx);
+        bytes_are(e, {0x10, 0x00, 0x02, 0x02, 0x00, 0x0A, v.raw, 0x00, 0x00}, what);
+        if (e.ok) check(e.cluster == 0x0502, "t10_ts0224: volume goes to ssIasWd (0x0502)");
+    }
+    check(!encode(*d, "volume", str("loud"), ctx).ok, "t10_ts0224: volume \"loud\" is refused (z2m validateValue)");
+    check(!encode(*d, "volume", uval(30), ctx).ok, "t10_ts0224: volume 30 (a number) is refused (z2m assertString)");
+}
+
+// YXZBSL (tuya.ts:20916-21024): the three fingerprints share one datapoint table.
+void t10_yxzbsl() {
+    RuntimeContext& ctx = test_ctx();
+    struct Fp { const char* manu; };
+    for (const Fp& fp : {Fp{"_TZE204_k7mfgaen"}, Fp{"_TZE204_fncxk3ob"}, Fp{"_TZE284_fncxk3ob"}}) {
+        const PreparedDefinition* d = resolve("TS0601", fp.manu);
+        char what[160];
+        if (!d) { std::snprintf(what, sizeof what, "t10_yxzbsl: TS0601 / %s resolves", fp.manu); check(false, what); continue; }
+        // DP1 `type`: enum {sound 0, light 1, sound+light 2, normal 3}.
+        const char* const kTypes[] = {"sound", "light", "sound+light", "normal"};
+        for (std::uint8_t v = 0; v < 4; ++v) {
+            std::snprintf(what, sizeof what, "t10_yxzbsl: %s DP1 enum %u -> type \"%s\"", fp.manu, v, kTypes[v]);
+            check(s_is(tuya_report(*d, 1, 0x04, {v}, ctx), "type", kTypes[v]), what);
+            std::snprintf(what, sizeof what, "t10_yxzbsl: %s type \"%s\" -> DP1 enum %u", fp.manu, kTypes[v], v);
+            bytes_are(encode(*d, "type", str(kTypes[v]), ctx), tuya_frame({1, 0x04, 0, 1, v}), what);
+        }
+        // DP6 `power_type`: lookup({cable: false, battery: true}) on a boolean datapoint.
+        std::snprintf(what, sizeof what, "t10_yxzbsl: %s DP6 bool 1 -> power_type \"battery\"", fp.manu);
+        check(s_is(tuya_report(*d, 6, 0x01, {1}, ctx), "power_type", "battery"), what);
+        std::snprintf(what, sizeof what, "t10_yxzbsl: %s DP6 bool 0 -> power_type \"cable\"", fp.manu);
+        check(s_is(tuya_report(*d, 6, 0x01, {0}, ctx), "power_type", "cable"), what);
+        std::snprintf(what, sizeof what, "t10_yxzbsl: %s DP6 is one Enum-labelled Bool row", fp.manu);
+        check(dp_count(*d, 6, "power_type", TuyaDpType::Bool).on_dp == 1 && only_row(*d, 6, "power_type", TuyaDpType::Bool), what);
+        const Expose* pt = find_expose(*d, "power_type");
+        check(pt && pt->access == Access::State && t10_options_are(pt, {"battery", "cable"}), "t10_yxzbsl: power_type is a State Enum battery / cable");
+        check(t10_options_are(find_expose(*d, "type"), {"sound", "light", "sound+light", "normal"}), "t10_yxzbsl: `type` lists sound+light");
+        // The rows that already worked stay (the table grew, nothing moved).
+        std::snprintf(what, sizeof what, "t10_yxzbsl: %s DP5 enum 1 -> volume \"middle\"", fp.manu);
+        check(s_is(tuya_report(*d, 5, 0x04, {1}, ctx), "volume", "middle"), what);
+        std::snprintf(what, sizeof what, "t10_yxzbsl: %s DP14 enum 2 -> battery_level \"high\"", fp.manu);
+        check(s_is(tuya_report(*d, 14, 0x04, {2}, ctx), "battery_level", "high"), what);
+        std::snprintf(what, sizeof what, "t10_yxzbsl: %s DP21 enum 8 -> ringtone \"door\"", fp.manu);
+        check(s_is(tuya_report(*d, 21, 0x04, {8}, ctx), "ringtone", "door"), what);
+        std::snprintf(what, sizeof what, "t10_yxzbsl: %s DP15 value 55 -> battery 55", fp.manu);
+        check(i_of(tuya_report(*d, 15, 0x02, {0, 0, 0, 55}, ctx), "battery", 55), what);
+    }
+}
+
+// ZA03 (tuya.ts:24278-24380): DP21 `ringtone` "ringtone 1".."ringtone 32" = enum 0..31.
+void t10_za03() {
+    RuntimeContext& ctx = test_ctx();
+    const PreparedDefinition* d = resolve("TS0601", "_TZE204_hcxvyxa5");
+    if (!d) { check(false, "t10_za03: TS0601 / _TZE204_hcxvyxa5 resolves"); return; }
+    check(only_row(*d, 21, "ringtone", TuyaDpType::Enum), "t10_za03: DP21 carries exactly one Enum row, `ringtone`");
+    check(s_is(tuya_report(*d, 21, 0x04, {0}, ctx), "ringtone", "ringtone 1"), "t10_za03: DP21 enum 0 -> ringtone \"ringtone 1\"");
+    check(s_is(tuya_report(*d, 21, 0x04, {31}, ctx), "ringtone", "ringtone 32"), "t10_za03: DP21 enum 31 -> ringtone \"ringtone 32\"");
+    for (std::uint8_t v = 0; v < 32; ++v) {
+        char want[24], what[80];
+        std::snprintf(want, sizeof want, "%s%u", kT10Ringtones, v + 1u);
+        std::snprintf(what, sizeof what, "t10_za03: DP21 enum %u -> \"%s\"", v, want);
+        check(s_is(tuya_report(*d, 21, 0x04, {v}, ctx), "ringtone", want), what);
+    }
+    bytes_are(encode(*d, "ringtone", str("ringtone 5"), ctx), tuya_frame({21, 0x04, 0, 1, 4}), "t10_za03: ringtone \"ringtone 5\" -> DP21 enum 4");
+    bytes_are(encode(*d, "ringtone", str("ringtone 32"), ctx), tuya_frame({21, 0x04, 0, 1, 31}), "t10_za03: ringtone \"ringtone 32\" -> DP21 enum 31");
+    check(!encode(*d, "ringtone", str("ringtone 33"), ctx).ok, "t10_za03: ringtone \"ringtone 33\" is refused");
+    const Expose* rt = find_expose(*d, "ringtone");
+    check(rt && rt->type == ExposeType::Enum && rt->access == Access::StateSet && rt->enum_count == 32, "t10_za03: ringtone is a 32-word Enum the hub can set");
+    // The rows that already worked: DP5 volume {low 0, medium 1, high 2, mute 3}, DP7 duration, DP13 alarm.
+    check(s_is(tuya_report(*d, 5, 0x04, {1}, ctx), "volume", "medium"), "t10_za03: DP5 enum 1 -> volume \"medium\"");
+    check(i_of(tuya_report(*d, 7, 0x02, {0, 0, 0, 30}, ctx), "duration", 30), "t10_za03: DP7 value 30 -> duration 30");
+    check(b_is(tuya_report(*d, 13, 0x01, {1}, ctx), "alarm", true), "t10_za03: DP13 bool 1 -> alarm true");
+}
+
+// TS0601_sos (tuya.ts:6725-6738): DP23 = valueConverter.static("emergency"), DP3 battery raw.
+void t10_sos() {
+    RuntimeContext& ctx = test_ctx();
+    const PreparedDefinition* d = resolve("TS0601", "_TZE284_2baujqot");
+    if (!d) { check(false, "t10_sos: TS0601 / _TZE284_2baujqot resolves"); return; }
+    check(s_is(tuya_report(*d, 23, 0x02, {0, 0, 0, 1}, ctx), "action", "emergency"), "t10_sos: DP23 value 1 -> action \"emergency\"");
+    check(s_is(tuya_report(*d, 23, 0x02, {0, 0, 0, 0}, ctx), "action", "emergency"), "t10_sos: DP23 value 0 -> action \"emergency\" (any value)");
+    check(s_is(tuya_report(*d, 23, 0x01, {1}, ctx), "action", "emergency"), "t10_sos: DP23 bool 1 -> action \"emergency\"");
+    check(s_is(tuya_report(*d, 23, 0x04, {2}, ctx), "action", "emergency"), "t10_sos: DP23 enum 2 -> action \"emergency\"");
+    check(i_of(tuya_report(*d, 3, 0x02, {0, 0, 0, 80}, ctx), "battery", 80), "t10_sos: DP3 value 80 -> battery 80");
+    const Expose* a = find_expose(*d, "action");
+    check(a && a->access == Access::State && t10_options_are(a, {"emergency"}), "t10_sos: action is a State Enum [emergency]");
+}
+
+// TS0218 (tuya.ts:3549-3556): command_emergency + battery, action an Enum, no genOnOff bind.
+void t10_ts0218() {
+    RuntimeContext& ctx = test_ctx();
+    const PreparedDefinition* d = resolve("TS0218", "_TZ3000_t10any");
+    if (!d || !is(d, "TS0218")) { check(false, "t10_ts0218: TS0218 resolves"); return; }
+    // fz.command_emergency: ssIasAce (0x0501) commandEmergency 0x02, client to server.
+    check(s_is(zcl(*d, 0x0501, {0x01, ++g_ias_tsn, 0x02}, ctx), "action", "emergency"), "t10_ts0218: ssIasAce command 0x02 -> action \"emergency\"");
+    // The old stub decoded genOnOff: a button does not use it.
+    check(!has(zcl(*d, 0x0006, {0x01, ++g_ias_tsn, 0x02}, ctx), "action"), "t10_ts0218: a genOnOff toggle publishes no `action`");
+    check(!has(zcl(*d, 0x0006, {0x01, ++g_ias_tsn, 0x01}, ctx), "action"), "t10_ts0218: a genOnOff on publishes no `action`");
+    // fz.battery: batteryPercentageRemaining is half-percent units (raw / 2; 255 is invalid).
+    check(i_of(zcl(*d, 0x0001, {0x18, ++g_ias_tsn, 0x0A, 0x21, 0x00, 0x20, 200}, ctx), "battery", 100), "t10_ts0218: genPowerCfg 0x0021 report 200 -> battery 100");
+    check(i_of(zcl(*d, 0x0001, {0x18, ++g_ias_tsn, 0x0A, 0x21, 0x00, 0x20, 100}, ctx), "battery", 50), "t10_ts0218: genPowerCfg 0x0021 report 100 -> battery 50");
+    check(approx(f_of(zcl(*d, 0x0001, {0x18, ++g_ias_tsn, 0x0A, 0x21, 0x00, 0x20, 101}, ctx), "battery"), 50.5), "t10_ts0218: genPowerCfg 0x0021 report 101 -> battery 50.5");
+    check(!has(zcl(*d, 0x0001, {0x18, ++g_ias_tsn, 0x0A, 0x21, 0x00, 0x20, 255}, ctx), "battery"), "t10_ts0218: genPowerCfg 0x0021 report 255 (invalid) -> no battery");
+    // Exposes: battery Numeric 0..100 %, action an Enum (z2m lists `click` and publishes `emergency`; both are offered).
+    const Expose* bat = find_expose(*d, "battery");
+    check(bat && bat->type == ExposeType::Numeric && bat->access == Access::State && bat->unit && std::strcmp(bat->unit, "%") == 0 &&
+              bat->value_min == 0 && bat->value_max == 100, "t10_ts0218: battery is a State Numeric 0..100 %");
+    const Expose* act = find_expose(*d, "action");
+    check(act && act->access == Access::State && t10_options_are(act, {"click", "emergency"}), "t10_ts0218: action is a State Enum [click, emergency]");
+    check(!bound_to(*d, 0x0006), "t10_ts0218: no genOnOff {1, 0x0006} bind (z2m has no configure)");
+    check(d->to_zigbee_count == 0, "t10_ts0218: nothing to write (z2m toZigbee [])");
+}
+
+// dp::static_label (lib/tuya.ts:1784 valueConverter.static): publishes its label whatever the datapoint carries. The two other
+// users keep their decoded labels.
+void t10_static_label() {
+    RuntimeContext& ctx = test_ctx();
+    constexpr tuya::TuyaDpMapEntry e = tuya::dp::static_label(9, "action", "hello");
+    check(e.dp_id == 9 && e.out_key && std::strcmp(e.out_key, "action") == 0 && e.expand_cfg &&
+              std::strcmp(static_cast<const char*>(e.expand_cfg), "hello") == 0, "t10_static_label: the entry carries dp, key and label");
+    for (const Value& v : {uval(0), uval(7), bval(true), ival(-3)}) {
+        FixedPayload<ZHC_FIXED_PAYLOAD_CAP> out{};
+        const bool ok = e.expand(e, v, ctx, out);
+        const Value* r = out.find("action");
+        check(ok && r && r->type == ValueType::StringRef && r->str && std::strcmp(r->str, "hello") == 0, "t10_static_label: any value publishes the label");
+    }
+    // 07P4 (tuya.ts #07P4, _TZE284_0or4eirj): DP1..8 -> action scene_N, whatever the value or type.
+    const PreparedDefinition* p = resolve("TS0601", "_TZE284_0or4eirj");
+    if (!p) { check(false, "t10_static_label: 07P4 resolves"); }
+    else {
+        check(s_is(tuya_report(*p, 3, 0x04, {0}, ctx), "action", "scene_3"), "t10_static_label: 07P4 DP3 enum -> action scene_3");
+        check(s_is(tuya_report(*p, 8, 0x01, {1}, ctx), "action", "scene_8"), "t10_static_label: 07P4 DP8 bool -> action scene_8");
+        check(s_is(tuya_report(*p, 1, 0x02, {0, 0, 0, 9}, ctx), "action", "scene_1"), "t10_static_label: 07P4 DP1 value -> action scene_1");
+    }
+    // Moes SFL02-Z-2 (moes.ts #SFL02-Z-2, _TZE284_uenof8jd): DP1 / DP2 -> action scene_1 / scene_2.
+    const PreparedDefinition* m = resolve("TS0601", "_TZE284_uenof8jd");
+    if (!m) { check(false, "t10_static_label: SFL02-Z-2 resolves"); }
+    else {
+        check(s_is(tuya_report(*m, 1, 0x04, {0}, ctx), "action", "scene_1"), "t10_static_label: SFL02-Z-2 DP1 -> action scene_1");
+        check(s_is(tuya_report(*m, 2, 0x04, {1}, ctx), "action", "scene_2"), "t10_static_label: SFL02-Z-2 DP2 -> action scene_2");
+    }
+}
+
+void t10_sirens_emergency() {
+    t10_static_label();
+    t10_ts0224();
+    t10_yxzbsl();
+    t10_za03();
+    t10_sos();
+    t10_ts0218();
+}
+
 }  // namespace
 
 int main() {
@@ -1601,6 +1804,7 @@ int main() {
     t8_helper();
     t8_announce_query();
     t9_ts0216();
+    t10_sirens_emergency();
     if (g_failures) { std::printf("%d check(s) failed\n", g_failures); return 1; }
     std::printf("zhc_parity_tuya_tests: all checks passed\n");
     return 0;

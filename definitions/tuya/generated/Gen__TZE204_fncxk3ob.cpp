@@ -16,7 +16,7 @@ static constexpr const auto& kEnum__TZE204_fncxk3ob_battery_level_dp14 = ::zhc::
 static constexpr const auto& kEnum__TZE204_fncxk3ob_ringtone_dp21 = ::zhc::shared_tables::kTbl_TuyaEnumEntry_72f172480f3c;
 
 static constexpr const auto& kEntries__TZE204_fncxk3ob = ::zhc::shared_tables::kTbl_TuyaDpMapEntry_7f525f37d765;
-constexpr ::zhc::tuya::TuyaDatapointMap kMap__TZE204_fncxk3ob{ kEntries__TZE204_fncxk3ob, 7 };
+constexpr ::zhc::tuya::TuyaDatapointMap kMap__TZE204_fncxk3ob{ kEntries__TZE204_fncxk3ob, sizeof(kEntries__TZE204_fncxk3ob)/sizeof(kEntries__TZE204_fncxk3ob[0]) };
 constexpr FzConverter kFzDp__TZE204_fncxk3ob{
     .family            = FrameFamily::TuyaDp,
     .cluster           = "manuSpecificTuya",

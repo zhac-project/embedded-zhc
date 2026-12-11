@@ -1,16 +1,19 @@
 // SPDX-FileCopyrightText: 2025-2026 Evgenij Cjura and project contributors
 // SPDX-License-Identifier: Apache-2.0
-// Auto-generated from z2m devices/tuya.ts (fingerprint TS0601 / _TZE284_2baujqot).
+// Tuya TS0601_sos SOS panic button (z2m v26.139.0 tuya.ts:6725-6738), hand-edited from the generated stub: DP23 is
+// valueConverter.static("emergency") (lib/tuya.ts:1784) — any report of it is the action "emergency", not the DP's number.
+// z2m-source: tuya.ts #TS0601_sos.
 #include "definitions/tuya/_shared.hpp"
+#include "definitions/tuya/dp_extra.hpp"
 #include "definitions/tuya/extend.hpp"
 namespace zhc::devices::tuya {
 namespace {
 
 constexpr ::zhc::tuya::TuyaDpMapEntry kEntries__TZE284_2baujqot[] = {
-    { 23, "action", ::zhc::TuyaDpType::Numeric, 1, nullptr, 0, 0 },
+    ::zhc::tuya::dp::static_label(23, "action", "emergency"),
     { 3, "battery", ::zhc::TuyaDpType::Numeric, 1, nullptr, 0, 0 },
 };
-constexpr ::zhc::tuya::TuyaDatapointMap kMap__TZE284_2baujqot{ kEntries__TZE284_2baujqot, 2 };
+constexpr ::zhc::tuya::TuyaDatapointMap kMap__TZE284_2baujqot{ kEntries__TZE284_2baujqot, sizeof(kEntries__TZE284_2baujqot)/sizeof(kEntries__TZE284_2baujqot[0]) };
 constexpr FzConverter kFzDp__TZE284_2baujqot{
     .family            = FrameFamily::TuyaDp,
     .cluster           = "manuSpecificTuya",

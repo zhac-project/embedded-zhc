@@ -12,11 +12,15 @@
 //     sendDataPointStringBuffer, one byte per character). Decoded from a string or raw datapoint; written
 //     as a string datapoint (type 0x03) of up to kTuyaTextMax bytes.
 //   dp::numeric_lookup(dp, key, tbl, n) / dp::value_is(dp, key, tbl, n) — see below (W6-T7c2, from EPJ-ZB).
+//   dp::static_label(dp, key, label) — z2m valueConverter.static(label): the datapoint only signals; any report of it
+//     publishes `label` under `key`, whatever the value or type. Read only (scene keys of 07P4 / Moes SFL02-Z-2, the
+//     sos button's `action`).
 //   dp::cover_position(dp, key) — z2m valueConverter.coverPosition: the position as reported and, as
 //     z2m's converter publishes alongside, `state` CLOSE at 0 else OPEN (z2m's invert_cover option is not
 //     offered by the hub: its default, off). Written as the plain number.
 //
-// z2m-source: lib/tuya.ts valueConverter.scale0_254to0_1000 / valueConverter.raw / valueConverter.coverPosition,
+// z2m-source: lib/tuya.ts valueConverter.scale0_254to0_1000 / valueConverter.raw / valueConverter.coverPosition /
+// valueConverter.static,
 // getDataValue,
 // dpValueFromString.
 
@@ -39,6 +43,8 @@ bool tuya_dp_expand_text(const TuyaDpMapEntry& e, const Value& raw, RuntimeConte
                          FixedPayload<ZHC_FIXED_PAYLOAD_CAP>& out);
 bool tuya_dp_expand_value_is(const TuyaDpMapEntry& e, const Value& raw, RuntimeContext& ctx,
                              FixedPayload<ZHC_FIXED_PAYLOAD_CAP>& out);
+bool tuya_dp_expand_static_label(const TuyaDpMapEntry& e, const Value& raw, RuntimeContext& ctx,
+                                 FixedPayload<ZHC_FIXED_PAYLOAD_CAP>& out);
 
 namespace dp {
 
@@ -65,6 +71,12 @@ constexpr TuyaDpMapEntry numeric_lookup(std::uint8_t dp_id, const char* key, con
 // table's single value (an enum-typed report takes a kTuyaDpFlagEnumBool row beside it). Read only.
 constexpr TuyaDpMapEntry value_is(std::uint8_t dp_id, const char* key, const TuyaEnumEntry* tbl, std::uint8_t n) {
     return { dp_id, key, TuyaDpType::Numeric, 1, tbl, n, 0, 0.0f, &tuya_dp_expand_value_is, nullptr };
+}
+
+// z2m valueConverter.static(label) (lib/tuya.ts:1784): `label` is carried in expand_cfg and published whatever the
+// datapoint carries. The entry type (Enum) only names the datapoint; the label table is not used.
+constexpr TuyaDpMapEntry static_label(std::uint8_t dp_id, const char* key, const char* label) {
+    return { dp_id, key, TuyaDpType::Enum, 1, nullptr, 0, 0, 0.0f, &tuya_dp_expand_static_label, label };
 }
 
 }  // namespace dp

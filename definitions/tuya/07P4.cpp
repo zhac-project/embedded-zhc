@@ -19,6 +19,7 @@
 // z2m-source: tuya.ts #07P4.
 #include "definitions/tuya/_shared.hpp"
 #include "definitions/tuya/dp.hpp"
+#include "definitions/tuya/dp_extra.hpp"
 #include "definitions/tuya/extend.hpp"
 #include "definitions/tuya/factories.hpp"
 #include "definitions/_shared_tables/tables_tuya.hpp"
@@ -26,20 +27,10 @@
 namespace zhc::devices::tuya {
 namespace {
 
-// z2m tuya.valueConverter.static: the datapoint only signals; publish the
-// label carried in expand_cfg whatever its value.
-bool static_label(const ::zhc::tuya::TuyaDpMapEntry& e, const Value&, RuntimeContext&,
-                  FixedPayload<ZHC_FIXED_PAYLOAD_CAP>& out) {
-    Value v{}; v.type = ValueType::StringRef; v.str = static_cast<const char*>(e.expand_cfg);
-    out.put(e.out_key, v);
-    return true;
-}
-
 static constexpr const auto& kPob = ::zhc::shared_tables::kTbl_TuyaEnumEntry_e6908795ae10;
 static constexpr const auto& kCover = ::zhc::shared_tables::kTbl_TuyaEnumEntry_a2292f6757ab;
 
-#define ZHC_07P4_SCENE(n) \
-    { n, "action", ::zhc::TuyaDpType::Enum, 1, nullptr, 0, 0, 0.0f, &static_label, "scene_" #n }
+#define ZHC_07P4_SCENE(n) ::zhc::tuya::dp::static_label(n, "action", "scene_" #n)
 
 struct cfg_07p4 {
     static constexpr ::zhc::tuya::TuyaDpMapEntry e[] = {

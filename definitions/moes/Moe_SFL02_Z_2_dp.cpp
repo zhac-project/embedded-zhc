@@ -9,6 +9,7 @@
 // z2m-source: moes.ts #SFL02-Z-2.
 #include "definitions/tuya/_shared.hpp"
 #include "definitions/tuya/dp.hpp"
+#include "definitions/tuya/dp_extra.hpp"
 #include "definitions/tuya/extend.hpp"
 #include "definitions/tuya/factories.hpp"
 #include "definitions/_shared_tables/tables_tuya.hpp"
@@ -21,18 +22,10 @@ static constexpr const auto& kIndicatorStatus37 = ::zhc::shared_tables::kTbl_Tuy
 static constexpr const auto& kPowerOnBehavior38 = ::zhc::shared_tables::kTbl_TuyaEnumEntry_e6908795ae10;
 static constexpr const auto& kInductionMode103 = ::zhc::shared_tables::kTbl_TuyaEnumEntry_64c830a7c845;
 static constexpr const auto& kVibrationMode104 = ::zhc::shared_tables::kTbl_TuyaEnumEntry_1a793c689d1e;
-// z2m tuya.valueConverter.static: the datapoint only signals; publish the
-// label carried in expand_cfg whatever its value.
-bool static_label(const ::zhc::tuya::TuyaDpMapEntry& e, const Value&, RuntimeContext&,
-                  FixedPayload<ZHC_FIXED_PAYLOAD_CAP>& out) {
-    Value v{}; v.type = ValueType::StringRef; v.str = static_cast<const char*>(e.expand_cfg);
-    out.put(e.out_key, v);
-    return true;
-}
 struct cfg {
     static constexpr ::zhc::tuya::TuyaDpMapEntry e[] = {
-        { 1, "action", ::zhc::TuyaDpType::Enum, 1, nullptr, 0, 0, 0.0f, &static_label, "scene_1" },
-        { 2, "action", ::zhc::TuyaDpType::Enum, 1, nullptr, 0, 0, 0.0f, &static_label, "scene_2" },
+        ::zhc::tuya::dp::static_label(1, "action", "scene_1"),
+        ::zhc::tuya::dp::static_label(2, "action", "scene_2"),
         ::zhc::tuya::dp::enum_lookup(18, "mode_l1", kModeL118, 2),
         ::zhc::tuya::dp::enum_lookup(19, "mode_l2", kModeL219, 2),
         ::zhc::tuya::dp::binary(24, "state_l1"),

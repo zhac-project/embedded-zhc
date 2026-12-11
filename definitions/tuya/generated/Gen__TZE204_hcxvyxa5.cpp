@@ -1,6 +1,8 @@
 // SPDX-FileCopyrightText: 2025-2026 Evgenij Cjura and project contributors
 // SPDX-License-Identifier: Apache-2.0
-// Auto-generated from z2m devices/tuya.ts (fingerprint TS0601 / _TZE204_hcxvyxa5).
+// Tuya ZA03 siren alarm (z2m v26.139.0 tuya.ts:24278-24380), hand-edited from the generated stub: DP21 `ringtone`
+// ("ringtone 1".."ringtone 32" = enum 0..31) had no row, so the expose was dead.
+// z2m-source: tuya.ts #ZA03.
 #include "definitions/tuya/_shared.hpp"
 #include "definitions/tuya/extend.hpp"
 #include "definitions/_shared_tables/tables_tuya.hpp"
@@ -9,12 +11,15 @@ namespace {
 
 static constexpr const auto& kEnum__TZE204_hcxvyxa5_volume_dp5 = ::zhc::shared_tables::kTbl_TuyaEnumEntry_17efe3069714;
 
+constexpr ::zhc::tuya::TuyaEnumEntry kRingtone21[] = { {0,"ringtone 1"}, {1,"ringtone 2"}, {2,"ringtone 3"}, {3,"ringtone 4"}, {4,"ringtone 5"}, {5,"ringtone 6"}, {6,"ringtone 7"}, {7,"ringtone 8"}, {8,"ringtone 9"}, {9,"ringtone 10"}, {10,"ringtone 11"}, {11,"ringtone 12"}, {12,"ringtone 13"}, {13,"ringtone 14"}, {14,"ringtone 15"}, {15,"ringtone 16"}, {16,"ringtone 17"}, {17,"ringtone 18"}, {18,"ringtone 19"}, {19,"ringtone 20"}, {20,"ringtone 21"}, {21,"ringtone 22"}, {22,"ringtone 23"}, {23,"ringtone 24"}, {24,"ringtone 25"}, {25,"ringtone 26"}, {26,"ringtone 27"}, {27,"ringtone 28"}, {28,"ringtone 29"}, {29,"ringtone 30"}, {30,"ringtone 31"}, {31,"ringtone 32"} };
+
 constexpr ::zhc::tuya::TuyaDpMapEntry kEntries__TZE204_hcxvyxa5[] = {
     { 5, "volume", ::zhc::TuyaDpType::Enum, 1, kEnum__TZE204_hcxvyxa5_volume_dp5, sizeof(kEnum__TZE204_hcxvyxa5_volume_dp5)/sizeof(kEnum__TZE204_hcxvyxa5_volume_dp5[0]) },
     { 7, "duration", ::zhc::TuyaDpType::Numeric, 1, nullptr, 0, 0 },
     { 13, "alarm", ::zhc::TuyaDpType::Bool, 1, nullptr, 0, 0 },
+    { 21, "ringtone", ::zhc::TuyaDpType::Enum, 1, kRingtone21, sizeof(kRingtone21)/sizeof(kRingtone21[0]) },
 };
-constexpr ::zhc::tuya::TuyaDatapointMap kMap__TZE204_hcxvyxa5{ kEntries__TZE204_hcxvyxa5, 3 };
+constexpr ::zhc::tuya::TuyaDatapointMap kMap__TZE204_hcxvyxa5{ kEntries__TZE204_hcxvyxa5, sizeof(kEntries__TZE204_hcxvyxa5)/sizeof(kEntries__TZE204_hcxvyxa5[0]) };
 constexpr FzConverter kFzDp__TZE204_hcxvyxa5{
     .family            = FrameFamily::TuyaDp,
     .cluster           = "manuSpecificTuya",

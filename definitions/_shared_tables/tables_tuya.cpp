@@ -985,9 +985,10 @@ constexpr ::zhc::tuya::TuyaDpMapEntry kTbl_TuyaDpMapEntry_769b5371df6b[16] = {
     { 125, "forward_electricity", ::zhc::TuyaDpType::Numeric, 1, nullptr, 0, 0 },
     { 131, "temperature", ::zhc::TuyaDpType::Numeric, 10, nullptr, 0, 0 },
 };
-constexpr ::zhc::tuya::TuyaDpMapEntry kTbl_TuyaDpMapEntry_7f525f37d765[7] = {
+constexpr ::zhc::tuya::TuyaDpMapEntry kTbl_TuyaDpMapEntry_7f525f37d765[8] = {
     { 1, "type", ::zhc::TuyaDpType::Enum, 1, ::zhc::shared_tables::kTbl_TuyaEnumEntry_b4f88d0d3b60, sizeof(::zhc::shared_tables::kTbl_TuyaEnumEntry_b4f88d0d3b60)/sizeof(::zhc::shared_tables::kTbl_TuyaEnumEntry_b4f88d0d3b60[0]) },
     { 5, "volume", ::zhc::TuyaDpType::Enum, 1, ::zhc::shared_tables::kTbl_TuyaEnumEntry_235b44592576, sizeof(::zhc::shared_tables::kTbl_TuyaEnumEntry_235b44592576)/sizeof(::zhc::shared_tables::kTbl_TuyaEnumEntry_235b44592576[0]) },
+    { 6, "power_type", ::zhc::TuyaDpType::Bool, 1, ::zhc::shared_tables::kTbl_TuyaEnumEntry_YXZBSL_power_type, sizeof(::zhc::shared_tables::kTbl_TuyaEnumEntry_YXZBSL_power_type)/sizeof(::zhc::shared_tables::kTbl_TuyaEnumEntry_YXZBSL_power_type[0]), ::zhc::tuya::kTuyaDpFlagBoolEnum },
     { 7, "duration", ::zhc::TuyaDpType::Numeric, 1, nullptr, 0, 0 },
     { 13, "alarm", ::zhc::TuyaDpType::Bool, 1, nullptr, 0, 0 },
     { 14, "battery_level", ::zhc::TuyaDpType::Enum, 1, ::zhc::shared_tables::kTbl_TuyaEnumEntry_5714a4824163, sizeof(::zhc::shared_tables::kTbl_TuyaEnumEntry_5714a4824163)/sizeof(::zhc::shared_tables::kTbl_TuyaEnumEntry_5714a4824163[0]) },
@@ -3071,10 +3072,16 @@ constexpr ::zhc::tuya::TuyaEnumEntry kTbl_TuyaEnumEntry_b34af3727d17[1] = {
 constexpr ::zhc::tuya::TuyaEnumEntry kTbl_TuyaEnumEntry_b35b1292fc0d[3] = {
  {0,"pir_and_radar"}, {1,"pir_or_radar"}, {2,"only_radar"} 
 };
-constexpr ::zhc::tuya::TuyaEnumEntry kTbl_TuyaEnumEntry_b4f88d0d3b60[3] = {
+constexpr ::zhc::tuya::TuyaEnumEntry kTbl_TuyaEnumEntry_b4f88d0d3b60[4] = {
     { 0, "sound" },
     { 1, "light" },
+    { 2, "sound+light" },
     { 3, "normal" },
+};
+// z2m YXZBSL DP6 `power_type`: lookup({cable: false, battery: true}) over a boolean datapoint.
+constexpr ::zhc::tuya::TuyaEnumEntry kTbl_TuyaEnumEntry_YXZBSL_power_type[2] = {
+    { 0, "cable" },
+    { 1, "battery" },
 };
 constexpr ::zhc::tuya::TuyaEnumEntry kTbl_TuyaEnumEntry_b694e61ab62e[1] = {
  { 1, "OPEN" } 
