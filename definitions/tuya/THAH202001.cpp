@@ -8,6 +8,7 @@
 // names both tables after the DP and they collide -- those are suffixed _vN.
 #include "definitions/tuya/_shared.hpp"
 #include "definitions/tuya/dp.hpp"
+#include "definitions/tuya/dp_extra.hpp"
 #include "definitions/tuya/extend.hpp"
 #include "definitions/tuya/factories.hpp"
 #include "definitions/_shared_tables/tables_tuya.hpp"
@@ -33,6 +34,7 @@ struct cfg_THAH202001 {
     ::zhc::tuya::dp::numeric(21,"holiday_temperature",10),
     ::zhc::tuya::dp::numeric(24,"eco_temperature",10),
     ::zhc::tuya::dp::numeric(25,"away_temperature",10),
+    ::zhc::tuya::dp::error_or_battery_low(35,nullptr),   // z2m [35, null, errorOrBatteryLow]: `error` only
     ::zhc::tuya::dp::binary(36,"frost_protection"),
     ::zhc::tuya::dp::binary(39,"scale_protection"),
     ::zhc::tuya::dp::numeric(47,"local_temperature_calibration",10),
@@ -65,6 +67,7 @@ constexpr Expose kExp_THAH202001[] = {
     {"local_temperature_calibration", ExposeType::Numeric, ::zhc::Access::StateSet, nullptr, nullptr, nullptr, 0},
     {"operating_time", ExposeType::Numeric, ::zhc::Access::StateSet, nullptr, nullptr, nullptr, 0},
     {"scale_protection_remaining_time", ExposeType::Numeric, ::zhc::Access::StateSet, nullptr, nullptr, nullptr, 0},
+    {"error", ExposeType::Numeric, ::zhc::Access::State, nullptr, "If NTC is damaged, \"Er\" will be on the TRV display.", nullptr, 0},
 };
 
 constexpr const char* kM_THAH202001[] = { "TS0601" };

@@ -161,6 +161,12 @@
 // are tuya.ts's tuyaDatapoints for every cover whose position goes through one of the two converters (the fingerprints of each model from
 // zhac-tools/parity/tuya_2026_12_11/inventory.json). The legacy `tuya_cover` fz (TS0601_cover_1 / _2 / M3TYW, lib/legacy.ts:3501) and
 // ZB-Sm (legacy zb_sm_cover) are not coverPosition rows and are not touched.
+// Task 15: thermostat temperature calibration and the DP35 error report. z2m valueConverter.raw on `local_temperature_calibration` is the
+// device value (no divisor; tuya.ts:12254 thermostat_3 DP47, :12441 thermostat_4, :12639 thermostat_5, :25898 thermostat_6, :27661 3regm3h6 DP19,
+// :27741 TWC-R01 DP19); divideBy10 on TR-M3Z DP47 (:25818) and ZWT198 / ZWT100 DP19 (:16074; avatto.ts ZWT100); valueConverter.localTemperatureCalibration
+// (lib/tuya.ts:1677-1680, a 12-bit wrap: from v > 4000 ? v - 4096 : v, to v < 0 ? 4096 + v : v) on fancoil DP44 (:9279), BAC-002-ALZB DP27 (:9447)
+// and TYBAC-006 DP27 (:21994). valueConverter.errorOrBatteryLow (lib/tuya.ts:2899-2907) publishes `error` = the value and returns (value === 1) for
+// the row's key: thermostat_3 / _5 / THAH202001 key null (`error` only), thermostat_4 / thermostat_6 / TR-M3Z `fault_alarm`, thermostat_14 `battery_low`.
 using namespace zhc;
 
 namespace {
@@ -2840,6 +2846,258 @@ void t14_cover_state() {
     t14_state_exposed();
 }
 
+// ── Task 15: calibration divisors and the DP35 error report ─────────
+DispatchResult t15_val(const PreparedDefinition& d, std::uint8_t dp, std::int64_t v, RuntimeContext& ctx) {
+    return tuya_report(d, dp, 0x02, t14_value(v), ctx);
+}
+Bytes t15_val_frame(std::uint8_t dp, std::int64_t v) {
+    Bytes f = tuya_frame({dp, 0x02, 0x00, 0x04});
+    const Bytes b = t14_value(v);
+    f.insert(f.end(), b.begin(), b.end());
+    return f;
+}
+const PreparedDefinition* t15_def(const char* mfr, const char* who) {
+    const PreparedDefinition* d = resolve("TS0601", mfr);
+    if (!d) {
+        char what[160];
+        std::snprintf(what, sizeof what, "t15_calibration_error: %s TS0601 / %s resolves", who, mfr);
+        check(false, what);
+    }
+    return d;
+}
+// The calibration expose: a writable number with z2m's bounds and step (value_decimals applied).
+void t15_expose(const PreparedDefinition& d, const char* who, double lo, double hi, double step) {
+    char what[200];
+    const Expose* x = find_expose(d, "local_temperature_calibration");
+    std::snprintf(what, sizeof what, "t15_calibration_error: %s exposes local_temperature_calibration as a writable number", who);
+    check(x && x->type == ExposeType::Numeric && x->access == Access::StateSet, what);
+    if (!x) return;
+    std::snprintf(what, sizeof what, "t15_calibration_error: %s calibration expose %g..%g step %g (got %g..%g step %g)", who, lo, hi, step,
+                  expose_min(*x), expose_max(*x), expose_step(*x));
+    check(approx(expose_min(*x), lo) && approx(expose_max(*x), hi) && approx(expose_step(*x), step), what);
+}
+
+// valueConverter.raw: the device value is the calibration; a signed 32-bit negative reads and writes as such.
+void t15_cal_raw(const PreparedDefinition& d, const char* who, std::uint8_t dp) {
+    RuntimeContext& ctx = test_ctx();
+    char what[200];
+    std::snprintf(what, sizeof what, "t15_calibration_error: %s DP%u -3 -> local_temperature_calibration -3 (z2m raw)", who, dp);
+    check(approx(f_of(t15_val(d, dp, -3, ctx), "local_temperature_calibration"), -3.0), what);
+    std::snprintf(what, sizeof what, "t15_calibration_error: %s DP%u 5 -> local_temperature_calibration 5 (not 0.05)", who, dp);
+    check(approx(f_of(t15_val(d, dp, 5, ctx), "local_temperature_calibration"), 5.0), what);
+    std::snprintf(what, sizeof what, "t15_calibration_error: %s local_temperature_calibration -3 -> DP%u 0xFFFFFFFD", who, dp);
+    bytes_are(encode(d, "local_temperature_calibration", ival(-3), ctx), t15_val_frame(dp, -3), what);
+    std::snprintf(what, sizeof what, "t15_calibration_error: %s local_temperature_calibration 2 -> DP%u 2 (not 200)", who, dp);
+    bytes_are(encode(d, "local_temperature_calibration", ival(2), ctx), t15_val_frame(dp, 2), what);
+}
+// divideBy10: 1.5 on the device is 15; a negative is a signed 32-bit value.
+void t15_cal_div10(const PreparedDefinition& d, const char* who, std::uint8_t dp) {
+    RuntimeContext& ctx = test_ctx();
+    char what[200];
+    std::snprintf(what, sizeof what, "t15_calibration_error: %s DP%u 15 -> local_temperature_calibration 1.5, -25 -> -2.5", who, dp);
+    check(approx(f_of(t15_val(d, dp, 15, ctx), "local_temperature_calibration"), 1.5) &&
+          approx(f_of(t15_val(d, dp, -25, ctx), "local_temperature_calibration"), -2.5), what);
+    std::snprintf(what, sizeof what, "t15_calibration_error: %s local_temperature_calibration 2.5 -> DP%u 25", who, dp);
+    bytes_are(encode(d, "local_temperature_calibration", real(2.5f), ctx), t15_val_frame(dp, 25), what);
+    std::snprintf(what, sizeof what, "t15_calibration_error: %s local_temperature_calibration -2.5 -> DP%u 0xFFFFFFE7", who, dp);
+    bytes_are(encode(d, "local_temperature_calibration", real(-2.5f), ctx), t15_val_frame(dp, -25), what);
+}
+// valueConverter.localTemperatureCalibration: 12-bit wrap, no divisor.
+void t15_cal_4096(const PreparedDefinition& d, const char* who, std::uint8_t dp) {
+    RuntimeContext& ctx = test_ctx();
+    char what[200];
+    struct P { std::int64_t dev, want; };
+    for (const P& p : {P{4093, -3}, P{4095, -1}, P{4001, -95}, P{4000, 4000}, P{5, 5}, P{0, 0}}) {
+        std::snprintf(what, sizeof what, "t15_calibration_error: %s DP%u %lld -> local_temperature_calibration %lld (v > 4000 ? v - 4096 : v)", who, dp,
+                      static_cast<long long>(p.dev), static_cast<long long>(p.want));
+        check(approx(f_of(t15_val(d, dp, p.dev, ctx), "local_temperature_calibration"), static_cast<double>(p.want)), what);
+    }
+    std::snprintf(what, sizeof what, "t15_calibration_error: %s local_temperature_calibration -3 -> DP%u 4093", who, dp);
+    bytes_are(encode(d, "local_temperature_calibration", ival(-3), ctx), t15_val_frame(dp, 4093), what);
+    std::snprintf(what, sizeof what, "t15_calibration_error: %s local_temperature_calibration 5 -> DP%u 5 (no divisor)", who, dp);
+    bytes_are(encode(d, "local_temperature_calibration", ival(5), ctx), t15_val_frame(dp, 5), what);
+    // z2m `to` is v < 0 ? 4096 + v : v and the frame builder rounds that sum (Math.round: halves go up): -1.5 -> 4094.5 -> 4095, 2.5 -> 3.
+    std::snprintf(what, sizeof what, "t15_calibration_error: %s local_temperature_calibration -1.5 -> DP%u 4095, 2.5 -> 3 (z2m rounds the sum)", who, dp);
+    bytes_are(encode(d, "local_temperature_calibration", real(-1.5f), ctx), t15_val_frame(dp, 4095), what);
+    bytes_are(encode(d, "local_temperature_calibration", real(2.5f), ctx), t15_val_frame(dp, 3), what);
+}
+void t15_cal_4096_all(const char* who, std::initializer_list<const char*> mfrs, std::uint8_t dp) {
+    for (const char* m : mfrs) {
+        if (const PreparedDefinition* d = t15_def(m, who)) {
+            char w[120];
+            std::snprintf(w, sizeof w, "%s %s", who, m);
+            t15_cal_4096(*d, w, dp);
+        }
+    }
+}
+
+// valueConverter.errorOrBatteryLow: `error` is the value as reported; `key` (when the row has one) is (value === 1).
+void t15_error_dp(const PreparedDefinition& d, const char* who, const char* key) {
+    RuntimeContext& ctx = test_ctx();
+    char what[200];
+    std::snprintf(what, sizeof what, "t15_calibration_error: %s DP35 is one row (the expander), not a row beside the old %s Bool", who, key ? key : "error");
+    check(dp_count(d, 35, key ? key : "x", TuyaDpType::Bool).on_dp == 1, what);
+    struct P { std::uint8_t type; std::vector<std::uint8_t> data; std::int64_t value; const char* wire; };
+    const P ps[] = {{0x04, {1}, 1, "enum"}, {0x04, {0}, 0, "enum"}, {0x04, {2}, 2, "enum"}, {0x04, {3}, 3, "enum"},
+                    {0x02, {0, 0, 0, 1}, 1, "value"}, {0x02, {0, 0, 0, 0}, 0, "value"}, {0x02, {0, 0, 0, 5}, 5, "value"},
+                    {0x05, {1}, 1, "bitmap"}};
+    for (const P& p : ps) {
+        const DispatchResult r = tuya_report(d, 35, p.type, p.data, ctx);
+        std::snprintf(what, sizeof what, "t15_calibration_error: %s DP35 %s %lld -> error %lld", who, p.wire, static_cast<long long>(p.value),
+                      static_cast<long long>(p.value));
+        check(i_of(r, "error", p.value), what);
+        if (key) {
+            std::snprintf(what, sizeof what, "t15_calibration_error: %s DP35 %s %lld -> %s %s (z2m: value === 1)", who, p.wire,
+                          static_cast<long long>(p.value), key, p.value == 1 ? "true" : "false");
+            check(b_is(r, key, p.value == 1), what);
+        } else {
+            std::snprintf(what, sizeof what, "t15_calibration_error: %s DP35 %s %lld -> no fault_alarm / battery_low (z2m key null)", who, p.wire,
+                          static_cast<long long>(p.value));
+            check(!has(r, "fault_alarm") && !has(r, "battery_low"), what);
+        }
+    }
+    // A Bool-typed report keeps the reading ZHAC's old Bool row had (z2m's strict `=== 1` is false for a boolean true).
+    const DispatchResult t = tuya_report(d, 35, 0x01, {1}, ctx);
+    const DispatchResult f = tuya_report(d, 35, 0x01, {0}, ctx);
+    std::snprintf(what, sizeof what, "t15_calibration_error: %s DP35 bool 1 / 0 -> error 1 / 0%s", who, key ? ", key true / false" : "");
+    check(i_of(t, "error", 1) && i_of(f, "error", 0) && (!key || (b_is(t, key, true) && b_is(f, key, false))), what);
+}
+void t15_error_all(const char* who, std::initializer_list<const char*> mfrs, const char* key) {
+    for (const char* m : mfrs) {
+        if (const PreparedDefinition* d = t15_def(m, who)) {
+            char w[120];
+            std::snprintf(w, sizeof w, "%s %s", who, m);
+            t15_error_dp(*d, w, key);
+        }
+    }
+}
+
+// TS0601_thermostat_3 (tuya.ts:12169; 20 fingerprints, one shared datapoint table): DP35 key null, DP47 raw, calibration -20..20 step 1.
+constexpr const char* kT15Thermostat3[] = {
+    "_TZE200_bvu2wnxz", "_TZE200_6rdj8dzm", "_TZE200_9xfjixap", "_TZE200_jkfbph7l", "_TZE200_rxntag7i", "_TZE200_4utwozi2", "_TZE200_yqgbrdyo",
+    "_TZE284_p3dbf6qs", "_TZE200_rxq4iti9", "_TZE204_ogx8u5z6", "_TZE200_4utwoz2", "_TZE284_ogx8u5z6", "_TZE284_o3x45p96", "_TZE284_c6wv4xyo",
+    "_TZE204_o3x45p96", "_TZE200_ow09xlxm", "_TZE284_rv6iuyxb", "_TZE200_rv6iuyxb", "_TZE200_suxywabt", "_TZE200_d3z1ukqw"};
+void t15_thermostat_3() {
+    for (const char* m : kT15Thermostat3) {
+        const PreparedDefinition* d = t15_def(m, "thermostat_3");
+        if (!d) continue;
+        char who[80];
+        std::snprintf(who, sizeof who, "thermostat_3 %s", m);
+        t15_cal_raw(*d, who, 47);
+        t15_error_dp(*d, who, nullptr);
+        t15_expose(*d, who, -20, 20, 1);
+        char what[160];
+        std::snprintf(what, sizeof what, "t15_calibration_error: %s exposes `error` (numeric, read only)", who);
+        const Expose* e = find_expose(*d, "error");
+        check(e && e->type == ExposeType::Numeric && e->access == Access::State, what);
+    }
+}
+// thermostat_4 (:12374) DP35 fault_alarm, DP47 raw, -12..12 step 1; thermostat_5 (:12571, hvaxb2tc) key null, DP47 raw, -20..20; thermostat_6 (:25830)
+// fault_alarm, DP47 raw, -12..12.
+void t15_trv_family() {
+    for (const char* m : {"_TZE204_pcdmj88b", "_TZE284_pcdmj88b"}) {
+        const PreparedDefinition* d = t15_def(m, "thermostat_4");
+        if (!d) continue;
+        char who[80];
+        std::snprintf(who, sizeof who, "thermostat_4 %s", m);
+        t15_cal_raw(*d, who, 47);
+        t15_error_dp(*d, who, "fault_alarm");
+        t15_expose(*d, who, -12, 12, 1);
+    }
+    if (const PreparedDefinition* d = t15_def("_TZE200_hvaxb2tc", "thermostat_5")) {
+        t15_cal_raw(*d, "thermostat_5 _TZE200_hvaxb2tc", 47);
+        t15_error_dp(*d, "thermostat_5 _TZE200_hvaxb2tc", nullptr);
+        t15_expose(*d, "thermostat_5 _TZE200_hvaxb2tc", -20, 20, 1);
+    }
+    if (const PreparedDefinition* d = t15_def("_TZE284_cgr0rhza", "thermostat_6")) {
+        t15_cal_raw(*d, "thermostat_6 _TZE284_cgr0rhza", 47);
+        t15_error_dp(*d, "thermostat_6 _TZE284_cgr0rhza", "fault_alarm");
+        t15_expose(*d, "thermostat_6 _TZE284_cgr0rhza", -12, 12, 1);
+    }
+}
+// THAH202001 (:12455): DP35 key null, `error` exposed; DP47 divideBy10 stays.
+void t15_thah202001() {
+    const PreparedDefinition* d = t15_def("_TZE204_m5r5nlxc", "THAH202001");
+    if (!d) return;
+    t15_error_dp(*d, "THAH202001", nullptr);
+    const Expose* e = find_expose(*d, "error");
+    check(e && e->type == ExposeType::Numeric && e->access == Access::State, "t15_calibration_error: THAH202001 exposes `error` (numeric, read only)");
+    t15_cal_div10(*d, "THAH202001", 47);
+}
+// _TZE204_3regm3h6 family (:27540, DP19 raw, -9..9 step 1; five fingerprints on one table) and TWC-R01 (:27700, DP19 raw, -8..8 step 0.5).
+void t15_pilot_wire() {
+    for (const char* m : {"_TZE204_3regm3h6", "_TZE204_0hcjew5p", "_TZE204_6vwfjkcj", "_TZE284_3regm3h6", "_TZE204_ouy7vpm1"}) {
+        const PreparedDefinition* d = t15_def(m, "3regm3h6");
+        if (!d) continue;
+        char who[80];
+        std::snprintf(who, sizeof who, "3regm3h6 %s", m);
+        t15_cal_raw(*d, who, 19);
+        t15_expose(*d, who, -9, 9, 1);
+    }
+    if (const PreparedDefinition* d = t15_def("_TZE204_ilzkxrav", "TWC-R01")) {
+        t15_cal_raw(*d, "TWC-R01", 19);
+        t15_expose(*d, "TWC-R01", -8, 8, 0.5);
+    }
+}
+// ZWT198 / ZWT100-BH (tuya.ts:15992, :16074 DP19 divideBy10, -9.9..9.9 step 0.1) and the AVATTO ZWT100 on the same table (avatto.ts, DP19 divideBy10).
+void t15_zwt198() {
+    for (const char* m : {"_TZE200_viy9ihs7", "_TZE204_lzriup1j", "_TZE204_xnbkhhdr", "_TZE284_xnbkhhdr", "_TZE204_oh8y8pv8", "_TZE204_gops3slb",
+                          "_TZE284_gops3slb", "_TZE284_zjhoqbrd", "_TZE204_zjhoqbrd", "_TZE284_aaeaifez"}) {
+        const PreparedDefinition* d = t15_def(m, "ZWT198");
+        if (!d) continue;
+        char who[80];
+        std::snprintf(who, sizeof who, "ZWT198 %s", m);
+        t15_cal_div10(*d, who, 19);
+        if (d->exposes_count) t15_expose(*d, who, -9.9, 9.9, 0.1);   // viy9ihs7 has no list of its own: the hub derives it
+    }
+}
+// TR-M3Z (:25713): DP47 divideBy10, DP35 fault_alarm, calibration -9.5..9.5 step 0.5. The _TZE204 def was /10 already.
+void t15_trm3z() {
+    for (const char* m : {"_TZE204_eekpf0ft", "_TZE284_eekpf0ft"}) {
+        const PreparedDefinition* d = t15_def(m, "TR-M3Z");
+        if (!d) continue;
+        char who[80];
+        std::snprintf(who, sizeof who, "TR-M3Z %s", m);
+        t15_cal_div10(*d, who, 47);
+        t15_error_dp(*d, who, "fault_alarm");
+        if (d->exposes_count) t15_expose(*d, who, -9.5, 9.5, 0.5);
+    }
+}
+// thermostat_14 (:28464, AVATTO): DP35 battery_low, DP47 divideBy10 (unchanged).
+void t15_thermostat_14() {
+    for (const char* m : {"_TZE204_vjpaih9f", "_TZE284_vjpaih9f"}) {
+        const PreparedDefinition* d = t15_def(m, "thermostat_14");
+        if (!d) continue;
+        char who[80];
+        std::snprintf(who, sizeof who, "thermostat_14 %s", m);
+        t15_error_dp(*d, who, "battery_low");
+        t15_cal_div10(*d, who, 47);
+    }
+}
+// Fan coils: TS0601_thermostat_fancoil (:9242, DP44, -9.9..9.9 step 0.1), BAC-002-ALZB (:9309, DP27, -9..9 step 1), TYBAC-006 (:21886, DP27).
+void t15_wrap_4096() {
+    t15_cal_4096_all("fancoil", {"_TZE200_xixlazkg"}, 44);
+    if (const PreparedDefinition* d = t15_def("_TZE200_xixlazkg", "fancoil")) t15_expose(*d, "fancoil", -9.9, 9.9, 0.1);
+    t15_cal_4096_all("BAC-002-ALZB", {"_TZE200_dzuqwsyg", "_TZE204_dzuqwsyg"}, 27);
+    for (const char* m : {"_TZE200_dzuqwsyg", "_TZE204_dzuqwsyg"})
+        if (const PreparedDefinition* d = t15_def(m, "BAC-002-ALZB")) t15_expose(*d, "BAC-002-ALZB", -9, 9, 1);
+    t15_cal_4096_all("TYBAC-006", {"_TZE204_mpbki2zm", "_TZE204_qujphad5"}, 27);
+    // The two defs that already used the 12-bit pair (Moes ZHT-002 DP19, BHT-002 DP27) share the write helper whose rounding this task made z2m's.
+    t15_cal_4096_all("ZHT-002", {"_TZE204_xalsoe3m"}, 19);
+    t15_cal_4096_all("BHT-002", {"_TZE200_aoclfnxz"}, 27);
+}
+
+void t15_calibration_error() {
+    t15_thermostat_3();
+    t15_trv_family();
+    t15_thah202001();
+    t15_pilot_wire();
+    t15_zwt198();
+    t15_trm3z();
+    t15_thermostat_14();
+    t15_wrap_4096();
+}
+
 int main() {
     t1_ae720k_state();
     t2_pa44z_match();
@@ -2857,6 +3115,7 @@ int main() {
     t12_bool_typing();
     t13_brightness_scale();
     t14_cover_state();
+    t15_calibration_error();
     if (g_failures) { std::printf("%d check(s) failed\n", g_failures); return 1; }
     std::printf("zhc_parity_tuya_tests: all checks passed\n");
     return 0;

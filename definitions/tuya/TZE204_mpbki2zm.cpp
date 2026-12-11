@@ -5,6 +5,7 @@
 // Otherwise a verbatim copy of the generated file.
 // Auto-generated from z2m devices/tuya.ts (fingerprint TS0601 / _TZE204_mpbki2zm).
 #include "definitions/tuya/_shared.hpp"
+#include "definitions/tuya/calibration_4096.hpp"
 #include "definitions/tuya/extend.hpp"
 #include "definitions/_shared_tables/tables_tuya.hpp"
 namespace zhc::devices::tuya {
@@ -18,7 +19,7 @@ constexpr ::zhc::tuya::TuyaDpMapEntry kEntries__TZE204_mpbki2zm[] = {
     { 19, "max_temperature", ::zhc::TuyaDpType::Numeric, 10, nullptr, 0, 0 },
     { 24, "local_temperature", ::zhc::TuyaDpType::Numeric, 10, nullptr, 0, 0 },
     { 26, "min_temperature", ::zhc::TuyaDpType::Numeric, 10, nullptr, 0, 0 },
-    { 27, "local_temperature_calibration", ::zhc::TuyaDpType::Numeric, 10, nullptr, 0, 0 },
+    ::zhc::tuya::dp::calibration_4096(27),   // z2m localTemperatureCalibration: 12-bit wrap, no divisor
     { 28, "fan_mode", ::zhc::TuyaDpType::Enum, 1, kEnum__TZE204_mpbki2zm_fan_mode_dp28, sizeof(kEnum__TZE204_mpbki2zm_fan_mode_dp28)/sizeof(kEnum__TZE204_mpbki2zm_fan_mode_dp28[0]) },
     { 40, "child_lock", ::zhc::TuyaDpType::Bool, 1, nullptr, 0, 0 },
     { 103, "deadzone_temperature", ::zhc::TuyaDpType::Numeric, 1, nullptr, 0, 0 },
@@ -59,7 +60,8 @@ constexpr TzConverter kTzDp__TZE204_mpbki2zm{
     .fn          = &::zhc::tuya::tz_tuya_datapoints,
     .user_config = &kMap__TZE204_mpbki2zm,
 };
-const TzConverter* const kTz__TZE204_mpbki2zm[] = { &kTzDp__TZE204_mpbki2zm };
+// Keyed before the wildcard writer (a negative would go out as s32): the 12-bit write.
+const TzConverter* const kTz__TZE204_mpbki2zm[] = { &::zhc::tuya::Calibration4096<27>::tz, &kTzDp__TZE204_mpbki2zm };
 constexpr const char* kM__TZE204_mpbki2zm[] = { "TS0601" };
 constexpr const char* kN__TZE204_mpbki2zm[] = { "_TZE204_mpbki2zm", "_TZE204_qujphad5" };
 }  // namespace

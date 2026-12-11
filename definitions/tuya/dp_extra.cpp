@@ -1,7 +1,7 @@
 // SPDX-FileCopyrightText: 2025-2026 Evgenij Cjura and project contributors
 // SPDX-License-Identifier: Apache-2.0
 // Tier 2: shared Tuya datapoint shapes (scale0_254to0_1000, text).
-// z2m-source: lib/tuya.ts valueConverter.scale0_254to0_1000 / valueConverter.raw / valueConverter.static, getDataValue.
+// z2m-source: lib/tuya.ts valueConverter.scale0_254to0_1000 / valueConverter.raw / valueConverter.static / valueConverter.errorOrBatteryLow, getDataValue.
 #include "definitions/tuya/dp_extra.hpp"
 
 #include "zhc/runtime/dispatch.hpp"   // RuntimeContext::alloc_str
@@ -92,6 +92,22 @@ bool tuya_dp_expand_static_label(const TuyaDpMapEntry& e, const Value&, RuntimeC
     if (!e.expand_cfg || !e.out_key) return false;
     Value v{}; v.type = ValueType::StringRef; v.str = static_cast<const char*>(e.expand_cfg);
     out.put(e.out_key, v);
+    return true;
+}
+
+bool tuya_dp_expand_error_or_battery_low(const TuyaDpMapEntry& e, const Value& raw, RuntimeContext&,
+                                         FixedPayload<ZHC_FIXED_PAYLOAD_CAP>& out) {
+    std::int64_t n;
+    if (raw.type == ValueType::Int)       n = raw.i;
+    else if (raw.type == ValueType::Uint) n = static_cast<std::int64_t>(raw.u);
+    else if (raw.type == ValueType::Bool) n = raw.b ? 1 : 0;
+    else return false;
+    Value err{}; err.type = ValueType::Int; err.i = n;
+    out.put("error", err);
+    if (e.out_key) {
+        Value low{}; low.type = ValueType::Bool; low.b = n == 1;
+        out.put(e.out_key, low);
+    }
     return true;
 }
 

@@ -7,12 +7,11 @@
 // everything else raw. child_lock is z2m `lockUnlock`, a lookup over booleans,
 // so it is a Bool DP (the emitter falls back to a numeric pass-through).
 //
-// DEFERRED -- DP44 local_temperature_calibration. z2m's
-// valueConverter.localTemperatureCalibration is a TWELVE-BIT signed wrap,
-// `from: v => v > 4000 ? v - 4096 : v`, not a divisor and not the 32-bit
-// two's complement the Tuya decoder already handles. Wiring it as a plain
-// numeric would report 4090 instead of -6. Needs a wrap-aware DP factory.
+// DP44 local_temperature_calibration is z2m's valueConverter.localTemperatureCalibration, a TWELVE-BIT signed wrap,
+// `from: v => v > 4000 ? v - 4096 : v`, not a divisor and not the 32-bit two's complement the Tuya decoder already
+// handles: dp::calibration_4096 reads it, Calibration4096<44> writes it (z2m expose -9.9..9.9 step 0.1).
 #include "definitions/tuya/_shared.hpp"
+#include "definitions/tuya/calibration_4096.hpp"
 #include "definitions/tuya/dp.hpp"
 #include "definitions/tuya/extend.hpp"
 #include "definitions/tuya/factories.hpp"
@@ -30,18 +29,21 @@ struct cfg_fancoil {
         ::zhc::tuya::dp::enum_lookup(28, "fan_mode", kFanMode_fancoil, 4),
         ::zhc::tuya::dp::binary_inv(35, "battery_low"),
         ::zhc::tuya::dp::binary(40, "child_lock"),
-        // DP44 local_temperature_calibration DEFERRED -- 12-bit wrap, see header.
+        ::zhc::tuya::dp::calibration_4096(44),
         ::zhc::tuya::dp::numeric(45, "error", 1),
     };
     static constexpr ::zhc::tuya::TuyaDatapointMap dp_map{ e, sizeof(e)/sizeof(e[0]) };
 };
 using FX = ::zhc::tuya::factory::TuyaRw<cfg_fancoil>;
+// Keyed before the DP writer (it would send a negative calibration as s32).
+const TzConverter* const kTz[] = { &::zhc::tuya::Calibration4096<44>::tz, FX::tz_array[0] };
 constexpr const char* kFanOpts[] = { "low", "medium", "high", "auto" };
 constexpr Expose kExp[] = {
     {"preset",                   ExposeType::Binary,  ::zhc::Access::StateSet, nullptr, "Thermostat on/off",       nullptr,    0},
     {"local_temperature",        ExposeType::Numeric, ::zhc::Access::State,    "\u00b0C",    "Measured temperature",    nullptr,    0},
     {"current_heating_setpoint", ExposeType::Numeric, ::zhc::Access::StateSet, "\u00b0C",    "Target temperature",      nullptr,    0},
     {"fan_mode",                 ExposeType::Enum,    ::zhc::Access::StateSet, nullptr, "Fan mode",                kFanOpts,   4},
+    {"local_temperature_calibration", ExposeType::Numeric, ::zhc::Access::StateSet, "\u00b0C", "Offset to add/subtract to the local temperature", nullptr, 0, ExposeCategory::State, -99, 99, 1, 1},
     {"child_lock",               ExposeType::Binary,  ::zhc::Access::StateSet, nullptr, "Child lock",              nullptr,    0},
     {"battery_low",              ExposeType::Binary,  ::zhc::Access::State,    nullptr, "Battery low",             nullptr,    0},
     {"error",                    ExposeType::Numeric, ::zhc::Access::State,    nullptr, "Error code",              nullptr,    0},
@@ -57,6 +59,6 @@ extern const PreparedDefinition kDef_TS0601_thermostat_fancoil{
     .exposes=kExp,.exposes_count=sizeof(kExp)/sizeof(kExp[0]),
     .white_labels=nullptr,.white_labels_count=0,
     .from_zigbee=FX::fz_list,.from_zigbee_count=FX::fz_count,
-    .to_zigbee=FX::tz_list,.to_zigbee_count=FX::tz_count,
+    .to_zigbee=kTz,.to_zigbee_count=sizeof(kTz)/sizeof(kTz[0]),
     .configure=::zhc::tuya::extend::tuya_base_configure(),.on_event=nullptr };
 }  // namespace zhc::devices::tuya

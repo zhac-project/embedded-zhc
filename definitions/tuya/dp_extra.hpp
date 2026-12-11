@@ -18,6 +18,10 @@
 //     publishes `label` under `key`, whatever the value or type. Decode only: a write of the key is refused (z2m's
 //     static has no `to`; tz_tuya_datapoints) (scene keys of 07P4 / Moes SFL02-Z-2, the
 //     sos button's `action`).
+//   dp::error_or_battery_low(dp, key) — z2m valueConverter.errorOrBatteryLow (lib/tuya.ts:2899-2907): every report publishes `error`
+//     = the value as reported (the converter's own publish({error: v})) and, when `key` is not null, `key` = (value === 1)
+//     (a row whose z2m key is null — thermostat_3 / _5, THAH202001 — publishes `error` only). A boolean-typed report is
+//     read as true = 1 (z2m's strict === 1 would call a boolean true "not low"; the old Bool row read it as set).
 //   dp::cover_position(dp, key) — z2m valueConverter.coverPosition: the position as reported and, as
 //     z2m's converter publishes alongside, `state` CLOSE at 0 else OPEN (z2m's invert_cover option is not
 //     offered by the hub: its default, off). Written as the plain number.
@@ -27,7 +31,7 @@
 //     (dp::position_inv), never both.
 //
 // z2m-source: lib/tuya.ts valueConverter.scale0_254to0_1000 / valueConverter.raw / valueConverter.coverPosition /
-// valueConverter.coverPositionInverted / valueConverter.static,
+// valueConverter.coverPositionInverted / valueConverter.static / valueConverter.errorOrBatteryLow,
 // getDataValue,
 // dpValueFromString.
 
@@ -68,6 +72,8 @@ bool tuya_dp_expand_value_is(const TuyaDpMapEntry& e, const Value& raw, RuntimeC
                              FixedPayload<ZHC_FIXED_PAYLOAD_CAP>& out);
 bool tuya_dp_expand_static_label(const TuyaDpMapEntry& e, const Value& raw, RuntimeContext& ctx,
                                  FixedPayload<ZHC_FIXED_PAYLOAD_CAP>& out);
+bool tuya_dp_expand_error_or_battery_low(const TuyaDpMapEntry& e, const Value& raw, RuntimeContext& ctx,
+                                         FixedPayload<ZHC_FIXED_PAYLOAD_CAP>& out);
 
 namespace dp {
 
@@ -119,6 +125,12 @@ constexpr TuyaDpMapEntry value_is(std::uint8_t dp_id, const char* key, const Tuy
 // datapoint carries. The entry type (Enum) only names the datapoint; the label table is not used.
 constexpr TuyaDpMapEntry static_label(std::uint8_t dp_id, const char* key, const char* label) {
     return { dp_id, key, TuyaDpType::Enum, 1, nullptr, 0, 0, 0.0f, &tuya_dp_expand_static_label, label };
+}
+
+// z2m `[dp, key, valueConverter.errorOrBatteryLow]` (key may be null: `[dp, null, ...]`). The entry type (Bool) is what
+// a hub-derived expose list and a write of `key` see: the old `fault_alarm` / `battery_low` Bool row.
+constexpr TuyaDpMapEntry error_or_battery_low(std::uint8_t dp_id, const char* key) {
+    return { dp_id, key, TuyaDpType::Bool, 1, nullptr, 0, 0, 0.0f, &tuya_dp_expand_error_or_battery_low, nullptr };
 }
 
 }  // namespace dp

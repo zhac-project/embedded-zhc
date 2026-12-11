@@ -13,7 +13,7 @@ static constexpr const auto& kEnum__TZE200_6rdj8dzm_system_mode_dp2 = ::zhc::sha
 static constexpr const auto& kEnum__TZE200_6rdj8dzm_running_state_dp3 = ::zhc::shared_tables::kTbl_TuyaEnumEntry_0ec3430de470;
 
 static constexpr const auto& kEntries__TZE200_6rdj8dzm = ::zhc::shared_tables::kTbl_TuyaDpMapEntry_bfa3c875dcb5;
-constexpr ::zhc::tuya::TuyaDatapointMap kMap__TZE200_6rdj8dzm{ kEntries__TZE200_6rdj8dzm, 16 };
+constexpr ::zhc::tuya::TuyaDatapointMap kMap__TZE200_6rdj8dzm{ kEntries__TZE200_6rdj8dzm, 17 };
 constexpr FzConverter kFzDp__TZE200_6rdj8dzm{
     .family            = FrameFamily::TuyaDp,
     .cluster           = "manuSpecificTuya",

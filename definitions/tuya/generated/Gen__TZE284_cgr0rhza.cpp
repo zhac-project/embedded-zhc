@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // Auto-generated from z2m devices/tuya.ts (fingerprint TS0601 / _TZE284_cgr0rhza).
 #include "definitions/tuya/_shared.hpp"
+#include "definitions/tuya/dp_extra.hpp"
 #include "definitions/tuya/extend.hpp"
 #include "definitions/_shared_tables/tables_tuya.hpp"
 namespace zhc::devices::tuya {
@@ -28,10 +29,10 @@ constexpr ::zhc::tuya::TuyaDpMapEntry kEntries__TZE284_cgr0rhza[] = {
     { 32, "schedule_friday", ::zhc::TuyaDpType::Raw, 1, nullptr, 0, ::zhc::tuya::kTuyaDpFlagScheduleDay },
     { 33, "schedule_saturday", ::zhc::TuyaDpType::Raw, 1, nullptr, 0, ::zhc::tuya::kTuyaDpFlagScheduleDay },
     { 34, "schedule_sunday", ::zhc::TuyaDpType::Raw, 1, nullptr, 0, ::zhc::tuya::kTuyaDpFlagScheduleDay },
-    { 35, "fault_alarm", ::zhc::TuyaDpType::Bool, 1, nullptr, 0, 0 },
+    ::zhc::tuya::dp::error_or_battery_low(35, "fault_alarm"),
     { 36, "frost_protection", ::zhc::TuyaDpType::Bool, 1, nullptr, 0, 0 },
     { 39, "scale_protection", ::zhc::TuyaDpType::Bool, 1, nullptr, 0, 0 },
-    { 47, "local_temperature_calibration", ::zhc::TuyaDpType::Numeric, 100, nullptr, 0, 0 },
+    { 47, "local_temperature_calibration", ::zhc::TuyaDpType::Numeric, 1, nullptr, 0, 0 },
     { 49, "system_mode", ::zhc::TuyaDpType::Enum, 1, kEnum__TZE284_cgr0rhza_system_mode_dp49, sizeof(kEnum__TZE284_cgr0rhza_system_mode_dp49)/sizeof(kEnum__TZE284_cgr0rhza_system_mode_dp49[0]) },
 };
 constexpr ::zhc::tuya::TuyaDatapointMap kMap__TZE284_cgr0rhza{ kEntries__TZE284_cgr0rhza, 21 };

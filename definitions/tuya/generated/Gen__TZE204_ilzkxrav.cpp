@@ -19,7 +19,7 @@ constexpr ::zhc::tuya::TuyaDpMapEntry kEntries__TZE204_ilzkxrav[] = {
     { 2, "pilot_wire_mode", ::zhc::TuyaDpType::Enum, 1, kEnum__TZE204_ilzkxrav_pilot_wire_mode_dp2, sizeof(kEnum__TZE204_ilzkxrav_pilot_wire_mode_dp2)/sizeof(kEnum__TZE204_ilzkxrav_pilot_wire_mode_dp2[0]) },
     { 11, "power", ::zhc::TuyaDpType::Numeric, 10, nullptr, 0, 0 },
     { 16, "local_temperature", ::zhc::TuyaDpType::Numeric, 10, nullptr, 0, 0 },
-    { 19, "local_temperature_calibration", ::zhc::TuyaDpType::Numeric, 100, nullptr, 0, 0 },
+    { 19, "local_temperature_calibration", ::zhc::TuyaDpType::Numeric, 1, nullptr, 0, 0 },
     { 20, "fault", ::zhc::TuyaDpType::Numeric, 1, nullptr, 0, 0 },
     { 40, "eco_mode", ::zhc::TuyaDpType::Bool, 1, nullptr, 0, 0 },
     { 101, "week_program", ::zhc::TuyaDpType::Numeric, 1, nullptr, 0, 0 },
@@ -76,7 +76,7 @@ constexpr const char* kAutoOpts__TZE204_ilzkxrav_0[] = {"comfort", "eco", "antif
 constexpr Expose kAutoExposes__TZE204_ilzkxrav[] = {
     {"pilot_wire_mode", ExposeType::Enum, Access::StateSet, nullptr, nullptr, kAutoOpts__TZE204_ilzkxrav_0, 6},
     {"local_temperature", ExposeType::Numeric, Access::State, "°C", nullptr, nullptr, 0},
-    {"local_temperature_calibration", ExposeType::Numeric, Access::StateSet, "°C", nullptr, nullptr, 0, ExposeCategory::State, -8, 8, 0},
+    {"local_temperature_calibration", ExposeType::Numeric, Access::StateSet, "°C", nullptr, nullptr, 0, ExposeCategory::State, -80, 80, 5, 1},   // z2m -8..8 step 0.5
     {"eco_mode", ExposeType::Binary, Access::StateSet, nullptr, nullptr, nullptr, 0},
     {"open_window", ExposeType::Binary, Access::StateSet, nullptr, nullptr, nullptr, 0},
     {"open_window_temperature", ExposeType::Numeric, Access::StateSet, "°C", nullptr, nullptr, 0, ExposeCategory::State, 0, 35, 0},

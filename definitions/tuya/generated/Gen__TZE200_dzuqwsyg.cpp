@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // Auto-generated from z2m devices/tuya.ts (fingerprint TS0601 / _TZE200_dzuqwsyg).
 #include "definitions/tuya/_shared.hpp"
+#include "definitions/tuya/calibration_4096.hpp"
 #include "definitions/tuya/extend.hpp"
 #include "definitions/_shared_tables/tables.hpp"
 #include "definitions/_shared_tables/tables_tuya.hpp"
@@ -37,7 +38,8 @@ constexpr TzConverter kTzDp__TZE200_dzuqwsyg{
     .fn          = &::zhc::tuya::tz_tuya_datapoints,
     .user_config = &kMap__TZE200_dzuqwsyg,
 };
-const TzConverter* const kTz__TZE200_dzuqwsyg[] = { &kTzDp__TZE200_dzuqwsyg };
+// Keyed before the wildcard writer: z2m localTemperatureCalibration (12-bit wrap) on DP27.
+const TzConverter* const kTz__TZE200_dzuqwsyg[] = { &::zhc::tuya::Calibration4096<27>::tz, &kTzDp__TZE200_dzuqwsyg };
 constexpr const char* kM__TZE200_dzuqwsyg[] = { "TS0601" };
 constexpr const char* kN__TZE200_dzuqwsyg[] = { "_TZE200_dzuqwsyg" };
 // --- auto-generated exposes by zhac-tools/emit/emit_exposes.py (26.105.0) ---
