@@ -157,7 +157,7 @@ struct ZHC_PACKED_TABLE TuyaDpMapEntry {
                                          //  >1 → raw/divisor as Float;
                                          //  <0 → raw * abs(divisor) as Int.
     const TuyaEnumEntry* enum_table;   // optional, used when type == Enum
-    std::uint8_t         enum_count;
+    std::uint8_t         enum_count;   // entries of enum_table; of a Raw row with no enum_table: the id of its Raw writer (raw_write.hpp)
     std::uint16_t        flags{0};     // kTuyaDpFlag* bits (bit 0 = invert Bool)
     // Float divisor for fractional scaling (e.g. fl-oz → L = /33.814).
     // Non-zero takes precedence over the int `divisor`. Decode emits

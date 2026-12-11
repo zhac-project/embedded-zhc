@@ -1714,7 +1714,7 @@ bool tz_tuya_datapoints(std::string_view key,
             }
             // Any other Raw row writes only through the writer of its expander (raw_write.hpp); none registered = refused.
             {
-                const TuyaRawWriter* w = entry->expand ? tuya_raw_writer(entry->expand) : nullptr;
+                const TuyaRawWriter* w = tuya_raw_writer(*entry);
                 if (!w || out.size() <= 9) return false;
                 const std::size_t room = out.size() - 9;
                 std::uint16_t len = 0;

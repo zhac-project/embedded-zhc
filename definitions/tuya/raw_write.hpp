@@ -6,14 +6,21 @@
 //
 // A Raw row decodes through its expander (TuyaDpExpandFn) and, until now, refused every write except the Saswell
 // day program (a Raw payload is a z2m-converter-specific byte layout, so the generic encoder cannot build it). A
-// writer registers the encoder of ONE expander in kTuyaRawWriters[]:
+// writer registers the encoder of ONE kind of row in kTuyaRawWriters[]:
 //
-//   tz_tuya_datapoints, Raw row, `entry->expand` has a writer -> writer.encode builds the payload, the Raw case
-//   wraps it in a setData frame (type 0x00, the row's dp id). No writer -> the write is refused, as it always was.
+//   tz_tuya_datapoints, Raw row with a writer (tuya_raw_writer(row)) -> writer.encode builds the payload, the Raw
+//   case wraps it in a setData frame (type 0x00, the row's dp id). No writer -> the write is refused, as it always was.
+//
+//   How a row names its writer: by the writer's `id` when it has one (the row carries it in `enum_count`, which a Raw
+//   row has no other use for), else by its expander (`expand`). Give a writer an id whenever its expander could be
+//   byte-identical to another's (a wrapper around a shared decoder): a linker that folds identical code
+//   (--icf=all, MSVC /OPT:ICF) gives such expanders one address, and a lookup by address then picks the wrong writer.
 //
 //   A key with no row of its own (a multi-key expander's rows carry no `out_key`) is matched to the first Raw row
-//   of the definition whose writer lists the key in `keys` (tuya_raw_row_for_key); the encoder then checks the key
-//   against that row's own table (e.expand_cfg), so a definition only writes what its z2m definition has a row for.
+//   of the definition whose writer lists the key in `keys` AND whose `row_has_key` (when the writer has one) accepts
+//   it (tuya_raw_row_for_key): a key is never sent to a row only because the writer lists it, the row's own table must
+//   have it. The encoder checks the key against that table again, so a definition only writes what its z2m
+//   definition has a row for.
 //
 // An encoder reads what z2m reads from `meta`:
 //   * `in`            the value written for `key` (z2m's `v` / meta.message[key]),
@@ -37,25 +44,34 @@ namespace zhc::tuya {
 using TuyaRawEncodeFn = bool (*)(const TuyaDpMapEntry& e, std::string_view key, const Value& in, RuntimeContext& ctx,
                                  std::uint8_t* payload, std::uint16_t cap, std::uint16_t& len);
 
+// Ids of the writers that have one (TuyaDpMapEntry::enum_count of their rows). Unique, never 0.
+inline constexpr std::uint8_t kTuyaRawWriterThreshold2      = 1;
+inline constexpr std::uint8_t kTuyaRawWriterThreshold3      = 2;
+inline constexpr std::uint8_t kTuyaRawWriterThresholdBlocks = 3;
+
 struct TuyaRawWriter {
-    TuyaDpExpandFn      expand;    // the expander of the rows this writer serves (the table's lookup key)
+    TuyaDpExpandFn      expand;    // the expander of the rows this writer serves (the lookup key of a writer with no id)
     TuyaRawEncodeFn     encode;
-    const char* const*  keys;      // the keys a row of this expander can write without a row of its own
+    const char* const*  keys;      // the keys a row of this writer can write without a row of its own
     std::uint8_t        n_keys;
+    std::uint8_t        id{0};     // 0: found by `expand`; else the id the rows carry (see above)
+    // Does this row's own table name `key`? Null: the `keys` list alone decides.
+    bool              (*row_has_key)(const TuyaDpMapEntry& row, std::string_view key){nullptr};
 };
 
 extern const TuyaRawWriter kTuyaRawWriters[];
 extern const std::size_t   kTuyaRawWritersCount;
 
-// The writer of `expand`, nullptr when none is registered (a Raw row with such an expander refuses writes).
-const TuyaRawWriter* tuya_raw_writer(TuyaDpExpandFn expand);
-// The first Raw row of `map` whose expander has a writer that lists `key`; nullptr when there is none.
+// The writer of a Raw row (by id, else by expander); nullptr when it has none (the row refuses writes).
+const TuyaRawWriter* tuya_raw_writer(const TuyaDpMapEntry& row);
+// The first Raw row of `map` whose writer lists `key` and whose own table has it; nullptr when there is none.
 const TuyaDpMapEntry* tuya_raw_row_for_key(const TuyaDatapointMap& map, std::string_view key);
 
 // ── breaker protection thresholds (z2m lib/tuya.ts threshold_2 / threshold_3 / thresholdBlocks) ──
 //
-// The three expanders decode as dp::thresholds does ([id, enabled, value_be16] records through a TuyaThresholdTable)
-// and write:
+// The three expanders decode [id, enabled, value_be16] records through a TuyaThresholdTable as z2m does: threshold_2 /
+// threshold_3 publish the breaker only for a flag byte of 0 or 1 (`{0: OFF, 1: ON}[byte]`, another byte is undefined),
+// thresholdBlocks `byte === 1 ? ON : OFF`; the threshold is published either way. They write:
 //   threshold_2   DP17: ONE record of the key written, at the fixed offset of its id (overload 3 @0, leakage 4 @4,
 //                 high_temperature 5 @8), the bytes before it zero; the overload record is 4 bytes with the value
 //                 in the low byte only.
@@ -63,7 +79,8 @@ const TuyaDpMapEntry* tuya_raw_row_for_key(const TuyaDatapointMap& map, std::str
 //                 insufficient_balance 8 @12.
 //   threshold_blocks  EAYCBM-Z-1P DP18: EVERY record of the table, in table order, 16-bit values.
 // A record is [id, breaker ON 1 / OFF 0, value hi, value lo]; the other half of a pair comes from the message or the
-// kept state. A TuyaThresholdDef marked `read_only` decodes and is never written (z2m lists no row for it).
+// kept state. threshold_2 / threshold_3 take a threshold only when it is truthy in z2m (`if (meta.message.x_threshold)`):
+// a value below 1 sends nothing; a one-byte record holds 1..255, a 16-bit one 1..65535 (thresholdBlocks 0..65535). A TuyaThresholdDef marked `read_only` decodes and is never written (z2m lists no row for it).
 bool tuya_dp_expand_threshold_2(const TuyaDpMapEntry& e, const Value& raw, RuntimeContext& ctx,
                                 FixedPayload<ZHC_FIXED_PAYLOAD_CAP>& out);
 bool tuya_dp_expand_threshold_3(const TuyaDpMapEntry& e, const Value& raw, RuntimeContext& ctx,
@@ -91,15 +108,15 @@ namespace dp {
 
 // z2m valueConverter.threshold_2 on DP `dp_id` (decode and write, see above).
 constexpr TuyaDpMapEntry threshold_2(std::uint8_t dp_id, const TuyaThresholdTable* table) {
-    return { dp_id, nullptr, TuyaDpType::Raw, 1, nullptr, 0, 0, 0.0f, &tuya_dp_expand_threshold_2, table };
+    return { dp_id, nullptr, TuyaDpType::Raw, 1, nullptr, kTuyaRawWriterThreshold2, 0, 0.0f, &tuya_dp_expand_threshold_2, table };
 }
 // z2m valueConverter.threshold_3.
 constexpr TuyaDpMapEntry threshold_3(std::uint8_t dp_id, const TuyaThresholdTable* table) {
-    return { dp_id, nullptr, TuyaDpType::Raw, 1, nullptr, 0, 0, 0.0f, &tuya_dp_expand_threshold_3, table };
+    return { dp_id, nullptr, TuyaDpType::Raw, 1, nullptr, kTuyaRawWriterThreshold3, 0, 0.0f, &tuya_dp_expand_threshold_3, table };
 }
 // z2m valueConverterBasic.thresholdBlocks(alarms): `table` lists the alarms in z2m's order.
 constexpr TuyaDpMapEntry threshold_blocks(std::uint8_t dp_id, const TuyaThresholdTable* table) {
-    return { dp_id, nullptr, TuyaDpType::Raw, 1, nullptr, 0, 0, 0.0f, &tuya_dp_expand_threshold_blocks, table };
+    return { dp_id, nullptr, TuyaDpType::Raw, 1, nullptr, kTuyaRawWriterThresholdBlocks, 0, 0.0f, &tuya_dp_expand_threshold_blocks, table };
 }
 
 }  // namespace dp

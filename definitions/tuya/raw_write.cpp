@@ -47,13 +47,53 @@ bool value_for(RuntimeContext& ctx, std::string_view written, const Value& in, c
     return sibling(ctx, name, v, buf);
 }
 
-// A record's value as the bytes of the frame: a whole number in 0 .. limit (a Buffer write cuts a fraction; a value
-// z2m would wrap or throw on is refused here, the write never carries a threshold the user did not ask for).
-bool threshold_value(const Value& v, double limit, unsigned& out) {
+// A record's value as the bytes of the frame: a whole number from `min` up to what the field holds (a Buffer write cuts a fraction;
+// a value z2m would wrap or throw on is refused here, the write never carries a threshold the user did not ask for). One byte:
+// below 256 (255.9 is cut to 255, as Buffer.from does). 16 bit: up to 65535 (writeUInt16BE throws above it, 65535.5 included).
+bool threshold_value(const Value& v, bool one_byte, double min, unsigned& out) {
     double n = 0;
-    if (!number_of(v, n) || !(n >= 0.0) || n >= limit + 1.0) return false;
+    if (!number_of(v, n) || !(n >= min) || (one_byte ? n >= 256.0 : n > 65535.0)) return false;
     out = static_cast<unsigned>(n);
     return true;
+}
+
+// Does this row's own table name `key` (and allow writing it)?
+bool table_has_key(const TuyaDpMapEntry& row, std::string_view key) {
+    const auto* tbl = static_cast<const TuyaThresholdTable*>(row.expand_cfg);
+    if (!tbl || !tbl->defs) return false;
+    for (std::uint8_t i = 0; i < tbl->count; ++i) {
+        const TuyaThresholdDef& d = tbl->defs[i];
+        if (d.read_only || !d.enabled_key || !d.value_key) continue;
+        if (key == d.enabled_key || key == d.value_key) return true;
+    }
+    return false;
+}
+
+// The records of a threshold payload as z2m's `from` publishes them (4-byte records, an id the table lacks is skipped). The flag:
+// `one_only` = z2m thresholdBlocks (`byte === 1 ? ON : OFF`); otherwise threshold_2 / threshold_3 (`{0: OFF, 1: ON}[byte]`, any other
+// byte publishes no breaker).
+bool decode_records(const TuyaDpMapEntry& e, const Value& raw, FixedPayload<ZHC_FIXED_PAYLOAD_CAP>& out, bool one_only) {
+    if (raw.type != ValueType::BytesRef || raw.bytes.size() < 4) return false;
+    const auto* tbl = static_cast<const TuyaThresholdTable*>(e.expand_cfg);
+    if (!tbl || !tbl->defs || tbl->count == 0) return false;
+    bool emitted = false;
+    for (std::size_t i = 0; i + 4 <= raw.bytes.size(); i += 4) {
+        const std::uint8_t* r = raw.bytes.data() + i;
+        const TuyaThresholdDef* def = nullptr;
+        for (std::uint8_t j = 0; j < tbl->count && !def; ++j)
+            if (tbl->defs[j].id == r[0]) def = &tbl->defs[j];
+        if (!def) continue;                     // an id z2m's lookup lacks: skipped
+        if (def->enabled_key && (one_only || r[1] <= 1)) {
+            Value flag{}; flag.type = ValueType::Bool; flag.b = r[1] == 1;
+            out.put(def->enabled_key, flag);
+        }
+        emitted = true;
+        if (def->value_key) {
+            Value v{}; v.type = ValueType::Int; v.i = (static_cast<std::int64_t>(r[2]) << 8) | r[3];
+            out.put(def->value_key, v);
+        }
+    }
+    return emitted;
 }
 
 // ── threshold_2 / threshold_3 ────────────────────────────────────────
@@ -82,18 +122,17 @@ bool encode_record(const TuyaDpMapEntry& e, std::string_view key, const Value& i
         if (slots[i].id == def->id) slot = &slots[i];
     if (!slot || slot->offset + 4u > cap) return false;
 
-    // The other half of the pair, from the message or the kept state; unknown = z2m throws, nothing is sent.
+    // The other half of the pair, from the message or the kept state; unknown = z2m throws, nothing is sent. A threshold below 1 is
+    // never sent: z2m takes the written threshold only when it is truthy (`if (meta.message.x_threshold)`), 0 sends nothing.
     char buf[48];
     Value other{};
     bool on = false;
     unsigned value = 0;
     if (is_breaker) {
-        if (!value_as_bool(in, on) || !sibling(ctx, def->value_key, other, buf) ||
-            !threshold_value(other, slot->one_byte ? 255.0 : 65535.0, value))
+        if (!value_as_bool(in, on) || !sibling(ctx, def->value_key, other, buf) || !threshold_value(other, slot->one_byte, 1.0, value))
             return false;
     } else {
-        if (!threshold_value(in, slot->one_byte ? 255.0 : 65535.0, value) || !sibling(ctx, def->enabled_key, other, buf) ||
-            !value_as_bool(other, on))
+        if (!threshold_value(in, slot->one_byte, 1.0, value) || !sibling(ctx, def->enabled_key, other, buf) || !value_as_bool(other, on))
             return false;
     }
     std::memset(payload, 0, slot->offset + 4u);
@@ -137,7 +176,7 @@ bool encode_threshold_blocks(const TuyaDpMapEntry& e, std::string_view key, cons
         bool on = false;
         unsigned value = 0;
         if (!value_for(ctx, key, in, d.enabled_key, v, buf) || !value_as_bool(v, on)) return false;
-        if (!value_for(ctx, key, in, d.value_key, v, buf) || !threshold_value(v, 65535.0, value)) return false;
+        if (!value_for(ctx, key, in, d.value_key, v, buf) || !threshold_value(v, false, 0.0, value)) return false;
         std::uint8_t* r = payload + 4u * i;
         r[0] = d.id;
         r[1] = on ? 1 : 0;
@@ -158,41 +197,48 @@ const char* const kKeysBlocks[] = { "over_current_breaker", "over_current_thresh
 
 }  // namespace
 
-bool tuya_dp_expand_threshold_2(const TuyaDpMapEntry& e, const Value& raw, RuntimeContext& ctx,
+bool tuya_dp_expand_threshold_2(const TuyaDpMapEntry& e, const Value& raw, RuntimeContext&,
                                 FixedPayload<ZHC_FIXED_PAYLOAD_CAP>& out) {
-    return tuya_dp_expand_thresholds(e, raw, ctx, out);
+    return decode_records(e, raw, out, false);
 }
-bool tuya_dp_expand_threshold_3(const TuyaDpMapEntry& e, const Value& raw, RuntimeContext& ctx,
+bool tuya_dp_expand_threshold_3(const TuyaDpMapEntry& e, const Value& raw, RuntimeContext&,
                                 FixedPayload<ZHC_FIXED_PAYLOAD_CAP>& out) {
-    return tuya_dp_expand_thresholds(e, raw, ctx, out);
+    return decode_records(e, raw, out, false);
 }
-bool tuya_dp_expand_threshold_blocks(const TuyaDpMapEntry& e, const Value& raw, RuntimeContext& ctx,
+bool tuya_dp_expand_threshold_blocks(const TuyaDpMapEntry& e, const Value& raw, RuntimeContext&,
                                      FixedPayload<ZHC_FIXED_PAYLOAD_CAP>& out) {
-    return tuya_dp_expand_thresholds(e, raw, ctx, out);
+    return decode_records(e, raw, out, true);
 }
 
 // One entry per expander that writes. A Raw row whose expander is not listed refuses every write.
 extern const TuyaRawWriter kTuyaRawWriters[] = {
-    { &tuya_dp_expand_threshold_2,      &encode_threshold_2,      kKeys2,      std::size(kKeys2)      },
-    { &tuya_dp_expand_threshold_3,      &encode_threshold_3,      kKeys3,      std::size(kKeys3)      },
-    { &tuya_dp_expand_threshold_blocks, &encode_threshold_blocks, kKeysBlocks, std::size(kKeysBlocks) },
+    { &tuya_dp_expand_threshold_2,      &encode_threshold_2,      kKeys2,      std::size(kKeys2),      kTuyaRawWriterThreshold2,      &table_has_key },
+    { &tuya_dp_expand_threshold_3,      &encode_threshold_3,      kKeys3,      std::size(kKeys3),      kTuyaRawWriterThreshold3,      &table_has_key },
+    { &tuya_dp_expand_threshold_blocks, &encode_threshold_blocks, kKeysBlocks, std::size(kKeysBlocks), kTuyaRawWriterThresholdBlocks, &table_has_key },
 };
 extern const std::size_t kTuyaRawWritersCount = std::size(kTuyaRawWriters);
 
-const TuyaRawWriter* tuya_raw_writer(TuyaDpExpandFn expand) {
+const TuyaRawWriter* tuya_raw_writer(const TuyaDpMapEntry& row) {
+    if (row.type != TuyaDpType::Raw) return nullptr;
+    if (row.enum_count != 0) {                  // the row names its writer by id (an enum row's count is no id)
+        if (row.enum_table) return nullptr;
+        for (std::size_t i = 0; i < kTuyaRawWritersCount; ++i)
+            if (kTuyaRawWriters[i].id == row.enum_count) return &kTuyaRawWriters[i];
+        return nullptr;                         // an id nobody has: refused, not looked up by expander
+    }
+    if (!row.expand) return nullptr;
     for (std::size_t i = 0; i < kTuyaRawWritersCount; ++i)
-        if (kTuyaRawWriters[i].expand == expand) return &kTuyaRawWriters[i];
+        if (kTuyaRawWriters[i].id == 0 && kTuyaRawWriters[i].expand == row.expand) return &kTuyaRawWriters[i];
     return nullptr;
 }
 
 const TuyaDpMapEntry* tuya_raw_row_for_key(const TuyaDatapointMap& map, std::string_view key) {
     for (std::uint8_t i = 0; i < map.count; ++i) {
         const TuyaDpMapEntry& row = map.entries[i];
-        if (row.type != TuyaDpType::Raw || !row.expand) continue;
-        const TuyaRawWriter* w = tuya_raw_writer(row.expand);
+        const TuyaRawWriter* w = tuya_raw_writer(row);
         if (!w) continue;
         for (std::uint8_t k = 0; k < w->n_keys; ++k)
-            if (key == w->keys[k]) return &row;
+            if (key == w->keys[k] && (!w->row_has_key || w->row_has_key(row, key))) return &row;
     }
     return nullptr;
 }
