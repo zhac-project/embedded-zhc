@@ -20,7 +20,7 @@ static constexpr const auto& kEnum__TZE284_mrffaamu_temperature_setting_dp107 = 
 static constexpr const auto& kEnum__TZE284_mrffaamu_last_event_dp110 = ::zhc::shared_tables::kTbl_TuyaEnumEntry_9f9d155d87d2;
 
 static constexpr const auto& kEntries__TZE284_mrffaamu = ::zhc::shared_tables::kTbl_TuyaDpMapEntry_0d76ccfcae67;
-constexpr ::zhc::tuya::TuyaDatapointMap kMap__TZE284_mrffaamu{ kEntries__TZE284_mrffaamu, 16 };
+constexpr ::zhc::tuya::TuyaDatapointMap kMap__TZE284_mrffaamu{ kEntries__TZE284_mrffaamu, sizeof(kEntries__TZE284_mrffaamu)/sizeof(kEntries__TZE284_mrffaamu[0]) };
 constexpr FzConverter kFzDp__TZE284_mrffaamu{
     .family            = FrameFamily::TuyaDp,
     .cluster           = "manuSpecificTuya",

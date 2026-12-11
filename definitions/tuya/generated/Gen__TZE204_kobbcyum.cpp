@@ -21,7 +21,7 @@ static constexpr const auto& kEnum__TZE204_kobbcyum_temperature_setting_dp107 = 
 static constexpr const auto& kEnum__TZE204_kobbcyum_leakage_setting_dp108 = ::zhc::shared_tables::kTbl_TuyaEnumEntry_674ad6782128;
 
 static constexpr const auto& kEntries__TZE204_kobbcyum = ::zhc::shared_tables::kTbl_TuyaDpMapEntry_facb12d5b3c5;
-constexpr ::zhc::tuya::TuyaDatapointMap kMap__TZE204_kobbcyum{ kEntries__TZE204_kobbcyum, 21 };
+constexpr ::zhc::tuya::TuyaDatapointMap kMap__TZE204_kobbcyum{ kEntries__TZE204_kobbcyum, sizeof(kEntries__TZE204_kobbcyum)/sizeof(kEntries__TZE204_kobbcyum[0]) };
 constexpr FzConverter kFzDp__TZE204_kobbcyum{
     .family            = FrameFamily::TuyaDp,
     .cluster           = "manuSpecificTuya",

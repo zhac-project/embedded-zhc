@@ -21,7 +21,7 @@ static constexpr const auto& kEnum__TZE284_hecsejsb_temperature_setting_dp107 = 
 static constexpr const auto& kEnum__TZE284_hecsejsb_leakage_setting_dp108 = ::zhc::shared_tables::kTbl_TuyaEnumEntry_674ad6782128;
 
 static constexpr const auto& kEntries__TZE284_hecsejsb = ::zhc::shared_tables::kTbl_TuyaDpMapEntry_facb12d5b3c5;
-constexpr ::zhc::tuya::TuyaDatapointMap kMap__TZE284_hecsejsb{ kEntries__TZE284_hecsejsb, 21 };
+constexpr ::zhc::tuya::TuyaDatapointMap kMap__TZE284_hecsejsb{ kEntries__TZE284_hecsejsb, sizeof(kEntries__TZE284_hecsejsb)/sizeof(kEntries__TZE284_hecsejsb[0]) };
 constexpr FzConverter kFzDp__TZE284_hecsejsb{
     .family            = FrameFamily::TuyaDp,
     .cluster           = "manuSpecificTuya",

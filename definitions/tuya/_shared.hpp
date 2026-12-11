@@ -744,6 +744,21 @@ bool tuya_dp_expand_phase_variant2_phase(const TuyaDpMapEntry& e, const Value& r
                                           RuntimeContext& ctx,
                                           FixedPayload<ZHC_FIXED_PAYLOAD_CAP>& out);
 
+// z2m `valueConverter.phaseVariant1` (lib/tuya.ts:1791-1796; TS0601_din_1). The payload is at least 15 bytes, big-endian:
+//   [13..14] voltage / 10       [11..12] current / 1000
+// and nothing else is read (no power). Publishes `keys->voltage` and `keys->current`; `keys->power` is ignored. A shorter
+// payload publishes nothing (z2m would publish 0 V / 0 A from the missing bytes).
+bool tuya_dp_expand_phase_variant1(const TuyaDpMapEntry& e, const Value& raw,
+                                    RuntimeContext& ctx,
+                                    FixedPayload<ZHC_FIXED_PAYLOAD_CAP>& out);
+
+// z2m `valueConverter.phaseVariant3` (lib/tuya.ts:1843-1852; SPM01V1-GT, TS0601_bidirectional_energy meter, ZBN-JT-63).
+// 8 bytes, big-endian, every field unsigned: voltage = be16(0..1) / 10, current = be24(2..4) / 1000, power = be24(5..7).
+// Unlike phaseVariant2WithPhase there is NO negative-power handling: 0xFFFFF7 is 16777207, not -9.
+bool tuya_dp_expand_phase_variant3(const TuyaDpMapEntry& e, const Value& raw,
+                                    RuntimeContext& ctx,
+                                    FixedPayload<ZHC_FIXED_PAYLOAD_CAP>& out);
+
 // z2m `parseThresholds`. Walks a Raw payload as 4-byte records
 // [id, enabled, value_be16] and, for each id present in the table, emits the
 // record's `enabled_key` as a Bool and (when the definition names one) its
@@ -830,5 +845,12 @@ bool tuya_dp_expand_raw_u32(const TuyaDpMapEntry& e, const Value& raw,
 
 // The plain (unsuffixed) voltage/current/power triple.
 extern const TuyaPhaseKeys kTuyaPhaseKeysPlain;
+// The per-phase triples z2m's phaseVariant2WithPhase("a" | "b" | "c" | "l1" | "l2") names (tuya.exposes.voltageWithPhase ...):
+// voltage_<p> / current_<p> / power_<p>.
+extern const TuyaPhaseKeys kTuyaPhaseKeysA;
+extern const TuyaPhaseKeys kTuyaPhaseKeysB;
+extern const TuyaPhaseKeys kTuyaPhaseKeysC;
+extern const TuyaPhaseKeys kTuyaPhaseKeysL1;
+extern const TuyaPhaseKeys kTuyaPhaseKeysL2;
 
 }  // namespace zhc::tuya

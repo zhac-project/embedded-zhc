@@ -87,6 +87,22 @@ constexpr TuyaDpMapEntry phase_variant2_with_phase(std::uint8_t dp_id,
              &tuya_dp_expand_phase_variant2_phase, keys };
 }
 
+// `dpPhaseVariant1(dp_id, keys)` — z2m `phaseVariant1`: voltage and current only, from bytes 13-14 / 11-12 of a 15+ byte
+// blob (TS0601_din_1). `keys->power` is not published.
+constexpr TuyaDpMapEntry phase_variant1(std::uint8_t dp_id,
+                                          const TuyaPhaseKeys* keys) {
+    return { dp_id, nullptr, TuyaDpType::Raw, 1, nullptr, 0, 0, 0.0f,
+             &tuya_dp_expand_phase_variant1, keys };
+}
+
+// `dpPhaseVariant3(dp_id, keys)` — z2m `phaseVariant3`: the 8-byte blob with 24-bit current and power, every field unsigned
+// (SPM01V1-GT, TS0601_bidirectional_energy meter). Not the signed `phase_variant2_with_phase`.
+constexpr TuyaDpMapEntry phase_variant3(std::uint8_t dp_id,
+                                          const TuyaPhaseKeys* keys) {
+    return { dp_id, nullptr, TuyaDpType::Raw, 1, nullptr, 0, 0, 0.0f,
+             &tuya_dp_expand_phase_variant3, keys };
+}
+
 // `dpThresholds(dp_id, table)` — packed [id, enabled, value_be16] records.
 constexpr TuyaDpMapEntry thresholds(std::uint8_t dp_id,
                                       const TuyaThresholdTable* table) {

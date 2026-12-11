@@ -2137,6 +2137,11 @@ static_assert(kReportsLightRGBCCT_1ep_count == std::size(kReportsLightRGBCCT_1ep
 // ── packed-payload expanders ─────────────────────────────────────────
 
 extern const TuyaPhaseKeys kTuyaPhaseKeysPlain{ "voltage", "current", "power" };
+extern const TuyaPhaseKeys kTuyaPhaseKeysA{ "voltage_a", "current_a", "power_a" };
+extern const TuyaPhaseKeys kTuyaPhaseKeysB{ "voltage_b", "current_b", "power_b" };
+extern const TuyaPhaseKeys kTuyaPhaseKeysC{ "voltage_c", "current_c", "power_c" };
+extern const TuyaPhaseKeys kTuyaPhaseKeysL1{ "voltage_l1", "current_l1", "power_l1" };
+extern const TuyaPhaseKeys kTuyaPhaseKeysL2{ "voltage_l2", "current_l2", "power_l2" };
 
 namespace {
 
@@ -2210,6 +2215,44 @@ bool tuya_dp_expand_phase_variant2_phase(const TuyaDpMapEntry& e, const Value& r
     put_float(out, k->voltage, static_cast<float>(voltage) / 10.0f);
     put_float(out, k->current, static_cast<float>(current) / 1000.0f);
     put_int  (out, k->power,   power);
+    return true;
+}
+
+bool tuya_dp_expand_phase_variant1(const TuyaDpMapEntry& e, const Value& raw,
+                                    RuntimeContext&,
+                                    FixedPayload<ZHC_FIXED_PAYLOAD_CAP>& out) {
+    std::span<const std::uint8_t> b;
+    if (!raw_bytes(raw, 15, b)) return false;
+    const auto* k = static_cast<const TuyaPhaseKeys*>(e.expand_cfg);
+    if (!k) k = &kTuyaPhaseKeysPlain;
+
+    // z2m lib/tuya.ts:1791-1796: voltage = (b[14] | b[13] << 8) / 10, current = (b[12] | b[11] << 8) / 1000.
+    const std::uint32_t voltage = (static_cast<std::uint32_t>(b[13]) << 8) | b[14];
+    const std::uint32_t current = (static_cast<std::uint32_t>(b[11]) << 8) | b[12];
+
+    put_float(out, k->voltage, static_cast<float>(voltage) / 10.0f);
+    put_float(out, k->current, static_cast<float>(current) / 1000.0f);
+    return true;
+}
+
+bool tuya_dp_expand_phase_variant3(const TuyaDpMapEntry& e, const Value& raw,
+                                    RuntimeContext&,
+                                    FixedPayload<ZHC_FIXED_PAYLOAD_CAP>& out) {
+    std::span<const std::uint8_t> b;
+    if (!raw_bytes(raw, 8, b)) return false;
+    const auto* k = static_cast<const TuyaPhaseKeys*>(e.expand_cfg);
+    if (!k) k = &kTuyaPhaseKeysPlain;
+
+    // z2m lib/tuya.ts:1843-1852: all three fields unsigned, 24-bit current and power, no negative-power rule.
+    const std::uint32_t voltage = (static_cast<std::uint32_t>(b[0]) << 8) | b[1];
+    const std::uint32_t current = (static_cast<std::uint32_t>(b[2]) << 16) |
+                                  (static_cast<std::uint32_t>(b[3]) << 8) | b[4];
+    const std::uint32_t power   = (static_cast<std::uint32_t>(b[5]) << 16) |
+                                  (static_cast<std::uint32_t>(b[6]) << 8) | b[7];
+
+    put_float(out, k->voltage, static_cast<float>(voltage) / 10.0f);
+    put_float(out, k->current, static_cast<float>(current) / 1000.0f);
+    put_int  (out, k->power,   static_cast<std::int64_t>(power));
     return true;
 }
 

@@ -106,6 +106,13 @@
 // Task 22: DP18 settings of the energy meters and the TS0601_rcbo protection thresholds (details at the t22_ section: spm01v25Thresholds /
 // spm02Thresholds tuya.ts:826-992, the data_report_duration templates of SPM01V2 / SPM02V2.5 / SDM01 :19144 / :19455 / :19622,
 // tzLocal.TS0601_rcbo_threshold :1441-1495, legacy hoch_din lib/legacy.ts:2793-2830 and :6606-6640).
+//
+// Task 25: packed per-phase datapoints (lib/tuya.ts:1791-1856). phaseVariant1 (TS0601_din_1 DP6: voltage b13-14 / 10, current b11-12 / 1000, 15+
+// bytes), phaseVariant2 (voltage be16 / 10, current be16 at 3-4 / 1000, power be16 at 6-7), phaseVariant2WithPhase(phase) (current and power 24 bit,
+// negative power in two encodings: 0x800000..0x99999a is power - 0x99999a, above it 24-bit two's complement), phaseVariant3 (24 bit, ALL unsigned:
+// SPM01V1-GT, TS0601_bidirectional_energy meter). ZXB3-125 (tuya.ts:14375-14509, fingerprint with applicationVersion 74) maps DP6 / 7 / 8 to phase
+// c / b / a, STB3L-125-ZJ (same manufacturer names) to a / b / c; SDM02V1-GT DP54 is energy_l2, DP57 energy_produced_l1 (tuya.ts:20041-20042).
+// Expected values: zhac-tools/parity/tuya_2026_12_11/scripts/t25_z2m_vectors.js (z2m's own converters; output in task-25-z2m-vectors.txt).
 #include <algorithm>
 #include <cmath>
 #include <cstdint>
@@ -7009,6 +7016,277 @@ void t24_schedule_variants() {
     t24_rows_in_registry();
 }
 
+
+// ── Task 25: packed per-phase datapoints ────────────────────────────
+// One 8-byte blob and what z2m's four converters make of it (t25_z2m_vectors.js): voltage (all), current / power of phaseVariant2WithPhase (24 bit,
+// negative rules), of phaseVariant3 (24 bit, unsigned) and of phaseVariant2 (the narrow reads).
+struct T25Vec {
+    const char* name; Bytes blob;
+    double volt, cur24; std::int64_t p_signed, p_unsigned;   // 2WithPhase / 3
+    double cur16; std::int64_t p16;                          // phaseVariant2
+};
+const T25Vec kT25Vecs[] = {
+    {"brief -20 W offset form", {9, 38, 0, 0, 146, 153, 153, 134}, 234.2, 0.146, -20, 10066310, 0.146, 39302},
+    {"brief -9 W two's complement", {9, 38, 0, 0, 29, 255, 255, 247}, 234.2, 0.029, -9, 16777207, 0.029, 65527},
+    {"50 W", {9, 38, 0, 0, 146, 0, 0, 50}, 234.2, 0.146, 50, 50, 0.146, 50},
+    {"0 W", {9, 38, 0, 0, 146, 0, 0, 0}, 234.2, 0.146, 0, 0, 0.146, 0},
+    {"wide current and power", {9, 38, 1, 2, 3, 18, 52, 86}, 234.2, 66.051, 1193046, 1193046, 0.515, 13398},
+    {"0x7fffff W", {9, 38, 0, 0, 146, 127, 255, 255}, 234.2, 0.146, 8388607, 8388607, 0.146, 65535},
+    {"0x800000 W", {9, 38, 0, 0, 146, 128, 0, 0}, 234.2, 0.146, -1677722, 8388608, 0.146, 0},
+    {"0x99999a W", {9, 38, 0, 0, 146, 153, 153, 154}, 234.2, 0.146, 0, 10066330, 0.146, 39322},
+    {"0x99999b W", {9, 38, 0, 0, 146, 153, 153, 155}, 234.2, 0.146, -6710885, 10066331, 0.146, 39323},
+};
+// phaseVariant1 (TS0601_din_1): voltage = (b[14] | b[13] << 8) / 10, current = (b[12] | b[11] << 8) / 1000.
+const Bytes kT25V1Blob16 = {1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 0, 146, 9, 38, 99};     // 234.2 V, 0.146 A
+const Bytes kT25V1Blob15 = {0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 244, 8, 252};          // 230.0 V, 0.5 A
+
+enum class T25Kind { V1, V2, V2P, V3 };
+struct T25Row { std::uint8_t dp; const char* volt; const char* cur; const char* pow; };
+constexpr T25Row kT25Plain[] = {{6, "voltage", "current", "power"}};
+constexpr T25Row kT25ABC[] = {{6, "voltage_a", "current_a", "power_a"}, {7, "voltage_b", "current_b", "power_b"}, {8, "voltage_c", "current_c", "power_c"}};
+constexpr T25Row kT25L12[] = {{6, "voltage_l1", "current_l1", "power_l1"}, {7, "voltage_l2", "current_l2", "power_l2"}};
+constexpr T25Row kT25CBA[] = {{6, "voltage_c", "current_c", "power_c"}, {7, "voltage_b", "current_b", "power_b"}, {8, "voltage_a", "current_a", "power_a"}};
+
+// `rows` of one definition against z2m's converter `kind`: every vector, the exact keys (and none of the other phases' or the plain ones), and the
+// exposes behind the keys.
+template <std::size_t N>
+void t25_decode(const PreparedDefinition* d, const char* who, T25Kind kind, const T25Row (&rows)[N]) {
+    char what[240];
+    if (!d) { std::snprintf(what, sizeof what, "t25_decode: %s resolves", who); check(false, what); return; }
+    RuntimeContext& ctx = test_ctx();
+    for (const T25Row& row : rows) {
+        if (d->exposes) {
+            for (const char* k : {row.volt, row.cur, kind == T25Kind::V1 ? nullptr : row.pow}) {
+                if (!k) continue;
+                std::snprintf(what, sizeof what, "t25_decode: %s has the expose %s", who, k);
+                check(find_expose(*d, k) != nullptr, what);
+            }
+        }
+        if (kind == T25Kind::V1) {
+            const struct { const char* name; const Bytes* blob; double v, c; } v1[] = {
+                {"16 bytes", &kT25V1Blob16, 234.2, 0.146}, {"15 bytes", &kT25V1Blob15, 230.0, 0.5}};
+            for (const auto& x : v1) {
+                const DispatchResult r = tuya_report(*d, row.dp, 0x00, *x.blob, ctx);
+                std::snprintf(what, sizeof what, "t25_decode: %s DP%u %s (phaseVariant1) -> %s %.1f, %s %.3f, no power", who, row.dp, x.name, row.volt, x.v, row.cur, x.c);
+                check(approx(f_of(r, row.volt), x.v) && approx(f_of(r, row.cur), x.c) && !has(r, row.pow) && !has(r, "power"), what);
+            }
+            // z2m publishes 0 V / 0 A from the missing bytes of a short blob; the hub publishes nothing for a payload that is not one.
+            const Bytes shorter(kT25V1Blob15.begin(), kT25V1Blob15.end() - 1);
+            const DispatchResult r = tuya_report(*d, row.dp, 0x00, shorter, ctx);
+            std::snprintf(what, sizeof what, "t25_decode: %s DP%u a 14-byte payload publishes no voltage / current (and no dp_%u)", who, row.dp, row.dp);
+            check(!has(r, row.volt) && !has(r, row.cur), what);
+            continue;
+        }
+        for (const T25Vec& v : kT25Vecs) {
+            const DispatchResult r = tuya_report(*d, row.dp, 0x00, v.blob, ctx);
+            const double want_c = kind == T25Kind::V2 ? v.cur16 : v.cur24;
+            const std::int64_t want_p = kind == T25Kind::V2 ? v.p16 : kind == T25Kind::V2P ? v.p_signed : v.p_unsigned;
+            std::snprintf(what, sizeof what, "t25_decode: %s DP%u %s -> %s %.1f, %s %.3f, %s %lld", who, row.dp, v.name, row.volt, v.volt, row.cur, want_c,
+                          row.pow, static_cast<long long>(want_p));
+            check(approx(f_of(r, row.volt), v.volt) && approx(f_of(r, row.cur), want_c) && i_of(r, row.pow, want_p), what);
+        }
+        // The other phases' keys and the plain triple are not published by this datapoint.
+        const DispatchResult r = tuya_report(*d, row.dp, 0x00, kT25Vecs[2].blob, ctx);
+        for (const T25Row& other : rows) {
+            if (&other == &row) continue;
+            std::snprintf(what, sizeof what, "t25_decode: %s DP%u publishes no %s / %s / %s", who, row.dp, other.volt, other.cur, other.pow);
+            check(!has(r, other.volt) && !has(r, other.cur) && !has(r, other.pow), what);
+        }
+        if (kind == T25Kind::V2P) {
+            std::snprintf(what, sizeof what, "t25_decode: %s DP%u publishes no plain voltage / current / power", who, row.dp);
+            check(!has(r, "voltage") && !has(r, "current") && !has(r, "power"), what);
+        }
+        std::snprintf(what, sizeof what, "t25_decode: %s DP%u does not surface as dp_%u", who, row.dp, row.dp);
+        char key[16]; std::snprintf(key, sizeof key, "dp_%u", row.dp);
+        check(!has(r, key), what);
+    }
+}
+
+template <std::size_t N>
+void t25_model(const char* z2m_model, std::initializer_list<const char*> manufacturers, T25Kind kind, const T25Row (&rows)[N]) {
+    for (const char* m : manufacturers) {
+        char who[120];
+        std::snprintf(who, sizeof who, "%s (%s)", z2m_model, m);
+        t25_decode(resolve("TS0601", m), who, kind, rows);
+    }
+}
+
+// The expanders by themselves: what z2m's converters do with a payload of the wrong size, and the keys they are given.
+bool t25_expand(const tuya::TuyaDpMapEntry& e, const Bytes& b, FixedPayload<ZHC_FIXED_PAYLOAD_CAP>& out) {
+    Value raw{}; raw.type = ValueType::BytesRef; raw.bytes = std::span<const std::uint8_t>(b.data(), b.size());
+    return e.expand && e.expand(e, raw, test_ctx(), out);
+}
+void t25_expanders() {
+    const tuya::TuyaPhaseKeys custom{"v", "i", nullptr};
+    {   // phaseVariant1: voltage and current only; a null power key is no key, a power key is ignored.
+        const tuya::TuyaDpMapEntry e = tuya::dp::phase_variant1(6, &custom);
+        FixedPayload<ZHC_FIXED_PAYLOAD_CAP> out{};
+        check(t25_expand(e, kT25V1Blob16, out) && out.find("v") && out.find("i") && out.find("power") == nullptr,
+              "t25_expanders: phase_variant1 with a null power key publishes the two keys it was given");
+        const tuya::TuyaDpMapEntry p = tuya::dp::phase_variant1(6, &tuya::kTuyaPhaseKeysPlain);
+        FixedPayload<ZHC_FIXED_PAYLOAD_CAP> o2{};
+        check(t25_expand(p, kT25V1Blob16, o2) && o2.find("voltage") && o2.find("current") && o2.find("power") == nullptr,
+              "t25_expanders: phase_variant1 never publishes power (z2m reads no power from the blob)");
+        FixedPayload<ZHC_FIXED_PAYLOAD_CAP> o3{};
+        check(!t25_expand(p, Bytes(14, 7), o3) && o3.find("voltage") == nullptr, "t25_expanders: phase_variant1 abstains on 14 bytes");
+        Bytes longer = kT25V1Blob16; longer.insert(longer.end(), {7, 7, 7});
+        FixedPayload<ZHC_FIXED_PAYLOAD_CAP> o4{};
+        check(t25_expand(p, longer, o4) && approx(o4.find("voltage") ? o4.find("voltage")->f : -1, 234.2),
+              "t25_expanders: phase_variant1 reads a longer payload at the same offsets");
+    }
+    {   // phaseVariant3: unsigned, 8 bytes.
+        const tuya::TuyaDpMapEntry e = tuya::dp::phase_variant3(6, &tuya::kTuyaPhaseKeysPlain);
+        FixedPayload<ZHC_FIXED_PAYLOAD_CAP> out{};
+        check(t25_expand(e, kT25Vecs[1].blob, out) && out.find("power") && out.find("power")->type == ValueType::Int &&
+                  out.find("power")->i == 16777207,
+              "t25_expanders: phase_variant3 0xFFFFF7 is 16777207 (z2m has no negative-power rule for it)");
+        FixedPayload<ZHC_FIXED_PAYLOAD_CAP> o2{};
+        check(!t25_expand(e, Bytes(7, 1), o2) && o2.find("voltage") == nullptr, "t25_expanders: phase_variant3 abstains on 7 bytes");
+        FixedPayload<ZHC_FIXED_PAYLOAD_CAP> o3{};
+        check(t25_expand(tuya::dp::phase_variant2_with_phase(6, &tuya::kTuyaPhaseKeysPlain), kT25Vecs[1].blob, o3) && o3.find("power") &&
+                  o3.find("power")->i == -9,
+              "t25_expanders: phase_variant2_with_phase keeps the negative-power rules (0xFFFFF7 is -9)");
+        FixedPayload<ZHC_FIXED_PAYLOAD_CAP> o4{};
+        check(t25_expand(tuya::dp::phase_variant2(6, &tuya::kTuyaPhaseKeysPlain), kT25Vecs[4].blob, o4) && approx(o4.find("current")->f, 0.515) &&
+                  o4.find("power")->i == 13398,
+              "t25_expanders: phase_variant2 keeps the narrow reads (current 0.515, power 13398 of the wide blob)");
+    }
+    {   // The per-phase key triples: voltage_<p> / current_<p> / power_<p>, which tuya.exposes.*WithPhase publish.
+        struct { const tuya::TuyaPhaseKeys* k; const char* p; } ks[] = {
+            {&tuya::kTuyaPhaseKeysA, "a"}, {&tuya::kTuyaPhaseKeysB, "b"}, {&tuya::kTuyaPhaseKeysC, "c"},
+            {&tuya::kTuyaPhaseKeysL1, "l1"}, {&tuya::kTuyaPhaseKeysL2, "l2"}};
+        for (const auto& x : ks) {
+            char v[24], c[24], p[24], what[120];
+            std::snprintf(v, sizeof v, "voltage_%s", x.p); std::snprintf(c, sizeof c, "current_%s", x.p); std::snprintf(p, sizeof p, "power_%s", x.p);
+            std::snprintf(what, sizeof what, "t25_expanders: kTuyaPhaseKeys for phase %s is %s / %s / %s", x.p, v, c, p);
+            check(std::strcmp(x.k->voltage, v) == 0 && std::strcmp(x.k->current, c) == 0 && std::strcmp(x.k->power, p) == 0, what);
+        }
+    }
+}
+
+// The datapoints behind the keys, by z2m model (tuya.ts line of the DP6 row in the comment).
+void t25_phases() {
+    t25_expanders();
+    // phaseVariant3 (unsigned): SPM01V1-GT :19857, TS0601_bidirectional_energy meter :20069.
+    t25_model("SPM01V1-GT", {"_TZE204_d2zfgtij", "_TZE284_d2zfgtij", "_TZE200_d2zfgtij"}, T25Kind::V3, kT25Plain);
+    t25_model("TS0601_bidirectional_energy meter", {"_TZE204_ac0fhfiq", "_TZE284_ac0fhfiq", "_TZE28C1000000_ac0fhfiq"}, T25Kind::V3, kT25Plain);
+    // phaseVariant2WithPhase a / b / c: SPM02V1-GT :19910, SDM01V1-GT :19975, TS0601_3_phase_clamp_meter_relay :18190, TOQCB2-80 :23819, ATMS10013Z3 :26079.
+    t25_model("SPM02V1-GT", {"_TZE204_wjk6rurm", "_TZE284_wjk6rurm", "_TZE200_wjk6rurm"}, T25Kind::V2P, kT25ABC);
+    t25_model("SDM01V1-GT", {"_TZE204_s4sa1mcx", "_TZE284_s4sa1mcx", "_TZE200_s4sa1mcx"}, T25Kind::V2P, kT25ABC);
+    t25_model("TS0601_3_phase_clamp_meter_relay", {"_TZE200_x8fp01wi", "_TZE204_x8fp01wi"}, T25Kind::V2P, kT25ABC);
+    t25_model("TOQCB2-80", {"_TZE284_q22avxbv", "_TZE204_q22avxbv", "_TZE204_mrffaamu", "_TZE204_tzreobvu", "_TZE284_mrffaamu", "_TZE284_tzreobvu",
+                            "_TZE284_9xstqowh", "_TZE284_kv1nvirl", "_TZE284_lyqazpe6", "_TZE204_lyqazpe6"}, T25Kind::V2P, kT25ABC);
+    t25_model("ATMS10013Z3", {"_TZE284_a14rjslz", "_TZE284_73llxjvf"}, T25Kind::V2P, kT25ABC);
+    // phaseVariant2WithPhase l1 / l2: SDM02V1-GT :20033.
+    t25_model("SDM02V1-GT", {"_TZE204_x8diwkqb", "_TZE284_x8diwkqb", "_TZE200_x8diwkqb"}, T25Kind::V2P, kT25L12);
+    // phaseVariant2 (narrow): TOWSMR1 :22631, EA4161C-BI :22968, TS0601_din_2 :14556, TS0601_din_3 :14625, TS0601_din_4 :24248, TO-Q-SA1 :27403.
+    t25_model("TOWSMR1", {"_TZE204_kobbcyum", "_TZE284_kobbcyum", "_TZE284_hecsejsb", "_TZE284_432zhuwe", "_TZE204_432zhuwe", "_TZE284_s5vuaadg",
+                          "_TZE284_tuhfx7tf", "_TZE204_tuhfx7tf"}, T25Kind::V2, kT25Plain);
+    t25_model("EA4161C-BI", {"_TZE204_l6llgoxq"}, T25Kind::V2, kT25Plain);
+    t25_model("TS0601_din_2", {"_TZE200_lsanae15", "_TZE204_lsanae15"}, T25Kind::V2, kT25Plain);
+    t25_model("TS0601_din_3", {"_TZE200_rhblgy0z", "_TZE204_rhblgy0z"}, T25Kind::V2, kT25Plain);
+    t25_model("TS0601_din_4", {"_TZE204_fhvdgeuh", "_TZE200_abatw3kj", "_TZE204_4bjixefp"}, T25Kind::V2, kT25Plain);
+    t25_model("TO-Q-SA1", {"_TZE284_pglpvdar", "_TZE284_4hdbt6rn"}, T25Kind::V2, kT25Plain);
+    // phaseVariant1: TS0601_din_1 :14151.
+    t25_model("TS0601_din_1", {"_TZE200_bkkmqmyo", "_TZE200_eaac7dkw", "_TZE204_bkkmqmyo"}, T25Kind::V1, kT25Plain);
+    // Already there before this task, kept: the 3-phase clamp meter (:18158) and the STB3L-125-ZJ boards (:14341, no applicationVersion known).
+    t25_model("TS0601_3_phase_clamp_meter", {"_TZE200_nslr42tt"}, T25Kind::V2P, kT25ABC);
+    t25_model("STB3L-125-ZJ", {"_TZE200_wbhaespm", "_TZE204_wbhaespm", "_TZE284_wbhaespm"}, T25Kind::V2P, kT25ABC);
+}
+
+// SDM02V1-GT: DP54 = energy_l2 and DP57 = energy_produced_l1 (tuya.ts:20041-20042; the two keys were swapped). Every energy DP of the three
+// per-phase models, /100 (divideBy100).
+void t25_energy_keys() {
+    RuntimeContext& ctx = test_ctx();
+    char what[200];
+    struct Row { std::uint8_t dp; const char* key; };
+    const Row sdm02[] = {{53, "energy_l1"}, {54, "energy_l2"}, {57, "energy_produced_l1"}, {58, "energy_produced_l2"}};
+    const Row spm02[] = {{53, "energy_a"}, {54, "energy_b"}, {55, "energy_c"}, {57, "energy_produced_a"}, {58, "energy_produced_b"}, {59, "energy_produced_c"}};
+    for (const char* m : {"_TZE204_x8diwkqb", "_TZE284_x8diwkqb", "_TZE200_x8diwkqb"}) {
+        const PreparedDefinition* d = resolve("TS0601", m);
+        if (!d) { check(false, "t25_energy_keys: SDM02V1-GT resolves"); continue; }
+        for (const Row& r : sdm02) {
+            const DispatchResult res = tuya_report(*d, r.dp, 0x02, {0, 0, 0x30, 0x39}, ctx);   // 12345 -> 123.45
+            std::snprintf(what, sizeof what, "t25_energy_keys: SDM02V1-GT (%s) DP%u 12345 -> %s 123.45 and no other energy key", m, r.dp, r.key);
+            int keys = 0;
+            for (const Row& o : sdm02) keys += has(res, o.key);
+            check(approx(f_of(res, r.key), 123.45) && keys == 1, what);
+            std::snprintf(what, sizeof what, "t25_energy_keys: SDM02V1-GT (%s) exposes %s", m, r.key);
+            check(!d->exposes || find_expose(*d, r.key), what);
+        }
+    }
+    for (const char* m : {"_TZE204_wjk6rurm", "_TZE204_s4sa1mcx"}) {
+        const PreparedDefinition* d = resolve("TS0601", m);
+        if (!d) { check(false, "t25_energy_keys: SPM02V1-GT / SDM01V1-GT resolves"); continue; }
+        for (const Row& r : spm02) {
+            const DispatchResult res = tuya_report(*d, r.dp, 0x02, {0, 0, 0x30, 0x39}, ctx);
+            std::snprintf(what, sizeof what, "t25_energy_keys: (%s) DP%u 12345 -> %s 123.45 (unchanged)", m, r.dp, r.key);
+            check(approx(f_of(res, r.key), 123.45), what);
+        }
+    }
+}
+
+// ZXB3-125 (tuya.ts:14375-14509): TS0601 / _TZE204_wbhaespm with applicationVersion 74 (priority 1) beats the STB3L-125-ZJ definition on the same
+// manufacturer name; DP6 / 7 / 8 are phase c / b / a. The hub passes the Basic applicationVersion only (zhc_adapter.cpp find_definition), so the
+// fingerprint is that version.
+const PreparedDefinition* t25_find(const char* manu, int app_version, std::span<const DeviceEndpoint> eps = {}) {
+    return find_definition("TS0601", manu, all(), eps, app_version);
+}
+void t25_zxb3() {
+    const PreparedDefinition* zx = t25_find("_TZE204_wbhaespm", 74);
+    const PreparedDefinition* stb = resolve("TS0601", "_TZE204_wbhaespm");
+    if (!zx || !stb) { check(false, "t25_zxb3: both definitions resolve"); return; }
+    check(is(zx, "ZXB3-125") && zx->vendor && std::strcmp(zx->vendor, "SMTONOFF") == 0, "t25_zxb3: _TZE204_wbhaespm with applicationVersion 74 is ZXB3-125 / SMTONOFF");
+    check(!is(stb, "ZXB3-125") && stb == t25_find("_TZE204_wbhaespm", -1) && stb == t25_find("_TZE204_wbhaespm", 73) && stb == t25_find("_TZE204_wbhaespm", 75),
+          "t25_zxb3: without version 74 (unknown, 73, 75) the manufacturer name is the STB3L-125-ZJ definition");
+    check(t25_find("_TZE200_wbhaespm", 74) == resolve("TS0601", "_TZE200_wbhaespm") && !is(t25_find("_TZE200_wbhaespm", 74), "ZXB3-125") &&
+              !is(t25_find("_TZE284_wbhaespm", 74), "ZXB3-125"),
+          "t25_zxb3: z2m's ZXB3-125 fingerprint is _TZE204_wbhaespm only; _TZE200_ / _TZE284_wbhaespm at version 74 stay STB3L-125-ZJ");
+    check(!is(t25_find("_TZE204_other", 74), "ZXB3-125") && !is(t25_find("_TZE284_nslr42tt", 74), "ZXB3-125"),
+          "t25_zxb3: another manufacturer name at version 74 is not ZXB3-125");
+    // Endpoints known as well (a host that passes them): the version decides, and a def whose layout names the device vetoes nothing else.
+    static const std::uint16_t kIn1[] = {0x0000, 0x0004, 0x0005, 0xef00}, kOut1[] = {0x000a, 0x0019}, kOut242[] = {0x0021};
+    const DeviceEndpoint eps[] = {{1, 0x0104, 0x0051, std::span<const std::uint16_t>(kIn1), std::span<const std::uint16_t>(kOut1)},
+                                  {242, 0xa1e0, 0x0061, std::span<const std::uint16_t>(), std::span<const std::uint16_t>(kOut242)}};
+    check(is(t25_find("_TZE204_wbhaespm", 74, eps), "ZXB3-125") && !is(t25_find("_TZE204_wbhaespm", 73, eps), "ZXB3-125"),
+          "t25_zxb3: with the endpoint list passed too, version 74 is ZXB3-125 and 73 is not");
+
+    t25_decode(zx, "ZXB3-125 (_TZE204_wbhaespm, version 74)", T25Kind::V2P, kT25CBA);
+    t25_decode(stb, "STB3L-125-ZJ (_TZE204_wbhaespm)", T25Kind::V2P, kT25ABC);
+    // DP6 is phase c on a ZXB3 board and phase a on an STB3L board: the same blob, the opposite keys.
+    RuntimeContext& ctx = test_ctx();
+    const DispatchResult rz = tuya_report(*zx, 6, 0x00, kT25Vecs[0].blob, ctx);
+    const DispatchResult rs = tuya_report(*stb, 6, 0x00, kT25Vecs[0].blob, ctx);
+    check(i_of(rz, "power_c", -20) && !has(rz, "power_a") && i_of(rs, "power_a", -20) && !has(rs, "power_c"),
+          "t25_zxb3: DP6 [9,38,0,0,146,153,153,134] is power_c on ZXB3-125 and power_a on STB3L-125-ZJ");
+    const DispatchResult rz8 = tuya_report(*zx, 8, 0x00, kT25Vecs[1].blob, ctx);
+    check(i_of(rz8, "power_a", -9) && approx(f_of(rz8, "current_a"), 0.029) && !has(rz8, "power_c"), "t25_zxb3: DP8 [9,38,0,0,29,255,255,247] is power_a -9 on ZXB3-125");
+
+    // The rest of tuya.ts:14485-14512 is the STB3L list: the same rows (energy /100, state, temperature /10, leakage_test, threshold_2 / _3).
+    const DispatchResult e = tuya_report(*zx, 1, 0x02, {0, 0, 0x04, 0xD2}, ctx);
+    check(approx(f_of(e, "energy"), 12.34), "t25_zxb3: DP1 1234 -> energy 12.34");
+    const DispatchResult st = tuya_report(*zx, 16, 0x01, {1}, ctx);
+    check(b_is(st, "state", true), "t25_zxb3: DP16 true -> state true");
+    const DispatchResult t = tuya_report(*zx, 102, 0x02, {0, 0, 0x01, 0x2C}, ctx);
+    check(approx(f_of(t, "temperature"), 30.0), "t25_zxb3: DP102 300 -> temperature 30.0");
+    const DispatchResult lt = tuya_report(*zx, 21, 0x01, {1}, ctx);
+    check(b_is(lt, "leakage_test", true), "t25_zxb3: DP21 true -> leakage_test true");
+    t21_write(*zx, {}, "state", bval(true), tuya_frame({16, 0x01, 0x00, 0x01, 0x01}), "t25_zxb3: state writes DP16 bool");
+    t21_write(*zx, {{"over_current_breaker", "1"}}, "over_current_threshold", uval(30), t21_raw(18, {1, 1, 0, 30}),
+              "t25_zxb3: over_current_threshold 30 (breaker ON kept) -> DP18 raw [1,1,0,30], as STB3L-125-ZJ");
+    t21_write(*zx, {{"overload_breaker", "1"}}, "overload_threshold", uval(10), t21_raw(17, {3, 1, 0, 10}), "t25_zxb3: overload_threshold 10 -> DP17 raw [3,1,0,10]");
+    const DispatchResult r18 = tuya_report(*zx, 18, 0x00, {1, 1, 0, 30, 3, 0, 1, 0x2C, 4, 1, 0, 180, 8, 1, 0, 100}, ctx);
+    check(b_is(r18, "over_current_breaker", true) && i_of(r18, "over_current_threshold", 30) && i_of(r18, "over_voltage_threshold", 300) &&
+              i_of(r18, "insufficient_balance_threshold", 100) && !has(r18, "dp_18"),
+          "t25_zxb3: DP18 decodes the four breakers and thresholds");
+    check(find_expose(*zx, "state") && find_expose(*zx, "energy") && find_expose(*zx, "temperature") && find_expose(*zx, "leakage_test") &&
+              find_expose(*zx, "over_current_threshold") && find_expose(*zx, "high_temperature_threshold") &&
+              find_expose(*zx, "high_temperature_threshold")->access == Access::StateSet,
+          "t25_zxb3: the exposes of tuya.ts:14405-14477 (state, energy, temperature, leakage_test, the 14 settings)");
+    // The STB3L definition keeps working at version 74 on its other names (nothing moved with the new fingerprint).
+    check(resolve("TS0601", "_TZE200_wbhaespm") != nullptr && resolve("TS0601", "_TZE284_wbhaespm") != nullptr, "t25_zxb3: _TZE200_ / _TZE284_wbhaespm still resolve");
+}
+
 }  // namespace
 
 int main() {
@@ -7041,6 +7319,9 @@ int main() {
     t22_raw_meters();
     t23_schedule_codec();
     t24_schedule_variants();
+    t25_phases();
+    t25_energy_keys();
+    t25_zxb3();
     if (g_failures) { std::printf("%d check(s) failed\n", g_failures); return 1; }
     std::printf("zhc_parity_tuya_tests: all checks passed\n");
     return 0;

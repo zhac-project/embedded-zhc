@@ -4,10 +4,15 @@
 // Hand-fixed (z2m v26.139.0, tuya.ts #ATMS10013Z3): adds `_TZE284_73llxjvf`.
 #include "definitions/tuya/_shared.hpp"
 #include "definitions/tuya/extend.hpp"
+#include "definitions/tuya/dp.hpp"
 namespace zhc::devices::tuya {
 namespace {
 
 constexpr ::zhc::tuya::TuyaDpMapEntry kEntries__TZE284_a14rjslz[] = {
+    // z2m phaseVariant2WithPhase("a" | "b" | "c") on DP6 / 7 / 8 (tuya.ts:26079-26081).
+    ::zhc::tuya::dp::phase_variant2_with_phase(6, &::zhc::tuya::kTuyaPhaseKeysA),
+    ::zhc::tuya::dp::phase_variant2_with_phase(7, &::zhc::tuya::kTuyaPhaseKeysB),
+    ::zhc::tuya::dp::phase_variant2_with_phase(8, &::zhc::tuya::kTuyaPhaseKeysC),
     { 1, "energy", ::zhc::TuyaDpType::Numeric, 100, nullptr, 0, 0 },
     { 23, "produced_energy", ::zhc::TuyaDpType::Numeric, 100, nullptr, 0, 0 },
     { 24, "total_energy", ::zhc::TuyaDpType::Numeric, 100, nullptr, 0, 0 },
@@ -15,7 +20,7 @@ constexpr ::zhc::tuya::TuyaDpMapEntry kEntries__TZE284_a14rjslz[] = {
     { 30, "power_reactive", ::zhc::TuyaDpType::Numeric, 1, nullptr, 0, 0 },
     { 50, "power_factor", ::zhc::TuyaDpType::Numeric, 1, nullptr, 0, 0 },
 };
-constexpr ::zhc::tuya::TuyaDatapointMap kMap__TZE284_a14rjslz{ kEntries__TZE284_a14rjslz, 6 };
+constexpr ::zhc::tuya::TuyaDatapointMap kMap__TZE284_a14rjslz{ kEntries__TZE284_a14rjslz, sizeof(kEntries__TZE284_a14rjslz)/sizeof(kEntries__TZE284_a14rjslz[0]) };
 constexpr FzConverter kFzDp__TZE284_a14rjslz{
     .family            = FrameFamily::TuyaDp,
     .cluster           = "manuSpecificTuya",

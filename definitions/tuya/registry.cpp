@@ -1138,6 +1138,7 @@ extern const PreparedDefinition kDef_HY607W_3A;
 extern const PreparedDefinition kDef_SM0201;
 extern const PreparedDefinition kDef_TLSR82xx_2btn_remote;
 extern const PreparedDefinition kDef_TO_Q_SYS_JZT_dp;
+extern const PreparedDefinition kDef_ZXB3_125;
 extern const PreparedDefinition kDef_TS0108;
 extern const PreparedDefinition kDef_TS0111_valve;
 extern const PreparedDefinition kDef_TS011F_plug_3;
@@ -2399,6 +2400,7 @@ extern const PreparedDefinition* const kTuyaRegistry[] = {
     &kDef_SM0201,
     &kDef_TLSR82xx_2btn_remote,
     &kDef_TO_Q_SYS_JZT_dp,
+    &kDef_ZXB3_125,
     &kDef_TS0108,
     &kDef_TS0111_valve,
     &kDef_TS011F_plug_3,
