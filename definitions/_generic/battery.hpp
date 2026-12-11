@@ -44,22 +44,21 @@ inline std::uint64_t battery_3v_1500_2800(std::uint64_t mv) {
 // (bank-1 bits 0..3, bank-2 10..13, bank-3 20..23 -> battery_low). batteryPercentageRemaining is ignored.
 inline bool fz_battery_3v_1500_2800(const DecodedMessage& msg, const FzConverter&, const PreparedDefinition&, RuntimeContext&,
                                     FixedPayload<ZHC_FIXED_PAYLOAD_CAP>& out) {
-    bool emitted = false;
     if (const Value* v = msg.payload.find("32"); v && v->type == ValueType::Uint && v->u < 255) {
         Value volt{}; volt.type = ValueType::Uint; volt.u = v->u * 100;
         Value bat{};  bat.type  = ValueType::Uint; bat.u  = battery_3v_1500_2800(volt.u);
         out.put("voltage", volt);
         out.put("battery", bat);
-        emitted = true;
     }
     if (const Value* v = msg.payload.find("62"); v && v->type == ValueType::Uint) {
         const std::uint32_t st = static_cast<std::uint32_t>(v->u);
         Value bl{}; bl.type = ValueType::Bool;
         bl.b = (st & 0x0000000Fu) || (st & 0x00003C00u) || (st & 0x00F00000u);
         out.put("battery_low", bl);
-        emitted = true;
     }
-    return emitted;
+    // Always handled: z2m's converter matches every genPowerCfg report and returns {} for one it ignores (the percentage only), so
+    // the frame must not reach the hub's unhandled ring (a Diagnostics entry and a ZCL_RAW event every hour).
+    return true;
 }
 
 inline constexpr FzConverter kFzBattery3V1500_2800{
@@ -86,7 +85,8 @@ inline bool fz_tuya_ts0201_battery(const DecodedMessage& msg, const FzConverter&
     const Value* volt = msg.payload.find("32");   // batteryVoltage
     // https://github.com/Koenkk/zigbee2mqtt/issues/11470: 100 % (raw 200) with a voltage under 3.0 V is not believed.
     if (pct && pct->type == ValueType::Uint && pct->u == 200 && volt && volt->type == ValueType::Uint && volt->u < 30) {
-        if (!(mode && mode->keep_percentage)) return false;
+        // Dropped, but handled: z2m's converter returns undefined for a message it takes (the frame is not "unhandled").
+        if (!(mode && mode->keep_percentage)) return true;
         Value bat{}; bat.type = ValueType::Uint; bat.u = 100;
         return out.put("battery", bat);
     }

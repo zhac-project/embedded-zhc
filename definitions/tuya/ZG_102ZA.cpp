@@ -64,6 +64,7 @@ extern const PreparedDefinition kDef_ZG_102ZA{
     .to_zigbee=nullptr, .to_zigbee_count=0,
     .configure=nullptr, .on_event=nullptr,
     .bindings=kBind, .bindings_count=sizeof(kBind)/sizeof(kBind[0]),
+    .bindings_optional_count=1,   // genPowerCfg: z2m binds it inside the try/catch
     .reports=kRep, .reports_count=sizeof(kRep)/sizeof(kRep[0]),
     .config_steps=::zhc::generic::kConfigReadBatteryPctVolt, .config_steps_count=::zhc::generic::kConfigReadBatteryPctVoltCount,
 };

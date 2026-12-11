@@ -14,10 +14,10 @@
 // ZoneEnrollRequest with ZoneEnrollResponse) in
 // zhac-components/components/zigbee_mgr/zigbee_mgr.cpp
 // (zcl_maybe_respond_ias_enroll), so z2m's configure has no IAS step to port.
-// z2m binds genPowerCfg only; ZHAC keeps ssIasZone {1, 0x0500} as the LAST,
-// OPTIONAL bind (as TS0202.cpp: the earlier ruling keeps IAS binds until the
-// hub's IAS enrolment is hardware-verified), so a refused bind does not stop
-// the battery reports and reads that follow. kFzIasZoneAlarmContactTB covers both z2m contact converters: the
+// z2m binds genPowerCfg only, inside its try/catch (both binds are optional here);
+// ZHAC keeps ssIasZone {1, 0x0500} as the LAST bind (as TS0202.cpp: the earlier ruling
+// keeps IAS binds until the hub's IAS enrolment is hardware-verified), so a refused
+// bind does not stop the battery reports and reads that follow. kFzIasZoneAlarmContactTB covers both z2m contact converters: the
 // status change notification and the zoneStatus attribute report / read
 // response (fz.ias_contact_alarm_1_report).
 #include "definitions/_generic/_shared.hpp"
@@ -76,7 +76,7 @@ extern const PreparedDefinition kDefTS0203{
     .to_zigbee=nullptr,.to_zigbee_count=0,
     .configure=nullptr,.on_event=nullptr,
 .bindings=kAutoBindings,.bindings_count=sizeof(kAutoBindings)/sizeof(kAutoBindings[0]),
-    .bindings_optional_count=1,   // the trailing ssIasZone bind (z2m binds genPowerCfg only)
+    .bindings_optional_count=sizeof(kAutoBindings)/sizeof(kAutoBindings[0]),   // both binds: z2m binds genPowerCfg inside the try/catch; ssIasZone is ZHAC's extra
     .reports=kReports, .reports_count=sizeof(kReports)/sizeof(kReports[0]),
     .config_steps=::zhc::generic::kConfigReadBatteryPctVolt, .config_steps_count=::zhc::generic::kConfigReadBatteryPctVoltCount,
 };

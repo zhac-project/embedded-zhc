@@ -9280,12 +9280,69 @@ void t30_shared_pair() {
     }
 }
 
+// ── Fix round 1 ──
+// A frame z2m's converter takes and publishes nothing for (the percentage the curve ignores, a message TS0201_battery drops) is HANDLED: a converter that
+// matched returns {} in z2m, so the hub must not count it as unhandled (the 32-slot Diagnostics ring and a ZCL_RAW event; dispatch.cpp any_matched).
+void t30_handled_no_keys(const char* label, const PreparedDefinition* d, const std::vector<T30Attr>& in, bool read_response, const char* what_frame) {
+    if (!d) return;
+    const DispatchResult r = t30_send(*d, in, read_response);
+    char what[200];
+    std::snprintf(what, sizeof what, "t30_battery: %s %s is matched (handled), not unhandled", label, what_frame);
+    check(r.any_matched, what);
+    std::snprintf(what, sizeof what, "t30_battery: %s %s publishes no key", label, what_frame);
+    check(r.merged.count == 0, what);
+}
+bool t30_bind_refuse_all(std::uint16_t, std::uint8_t, std::uint16_t cl) { g_t28->binds.push_back(cl); return false; }
+void t30_fix1() {
+    const PreparedDefinition* ts0203 = resolve("TS0203", "_TZ3000_other");
+    const PreparedDefinition* zg = resolve("ZG-102Z", "HOBEIAN");
+    const PreparedDefinition* wsd = resolve("TS0201", "_TZ3000_bguser20");
+    const PreparedDefinition* ts0201 = resolve("TS0201", "_TZ3000_other");
+    const PreparedDefinition* huml = resolve("TS0201", "_TZ3210_ncw88jfq");
+    for (const auto& c : {std::pair<const char*, const PreparedDefinition*>{"TS0203", ts0203}, {"ZG-102ZA", zg}, {"WSD500A", wsd}}) {
+        t30_handled_no_keys(c.first, c.second, {t30_p(200)}, false, "percentage-only report");
+        t30_handled_no_keys(c.first, c.second, {t30_p(151)}, false, "percentage 151 report");
+        t30_handled_no_keys(c.first, c.second, {t30_p(200)}, true, "percentage-only read response");
+    }
+    // The filter drops the whole message: still matched, no key (z2m returns undefined from TS0201_battery and the other converters publish nothing else).
+    t30_handled_no_keys("TS0201", ts0201, {t30_v(25), t30_p(200)}, false, "voltage 25 + percentage 200 (filtered)");
+    t30_handled_no_keys("TS0201", ts0201, {t30_v(25), t30_p(200)}, true, "read response voltage 25 + percentage 200 (filtered)");
+    t30_handled_no_keys("TS0201 humidity x10", huml, {t30_v(28), t30_p(200)}, false, "voltage 28 + percentage 200 (filtered)");
+    t30_handled_no_keys("WSD500A", wsd, {t30_v(25), t30_p(200)}, false, "voltage 25 + percentage 200 (filtered)");
+    // A frame the converters never take stays unhandled: a genPowerCfg frame on a def without a battery converter is not claimed by these ones.
+    if (const PreparedDefinition* b = resolve("TS0201", "_TZ3000_dowj6gyi")) {   // IH-K009: the percentage is published, so matched with a key
+        const DispatchResult r = t30_send(*b, {t30_v(25), t30_p(200)}, false);
+        check(r.any_matched && r.merged.count == 1 && has(r, "battery"), "t30_battery: IH-K009 filtered frame still publishes `battery` only");
+    }
+    // z2m binds genPowerCfg inside the try/catch of TS0203 and ZG-102ZA: every bind is optional, a refused one still sends the battery set-up.
+    const std::pair<const char*, const PreparedDefinition*> bound[] = {{"TS0203", ts0203}, {"ZG-102ZA", zg}};
+    for (const auto& c : bound) {
+        if (!c.second) continue;
+        T28Cfg cfg;
+        RuntimeContext& ctx = test_ctx();
+        ctx.configure_bind = t30_bind_refuse_all; ctx.configure_report = t28_report; ctx.configure_read = t28_read;
+        g_t28 = &cfg;
+        const bool ok = run_configure(*c.second, ctx);
+        g_t28 = nullptr;
+        char what[200];
+        std::snprintf(what, sizeof what, "t30_battery: %s configure succeeds when every bind is refused (z2m: try/catch)", c.first);
+        check(ok, what);
+        std::size_t pc = 0;
+        for (const T28Cfg::Rep& x : cfg.reports) pc += x.cluster == 0x0001;
+        std::snprintf(what, sizeof what, "t30_battery: %s still sends both battery reports and both reads when every bind is refused", c.first);
+        check(pc == 2 && t30_battery_reads(cfg) == std::vector<Bytes>({kT30Pct, kT30Volt}), what);
+        std::snprintf(what, sizeof what, "t30_battery: %s binds are all optional", c.first);
+        check(c.second->bindings_optional_count == c.second->bindings_count, what);
+    }
+}
+
 void t30_battery() {
     t30_curve();
     t30_ts0201_filter();
     t30_wsd500a_ih_k009();
     t30_configure_defs();
     t30_shared_pair();
+    t30_fix1();
     // The defs z2m leaves on plain fz.battery keep it (and its percentage).
     t30_cases("TS0202_1", resolve("TS0202", "_TZ3000_lltemgsf"), kT30PlainCases);
     t30_cases("SM0202", resolve("SM0202", "_TYZB01_z2umiwvq"), kT30PlainCases);
