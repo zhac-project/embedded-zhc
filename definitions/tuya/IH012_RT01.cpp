@@ -5,9 +5,9 @@
 //   fz fzLocal.ZM35HQ_attr (sensitivity / keep_time) + battery + m.iasZoneAlarm(occupancy, alarm_1 + battery_low);
 //   tz tzLocal.ZM35HQ_attr. configure: bind genPowerCfg; battery % + voltage {1 h, MAX, 0}.
 // kFzIasZoneAlarmOccupancy = m.iasZoneAlarm([alarm_1, battery_low]): occupancy + battery_low (no tamper) from the status change,
-// a zoneStatus report and a read response.
-// Not ported: m.quirkCheckinInterval (pollControl check-in; the hub has no check-in handling); the `tamper` key z2m's
-// fzLocal.ZM35HQ_attr adds on a zoneStatus report only (the sensor exposes no tamper).
+// a zoneStatus report and a read response. kFzIasOccupancyAlarm1Report = the zoneStatus branch of fzLocal.ZM35HQ_attr
+// (ias_occupancy_alarm_1_report): occupancy, tamper (unexposed) and battery_low on a report / read response only.
+// Not ported: m.quirkCheckinInterval (pollControl check-in; the hub has no check-in handling).
 #include "definitions/_generic/_shared.hpp"
 #include "definitions/tuya/_shared.hpp"
 #include "definitions/tuya/zm35hq.hpp"
@@ -18,6 +18,7 @@ const FzConverter* const kFz[] = {
     &::zhc::generic::kFzIasZoneConfig,
     &::zhc::generic::kFzBattery,
     &::zhc::generic::kFzIasZoneAlarmOccupancy,
+    &::zhc::generic::kFzIasOccupancyAlarm1Report,   // fzLocal.ZM35HQ_attr's zoneStatus branch: adds `tamper` on reports / reads
 };
 static constexpr const auto& kTz = ::zhc::shared_tables::kTbl_TzPtr_0563d594bd9d;
 constexpr const char* kEnum0[] = { "low", "medium", "high" };

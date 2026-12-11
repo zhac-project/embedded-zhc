@@ -3744,11 +3744,16 @@ void t18_rh3040() {
 }
 
 // IH012-RT01 (tuya.ts:6057): m.iasZoneAlarm({zoneType: "occupancy", zoneAttributes: ["alarm_1", "battery_low"]}): occupancy and battery_low
-// on the command, an attribute report and a read response, no tamper.
+// on the command, an attribute report and a read response, no tamper there; plus fzLocal.ZM35HQ_attr (:6063, :2445-2447 =
+// ias_occupancy_alarm_1_report), which publishes `tamper` (bit 2) on a zoneStatus report / read response only (fix round 1).
 void t18_ih012_rt01() {
     const PreparedDefinition* d = t18_def("TS0202", "_TZ3000_mcxw5ehu", "IH012-RT01", "IH012-RT01");
     if (!d) return;
-    t18_all3(*d, "IH012-RT01", "occupancy", false, false, true);
+    struct Z { std::uint16_t zs; bool occupancy; int tamper; int battery_low; };
+    for (const Z z : {Z{0x0001, true, 0, 0}, Z{0x0000, false, 0, 0}, Z{0x0004, false, 1, 0}, Z{0x0008, false, 0, 1}, Z{0x000D, true, 1, 1}}) {
+        t18_frames(*d, "IH012-RT01", "occupancy", z.zs, z.occupancy, -1, z.battery_low, {&kT18Frames[0]});                 // command: no tamper
+        t18_frames(*d, "IH012-RT01", "occupancy", z.zs, z.occupancy, z.tamper, z.battery_low, {&kT18Frames[1], &kT18Frames[2]});   // report / read: tamper
+    }
 }
 
 // IH012-RT02 (tuya.ts:6086) and ZM-35H-Q (:6039): fz ias_occupancy_alarm_1 (command) + fzLocal.ZM35HQ_attr (:2439-2458), whose zoneStatus
