@@ -1246,7 +1246,9 @@ constexpr ::zhc::Expose kTbl_Expose_074ff660e7f0[15] = {
     {"power_factor", ExposeType::Numeric, Access::State, "%", nullptr, nullptr, 0},
     {"power", ExposeType::Numeric, Access::State, "W", nullptr, nullptr, 0},
     {"ac_frequency", ExposeType::Numeric, Access::State, "Hz", nullptr, nullptr, 0},
-    {"data_report_duration", ExposeType::Numeric, Access::Set, nullptr, nullptr, nullptr, 0, ExposeCategory::State, 30, 3600, 0},
+    {"data_report_duration", ExposeType::Numeric, Access::Set, nullptr,
+     "Setting it also resets the meter's other alarm settings to the values the hub sends with it: over-current on at 60 A, unbalanced load off at 10 %, over-voltage on at 253 V, under-voltage off at 180 V, phase loss on, reverse energy on, locate off.",
+     nullptr, 0, ExposeCategory::State, 30, 3600, 0},
 };
 constexpr ::zhc::Expose kTbl_Expose_08e6d5c94949[3] = {
     {"action",  ExposeType::String,  Access::State, nullptr, nullptr, nullptr, 0},
@@ -1327,7 +1329,7 @@ constexpr ::zhc::Expose kTbl_Expose_1755e7f88476[8] = {
     {"power_factor", ExposeType::Numeric, Access::State, "%", nullptr, nullptr, 0},
     {"ac_frequency", ExposeType::Numeric, Access::State, "Hz", nullptr, nullptr, 0},
     {"data_report_duration", ExposeType::Numeric, Access::Set, nullptr,
-     "WARNING: You must update device firmware to V3.1.3 before changing this setting! Use Tuya gateway/app to update firmware. Data report duration set (Threshold value range 30~3600 seconds)",
+     "WARNING: You must update device firmware to V3.1.3 before changing this setting! Use Tuya gateway/app to update firmware. Data report duration set (Threshold value range 30~3600 seconds) Setting it also resets the meter's other alarm settings to the values the hub sends with it: over-current on at 60 A, over-voltage on at 253 V, under-voltage off at 180 V, reverse energy on, locate off.",
      nullptr, 0, ExposeCategory::State, 30, 3600, 0},
 };
 constexpr ::zhc::Expose kTbl_Expose_1a10da8bab64[8] = {
@@ -1682,7 +1684,9 @@ constexpr ::zhc::Expose kTbl_Expose_51ba8a6dc923[24] = {
     {"power_factor", ExposeType::Numeric, Access::State, "%", nullptr, nullptr, 0},
     {"power", ExposeType::Numeric, Access::State, "W", nullptr, nullptr, 0},
     {"ac_frequency", ExposeType::Numeric, Access::State, "Hz", nullptr, nullptr, 0},
-    {"data_report_duration", ExposeType::Numeric, Access::Set, nullptr, nullptr, nullptr, 0, ExposeCategory::State, 5, 3600, 0},
+    {"data_report_duration", ExposeType::Numeric, Access::Set, nullptr,
+     "Setting it also resets the meter's other alarm settings to the values the hub sends with it: over-current on at 60 A, unbalanced load off at 10 %, over-voltage on at 253 V, under-voltage off at 180 V, phase loss on, reverse energy on, locate off.",
+     nullptr, 0, ExposeCategory::State, 5, 3600, 0},
     {"energy_a", ExposeType::Numeric, Access::State, "kWh", nullptr, nullptr, 0},
     {"energy_b", ExposeType::Numeric, Access::State, "kWh", nullptr, nullptr, 0},
     {"energy_c", ExposeType::Numeric, Access::State, "kWh", nullptr, nullptr, 0},

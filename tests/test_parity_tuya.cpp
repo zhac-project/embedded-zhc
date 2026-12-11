@@ -5507,6 +5507,12 @@ void t22_templates() {
         check(!encode(*v2, "data_report_duration", str("soon"), t22_ctx({})).ok && !encode(*v2, "data_report_duration", bval(true), t22_ctx({})).ok,
               "t22_templates: SPM01V2 a duration that is no number is refused (z2m would send 10)");
         t22_expose(*v2, "data_report_duration", ExposeType::Numeric, Access::Set, 30, 3600, nullptr, who);
+        {   // the write also resets the other alarm records: the setting says so (SPM02V2.5 and SDM01 below the same, with their two more records)
+            const Expose* e = find_expose(*v2, "data_report_duration");
+            check(e && e->description && std::strstr(e->description, "also resets the meter's other alarm settings to the values the hub sends with it") &&
+                  std::strstr(e->description, "over-current on at 60 A") && !std::strstr(e->description, "factory"),
+                  "t22_templates: SPM01V2 data_report_duration says that it also resets the other alarm settings");
+        }
         const Expose* e = find_expose(*v2, "data_report_duration");
         check(e && e->description && std::strstr(e->description, "V3.1.3"), "t22_templates: SPM01V2 keeps z2m's firmware warning (V3.1.3)");
         RuntimeContext& ctx = test_ctx();
@@ -5527,6 +5533,12 @@ void t22_templates() {
         bytes_are(encode(*d, "data_report_duration", uval(3600), t22_ctx({})), t32(0x0E, 0x10), "t22_templates: SPM02V2.5 3600 -> 0x0E10");
         bytes_are(encode(*d, "data_report_duration", uval(9999), t22_ctx({})), t32(0x0E, 0x10), "t22_templates: SPM02V2.5 9999 -> clamped to 3600");
         t22_expose(*d, "data_report_duration", ExposeType::Numeric, Access::Set, 30, 3600, nullptr, who);
+        {
+            const Expose* e = find_expose(*d, "data_report_duration");
+            check(e && e->description && std::strstr(e->description, "also resets the meter's other alarm settings to the values the hub sends with it") &&
+                  std::strstr(e->description, "unbalanced load off at 10 %") && std::strstr(e->description, "phase loss on") && !std::strstr(e->description, "factory"),
+                  "t22_templates: SPM02V2.5 data_report_duration says that it also resets the other alarm settings (incl. unbalanced load and phase loss)");
+        }
         const DispatchResult r = tuya_report(*d, 18, 0x00, {1, 1, 0, 60, 2, 0, 0, 10, 3, 1, 0, 253, 4, 0, 0, 180, 5, 1, 0, 0, 7, 1, 0, 0, 8, 1, 0, 60, 9, 0, 0, 0}, test_ctx());
         check(!has(r, "dp_18") && !has(r, "data_report_duration"), "t22_templates: SPM02V2.5 a DP18 report publishes nothing");
     }
@@ -5548,6 +5560,12 @@ void t22_templates() {
         bytes_are(encode(*d, "data_report_duration", real(7.5f), t22_ctx({})), t32(0, 16), "t22_templates: SDM01 7.5 -> Math.round 8, x 2 = 16");
         check(!encode(*d, "data_report_duration", str("soon"), t22_ctx({})).ok, "t22_templates: SDM01 a duration that is no number is refused");
         t22_expose(*d, "data_report_duration", ExposeType::Numeric, Access::Set, 5, 3600, nullptr, who);
+        {
+            const Expose* e = find_expose(*d, "data_report_duration");
+            check(e && e->description && std::strstr(e->description, "also resets the meter's other alarm settings to the values the hub sends with it") &&
+                  std::strstr(e->description, "unbalanced load off at 10 %") && std::strstr(e->description, "phase loss on") && !std::strstr(e->description, "factory"),
+                  "t22_templates: SDM01 data_report_duration says that it also resets the other alarm settings (incl. unbalanced load and phase loss)");
+        }
         const DispatchResult r = tuya_report(*d, 18, 0x00, {1, 1, 0, 60, 2, 0, 0, 10, 3, 1, 0, 253, 4, 0, 0, 180, 5, 1, 0, 0, 7, 1, 0, 0, 8, 1, 0, 60, 9, 0, 0, 0}, test_ctx());
         check(!has(r, "dp_18") && !has(r, "data_report_duration"), "t22_templates: SDM01 a DP18 report publishes nothing");
         // The other rows of the shared table keep working.
@@ -5784,6 +5802,68 @@ void t22_hook_table() {
           tuya::tuya_raw_writer(rows[1])->id == tuya::kTuyaRawWriterMeterSpm02, "t22_hook_table: two rows with one expander and two ids find their own writer");
 }
 
+// A value sent next to the written key in the SAME message is the user's too: it is range-checked and read as a switch word like the written one,
+// and one bad value refuses the whole write (a protection frame never carries a value the user did not get checked). The refused write consumes
+// nothing (TzDispatchResult::consumed is set only for a frame that goes out), so the sibling keys are not lost with it.
+bool t22_message_refused(const PreparedDefinition& d, const T22Kept& kept, std::initializer_list<KeyValue> message, const char* key, const char* what) {
+    std::vector<KeyValue> msg(message.begin(), message.end());
+    RuntimeContext& c = t22_ctx(kept);
+    c.tz_message = msg.data(); c.tz_message_count = static_cast<std::uint8_t>(msg.size());
+    Value in{};
+    for (const KeyValue& kv : msg) if (std::strcmp(kv.key, key) == 0) in = kv.value;
+    std::uint8_t buf[96] = {};
+    const TzDispatchResult r = dispatch_to_zigbee(d, key, in, c, std::span<std::uint8_t>(buf, sizeof buf));
+    const bool ok = !r.ok && r.consumed == 0;
+    check(ok, what);
+    return ok;
+}
+bool t22_message_writes(const PreparedDefinition& d, const T22Kept& kept, std::initializer_list<KeyValue> message, const char* key, const char* what) {
+    std::vector<KeyValue> msg(message.begin(), message.end());
+    RuntimeContext& c = t22_ctx(kept);
+    c.tz_message = msg.data(); c.tz_message_count = static_cast<std::uint8_t>(msg.size());
+    Value in{};
+    for (const KeyValue& kv : msg) if (std::strcmp(kv.key, key) == 0) in = kv.value;
+    std::uint8_t buf[96] = {};
+    const TzDispatchResult r = dispatch_to_zigbee(d, key, in, c, std::span<std::uint8_t>(buf, sizeof buf));
+    check(r.ok, what);
+    return r.ok;
+}
+void t22_same_message() {
+    const T22Kept kMeter = {
+        {"over_current_alarm", "1"}, {"over_current_threshold", "60"}, {"over_voltage_alarm", "1"}, {"over_voltage_threshold", "253"},
+        {"under_voltage_alarm", "0"}, {"under_voltage_threshold", "180"}, {"reverse_energy_alarm", "1"}, {"data_report_duration", "60"},
+        {"device_locating", "0"},
+    };
+    if (const PreparedDefinition* d = resolve("TS0601", "_TZE204_iwn0gpzz")) {
+        // SPM01V2.5: the controls first (the same messages with a sibling that fits go out), then the bad siblings.
+        t22_message_writes(*d, kMeter, {{"over_current_threshold", uval(40)}, {"over_voltage_threshold", uval(280)}}, "over_current_threshold",
+                           "t22_same_message: SPM01V2.5 {over_current_threshold 40, over_voltage_threshold 280} writes (control)");
+        t22_message_writes(*d, kMeter, {{"over_current_threshold", uval(40)}, {"over_current_alarm", str("OFF")}}, "over_current_threshold",
+                           "t22_same_message: SPM01V2.5 {over_current_threshold 40, over_current_alarm \"OFF\"} writes (control)");
+        t22_message_refused(*d, kMeter, {{"over_current_threshold", uval(40)}, {"over_voltage_threshold", uval(300)}}, "over_current_threshold",
+                            "t22_same_message: SPM01V2.5 {over_current_threshold 40, over_voltage_threshold 300}: 300 V is past 280, the whole write is refused");
+        t22_message_refused(*d, kMeter, {{"over_current_threshold", uval(40)}, {"over_current_alarm", str("maybe")}}, "over_current_threshold",
+                            "t22_same_message: SPM01V2.5 {over_current_threshold 40, over_current_alarm \"maybe\"}: a word that is no ON / OFF refuses the whole write");
+    } else {
+        check(false, "t22_same_message: _TZE204_iwn0gpzz resolves");
+    }
+    if (const PreparedDefinition* d = resolve("TS0601", "_TZE200_hkdl5fmv")) {
+        T22Kept k = {{"over_voltage_threshold", "280"}, {"over_voltage_trip", "1"}, {"over_voltage_alarm", "0"}, {"under_voltage_threshold", "150"},
+                     {"under_voltage_trip", "0"}, {"under_voltage_alarm", "1"}, {"over_current_threshold", "63"}, {"over_current_trip", "1"},
+                     {"over_current_alarm", "0"}};
+        t22_message_writes(*d, k, {{"over_voltage_threshold", uval(250)}, {"under_voltage_threshold", uval(50)}}, "over_voltage_threshold",
+                           "t22_same_message: rcbo {over_voltage_threshold 250, under_voltage_threshold 50} writes (control)");
+        t22_message_writes(*d, k, {{"over_current_threshold", uval(32)}, {"over_current_trip", str("OFF")}}, "over_current_threshold",
+                           "t22_same_message: rcbo {over_current_threshold 32, over_current_trip \"OFF\"} writes (control)");
+        t22_message_refused(*d, k, {{"over_voltage_threshold", uval(250)}, {"under_voltage_threshold", uval(49)}}, "over_voltage_threshold",
+                            "t22_same_message: rcbo {over_voltage_threshold 250, under_voltage_threshold 49}: 49 V is under 50, the whole write is refused");
+        t22_message_refused(*d, k, {{"over_current_threshold", uval(32)}, {"over_current_trip", str("maybe")}}, "over_current_threshold",
+                            "t22_same_message: rcbo {over_current_threshold 32, over_current_trip \"maybe\"}: a word that is no ON / OFF refuses the whole write");
+    } else {
+        check(false, "t22_same_message: _TZE200_hkdl5fmv resolves");
+    }
+}
+
 void t22_raw_meters() {
     t22_spm01v25();
     t22_spm02();
@@ -5792,6 +5872,7 @@ void t22_raw_meters() {
     t22_rcbo_write();
     t22_rcbo_pulses();
     t22_hook_table();
+    t22_same_message();
 }
 
 }  // namespace
