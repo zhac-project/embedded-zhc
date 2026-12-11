@@ -16,7 +16,7 @@ constexpr ::zhc::tuya::TuyaEnumEntry kEnum__TZE200_1drr8tab_system_mode_dp2[] = 
 static constexpr const auto& kEnum__TZE200_1drr8tab_fan_mode_dp28 = ::zhc::shared_tables::kTbl_TuyaEnumEntry_25f810d475bb;
 
 constexpr ::zhc::tuya::TuyaDpMapEntry kEntries__TZE200_1drr8tab[] = {
-    { 1, "air_switch", ::zhc::TuyaDpType::Numeric, 1, nullptr, 0, 0 },
+    { 1, "air_switch", ::zhc::TuyaDpType::Bool, 1, nullptr, 0, 0 },
     { 2, "system_mode", ::zhc::TuyaDpType::Enum, 1, kEnum__TZE200_1drr8tab_system_mode_dp2, sizeof(kEnum__TZE200_1drr8tab_system_mode_dp2)/sizeof(kEnum__TZE200_1drr8tab_system_mode_dp2[0]) },
     { 28, "fan_mode", ::zhc::TuyaDpType::Enum, 1, kEnum__TZE200_1drr8tab_fan_mode_dp28, sizeof(kEnum__TZE200_1drr8tab_fan_mode_dp28)/sizeof(kEnum__TZE200_1drr8tab_fan_mode_dp28[0]) },
     { 16, "current_heating_setpoint", ::zhc::TuyaDpType::Numeric, 10, nullptr, 0, 0 },

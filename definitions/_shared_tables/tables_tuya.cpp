@@ -289,10 +289,12 @@ constexpr ::zhc::tuya::TuyaDpMapEntry kTbl_TuyaDpMapEntry_213ba1459e8e[4] = {
     { 2, "produced_energy", ::zhc::TuyaDpType::Numeric, 100, nullptr, 0, 0 },
     { 9, "power", ::zhc::TuyaDpType::Numeric, 1, nullptr, 0, 0 },
 };
-constexpr ::zhc::tuya::TuyaDpMapEntry kTbl_TuyaDpMapEntry_2175dcca809b[3] = {
+constexpr ::zhc::tuya::TuyaDpMapEntry kTbl_TuyaDpMapEntry_2175dcca809b[4] = {
     { 1, "state", ::zhc::TuyaDpType::Enum, 1, ::zhc::shared_tables::kTbl_TuyaEnumEntry_8400e3d3e17f, sizeof(::zhc::shared_tables::kTbl_TuyaEnumEntry_8400e3d3e17f)/sizeof(::zhc::shared_tables::kTbl_TuyaEnumEntry_8400e3d3e17f[0]) },
     { 2, "position", ::zhc::TuyaDpType::Numeric, 1, nullptr, 0, 0 },
     { 3, "position", ::zhc::TuyaDpType::Numeric, 1, nullptr, 0, 0 },
+    // z2m TS0601_cover_10 / Moes ZC-LS02 DP5: lookup({normal: false, reversed: true}) over a boolean datapoint.
+    { 5, "motor_direction", ::zhc::TuyaDpType::Bool, 1, ::zhc::shared_tables::kTbl_TuyaEnumEntry_7632ffaebe7f, sizeof(::zhc::shared_tables::kTbl_TuyaEnumEntry_7632ffaebe7f)/sizeof(::zhc::shared_tables::kTbl_TuyaEnumEntry_7632ffaebe7f[0]), ::zhc::tuya::kTuyaDpFlagBoolEnum },
 };
 constexpr ::zhc::tuya::TuyaDpMapEntry kTbl_TuyaDpMapEntry_21daab62825d[53] = {
     { 1, "action", ::zhc::TuyaDpType::Numeric, 1, nullptr, 0, 0 },
@@ -1806,8 +1808,9 @@ constexpr ::zhc::tuya::TuyaDpMapEntry kTbl_TuyaDpMapEntry_d81ed6db9c49[26] = {
     { 104, "comfort_temperature", ::zhc::TuyaDpType::Numeric, 10, nullptr, 0, 0 },
     { 105, "eco_temperature", ::zhc::TuyaDpType::Numeric, 10, nullptr, 0, 0 },
     { 106, "schedule", ::zhc::TuyaDpType::Raw, 1, nullptr, 0, ::zhc::tuya::kTuyaDpFlagScheduleDay },
-    { 107, "system_mode", ::zhc::TuyaDpType::Enum, 1, ::zhc::shared_tables::kTbl_TuyaEnumEntry_78acccfd248f, sizeof(::zhc::shared_tables::kTbl_TuyaEnumEntry_78acccfd248f)/sizeof(::zhc::shared_tables::kTbl_TuyaEnumEntry_78acccfd248f[0]) },
-    { 107, "heating_stop", ::zhc::TuyaDpType::Enum, 1, ::zhc::shared_tables::kTbl_TuyaEnumEntry_78acccfd248f, sizeof(::zhc::shared_tables::kTbl_TuyaEnumEntry_78acccfd248f)/sizeof(::zhc::shared_tables::kTbl_TuyaEnumEntry_78acccfd248f[0]) },
+    // TV02SystemMode (lib/tuya.ts:2863): DP107 is a boolean, false = heat / OFF, true = off / ON.
+    { 107, "system_mode", ::zhc::TuyaDpType::Bool, 1, ::zhc::shared_tables::kTbl_TuyaEnumEntry_TV02_system_mode, sizeof(::zhc::shared_tables::kTbl_TuyaEnumEntry_TV02_system_mode)/sizeof(::zhc::shared_tables::kTbl_TuyaEnumEntry_TV02_system_mode[0]), ::zhc::tuya::kTuyaDpFlagBoolEnum },
+    { 107, "heating_stop", ::zhc::TuyaDpType::Bool, 1, nullptr, 0, 0 },
     { 115, "online", ::zhc::TuyaDpType::Bool, 1, nullptr, 0, 0 },
     { 108, "schedule_monday", ::zhc::TuyaDpType::Raw, 1, nullptr, 0, ::zhc::tuya::kTuyaDpFlagScheduleDay },
     { 112, "schedule_tuesday", ::zhc::TuyaDpType::Raw, 1, nullptr, 0, ::zhc::tuya::kTuyaDpFlagScheduleDay },
@@ -3077,6 +3080,11 @@ constexpr ::zhc::tuya::TuyaEnumEntry kTbl_TuyaEnumEntry_b4f88d0d3b60[4] = {
     { 1, "light" },
     { 2, "sound+light" },
     { 3, "normal" },
+};
+// z2m TV02-Zigbee DP107 `system_mode` (TV02SystemMode): false -> heat, true -> off, over a boolean datapoint.
+constexpr ::zhc::tuya::TuyaEnumEntry kTbl_TuyaEnumEntry_TV02_system_mode[2] = {
+    { 0, "heat" },
+    { 1, "off" },
 };
 // z2m YXZBSL DP6 `power_type`: lookup({cable: false, battery: true}) over a boolean datapoint.
 constexpr ::zhc::tuya::TuyaEnumEntry kTbl_TuyaEnumEntry_YXZBSL_power_type[2] = {

@@ -15,40 +15,28 @@
 namespace zhc::devices::tuya {
 namespace {
 
-static constexpr const auto& kEnum_8eazvzo6_1 = ::zhc::shared_tables::kTbl_TuyaEnumEntry_64c830a7c845;
-static constexpr const auto& kEnum_8eazvzo6_2 = ::zhc::shared_tables::kTbl_TuyaEnumEntry_64c830a7c845;
-static constexpr const auto& kEnum_8eazvzo6_3 = ::zhc::shared_tables::kTbl_TuyaEnumEntry_64c830a7c845;
-static constexpr const auto& kEnum_8eazvzo6_4 = ::zhc::shared_tables::kTbl_TuyaEnumEntry_64c830a7c845;
-static constexpr const auto& kEnum_8eazvzo6_5 = ::zhc::shared_tables::kTbl_TuyaEnumEntry_64c830a7c845;
-static constexpr const auto& kEnum_8eazvzo6_6 = ::zhc::shared_tables::kTbl_TuyaEnumEntry_64c830a7c845;
 
 struct cfg_TZE204_8eazvzo6 {
     static constexpr ::zhc::tuya::TuyaDpMapEntry e[] = {
-    ::zhc::tuya::dp::enum_lookup(1,"state_s1",kEnum_8eazvzo6_1,2),
-    ::zhc::tuya::dp::enum_lookup(2,"state_s2",kEnum_8eazvzo6_2,2),
-    ::zhc::tuya::dp::enum_lookup(3,"state_s3",kEnum_8eazvzo6_3,2),
-    ::zhc::tuya::dp::enum_lookup(4,"state_s4",kEnum_8eazvzo6_4,2),
-    ::zhc::tuya::dp::enum_lookup(5,"state_s5",kEnum_8eazvzo6_5,2),
-    ::zhc::tuya::dp::enum_lookup(6,"state_s6",kEnum_8eazvzo6_6,2)
+    ::zhc::tuya::dp::binary(1,"state_s1"),
+    ::zhc::tuya::dp::binary(2,"state_s2"),
+    ::zhc::tuya::dp::binary(3,"state_s3"),
+    ::zhc::tuya::dp::binary(4,"state_s4"),
+    ::zhc::tuya::dp::binary(5,"state_s5"),
+    ::zhc::tuya::dp::binary(6,"state_s6")
     };
     static constexpr ::zhc::tuya::TuyaDatapointMap dp_map{ e, sizeof(e)/sizeof(e[0]) };
 };
 using FX = ::zhc::tuya::factory::TuyaRw<cfg_TZE204_8eazvzo6>;
 
-constexpr const char* kOpts_TZE204_8eazvzo6_state_s1[] = { "OFF", "ON" };
-constexpr const char* kOpts_TZE204_8eazvzo6_state_s2[] = { "OFF", "ON" };
-constexpr const char* kOpts_TZE204_8eazvzo6_state_s3[] = { "OFF", "ON" };
-constexpr const char* kOpts_TZE204_8eazvzo6_state_s4[] = { "OFF", "ON" };
-constexpr const char* kOpts_TZE204_8eazvzo6_state_s5[] = { "OFF", "ON" };
-constexpr const char* kOpts_TZE204_8eazvzo6_state_s6[] = { "OFF", "ON" };
 
 constexpr Expose kExp_TZE204_8eazvzo6[] = {
-    {"state_s1", ExposeType::Enum, ::zhc::Access::StateSet, nullptr, nullptr, kOpts_TZE204_8eazvzo6_state_s1, 2},
-    {"state_s2", ExposeType::Enum, ::zhc::Access::StateSet, nullptr, nullptr, kOpts_TZE204_8eazvzo6_state_s2, 2},
-    {"state_s3", ExposeType::Enum, ::zhc::Access::StateSet, nullptr, nullptr, kOpts_TZE204_8eazvzo6_state_s3, 2},
-    {"state_s4", ExposeType::Enum, ::zhc::Access::StateSet, nullptr, nullptr, kOpts_TZE204_8eazvzo6_state_s4, 2},
-    {"state_s5", ExposeType::Enum, ::zhc::Access::StateSet, nullptr, nullptr, kOpts_TZE204_8eazvzo6_state_s5, 2},
-    {"state_s6", ExposeType::Enum, ::zhc::Access::StateSet, nullptr, nullptr, kOpts_TZE204_8eazvzo6_state_s6, 2},
+    {"state_s1", ExposeType::Binary, ::zhc::Access::StateSet, nullptr, nullptr, nullptr, 0},
+    {"state_s2", ExposeType::Binary, ::zhc::Access::StateSet, nullptr, nullptr, nullptr, 0},
+    {"state_s3", ExposeType::Binary, ::zhc::Access::StateSet, nullptr, nullptr, nullptr, 0},
+    {"state_s4", ExposeType::Binary, ::zhc::Access::StateSet, nullptr, nullptr, nullptr, 0},
+    {"state_s5", ExposeType::Binary, ::zhc::Access::StateSet, nullptr, nullptr, nullptr, 0},
+    {"state_s6", ExposeType::Binary, ::zhc::Access::StateSet, nullptr, nullptr, nullptr, 0},
 };
 
 constexpr const char* kM_TZE204_8eazvzo6[] = { "TS0601" };

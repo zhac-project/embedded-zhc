@@ -2,7 +2,8 @@
 // SPDX-License-Identifier: Apache-2.0
 // Tier 3: Tuya TS0601 curtain motor RM28-LE _TZE200_fodv6bkr (z2m v26.76.0 parity).
 // v26.35->v26.76 delta: reworked to full cover model (DP6/8/9/10/11/19 + mode/motor_direction/etc).
-// DP2 & DP3 both carry position; border/motor_fault/click_control decode-only (not exposed, mirrors z2m).
+// DP2 & DP3 both carry position; border/click_control are decode-only here (not exposed yet). motor_fault (DP12) is z2m's
+// `v !== 0` behind a Binary State expose: a Bool row takes any fault code and publishes true for anything but 0.
 // z2m-source: tuya.ts #RM28-LE
 // z2m v26.95.0 renamed the motor_direction labels: the inline lookup
 // {forward:0, back:1} became valueConverter.tubularMotorDirection,
@@ -35,7 +36,7 @@ struct cfg { static constexpr ::zhc::tuya::TuyaDpMapEntry e[]={
     ::zhc::tuya::dp::numeric(9,"countdown_left",1),
     ::zhc::tuya::dp::numeric(10,"time_total",1),
     ::zhc::tuya::dp::enum_lookup(11,"situation_set",kSit,2),
-    ::zhc::tuya::dp::numeric(12,"motor_fault",1),
+    ::zhc::tuya::dp::binary(12,"motor_fault"),
     ::zhc::tuya::dp::numeric(13,"battery",1),
     ::zhc::tuya::dp::enum_lookup(16,"border",kBorder,5),
     ::zhc::tuya::dp::numeric(19,"position_best",1),
@@ -61,6 +62,7 @@ constexpr Expose kExp[]={
     {"countdown_left", ExposeType::Numeric, Access::State,    "s",     nullptr, nullptr,     0},
     {"time_total",     ExposeType::Numeric, Access::State,    "ms",    nullptr, nullptr,     0},
     {"situation_set",  ExposeType::Enum,    Access::StateSet, nullptr, nullptr, kSitOpts,    2},
+    {"motor_fault",    ExposeType::Binary,  Access::State,    nullptr, nullptr, nullptr,     0},
     {"position_best",  ExposeType::Numeric, Access::State,    "%",     nullptr, nullptr,     0},
     {"battery",        ExposeType::Numeric, Access::State,    "%",     nullptr, nullptr,     0}};
 }

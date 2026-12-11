@@ -11,7 +11,7 @@ namespace {
 static constexpr const auto& kEnum__TZE204_ycke4deo_state_dp1 = ::zhc::shared_tables::kTbl_TuyaEnumEntry_8400e3d3e17f;
 
 static constexpr const auto& kEntries__TZE204_ycke4deo = ::zhc::shared_tables::kTbl_TuyaDpMapEntry_2175dcca809b;
-constexpr ::zhc::tuya::TuyaDatapointMap kMap__TZE204_ycke4deo{ kEntries__TZE204_ycke4deo, 3 };
+constexpr ::zhc::tuya::TuyaDatapointMap kMap__TZE204_ycke4deo{ kEntries__TZE204_ycke4deo, sizeof(kEntries__TZE204_ycke4deo)/sizeof(kEntries__TZE204_ycke4deo[0]) };
 constexpr FzConverter kFzDp__TZE204_ycke4deo{
     .family            = FrameFamily::TuyaDp,
     .cluster           = "manuSpecificTuya",

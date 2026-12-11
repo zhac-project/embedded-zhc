@@ -27,13 +27,6 @@ static constexpr const auto& kEnum_rqhnxkqu_20 = ::zhc::shared_tables::kTbl_Tuya
 static constexpr const auto& kEnum_rqhnxkqu_21 = ::zhc::shared_tables::kTbl_TuyaEnumEntry_968edcb2f9ff;
 constexpr ::zhc::tuya::TuyaEnumEntry kEnum_rqhnxkqu_22[] = { {0,"switch_5"},{1,"scene_5"} };
 constexpr ::zhc::tuya::TuyaEnumEntry kEnum_rqhnxkqu_23[] = { {0,"switch_6"},{1,"scene_6"} };
-static constexpr const auto& kEnum_rqhnxkqu_24 = ::zhc::shared_tables::kTbl_TuyaEnumEntry_64c830a7c845;
-static constexpr const auto& kEnum_rqhnxkqu_25 = ::zhc::shared_tables::kTbl_TuyaEnumEntry_64c830a7c845;
-static constexpr const auto& kEnum_rqhnxkqu_26 = ::zhc::shared_tables::kTbl_TuyaEnumEntry_64c830a7c845;
-static constexpr const auto& kEnum_rqhnxkqu_27 = ::zhc::shared_tables::kTbl_TuyaEnumEntry_64c830a7c845;
-static constexpr const auto& kEnum_rqhnxkqu_28 = ::zhc::shared_tables::kTbl_TuyaEnumEntry_64c830a7c845;
-static constexpr const auto& kEnum_rqhnxkqu_29 = ::zhc::shared_tables::kTbl_TuyaEnumEntry_64c830a7c845;
-static constexpr const auto& kEnum_rqhnxkqu_36 = ::zhc::shared_tables::kTbl_TuyaEnumEntry_64c830a7c845;
 static constexpr const auto& kEnum_rqhnxkqu_37 = ::zhc::shared_tables::kTbl_TuyaEnumEntry_07d98debab00;
 static constexpr const auto& kEnum_rqhnxkqu_38 = ::zhc::shared_tables::kTbl_TuyaEnumEntry_e6908795ae10;
 static constexpr const auto& kEnum_rqhnxkqu_104 = ::zhc::shared_tables::kTbl_TuyaEnumEntry_0ca95426924a;
@@ -52,19 +45,19 @@ struct cfg_TO_6_W_B {
     ::zhc::tuya::dp::enum_lookup(21,"mode_4",kEnum_rqhnxkqu_21,2),
     ::zhc::tuya::dp::enum_lookup(22,"mode_5",kEnum_rqhnxkqu_22,2),
     ::zhc::tuya::dp::enum_lookup(23,"mode_6",kEnum_rqhnxkqu_23,2),
-    ::zhc::tuya::dp::enum_lookup(24,"state_l1",kEnum_rqhnxkqu_24,2),
-    ::zhc::tuya::dp::enum_lookup(25,"state_l2",kEnum_rqhnxkqu_25,2),
-    ::zhc::tuya::dp::enum_lookup(26,"state_l3",kEnum_rqhnxkqu_26,2),
-    ::zhc::tuya::dp::enum_lookup(27,"state_l4",kEnum_rqhnxkqu_27,2),
-    ::zhc::tuya::dp::enum_lookup(28,"state_l5",kEnum_rqhnxkqu_28,2),
-    ::zhc::tuya::dp::enum_lookup(29,"state_l6",kEnum_rqhnxkqu_29,2),
+    ::zhc::tuya::dp::binary(24,"state_l1"),
+    ::zhc::tuya::dp::binary(25,"state_l2"),
+    ::zhc::tuya::dp::binary(26,"state_l3"),
+    ::zhc::tuya::dp::binary(27,"state_l4"),
+    ::zhc::tuya::dp::binary(28,"state_l5"),
+    ::zhc::tuya::dp::binary(29,"state_l6"),
     ::zhc::tuya::dp::numeric(30,"countdown_l1",1),
     ::zhc::tuya::dp::numeric(31,"countdown_l2",1),
     ::zhc::tuya::dp::numeric(32,"countdown_l3",1),
     ::zhc::tuya::dp::numeric(33,"countdown_l4",1),
     ::zhc::tuya::dp::numeric(34,"countdown_l5",1),
     ::zhc::tuya::dp::numeric(35,"countdown_l6",1),
-    ::zhc::tuya::dp::enum_lookup(36,"backlight_mode",kEnum_rqhnxkqu_36,2),
+    ::zhc::tuya::dp::binary(36,"backlight_mode"),
     ::zhc::tuya::dp::enum_lookup(37,"indicator_status",kEnum_rqhnxkqu_37,3),
     ::zhc::tuya::dp::enum_lookup(38,"power_on_behavior",kEnum_rqhnxkqu_38,3),
     ::zhc::tuya::dp::binary(103,"induction"),
@@ -86,13 +79,6 @@ constexpr const char* kOpts_TO_6_W_B_mode_3[] = { "switch_3", "scene_3" };
 constexpr const char* kOpts_TO_6_W_B_mode_4[] = { "switch_4", "scene_4" };
 constexpr const char* kOpts_TO_6_W_B_mode_5[] = { "switch_5", "scene_5" };
 constexpr const char* kOpts_TO_6_W_B_mode_6[] = { "switch_6", "scene_6" };
-constexpr const char* kOpts_TO_6_W_B_state_l1[] = { "OFF", "ON" };
-constexpr const char* kOpts_TO_6_W_B_state_l2[] = { "OFF", "ON" };
-constexpr const char* kOpts_TO_6_W_B_state_l3[] = { "OFF", "ON" };
-constexpr const char* kOpts_TO_6_W_B_state_l4[] = { "OFF", "ON" };
-constexpr const char* kOpts_TO_6_W_B_state_l5[] = { "OFF", "ON" };
-constexpr const char* kOpts_TO_6_W_B_state_l6[] = { "OFF", "ON" };
-constexpr const char* kOpts_TO_6_W_B_backlight_mode[] = { "OFF", "ON" };
 constexpr const char* kOpts_TO_6_W_B_indicator_status[] = { "off", "relay", "invert" };
 constexpr const char* kOpts_TO_6_W_B_power_on_behavior[] = { "off", "on", "previous" };
 constexpr const char* kOpts_TO_6_W_B_vibration_gear[] = { "off", "low", "medium", "high" };
@@ -104,19 +90,19 @@ constexpr Expose kExp_TO_6_W_B[] = {
     {"mode_4", ExposeType::Enum, ::zhc::Access::StateSet, nullptr, nullptr, kOpts_TO_6_W_B_mode_4, 2},
     {"mode_5", ExposeType::Enum, ::zhc::Access::StateSet, nullptr, nullptr, kOpts_TO_6_W_B_mode_5, 2},
     {"mode_6", ExposeType::Enum, ::zhc::Access::StateSet, nullptr, nullptr, kOpts_TO_6_W_B_mode_6, 2},
-    {"state_l1", ExposeType::Enum, ::zhc::Access::StateSet, nullptr, nullptr, kOpts_TO_6_W_B_state_l1, 2},
-    {"state_l2", ExposeType::Enum, ::zhc::Access::StateSet, nullptr, nullptr, kOpts_TO_6_W_B_state_l2, 2},
-    {"state_l3", ExposeType::Enum, ::zhc::Access::StateSet, nullptr, nullptr, kOpts_TO_6_W_B_state_l3, 2},
-    {"state_l4", ExposeType::Enum, ::zhc::Access::StateSet, nullptr, nullptr, kOpts_TO_6_W_B_state_l4, 2},
-    {"state_l5", ExposeType::Enum, ::zhc::Access::StateSet, nullptr, nullptr, kOpts_TO_6_W_B_state_l5, 2},
-    {"state_l6", ExposeType::Enum, ::zhc::Access::StateSet, nullptr, nullptr, kOpts_TO_6_W_B_state_l6, 2},
+    {"state_l1", ExposeType::Binary, ::zhc::Access::StateSet, nullptr, nullptr, nullptr, 0},
+    {"state_l2", ExposeType::Binary, ::zhc::Access::StateSet, nullptr, nullptr, nullptr, 0},
+    {"state_l3", ExposeType::Binary, ::zhc::Access::StateSet, nullptr, nullptr, nullptr, 0},
+    {"state_l4", ExposeType::Binary, ::zhc::Access::StateSet, nullptr, nullptr, nullptr, 0},
+    {"state_l5", ExposeType::Binary, ::zhc::Access::StateSet, nullptr, nullptr, nullptr, 0},
+    {"state_l6", ExposeType::Binary, ::zhc::Access::StateSet, nullptr, nullptr, nullptr, 0},
     {"countdown_l1", ExposeType::Numeric, ::zhc::Access::StateSet, nullptr, nullptr, nullptr, 0},
     {"countdown_l2", ExposeType::Numeric, ::zhc::Access::StateSet, nullptr, nullptr, nullptr, 0},
     {"countdown_l3", ExposeType::Numeric, ::zhc::Access::StateSet, nullptr, nullptr, nullptr, 0},
     {"countdown_l4", ExposeType::Numeric, ::zhc::Access::StateSet, nullptr, nullptr, nullptr, 0},
     {"countdown_l5", ExposeType::Numeric, ::zhc::Access::StateSet, nullptr, nullptr, nullptr, 0},
     {"countdown_l6", ExposeType::Numeric, ::zhc::Access::StateSet, nullptr, nullptr, nullptr, 0},
-    {"backlight_mode", ExposeType::Enum, ::zhc::Access::StateSet, nullptr, nullptr, kOpts_TO_6_W_B_backlight_mode, 2},
+    {"backlight_mode", ExposeType::Binary, ::zhc::Access::StateSet, nullptr, nullptr, nullptr, 0},
     {"indicator_status", ExposeType::Enum, ::zhc::Access::StateSet, nullptr, nullptr, kOpts_TO_6_W_B_indicator_status, 3},
     {"power_on_behavior", ExposeType::Enum, ::zhc::Access::StateSet, nullptr, nullptr, kOpts_TO_6_W_B_power_on_behavior, 3},
     {"induction", ExposeType::Binary, ::zhc::Access::StateSet, nullptr, nullptr, nullptr, 0},

@@ -8,7 +8,7 @@ namespace {
 
 constexpr ::zhc::tuya::TuyaDpMapEntry kEntries__TZE200_qcasmfan[] = {
     { 1, "smoke", ::zhc::TuyaDpType::Bool, 1, nullptr, 0, ::zhc::tuya::kTuyaDpFlagInvertBool },
-    { 4, "tamper", ::zhc::TuyaDpType::Numeric, 1, nullptr, 0, 0 },
+    { 4, "tamper", ::zhc::TuyaDpType::Bool, 1, nullptr, 0, 0 },
     { 15, "battery", ::zhc::TuyaDpType::Numeric, 1, nullptr, 0, 0 },
 };
 constexpr ::zhc::tuya::TuyaDatapointMap kMap__TZE200_qcasmfan{ kEntries__TZE200_qcasmfan, 3 };

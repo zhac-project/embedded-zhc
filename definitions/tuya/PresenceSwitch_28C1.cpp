@@ -10,8 +10,8 @@
 // z2m-source: tuya.ts #_TZE28C1000000_jlbsptkl / _jaunkx9g / _usmqzgdm
 //
 // Divisors: every numeric here is z2m `raw` (countdown/delays_time seconds,
-// sensitivity 1-10) so all carry divisor 1. Gang state DPs are z2m enums
-// (tuya.enum 0/1), not bools — decoded to the "OFF"/"ON" labels z2m publishes.
+// sensitivity 1-10) so all carry divisor 1. Gang state DPs are boolean
+// datapoints (z2m valueConverter.onOff, tuya.ts:11189), published as a Binary.
 #include "definitions/tuya/_shared.hpp"
 #include "definitions/tuya/dp.hpp"
 #include "definitions/tuya/extend.hpp"
@@ -20,7 +20,6 @@
 namespace zhc::devices::tuya {
 namespace {
 
-static constexpr const auto& kOnOff28C1 = ::zhc::shared_tables::kTbl_TuyaEnumEntry_64c830a7c845;
 static constexpr const auto& kRelayStatus28C1 = ::zhc::shared_tables::kTbl_TuyaEnumEntry_9bdc2fd976f1;
 constexpr ::zhc::tuya::TuyaEnumEntry kLightMode28C1[]    = { {0, "relay"}, {1, "none"}, {2, "pos"} };
 constexpr ::zhc::tuya::TuyaEnumEntry kPresence28C1[]     = { {0, "none"}, {1, "presence"} };
@@ -58,8 +57,8 @@ using FX1G = ::zhc::tuya::factory::TuyaRw<cfg_1g>;
 // ---- 2 gang: _TZE28C1000000_jaunkx9g -----------------------------------
 struct cfg_2g {
     static constexpr ::zhc::tuya::TuyaDpMapEntry e[] = {
-        ::zhc::tuya::dp::enum_lookup(1, "state_l1", kOnOff28C1, 2),
-        ::zhc::tuya::dp::enum_lookup(2, "state_l2", kOnOff28C1, 2),
+        ::zhc::tuya::dp::binary(1, "state_l1"),
+        ::zhc::tuya::dp::binary(2, "state_l2"),
         ::zhc::tuya::dp::numeric(7, "countdown_1", 1),
         ::zhc::tuya::dp::numeric(8, "countdown_2", 1),
         ZHC_28C1_COMMON_TAIL(kTurnOn2G, kTurnOff2G),
@@ -71,9 +70,9 @@ using FX2G = ::zhc::tuya::factory::TuyaRw<cfg_2g>;
 // ---- 3 gang: _TZE28C1000000_usmqzgdm -----------------------------------
 struct cfg_3g {
     static constexpr ::zhc::tuya::TuyaDpMapEntry e[] = {
-        ::zhc::tuya::dp::enum_lookup(1, "state_l1", kOnOff28C1, 2),
-        ::zhc::tuya::dp::enum_lookup(2, "state_l2", kOnOff28C1, 2),
-        ::zhc::tuya::dp::enum_lookup(3, "state_l3", kOnOff28C1, 2),
+        ::zhc::tuya::dp::binary(1, "state_l1"),
+        ::zhc::tuya::dp::binary(2, "state_l2"),
+        ::zhc::tuya::dp::binary(3, "state_l3"),
         ::zhc::tuya::dp::numeric(7, "countdown_1", 1),
         ::zhc::tuya::dp::numeric(8, "countdown_2", 1),
         ::zhc::tuya::dp::numeric(9, "countdown_3", 1),
@@ -85,7 +84,6 @@ using FX3G = ::zhc::tuya::factory::TuyaRw<cfg_3g>;
 
 #undef ZHC_28C1_COMMON_TAIL
 
-constexpr const char* kOnOffOpts[]       = { "OFF", "ON" };
 constexpr const char* kRelayStatusOpts[] = { "off", "on", "memory" };
 constexpr const char* kLightModeOpts[]   = { "relay", "none", "pos" };
 constexpr const char* kPresenceOpts[]    = { "none", "presence" };
@@ -113,16 +111,16 @@ constexpr Expose kExp1G[] = {
     ZHC_28C1_COMMON_EXPOSES(kTurnOn1GOpts, 2, kTurnOff1GOpts, 2),
 };
 constexpr Expose kExp2G[] = {
-    { "state_l1",    ExposeType::Enum,    ::zhc::Access::StateSet, nullptr, "Switch 1 state",     kOnOffOpts, 2 },
-    { "state_l2",    ExposeType::Enum,    ::zhc::Access::StateSet, nullptr, "Switch 2 state",     kOnOffOpts, 2 },
+    { "state_l1",    ExposeType::Binary,  ::zhc::Access::StateSet, nullptr, "Switch 1 state",     nullptr,    0 },
+    { "state_l2",    ExposeType::Binary,  ::zhc::Access::StateSet, nullptr, "Switch 2 state",     nullptr,    0 },
     { "countdown_1", ExposeType::Numeric, ::zhc::Access::StateSet, "s",     "Switch 1 countdown", nullptr,    0 },
     { "countdown_2", ExposeType::Numeric, ::zhc::Access::StateSet, "s",     "Switch 2 countdown", nullptr,    0 },
     ZHC_28C1_COMMON_EXPOSES(kTurnOn2GOpts, 4, kTurnOff2GOpts, 4),
 };
 constexpr Expose kExp3G[] = {
-    { "state_l1",    ExposeType::Enum,    ::zhc::Access::StateSet, nullptr, "Switch 1 state",     kOnOffOpts, 2 },
-    { "state_l2",    ExposeType::Enum,    ::zhc::Access::StateSet, nullptr, "Switch 2 state",     kOnOffOpts, 2 },
-    { "state_l3",    ExposeType::Enum,    ::zhc::Access::StateSet, nullptr, "Switch 3 state",     kOnOffOpts, 2 },
+    { "state_l1",    ExposeType::Binary,  ::zhc::Access::StateSet, nullptr, "Switch 1 state",     nullptr,    0 },
+    { "state_l2",    ExposeType::Binary,  ::zhc::Access::StateSet, nullptr, "Switch 2 state",     nullptr,    0 },
+    { "state_l3",    ExposeType::Binary,  ::zhc::Access::StateSet, nullptr, "Switch 3 state",     nullptr,    0 },
     { "countdown_1", ExposeType::Numeric, ::zhc::Access::StateSet, "s",     "Switch 1 countdown", nullptr,    0 },
     { "countdown_2", ExposeType::Numeric, ::zhc::Access::StateSet, "s",     "Switch 2 countdown", nullptr,    0 },
     { "countdown_3", ExposeType::Numeric, ::zhc::Access::StateSet, "s",     "Switch 3 countdown", nullptr,    0 },

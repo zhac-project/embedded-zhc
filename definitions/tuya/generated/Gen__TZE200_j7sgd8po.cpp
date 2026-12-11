@@ -36,8 +36,6 @@ static constexpr const auto& kEnum__TZE200_j7sgd8po_alarm_switch_dp109_on = ::zh
 
 static constexpr const auto& kEnum__TZE200_j7sgd8po_keysound_dp111_on = ::zhc::shared_tables::kTbl_TuyaEnumEntry_df7101932ca2;   // EnumBool: the true raw value (W6-T7c2)
 
-static constexpr const auto& kEnum__TZE200_j7sgd8po_battery_low_dp112_on = ::zhc::shared_tables::kTbl_TuyaEnumEntry_53f6665cd90f;   // EnumBool: the true raw value (W6-T7c2)
-
 static constexpr const auto& kEnum__TZE200_j7sgd8po_handlesound_dp114_on = ::zhc::shared_tables::kTbl_TuyaEnumEntry_df7101932ca2;   // EnumBool: the true raw value (W6-T7c2)
 
 constexpr ::zhc::tuya::TuyaEnumEntry kEnum__TZE200_j7sgd8po_calibrate_dp120[] = {
@@ -59,7 +57,7 @@ constexpr ::zhc::tuya::TuyaDpMapEntry kEntries__TZE200_j7sgd8po[] = {
     { 109, "alarm_switch", ::zhc::TuyaDpType::Enum, 1, kEnum__TZE200_j7sgd8po_alarm_switch_dp109_on, 1, ::zhc::tuya::kTuyaDpFlagEnumBool },
     { 110, "update_frequency", ::zhc::TuyaDpType::Numeric, 1, nullptr, 0, 0 },
     { 111, "keysound", ::zhc::TuyaDpType::Enum, 1, kEnum__TZE200_j7sgd8po_keysound_dp111_on, 1, ::zhc::tuya::kTuyaDpFlagEnumBool },
-    { 112, "battery_low", ::zhc::TuyaDpType::Enum, 1, kEnum__TZE200_j7sgd8po_battery_low_dp112_on, 1, ::zhc::tuya::kTuyaDpFlagEnumBool },
+    { 112, "battery_low", ::zhc::TuyaDpType::Bool, 1, nullptr, 0, ::zhc::tuya::kTuyaDpFlagInvertBool },   // trueFalse0: wire 0 = low
     { 113, "duration", ::zhc::TuyaDpType::Numeric, 1, nullptr, 0, 0 },
     { 114, "handlesound", ::zhc::TuyaDpType::Enum, 1, kEnum__TZE200_j7sgd8po_handlesound_dp114_on, 1, ::zhc::tuya::kTuyaDpFlagEnumBool },
     { 120, "calibrate", ::zhc::TuyaDpType::Enum, 1, kEnum__TZE200_j7sgd8po_calibrate_dp120, sizeof(kEnum__TZE200_j7sgd8po_calibrate_dp120)/sizeof(kEnum__TZE200_j7sgd8po_calibrate_dp120[0]) },

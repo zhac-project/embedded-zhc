@@ -74,7 +74,7 @@ constexpr ::zhc::tuya::TuyaDpMapEntry kEntries__TZE200_nvodulvi[] = {
     { 102, "action", ::zhc::TuyaDpType::Numeric, 1, nullptr, 0, 0 },
     { 103, "action", ::zhc::TuyaDpType::Numeric, 1, nullptr, 0, 0 },
     { 104, "action", ::zhc::TuyaDpType::Numeric, 1, nullptr, 0, 0 },
-    { 105, "presence", ::zhc::TuyaDpType::Numeric, 1, nullptr, 0, 0 },
+    { 105, "presence", ::zhc::TuyaDpType::Bool, 1, nullptr, 0, 0 },
     { 106, "delay", ::zhc::TuyaDpType::Numeric, 1, nullptr, 0, 0 },
     { 108, "action", ::zhc::TuyaDpType::Numeric, 1, nullptr, 0, 0 },
     { 109, "action", ::zhc::TuyaDpType::Numeric, 1, nullptr, 0, 0 },

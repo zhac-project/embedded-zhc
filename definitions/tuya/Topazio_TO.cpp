@@ -113,7 +113,6 @@ constexpr TzConverter kTzDmBrightnessMax{
     .key = "brightness_max", .cluster = "manuSpecificTuya", .cluster_id = 0xEF00,
     .command_id = 0x00, .fn = &tz_dm_brightness_pct, .user_config = &kDmBrightnessPctMap };
 
-static constexpr const auto& kOnOff = ::zhc::shared_tables::kTbl_TuyaEnumEntry_64c830a7c845;
 static constexpr const auto& kLightType = ::zhc::shared_tables::kTbl_TuyaEnumEntry_5cfc600e1e25;
 static constexpr const auto& kPowerOnBehav = ::zhc::shared_tables::kTbl_TuyaEnumEntry_e6908795ae10;
 static constexpr const auto& kIndicatorDm = ::zhc::shared_tables::kTbl_TuyaEnumEntry_42b386f73abc;
@@ -161,8 +160,8 @@ const TzConverter* const kTzSwdz[] = { &kTzDmBrightness, &kTzDmBrightnessMin, &k
 // ---- TO-WK-1W/B  (2 controllable outputs: gang + socket) ----------------
 struct cfg_wk1 {
     static constexpr ::zhc::tuya::TuyaDpMapEntry e[] = {
-        ::zhc::tuya::dp::enum_lookup(1, "state_l1", kOnOff, 2),
-        ::zhc::tuya::dp::enum_lookup(2, "state_l2", kOnOff, 2),
+        ::zhc::tuya::dp::binary(1, "state_l1"),
+        ::zhc::tuya::dp::binary(2, "state_l2"),
         ::zhc::tuya::dp::numeric(7, "countdown_l1", 1),
         ::zhc::tuya::dp::numeric(8, "countdown_l2", 1),
         ::zhc::tuya::dp::enum_lookup(14, "power_on_behavior", kPowerOnBehav, 3),
@@ -183,9 +182,9 @@ using FXWK1 = ::zhc::tuya::factory::TuyaRw<cfg_wk1>;
 // ---- TO-WK-2W/B  (3 controllable outputs) -------------------------------
 struct cfg_wk2 {
     static constexpr ::zhc::tuya::TuyaDpMapEntry e[] = {
-        ::zhc::tuya::dp::enum_lookup(1, "state_l1", kOnOff, 2),
-        ::zhc::tuya::dp::enum_lookup(2, "state_l2", kOnOff, 2),
-        ::zhc::tuya::dp::enum_lookup(3, "state_l3", kOnOff, 2),
+        ::zhc::tuya::dp::binary(1, "state_l1"),
+        ::zhc::tuya::dp::binary(2, "state_l2"),
+        ::zhc::tuya::dp::binary(3, "state_l3"),
         ::zhc::tuya::dp::numeric(7, "countdown_l1", 1),
         ::zhc::tuya::dp::numeric(8, "countdown_l2", 1),
         ::zhc::tuya::dp::numeric(9, "countdown_l3", 1),
@@ -204,7 +203,6 @@ struct cfg_wk2 {
 };
 using FXWK2 = ::zhc::tuya::factory::TuyaRw<cfg_wk2>;
 
-constexpr const char* kOnOffOpts[]        = { "OFF", "ON" };
 constexpr const char* kLightTypeOpts[]    = { "led", "incandescent", "halogen" };
 constexpr const char* kPowerOnBehavOpts[] = { "off", "on", "previous" };
 constexpr const char* kIndicatorOpts[]    = { "none", "relay", "pos" };
@@ -249,16 +247,16 @@ constexpr Expose kExpSwdz[] = {
     { "vibration",         ExposeType::Enum,    ::zhc::Access::StateSet, nullptr, "Vibration sensitivity",   kVibrationOpts,    4 }
 
 constexpr Expose kExpWk1[] = {
-    { "state_l1",     ExposeType::Enum,    ::zhc::Access::StateSet, nullptr, "Output 1 state",     kOnOffOpts, 2 },
-    { "state_l2",     ExposeType::Enum,    ::zhc::Access::StateSet, nullptr, "Output 2 state",     kOnOffOpts, 2 },
+    { "state_l1",     ExposeType::Binary,  ::zhc::Access::StateSet, nullptr, "Output 1 state",     nullptr,    0 },
+    { "state_l2",     ExposeType::Binary,  ::zhc::Access::StateSet, nullptr, "Output 2 state",     nullptr,    0 },
     { "countdown_l1", ExposeType::Numeric, ::zhc::Access::StateSet, "s",     "Output 1 countdown", nullptr,    0 },
     { "countdown_l2", ExposeType::Numeric, ::zhc::Access::StateSet, "s",     "Output 2 countdown", nullptr,    0 },
     ZHC_TO_WK_METERING_EXPOSES,
 };
 constexpr Expose kExpWk2[] = {
-    { "state_l1",     ExposeType::Enum,    ::zhc::Access::StateSet, nullptr, "Output 1 state",     kOnOffOpts, 2 },
-    { "state_l2",     ExposeType::Enum,    ::zhc::Access::StateSet, nullptr, "Output 2 state",     kOnOffOpts, 2 },
-    { "state_l3",     ExposeType::Enum,    ::zhc::Access::StateSet, nullptr, "Output 3 state",     kOnOffOpts, 2 },
+    { "state_l1",     ExposeType::Binary,  ::zhc::Access::StateSet, nullptr, "Output 1 state",     nullptr,    0 },
+    { "state_l2",     ExposeType::Binary,  ::zhc::Access::StateSet, nullptr, "Output 2 state",     nullptr,    0 },
+    { "state_l3",     ExposeType::Binary,  ::zhc::Access::StateSet, nullptr, "Output 3 state",     nullptr,    0 },
     { "countdown_l1", ExposeType::Numeric, ::zhc::Access::StateSet, "s",     "Output 1 countdown", nullptr,    0 },
     { "countdown_l2", ExposeType::Numeric, ::zhc::Access::StateSet, "s",     "Output 2 countdown", nullptr,    0 },
     { "countdown_l3", ExposeType::Numeric, ::zhc::Access::StateSet, "s",     "Output 3 countdown", nullptr,    0 },

@@ -140,6 +140,13 @@
 // magic_packet() send it on endpoint 1; a definition whose z2m definition has no tuyaBase / tuyaMagicPacket / configureMagicPacket sends none;
 // one that also carried kConfigStepsTuyaMagicPacket sends it once. The (model id, manufacturer) tables below come from running every z2m
 // definition's own configure() (zhac-tools/parity/tuya_2026_12_11/scripts/magic_audit.py), not from the code under test.
+// Task 12: boolean datapoints typed Numeric / Enum (tuya.ts: valueConverter.raw / onOff / trueFalse0 / `v !== 0` behind binary exposes, so the
+// datapoint is a boolean read and written as DP type 0x01). TO-6 W/B (:7871) and TO-WK-1W/B / 2W/B (:8061, :8164) state_lN / backlight_mode,
+// Senoro.Win v2 (:5293), _TZE200_rgeapp2c / _TZE204_8eazvzo6 state_sN (:10653, :10732), TS0601_cover_10 DP5 motor_direction {normal: false,
+// reversed: true} (:11371), TV02-Zigbee DP107 system_mode / heating_stop (:11935, lib/tuya.ts:2863 TV02SystemMode: false = heat / OFF, true =
+// off / ON), _TZE28C1000000_jaunkx9g / usmqzgdm state_lN (:11148, :11246), TRV603-WZ DP14 (:13299), S8 DP112 battery_low trueFalse0 (:17615),
+// M9-zigbee-SL(-2) presence (:20681, :20762), XZ-AKT101 air_switch (:26354), RM28-LE DP12 motor_fault `v !== 0` (:28659), PIMS3028 DP6 / 12 /
+// 103 (:29039), GSKS-ZB tamper (:29511), HD-T1000 DP8 / 10 / 40 (:30761), _TZE284_0kihjsys state_l1..l5 (:30896).
 using namespace zhc;
 
 namespace {
@@ -2191,6 +2198,249 @@ void t11_magic_packet() {
     t11_no_read_hook();
 }
 
+// ── Task 12: boolean datapoints typed Numeric / Enum ────────────────
+// z2m reads these with a type-agnostic converter and writes the JS boolean as a Bool datapoint (type 0x01). A Numeric row dropped a Bool
+// report and wrote a VALUE frame, an Enum row dropped it and wrote an ENUM frame. Review Focus 2: each retyped DP+key is one Bool row.
+struct T12Row { std::uint8_t dp; const char* key; bool writable; bool inv; };
+
+// The report as a device may send it: a Bool (type 0x01), an Enum (0x04) or a VALUE (0x02, 4 bytes) carrying `v`.
+DispatchResult t12_report(const PreparedDefinition& d, std::uint8_t dp, std::uint8_t type, std::uint8_t v, RuntimeContext& ctx) {
+    if (type == 0x02) return tuya_report(d, dp, type, {0, 0, 0, v}, ctx);
+    return tuya_report(d, dp, type, {v}, ctx);
+}
+
+// One boolean row: every wire type decodes as z2m reads it (`inv` = trueFalse0), the DP+key is a single Bool row, the expose is a Binary with
+// z2m's access, and a writable key sends DP type 0x01 for true / false and for the words ON / OFF the rules use.
+void t12_row(const PreparedDefinition& d, const char* who, const T12Row& r) {
+    RuntimeContext& ctx = test_ctx();
+    char what[200];
+    struct Wire { std::uint8_t type; const char* name; };
+    for (const Wire& w : {Wire{0x01, "bool"}, Wire{0x04, "enum"}, Wire{0x02, "value"}}) {
+        for (std::uint8_t v = 0; v < 2; ++v) {
+            const bool want = r.inv ? v == 0 : v == 1;
+            std::snprintf(what, sizeof what, "t12_bool_typing: %s DP%u %s %u -> %s %s", who, unsigned(r.dp), w.name, unsigned(v), r.key, want ? "true" : "false");
+            check(b_is(t12_report(d, r.dp, w.type, v, ctx), r.key, want), what);
+        }
+    }
+    std::snprintf(what, sizeof what, "t12_bool_typing: %s DP%u carries exactly one row, a Bool `%s` (no Numeric / Enum row left)", who, unsigned(r.dp), r.key);
+    check(only_row(d, r.dp, r.key, TuyaDpType::Bool), what);
+    const Expose* x = find_expose(d, r.key);
+    std::snprintf(what, sizeof what, "t12_bool_typing: %s `%s` is a Binary expose, %s", who, r.key, r.writable ? "settable" : "read-only");
+    check(x && x->type == ExposeType::Binary && (x->access == Access::StateSet) == r.writable, what);
+    if (!r.writable) return;
+    std::snprintf(what, sizeof what, "t12_bool_typing: %s %s true -> DP%u bool 1", who, r.key, unsigned(r.dp));
+    bytes_are(encode(d, r.key, bval(true), ctx), tuya_frame({r.dp, 0x01, 0, 1, 1}), what);
+    std::snprintf(what, sizeof what, "t12_bool_typing: %s %s false -> DP%u bool 0", who, r.key, unsigned(r.dp));
+    bytes_are(encode(d, r.key, bval(false), ctx), tuya_frame({r.dp, 0x01, 0, 1, 0}), what);
+    std::snprintf(what, sizeof what, "t12_bool_typing: %s %s \"ON\" -> DP%u bool 1", who, r.key, unsigned(r.dp));
+    bytes_are(encode(d, r.key, str("ON"), ctx), tuya_frame({r.dp, 0x01, 0, 1, 1}), what);
+    std::snprintf(what, sizeof what, "t12_bool_typing: %s %s \"OFF\" -> DP%u bool 0", who, r.key, unsigned(r.dp));
+    bytes_are(encode(d, r.key, str("OFF"), ctx), tuya_frame({r.dp, 0x01, 0, 1, 0}), what);
+}
+
+void t12_rows(const char* model_id, const char* manufacturer, const char* who, std::initializer_list<T12Row> rows) {
+    const PreparedDefinition* d = resolve(model_id, manufacturer);
+    if (!d) { char what[120]; std::snprintf(what, sizeof what, "t12_bool_typing: %s / %s (%s) resolves", model_id, manufacturer, who); check(false, what); return; }
+    for (const T12Row& r : rows) t12_row(*d, who, r);
+}
+
+// TO-6 W/B (tuya.ts:7871; the only fingerprint is _TZE200_rqhnxkqu): state_l1..l6 on DP24..29 and backlight_mode on DP36 are
+// valueConverter.onOff; TO-WK-1W/B and 2W/B (:8061, :8164) state_lN on DP1..3 are the same.
+void t12_nova_digital() {
+    t12_rows("TS0601", "_TZE200_rqhnxkqu", "TO-6 W/B",
+             {{24, "state_l1", true, false}, {25, "state_l2", true, false}, {26, "state_l3", true, false}, {27, "state_l4", true, false},
+              {28, "state_l5", true, false}, {29, "state_l6", true, false}, {36, "backlight_mode", true, false}});
+    t12_rows("TS0601", "_TZE284_3xnyj4ga", "TO-WK-1W/B", {{1, "state_l1", true, false}, {2, "state_l2", true, false}});
+    t12_rows("TS0601", "_TZE284_exfilann", "TO-WK-2W/B", {{1, "state_l1", true, false}, {2, "state_l2", true, false}, {3, "state_l3", true, false}});
+    // The rest of TO-6 is not touched: DP103 induction is a Bool row already, DP38 power_on_behavior stays an Enum.
+    const PreparedDefinition* d = resolve("TS0601", "_TZE200_rqhnxkqu");
+    if (d) check(only_row(*d, 38, "power_on_behavior", TuyaDpType::Enum) && only_row(*d, 103, "induction", TuyaDpType::Bool),
+                 "t12_bool_typing: TO-6 W/B DP38 stays an Enum row and DP103 a Bool row");
+}
+
+// Senoro.Win v2 (tuya.ts:5293-5343): alarm_state 16, setup_mode 107, alarm_siren 103, vibration_siren 108, close_signal 104 are
+// `e.binary(.., STATE_SET, true, false)` over raw; magnetic_status 111 is State. The numbers (vibration 102, ...) stay Numeric.
+void t12_senoro() {
+    t12_rows("TS0601", "_TZE284_6teua268", "Senoro.Win v2",
+             {{16, "alarm_state", true, false}, {107, "setup_mode", true, false}, {103, "alarm_siren", true, false},
+              {108, "vibration_siren", true, false}, {104, "close_signal", true, false}, {111, "magnetic_status", false, false}});
+    const PreparedDefinition* d = resolve("TS0601", "_TZE284_6teua268");
+    if (d) check(only_row(*d, 109, "alarm_siren_duration", TuyaDpType::Numeric) && only_row(*d, 106, "vibration_limit", TuyaDpType::Numeric),
+                 "t12_bool_typing: Senoro.Win v2 duration and limit DPs stay Numeric rows");
+}
+
+// Semicom touch panels (tuya.ts:10653, :10732): state_s1 / state_s2 on DP101 / 102 and state_s1..s6 on DP1..6 are valueConverter.onOff.
+void t12_semicom() {
+    t12_rows("TS0601", "_TZE200_rgeapp2c", "_TZE200_rgeapp2c", {{101, "state_s1", true, false}, {102, "state_s2", true, false}});
+    t12_rows("TS0601", "_TZE204_8eazvzo6", "_TZE204_8eazvzo6",
+             {{1, "state_s1", true, false}, {2, "state_s2", true, false}, {3, "state_s3", true, false}, {4, "state_s4", true, false},
+              {5, "state_s5", true, false}, {6, "state_s6", true, false}});
+    // The two shutters on the same panel keep their enum state rows (coverAction).
+    const PreparedDefinition* d = resolve("TS0601", "_TZE200_rgeapp2c");
+    if (d) check(only_row(*d, 1, "state_c1", TuyaDpType::Enum) && only_row(*d, 4, "state_c2", TuyaDpType::Enum),
+                 "t12_bool_typing: _TZE200_rgeapp2c cover state DPs 1 / 4 stay Enum rows");
+}
+
+// Presence switches (tuya.ts:11148, :11246, :30896): state_lN are valueConverter.onOff.
+void t12_presence_switches() {
+    t12_rows("TS0601", "_TZE28C1000000_jaunkx9g", "_TZE28C1000000_jaunkx9g", {{1, "state_l1", true, false}, {2, "state_l2", true, false}});
+    t12_rows("TS0601", "_TZE28C1000000_usmqzgdm", "_TZE28C1000000_usmqzgdm",
+             {{1, "state_l1", true, false}, {2, "state_l2", true, false}, {3, "state_l3", true, false}});
+    t12_rows("TS0601", "_TZE284_0kihjsys", "_TZE284_0kihjsys",
+             {{1, "state_l1", true, false}, {2, "state_l2", true, false}, {3, "state_l3", true, false}, {4, "state_l4", true, false},
+              {5, "state_l5", true, false}});
+    // The 1-gang sibling already had a Bool `state`; the 28C1 enum DPs (relay_status 14, ...) stay enums.
+    const PreparedDefinition* d = resolve("TS0601", "_TZE28C1000000_jaunkx9g");
+    if (d) check(only_row(*d, 14, "relay_status", TuyaDpType::Enum) && only_row(*d, 101, "presence_state", TuyaDpType::Enum),
+                 "t12_bool_typing: _TZE28C1000000_jaunkx9g DP14 / DP101 stay Enum rows");
+}
+
+// TS0601_cover_10 (tuya.ts:11371-11395): DP5 motor_direction = lookup({normal: false, reversed: true}), a boolean datapoint. The table is
+// shared with the Moes ZC-LS02 definition (_TZE284_koxaopnk, moes.ts:914-938), whose z2m DP5 row is the same lookup.
+void t12_cover_10() {
+    RuntimeContext& ctx = test_ctx();
+    const struct { const char* manu; const char* who; } fps[] = {
+        {"_TZE200_clm4gdw4", "cover_10 _TZE200_clm4gdw4"}, {"_TZE200_2vfxweng", "cover_10 _TZE200_2vfxweng"},
+        {"_TZE200_gnw1rril", "cover_10 _TZE200_gnw1rril"}, {"_TZE204_ycke4deo", "cover_10 _TZE204_ycke4deo"},
+        {"_TZE284_clm4gdw4", "cover_10 _TZE284_clm4gdw4"}, {"_TZE284_koxaopnk", "ZC-LS02 _TZE284_koxaopnk"}};
+    for (const auto& f : fps) {
+        const PreparedDefinition* d = resolve("TS0601", f.manu);
+        char what[160];
+        if (!d) { std::snprintf(what, sizeof what, "t12_bool_typing: %s resolves", f.who); check(false, what); continue; }
+        for (std::uint8_t wire : {std::uint8_t(0x01), std::uint8_t(0x04)}) {
+            std::snprintf(what, sizeof what, "t12_bool_typing: %s DP5 wire %u 0 -> motor_direction \"normal\"", f.who, unsigned(wire));
+            check(s_is(t12_report(*d, 5, wire, 0, ctx), "motor_direction", "normal"), what);
+            std::snprintf(what, sizeof what, "t12_bool_typing: %s DP5 wire %u 1 -> motor_direction \"reversed\"", f.who, unsigned(wire));
+            check(s_is(t12_report(*d, 5, wire, 1, ctx), "motor_direction", "reversed"), what);
+        }
+        std::snprintf(what, sizeof what, "t12_bool_typing: %s DP5 is one Bool row `motor_direction`", f.who);
+        check(only_row(*d, 5, "motor_direction", TuyaDpType::Bool), what);
+        std::snprintf(what, sizeof what, "t12_bool_typing: %s motor_direction \"reversed\" -> DP5 bool 1", f.who);
+        bytes_are(encode(*d, "motor_direction", str("reversed"), ctx), tuya_frame({5, 0x01, 0, 1, 1}), what);
+        std::snprintf(what, sizeof what, "t12_bool_typing: %s motor_direction \"normal\" -> DP5 bool 0", f.who);
+        bytes_are(encode(*d, "motor_direction", str("normal"), ctx), tuya_frame({5, 0x01, 0, 1, 0}), what);
+        const Expose* x = find_expose(*d, "motor_direction");
+        std::snprintf(what, sizeof what, "t12_bool_typing: %s `motor_direction` stays a settable Enum (normal / reversed)", f.who);
+        check(x && x->type == ExposeType::Enum && x->access == Access::StateSet && x->enum_count == 2, what);
+        // The three rows the table had are still there (state enum, both positions), the DP5 row makes four.
+        std::snprintf(what, sizeof what, "t12_bool_typing: %s keeps DP1 state (Enum) and DP2 / DP3 position (Numeric)", f.who);
+        check(only_row(*d, 1, "state", TuyaDpType::Enum) && only_row(*d, 2, "position", TuyaDpType::Numeric) &&
+              only_row(*d, 3, "position", TuyaDpType::Numeric), what);
+    }
+}
+
+// TV02-Zigbee (tuya.ts:11935-12060, lib/tuya.ts:2863-2886 TV02SystemMode): DP107 is a boolean; from: v === false ? {system_mode: "heat",
+// heating_stop: "OFF"} : {system_mode: "off", heating_stop: "ON"}. Writes: system_mode "off" / heating_stop "ON" -> DP107 bool true.
+void t12_tv02() {
+    RuntimeContext& ctx = test_ctx();
+    static const char* const fps[] = {"_TZE200_sur6q7ko", "_TZE200_hue3yfsn", "_TZE200_e9ba97vf", "_TZE200_lnbfnyxd", "_TZE200_fsow0qsk",
+                                      "_TZE200_lllliz3p", "_TZE200_7yoranx2", "_TZE200_kds0pmmv", "_TZE200_py4cm3he", "_TZE200_wsbfwodu",
+                                      "_TZE200_x9axofse", "_TZE200_lhzapfg9", "_TZE200_k1tumq4t"};
+    for (const char* manu : fps) {
+        const PreparedDefinition* d = resolve("TS0601", manu);
+        char what[160];
+        if (!d) { std::snprintf(what, sizeof what, "t12_bool_typing: TV02 %s resolves", manu); check(false, what); continue; }
+        for (std::uint8_t wire : {std::uint8_t(0x01), std::uint8_t(0x04)}) {
+            DispatchResult r = t12_report(*d, 107, wire, 0, ctx);
+            std::snprintf(what, sizeof what, "t12_bool_typing: TV02 %s DP107 wire %u 0 -> system_mode \"heat\", heating_stop false", manu, unsigned(wire));
+            check(s_is(r, "system_mode", "heat") && b_is(r, "heating_stop", false), what);
+            r = t12_report(*d, 107, wire, 1, ctx);
+            std::snprintf(what, sizeof what, "t12_bool_typing: TV02 %s DP107 wire %u 1 -> system_mode \"off\", heating_stop true", manu, unsigned(wire));
+            check(s_is(r, "system_mode", "off") && b_is(r, "heating_stop", true), what);
+        }
+        // Two rows on the datapoint (z2m has two keys on DP107), each key once, both Bool; no Enum row left.
+        const DpCount sm = dp_count(*d, 107, "system_mode", TuyaDpType::Bool), hs = dp_count(*d, 107, "heating_stop", TuyaDpType::Bool);
+        std::snprintf(what, sizeof what, "t12_bool_typing: TV02 %s DP107 is exactly one Bool `system_mode` row and one Bool `heating_stop` row", manu);
+        check(sm.on_dp == 2 && sm.with_key == 1 && sm.typed == 1 && hs.with_key == 1 && hs.typed == 1, what);
+        std::snprintf(what, sizeof what, "t12_bool_typing: TV02 %s system_mode \"off\" -> DP107 bool 1", manu);
+        bytes_are(encode(*d, "system_mode", str("off"), ctx), tuya_frame({107, 0x01, 0, 1, 1}), what);
+        std::snprintf(what, sizeof what, "t12_bool_typing: TV02 %s heating_stop true -> DP107 bool 1", manu);
+        bytes_are(encode(*d, "heating_stop", bval(true), ctx), tuya_frame({107, 0x01, 0, 1, 1}), what);
+        std::snprintf(what, sizeof what, "t12_bool_typing: TV02 %s heating_stop \"ON\" -> DP107 bool 1", manu);
+        bytes_are(encode(*d, "heating_stop", str("ON"), ctx), tuya_frame({107, 0x01, 0, 1, 1}), what);
+        const Expose* hs_x = find_expose(*d, "heating_stop");
+        std::snprintf(what, sizeof what, "t12_bool_typing: TV02 %s `heating_stop` is a settable Binary", manu);
+        check(hs_x && hs_x->type == ExposeType::Binary && hs_x->access == Access::StateSet, what);
+    }
+}
+
+// TRV603-WZ (tuya.ts:13299-13360): DP14 window_detection = raw behind e.window_detection_bool(); DP15 window_open stays as it was.
+void t12_trv603() {
+    t12_rows("TS0601", "_TZE284_ymldrmzx", "TRV603-WZ", {{14, "window_detection", true, false}});
+    const PreparedDefinition* d = resolve("TS0601", "_TZE284_ymldrmzx");
+    if (d) check(only_row(*d, 15, "window_open", TuyaDpType::Bool), "t12_bool_typing: TRV603-WZ DP15 window_open is untouched (a Bool row)");
+}
+
+// S8 (tuya.ts:17615-17750): DP112 battery_low = trueFalse0 (wire 0 -> true). Before: an Enum row with an enum-to-bool table; a Bool or VALUE
+// report was dropped. DP107 / 109 / 111 / 114 are enum lookups in z2m and stay enum rows.
+void t12_s8() {
+    t12_rows("TS0601", "_TZE200_j7sgd8po", "S8", {{112, "battery_low", false, true}});
+    const PreparedDefinition* d = resolve("TS0601", "_TZE200_j7sgd8po");
+    if (d) check(only_row(*d, 107, "vacation", TuyaDpType::Enum) && only_row(*d, 109, "alarm_switch", TuyaDpType::Enum) &&
+                 only_row(*d, 111, "keysound", TuyaDpType::Enum) && only_row(*d, 114, "handlesound", TuyaDpType::Enum),
+                 "t12_bool_typing: S8 DP107 / 109 / 111 / 114 stay Enum rows (z2m lookup of tuya.enum)");
+}
+
+// M9-zigbee-SL (tuya.ts:20681, DP105) and M9-zigbee-SL-2 (:20762, DP101): presence = raw behind e.presence() (Binary, State).
+void t12_m9() {
+    t12_rows("TS0601", "_TZE200_nvodulvi", "M9-zigbee-SL _TZE200_nvodulvi", {{105, "presence", false, false}});
+    t12_rows("TS0601", "_TZE284_nvodulvi", "M9-zigbee-SL _TZE284_nvodulvi", {{105, "presence", false, false}});
+    t12_rows("TS0601", "_TZE284_yrwmnya3", "M9-zigbee-SL-2", {{101, "presence", false, false}});
+}
+
+// XZ-AKT101 (tuya.ts:26354): DP1 air_switch = raw behind e.binary("air_switch", STATE_SET, true, false).
+void t12_xz_akt101() {
+    t12_rows("TS0601", "_TZE200_1drr8tab", "XZ-AKT101", {{1, "air_switch", true, false}});
+}
+
+// RM28-LE (tuya.ts:28659-28720): DP12 motor_fault = `v !== 0` behind a Binary State expose, so a fault code of 3 is a fault.
+void t12_rm28() {
+    RuntimeContext& ctx = test_ctx();
+    const PreparedDefinition* d = resolve("TS0601", "_TZE200_fodv6bkr");
+    if (!d) { check(false, "t12_bool_typing: RM28-LE (_TZE200_fodv6bkr) resolves"); return; }
+    t12_row(*d, "RM28-LE", {12, "motor_fault", false, false});
+    check(b_is(tuya_report(*d, 12, 0x02, {0, 0, 0, 3}, ctx), "motor_fault", true), "t12_bool_typing: RM28-LE DP12 value 3 -> motor_fault true (v !== 0)");
+    check(b_is(tuya_report(*d, 12, 0x04, {3}, ctx), "motor_fault", true), "t12_bool_typing: RM28-LE DP12 enum 3 -> motor_fault true");
+    check(b_is(tuya_report(*d, 12, 0x02, {0, 0, 0, 0}, ctx), "motor_fault", false), "t12_bool_typing: RM28-LE DP12 value 0 -> motor_fault false");
+    check(only_row(*d, 6, "auto_power", TuyaDpType::Bool), "t12_bool_typing: RM28-LE DP6 auto_power stays one Bool row");
+}
+
+// PIMS3028 (tuya.ts:29039-29098): auto_power 6, switch 103 are STATE_SET binaries, fault 12 a State binary, all raw.
+void t12_pims3028() {
+    t12_rows("TS0601", "_TZE200_eqpaxqdv", "PIMS3028", {{6, "auto_power", true, false}, {12, "fault", false, false}, {103, "switch", true, false}});
+}
+
+// GSKS-ZB (tuya.ts:29511): DP4 tamper = raw behind e.tamper() (Binary, State); DP1 smoke (trueFalse0) was already a Bool row.
+void t12_gsks_zb() {
+    t12_rows("TS0601", "_TZE200_qcasmfan", "GSKS-ZB", {{4, "tamper", false, false}, {1, "smoke", false, true}});
+}
+
+// HD-T1000 (tuya.ts:30761-30803): window_detection 8, frost_protection 10, child_lock 40 are STATE_SET binaries over raw. DP1 system_mode
+// (a lookup word pair) is not part of this task.
+void t12_hd_t1000() {
+    t12_rows("TS0601", "_TZE200_spyvfeti", "HD-T1000", {{8, "window_detection", true, false}, {10, "frost_protection", true, false}, {40, "child_lock", true, false}});
+    const PreparedDefinition* d = resolve("TS0601", "_TZE200_spyvfeti");
+    if (d) check(only_row(*d, 24, "local_temperature", TuyaDpType::Numeric) && only_row(*d, 16, "current_heating_setpoint", TuyaDpType::Numeric),
+                 "t12_bool_typing: HD-T1000 temperature DPs stay Numeric rows");
+}
+
+void t12_bool_typing() {
+    t12_nova_digital();
+    t12_senoro();
+    t12_semicom();
+    t12_presence_switches();
+    t12_cover_10();
+    t12_tv02();
+    t12_trv603();
+    t12_s8();
+    t12_m9();
+    t12_xz_akt101();
+    t12_rm28();
+    t12_pims3028();
+    t12_gsks_zb();
+    t12_hd_t1000();
+}
+
 }  // namespace
 
 int main() {
@@ -2207,6 +2457,7 @@ int main() {
     t9_ts0216();
     t10_sirens_emergency();
     t11_magic_packet();
+    t12_bool_typing();
     if (g_failures) { std::printf("%d check(s) failed\n", g_failures); return 1; }
     std::printf("zhc_parity_tuya_tests: all checks passed\n");
     return 0;

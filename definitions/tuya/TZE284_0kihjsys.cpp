@@ -7,8 +7,8 @@
 // Divisors: every numeric is z2m `valueConverter.countdown`, which is
 // `valueConverterBasic.raw()` — plain seconds, divisor 1. (The DP-map emitter
 // flags `countdown` as unhandled; it resolves to raw in lib/tuya.ts:1522.)
-// Gang states are tuya enums (0/1), decoded to the "OFF"/"ON" labels z2m
-// publishes; per-gang restart_status is powerOnBehaviorEnum {off,on,previous}.
+// Gang states are boolean datapoints (z2m valueConverter.onOff, tuya.ts:30927),
+// published as a Binary; per-gang restart_status is powerOnBehaviorEnum {off,on,previous}.
 #include "definitions/tuya/_shared.hpp"
 #include "definitions/tuya/dp.hpp"
 #include "definitions/tuya/extend.hpp"
@@ -17,17 +17,16 @@
 namespace zhc::devices::tuya {
 namespace {
 
-static constexpr const auto& kOnOff = ::zhc::shared_tables::kTbl_TuyaEnumEntry_64c830a7c845;
 static constexpr const auto& kIndicatorMode = ::zhc::shared_tables::kTbl_TuyaEnumEntry_0c3bdea6cadc;
 static constexpr const auto& kPowerOnBehav = ::zhc::shared_tables::kTbl_TuyaEnumEntry_e6908795ae10;
 
 struct cfg {
     static constexpr ::zhc::tuya::TuyaDpMapEntry e[] = {
-        ::zhc::tuya::dp::enum_lookup(1, "state_l1", kOnOff, 2),
-        ::zhc::tuya::dp::enum_lookup(2, "state_l2", kOnOff, 2),
-        ::zhc::tuya::dp::enum_lookup(3, "state_l3", kOnOff, 2),
-        ::zhc::tuya::dp::enum_lookup(4, "state_l4", kOnOff, 2),
-        ::zhc::tuya::dp::enum_lookup(5, "state_l5", kOnOff, 2),
+        ::zhc::tuya::dp::binary(1, "state_l1"),
+        ::zhc::tuya::dp::binary(2, "state_l2"),
+        ::zhc::tuya::dp::binary(3, "state_l3"),
+        ::zhc::tuya::dp::binary(4, "state_l4"),
+        ::zhc::tuya::dp::binary(5, "state_l5"),
         ::zhc::tuya::dp::numeric(7,  "timer_1", 1),
         ::zhc::tuya::dp::numeric(8,  "timer_2", 1),
         ::zhc::tuya::dp::numeric(9,  "timer_3", 1),
@@ -45,16 +44,15 @@ struct cfg {
 };
 using FX = ::zhc::tuya::factory::TuyaRw<cfg>;
 
-constexpr const char* kOnOffOpts[]         = { "OFF", "ON" };
 constexpr const char* kIndicatorModeOpts[] = { "off", "on_off_status", "switch_position" };
 constexpr const char* kPowerOnBehavOpts[]  = { "off", "on", "previous" };
 
 constexpr Expose kExp[] = {
-    { "state_l1",         ExposeType::Enum,    ::zhc::Access::StateSet, nullptr, "Switch 1 state",           kOnOffOpts,         2 },
-    { "state_l2",         ExposeType::Enum,    ::zhc::Access::StateSet, nullptr, "Switch 2 state",           kOnOffOpts,         2 },
-    { "state_l3",         ExposeType::Enum,    ::zhc::Access::StateSet, nullptr, "Switch 3 state",           kOnOffOpts,         2 },
-    { "state_l4",         ExposeType::Enum,    ::zhc::Access::StateSet, nullptr, "Switch 4 state",           kOnOffOpts,         2 },
-    { "state_l5",         ExposeType::Enum,    ::zhc::Access::StateSet, nullptr, "Switch 5 state",           kOnOffOpts,         2 },
+    { "state_l1",         ExposeType::Binary,  ::zhc::Access::StateSet, nullptr, "Switch 1 state",           nullptr,            0 },
+    { "state_l2",         ExposeType::Binary,  ::zhc::Access::StateSet, nullptr, "Switch 2 state",           nullptr,            0 },
+    { "state_l3",         ExposeType::Binary,  ::zhc::Access::StateSet, nullptr, "Switch 3 state",           nullptr,            0 },
+    { "state_l4",         ExposeType::Binary,  ::zhc::Access::StateSet, nullptr, "Switch 4 state",           nullptr,            0 },
+    { "state_l5",         ExposeType::Binary,  ::zhc::Access::StateSet, nullptr, "Switch 5 state",           nullptr,            0 },
     { "timer_1",          ExposeType::Numeric, ::zhc::Access::StateSet, "s",     "Switch 1 countdown",       nullptr,            0 },
     { "timer_2",          ExposeType::Numeric, ::zhc::Access::StateSet, "s",     "Switch 2 countdown",       nullptr,            0 },
     { "timer_3",          ExposeType::Numeric, ::zhc::Access::StateSet, "s",     "Switch 3 countdown",       nullptr,            0 },

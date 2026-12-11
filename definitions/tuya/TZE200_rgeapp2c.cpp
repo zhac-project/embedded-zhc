@@ -23,13 +23,12 @@
 namespace zhc::devices::tuya {
 namespace {
 
-static constexpr const auto& kOnOff = ::zhc::shared_tables::kTbl_TuyaEnumEntry_64c830a7c845;
 static constexpr const auto& kCoverState = ::zhc::shared_tables::kTbl_TuyaEnumEntry_63eeb7786e6b;
 
 struct cfg {
     static constexpr ::zhc::tuya::TuyaDpMapEntry e[] = {
-        ::zhc::tuya::dp::enum_lookup(101, "state_s1", kOnOff, 2),
-        ::zhc::tuya::dp::enum_lookup(102, "state_s2", kOnOff, 2),
+        ::zhc::tuya::dp::binary(101, "state_s1"),
+        ::zhc::tuya::dp::binary(102, "state_s2"),
         ::zhc::tuya::dp::enum_lookup(1, "state_c1", kCoverState, 3),
         ::zhc::tuya::dp::numeric(2, "position_c1", 1),
         ::zhc::tuya::dp::enum_lookup(4, "state_c2", kCoverState, 3),
@@ -39,12 +38,11 @@ struct cfg {
 };
 using FX = ::zhc::tuya::factory::TuyaRw<cfg>;
 
-constexpr const char* kOnOffOpts[]      = { "OFF", "ON" };
 constexpr const char* kCoverStateOpts[] = { "OPEN", "STOP", "CLOSE" };
 
 constexpr Expose kExp[] = {
-    { "state_s1",    ExposeType::Enum,    ::zhc::Access::StateSet, nullptr, "Switch 1 state",   kOnOffOpts,      2 },
-    { "state_s2",    ExposeType::Enum,    ::zhc::Access::StateSet, nullptr, "Switch 2 state",   kOnOffOpts,      2 },
+    { "state_s1",    ExposeType::Binary,  ::zhc::Access::StateSet, nullptr, "Switch 1 state",   nullptr,         0 },
+    { "state_s2",    ExposeType::Binary,  ::zhc::Access::StateSet, nullptr, "Switch 2 state",   nullptr,         0 },
     { "state_c1",    ExposeType::Enum,    ::zhc::Access::StateSet, nullptr, "Cover 1 state",    kCoverStateOpts, 3 },
     { "position_c1", ExposeType::Numeric, ::zhc::Access::StateSet, "%",     "Cover 1 position", nullptr,         0 },
     { "state_c2",    ExposeType::Enum,    ::zhc::Access::StateSet, nullptr, "Cover 2 state",    kCoverStateOpts, 3 },

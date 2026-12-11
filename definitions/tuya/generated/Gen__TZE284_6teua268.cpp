@@ -7,17 +7,17 @@ namespace zhc::devices::tuya {
 namespace {
 
 constexpr ::zhc::tuya::TuyaDpMapEntry kEntries__TZE284_6teua268[] = {
-    { 16, "alarm_state", ::zhc::TuyaDpType::Numeric, 1, nullptr, 0, 0 },
-    { 107, "setup_mode", ::zhc::TuyaDpType::Numeric, 1, nullptr, 0, 0 },
-    { 103, "alarm_siren", ::zhc::TuyaDpType::Numeric, 1, nullptr, 0, 0 },
+    { 16, "alarm_state", ::zhc::TuyaDpType::Bool, 1, nullptr, 0, 0 },
+    { 107, "setup_mode", ::zhc::TuyaDpType::Bool, 1, nullptr, 0, 0 },
+    { 103, "alarm_siren", ::zhc::TuyaDpType::Bool, 1, nullptr, 0, 0 },
     { 109, "alarm_siren_duration", ::zhc::TuyaDpType::Numeric, 1, nullptr, 0, 0 },
     { 102, "vibration", ::zhc::TuyaDpType::Numeric, 1, nullptr, 0, 0 },
     { 106, "vibration_limit", ::zhc::TuyaDpType::Numeric, 1, nullptr, 0, 0 },
     { 110, "vibration_siren_duration", ::zhc::TuyaDpType::Numeric, 1, nullptr, 0, 0 },
-    { 108, "vibration_siren", ::zhc::TuyaDpType::Numeric, 1, nullptr, 0, 0 },
-    { 104, "close_signal", ::zhc::TuyaDpType::Numeric, 1, nullptr, 0, 0 },
+    { 108, "vibration_siren", ::zhc::TuyaDpType::Bool, 1, nullptr, 0, 0 },
+    { 104, "close_signal", ::zhc::TuyaDpType::Bool, 1, nullptr, 0, 0 },
     { 105, "transmission_power", ::zhc::TuyaDpType::Numeric, 1, nullptr, 0, 0 },
-    { 111, "magnetic_status", ::zhc::TuyaDpType::Numeric, 1, nullptr, 0, 0 },
+    { 111, "magnetic_status", ::zhc::TuyaDpType::Bool, 1, nullptr, 0, 0 },
     { 2, "battery", ::zhc::TuyaDpType::Numeric, 1, nullptr, 0, 0 },
 };
 constexpr ::zhc::tuya::TuyaDatapointMap kMap__TZE284_6teua268{ kEntries__TZE284_6teua268, 12 };

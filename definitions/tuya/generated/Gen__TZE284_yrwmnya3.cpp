@@ -49,7 +49,7 @@ constexpr ::zhc::tuya::TuyaDpMapEntry kEntries__TZE284_yrwmnya3[] = {
     { 40, "power_on_behavior_l2", ::zhc::TuyaDpType::Enum, 1, kEnum__TZE284_yrwmnya3_power_on_behavior_l2_dp40, sizeof(kEnum__TZE284_yrwmnya3_power_on_behavior_l2_dp40)/sizeof(kEnum__TZE284_yrwmnya3_power_on_behavior_l2_dp40[0]) },
     { 41, "power_on_behavior_l3", ::zhc::TuyaDpType::Enum, 1, kEnum__TZE284_yrwmnya3_power_on_behavior_l3_dp41, sizeof(kEnum__TZE284_yrwmnya3_power_on_behavior_l3_dp41)/sizeof(kEnum__TZE284_yrwmnya3_power_on_behavior_l3_dp41[0]) },
     { 42, "power_on_behavior_l4", ::zhc::TuyaDpType::Enum, 1, kEnum__TZE284_yrwmnya3_power_on_behavior_l4_dp42, sizeof(kEnum__TZE284_yrwmnya3_power_on_behavior_l4_dp42)/sizeof(kEnum__TZE284_yrwmnya3_power_on_behavior_l4_dp42[0]) },
-    { 101, "presence", ::zhc::TuyaDpType::Numeric, 1, nullptr, 0, 0 },
+    { 101, "presence", ::zhc::TuyaDpType::Bool, 1, nullptr, 0, 0 },
     { 102, "delay", ::zhc::TuyaDpType::Numeric, 1, nullptr, 0, 0 },
 };
 constexpr ::zhc::tuya::TuyaDatapointMap kMap__TZE284_yrwmnya3{ kEntries__TZE284_yrwmnya3, 25 };
