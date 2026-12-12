@@ -213,6 +213,7 @@ add_library(zhc_definitions OBJECT
     definitions/tuya/TS0601_switch_2g.cpp
     definitions/tuya/TS0601_switch_4g.cpp
     definitions/tuya/TS0601_th_sensor_1.cpp
+    definitions/tuya/TS0601_pir.cpp
     definitions/tuya/TS0601_illuminance.cpp
     definitions/tuya/DCR_CO.cpp
     definitions/tuya/TS0601_water_sensor.cpp
@@ -232,7 +233,7 @@ add_library(zhc_definitions OBJECT
     definitions/tuya/TS0601_garage_matsee.cpp
     definitions/tuya/hoch_din.cpp
     definitions/tuya/TZE200_wall_airq.cpp
-    definitions/tuya/TZE200_body.cpp
+    definitions/tuya/S_LUX_ZB.cpp
     definitions/tuya/TZE200_vanadium.cpp
     definitions/tuya/TZE200_scene_2g.cpp
     definitions/tuya/TZE200_switch_3g_cd.cpp
@@ -249,7 +250,7 @@ add_library(zhc_definitions OBJECT
     definitions/tuya/TZE200_doorbell.cpp
     definitions/tuya/TS004A.cpp
     definitions/tuya/TZE200_sprinkler.cpp
-    definitions/tuya/TZE200_hcho_co2.cpp
+    definitions/tuya/ZPIR_10.cpp
     definitions/tuya/TZE200_multi_gas.cpp
     definitions/tuya/TZE200_radon.cpp
     definitions/tuya/TZE200_mailbox.cpp

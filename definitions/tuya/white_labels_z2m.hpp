@@ -529,4 +529,9 @@ inline constexpr ::zhc::WhiteLabel kZTH05Z[] = {
     {"ONENUO", "TH05Z"},
     {"Tuya", "TZE284_cwyqwqbf"},
 };
+// z2m ZG-105NTH
+inline constexpr ::zhc::WhiteLabel kZG_105NTH[] = {
+    {"Excellux", "ZG-106NTH"},
+    {"Excellux", "EZ-L01NTH"},
+};
 }  // namespace zhc::tuya::z2m_white_labels

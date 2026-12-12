@@ -189,7 +189,6 @@ extern const PreparedDefinition kDefGen__TZE200_emxxanvi;
 extern const PreparedDefinition kDefGen__TZE200_en3wvcbx;
 extern const PreparedDefinition kDefGen__TZE200_eo6xhfbo;
 extern const PreparedDefinition kDefGen__TZE200_eqpaxqdv;
-extern const PreparedDefinition kDefGen__TZE200_f1pvdgoh;
 extern const PreparedDefinition kDefGen__TZE200_feolm6rk;
 extern const PreparedDefinition kDefGen__TZE200_fjjbhx9d;
 extern const PreparedDefinition kDef_RM28_LE;
@@ -201,7 +200,6 @@ extern const PreparedDefinition kDefGen__TZE200_g9a3awaj;
 extern const PreparedDefinition kDefGen__TZE200_gaj531w3;
 extern const PreparedDefinition kDefGen__TZE200_gbagoilo;
 extern const PreparedDefinition kDefGen__TZE200_ggev5fsl;
-extern const PreparedDefinition kDefGen__TZE200_ghynnvos;
 extern const PreparedDefinition kDefGen__TZE200_gkfbdvyx;
 extern const PreparedDefinition kDefGen__TZE200_gne0e6mk;
 extern const PreparedDefinition kDefGen__TZE200_gnw1rril;
@@ -245,7 +243,6 @@ extern const PreparedDefinition kDefGen__TZE200_lnbfnyxd;
 extern const PreparedDefinition kDefGen__TZE200_lsanae15;
 extern const PreparedDefinition kDefGen__TZE200_lu01t0zl;
 extern const PreparedDefinition kDefGen__TZE200_mby4kbtq;
-extern const PreparedDefinition kDefGen__TZE200_me6wtiqs;
 extern const PreparedDefinition kDefGen__TZE200_mexisfik;
 extern const PreparedDefinition kDefGen__TZE200_mfamvsdb;
 extern const PreparedDefinition kDefGen__TZE200_mgxy2d9f;
@@ -828,7 +825,7 @@ extern const PreparedDefinition kDefTZE200_ar0slwnd;
 extern const PreparedDefinition kDefTZE200_batt_tester;
 extern const PreparedDefinition kDefTZE200_battery_mon;
 extern const PreparedDefinition kDefTZE200_bme680;
-extern const PreparedDefinition kDefTZE200_body;
+extern const PreparedDefinition kDef_S_LUX_ZB;
 extern const PreparedDefinition kDefTZE200_bqcqqjpb;
 extern const PreparedDefinition kDefTZE200_bxeedvvy;
 extern const PreparedDefinition kDefTZE200_c88teujp;
@@ -843,6 +840,7 @@ extern const PreparedDefinition kDefZG_225Z;
 extern const PreparedDefinition kDefTS0601_switch_1g;
 extern const PreparedDefinition kDefTS0601_switch_2g;
 extern const PreparedDefinition kDefTS0601_switch_4g;
+extern const PreparedDefinition kDefTS0601_pir;
 extern const PreparedDefinition kDefTS0601_th_sensor_1;
 extern const PreparedDefinition kDefTS0601_th_sensor_zl;
 extern const PreparedDefinition kDefTS0601_illuminance_xfy;
@@ -990,7 +988,7 @@ extern const PreparedDefinition kDefTZE200_gate;
 extern const PreparedDefinition kDefTZE200_glass;
 extern const PreparedDefinition kDefTZE200_greenhouse;
 extern const PreparedDefinition kDefTZE200_gz8j3tva;
-extern const PreparedDefinition kDefTZE200_hcho_co2;
+extern const PreparedDefinition kDef_ZPIR_10;
 extern const PreparedDefinition kDefTZE200_heated_mat;
 extern const PreparedDefinition kDefTZE200_humidifier;
 extern const PreparedDefinition kDefTZE200_husqqvux;
@@ -1445,7 +1443,6 @@ extern const PreparedDefinition* const kTuyaRegistry[] = {
     &kDefGen__TZE200_en3wvcbx,
     &kDefGen__TZE200_eo6xhfbo,
     &kDefGen__TZE200_eqpaxqdv,
-    &kDefGen__TZE200_f1pvdgoh,
     &kDefGen__TZE200_feolm6rk,
     &kDefGen__TZE200_fjjbhx9d,
     &kDef_RM28_LE,
@@ -1457,7 +1454,6 @@ extern const PreparedDefinition* const kTuyaRegistry[] = {
     &kDefGen__TZE200_gaj531w3,
     &kDefGen__TZE200_gbagoilo,
     &kDefGen__TZE200_ggev5fsl,
-    &kDefGen__TZE200_ghynnvos,
     &kDefGen__TZE200_gkfbdvyx,
     &kDefGen__TZE200_gne0e6mk,
     &kDefGen__TZE200_gnw1rril,
@@ -1501,7 +1497,6 @@ extern const PreparedDefinition* const kTuyaRegistry[] = {
     &kDefGen__TZE200_lsanae15,
     &kDefGen__TZE200_lu01t0zl,
     &kDefGen__TZE200_mby4kbtq,
-    &kDefGen__TZE200_me6wtiqs,
     &kDefGen__TZE200_mexisfik,
     &kDefGen__TZE200_mfamvsdb,
     &kDefGen__TZE200_mgxy2d9f,
@@ -2083,7 +2078,7 @@ extern const PreparedDefinition* const kTuyaRegistry[] = {
     &kDefTZE200_batt_tester,
     &kDefTZE200_battery_mon,
     &kDefTZE200_bme680,
-    &kDefTZE200_body,
+    &kDef_S_LUX_ZB,
     &kDefTZE200_bqcqqjpb,
     &kDefTZE200_bxeedvvy,
     &kDefTZE200_c88teujp,
@@ -2098,6 +2093,7 @@ extern const PreparedDefinition* const kTuyaRegistry[] = {
     &kDefTS0601_switch_1g,
     &kDefTS0601_switch_2g,
     &kDefTS0601_switch_4g,
+    &kDefTS0601_pir,
     &kDefTS0601_th_sensor_1,
     &kDefTS0601_th_sensor_zl,
     &kDefTS0601_illuminance_xfy,
@@ -2243,7 +2239,7 @@ extern const PreparedDefinition* const kTuyaRegistry[] = {
     &kDefTZE200_glass,
     &kDefTZE200_greenhouse,
     &kDefTZE200_gz8j3tva,
-    &kDefTZE200_hcho_co2,
+    &kDef_ZPIR_10,
     &kDefTZE200_heated_mat,
     &kDefTZE200_humidifier,
     &kDefTZE200_husqqvux,

@@ -192,6 +192,11 @@
 // tuya_temperature_humidity_sensor). `_TZE200_bq5c8xfe` / `_TZE200_bjawzodf` were a switch / a plug and `_TZE200_8ygsuhe1` / `_TZE200_ryfmq5rl` presence radars;
 // the air-quality key is `formaldehyd` (not `formaldehyde`), DP20 is formaldehyd on every manufacturer, and the temperature of both converters reads
 // `(value > 0x2000 ? value - 0xffff : value) / 10` (0xFFF6 -> -0.9). Expected values: scripts/t37_z2m_vectors.js (z2m's own converters; task-37-z2m-vectors.txt).
+// Task 38: sensor stubs graduated (SYNTHESIS S4 #7, #32, #37, #39, #44-#46, #48). S-LUX-ZB (tuya.ts:7282, legacy.fromZigbee.SLUXZB lib/legacy.ts:4009-4028; was a
+// "body presence + fall detector"), TS0601_pir (:17792), ZPIR-10 (:24522; was an HCHO + CO2 combo), SZT06 V2.0 (:22992), ZS-SF00 (:29430), DHT0001 (:29870),
+// ZG-105NTH (:29955), ZG-103V (:30226): each was a stub that decoded no datapoint (a `state` / `battery` / `voltage` list and a genOnOff bind on devices that
+// speak none of that). The datapoint rows, exposes, binds, white labels and writes are z2m's; the expected values come from z2m's own converters run through
+// the oracle bundle (scripts/t38_z2m_vectors.js, output task-38-z2m-vectors.txt) and the exposes from z2m_oracle/z2m_exposes.json (scripts/t38_exposes_inc.py).
 #include <algorithm>
 #include <cctype>
 #include <cmath>
@@ -2222,7 +2227,7 @@ const T11Pair kT11Silent[] = {
     {"TS0601", "_TZE200_mja3fuja"},  // kDefTZE200_mja3fuja -> z2m tuya:TS0601_air_quality_sensor
     {"TS0601", "_TZE204_wzre8hu2"},  // kDef_TS0601_cover_1_tilt -> z2m tuya:TS0601_cover_1
     {"TS0601", "_TZE200_bjawzodf"},  // kDefTS0601_th_sensor_zl -> z2m tuya:TS0601_temperature_humidity_sensor_1
-    {"TS0601", "_TZE200_pisltm67"},  // kDefTZE200_body -> z2m tuya:S-LUX-ZB
+    {"TS0601", "_TZE200_pisltm67"},  // kDef_S_LUX_ZB -> z2m tuya:S-LUX-ZB
     {"TS0601", "_TZE200_bq5c8xfe"},  // kDefTS0601_th_sensor_1 -> z2m tuya:TS0601_temperature_humidity_sensor_1
     {"TS0601", "_TZE200_bqcqqjpb"},  // kDefTZE200_bqcqqjpb -> z2m tuya:TS0601_cover_1
     {"TS0601", "_TZE200_dwcarsat"},  // kDefTS0601_air_house_keeper -> z2m tuya:TS0601_smart_air_house_keeper
@@ -2303,9 +2308,9 @@ const T11Pair kT11Gap[] = {
     {"TS1002", "_TZ3000_etufnltx"},  // kDefGen__TZ3000_etufnltx -> z2m tuya:F00XN00-04-1
     {"TS0601", "_TZ3000_uim07oem"},  // kDefGen__TZ3000_uim07oem -> z2m tuya:TS0601_switch
     {"TS0601", "_TZE200_2dpplnsn"},  // kDefGen__TZE200_2dpplnsn -> z2m tuya:HT-10
-    {"TS0601", "_TZE200_f1pvdgoh"},  // kDefGen__TZE200_f1pvdgoh -> z2m tuya:TS0601_pir
-    {"TS0601", "_TZE200_ghynnvos"},  // kDefGen__TZE200_ghynnvos -> z2m tuya:TS0601_pir
-    {"TS0601", "_TZE200_me6wtiqs"},  // kDefGen__TZE200_me6wtiqs -> z2m tuya:TS0601_pir
+    {"TS0601", "_TZE200_f1pvdgoh"},  // kDefTS0601_pir -> z2m tuya:TS0601_pir
+    {"TS0601", "_TZE200_ghynnvos"},  // kDefTS0601_pir -> z2m tuya:TS0601_pir
+    {"TS0601", "_TZE200_me6wtiqs"},  // kDefTS0601_pir -> z2m tuya:TS0601_pir
     {"TS0601", "_TZE200_wv90ladg"},  // kDefGen__TZE200_wv90ladg -> z2m tuya:HT-08
     {"TS0601", "_TZE200_xby0s3ta"},  // kDefGen__TZE200_xby0s3ta -> z2m tuya:TS0601_thermostat
     {"TS0601", "_TZE200_znzs7yaw"},  // kDefGen__TZE200_znzs7yaw -> z2m tuya:HY08WE
@@ -9728,8 +9733,8 @@ bool t32_generated(const char* model) {
 
 void t32_no_generated_names() {
     static const char* const kLeft[] = {
-        "TS004F__TZ3000_402vrq2i", "TS1002__TZ3000_etufnltx", "TS004F__TZ3000_gwkzibhs", "TS0601__TZ3000_kkerjand", "TS0601__TZ3000_uim07oem",
-        "TS0601__TZE200_2dpplnsn", "TS0601__TZE200_f1pvdgoh", "TS0601__TZE200_ghynnvos", "TS0601__TZE200_me6wtiqs", "TS0601__TZE200_npj9bug3",
+        "TS004F__TZ3000_402vrq2i", "TS1002__TZ3000_etufnltx", "TS004F__TZ3000_gwkzibhs", "TS0601__TZ3000_uim07oem",
+        "TS0601__TZE200_2dpplnsn", "TS0601__TZE200_npj9bug3",
         "TS0601__TZE200_wrmhp6b3", "TS0601__TZE200_wv90ladg", "TS0601__TZE200_xby0s3ta", "TS0601__TZE200_znzs7yaw", "TS0601__TZE200_zyrdrmno",
         "TS0601__TZE204_bvfld3xc", "TS0601__TZE204_wbhaespm", "TS0601__TZE284_5ys44kzo", "TS0601__TZE284_aaeaifez", "TS0601__TZE284_awepdiwi",
         "TS0601__TZE284_koxaopnk",
@@ -9747,7 +9752,7 @@ void t32_no_generated_names() {
         }
     }
     check(unexpected == 0, "t32_no_generated_names: no Tuya definition keeps a generated TSxxxx__<manufacturer> model but the listed ones");
-    check(generated <= static_cast<int>(sizeof(kLeft) / sizeof(kLeft[0])), "t32_no_generated_names: the listed ones are at most 21 (later tasks only shrink the list)");
+    check(generated <= static_cast<int>(sizeof(kLeft) / sizeof(kLeft[0])), "t32_no_generated_names: the listed ones are at most 17 (later tasks only shrink the list)");
 }
 
 void t32_all() {
@@ -10941,6 +10946,372 @@ void t37_th_aq() {
     t37_moved();
 }
 
+// ── Task 38: sensor stubs graduated ──────────────────────────────────────────────────────────────────────────────────────────────────────
+// S-LUX-ZB (tuya.ts:7282), TS0601_pir (:17792), ZPIR-10 (:24522), SZT06 V2.0 (:22992), ZS-SF00 (:29430), DHT0001 (:29870), ZG-105NTH (:29955), ZG-103V (:30226).
+// Expected values: scripts/t38_z2m_vectors.js (z2m's own converters; task-38-z2m-vectors.txt). The exposes are z2m's (scripts/t38_exposes_inc.py from the oracle).
+// Every fingerprint is resolved, never named.
+#include "test_parity_tuya_t38_exposes.inc"
+
+void t38_one(const PreparedDefinition& d, const char* who, std::uint8_t dp, std::uint8_t type, const Bytes& data, const char* key, double want) {
+    char what[260];
+    const DispatchResult r = tuya_report(d, dp, type, data, test_ctx());
+    std::snprintf(what, sizeof what, "t38: %s DP%d -> %s = %g, and no other key", who, dp, key, want);
+    const bool ok = r.any_matched && r.merged.count == 1 && has(r, key) && approx(f_of(r, key), want, 1e-4);
+    if (!ok) std::printf("  t38: %s DP%d gave %u key(s), %s = %g\n", who, dp, static_cast<unsigned>(r.merged.count), key, f_of(r, key));
+    check(ok, what);
+}
+void t38_word(const PreparedDefinition& d, const char* who, std::uint8_t dp, std::uint8_t type, const Bytes& data, const char* key, const char* word) {
+    char what[260];
+    const DispatchResult r = tuya_report(d, dp, type, data, test_ctx());
+    std::snprintf(what, sizeof what, "t38: %s DP%d type %d -> %s = %s, and no other key", who, dp, type, key, word);
+    check(r.any_matched && r.merged.count == 1 && s_is(r, key, word), what);
+}
+void t38_bool(const PreparedDefinition& d, const char* who, std::uint8_t dp, std::uint8_t type, const Bytes& data, const char* key, bool want) {
+    char what[260];
+    const DispatchResult r = tuya_report(d, dp, type, data, test_ctx());
+    std::snprintf(what, sizeof what, "t38: %s DP%d type %d -> %s = %s, and no other key", who, dp, type, key, want ? "true" : "false");
+    check(r.any_matched && r.merged.count == 1 && b_is(r, key, want), what);
+}
+// A write of a numeric setting: one value datapoint (type 0x02, four bytes, two's complement), as z2m's tz.datapoints sends it.
+void t38_write(const PreparedDefinition& d, const char* who, const char* key, double v, std::uint8_t dp, std::uint32_t raw) {
+    char what[260];
+    std::snprintf(what, sizeof what, "t38: %s write %s = %g -> DP%u value %u (z2m dataRequest)", who, key, v, static_cast<unsigned>(dp), static_cast<unsigned>(raw));
+    bytes_are(encode(d, key, real(static_cast<float>(v)), test_ctx()),
+              tuya_frame({dp, 0x02, 0x00, 0x04, static_cast<std::uint8_t>(raw >> 24), static_cast<std::uint8_t>(raw >> 16), static_cast<std::uint8_t>(raw >> 8),
+                          static_cast<std::uint8_t>(raw)}), what);
+}
+
+bool t38_words(const Expose& e, const char* csv) {
+    std::vector<std::string> w;
+    const std::string s(csv);
+    for (std::size_t p = 0;;) {
+        const std::size_t q = s.find(',', p);
+        w.push_back(s.substr(p, q == std::string::npos ? std::string::npos : q - p));
+        if (q == std::string::npos) break;
+        p = q + 1;
+    }
+    if (e.enum_count != w.size()) return false;
+    for (std::size_t i = 0; i < w.size(); ++i)
+        if (!e.enum_values || std::strcmp(e.enum_values[i], w[i].c_str()) != 0) return false;
+    return true;
+}
+
+// The definition lists exactly z2m's exposes (same keys, types, access, units, bounds, words), nothing else.
+void t38_exposes_of(const PreparedDefinition& d, const char* who, const char* model) {
+    std::size_t rows = 0;
+    for (const T38Expose& x : kT38Exposes) {
+        if (std::strcmp(x.model, model) != 0) continue;
+        ++rows;
+        char what[260];
+        std::snprintf(what, sizeof what, "t38_exposes: %s lists %s (%s, access %u)", who, x.key, x.type, x.access);
+        const Expose* e = find_expose(d, x.key);
+        if (!e) { check(false, what); continue; }
+        const ExposeType want_t = std::strcmp(x.type, "numeric") == 0 ? ExposeType::Numeric : std::strcmp(x.type, "enum") == 0 ? ExposeType::Enum : ExposeType::Binary;
+        const unsigned acc = e->access == Access::State ? 1u : e->access == Access::Set ? 2u : 3u;
+        bool ok = e->type == want_t && acc == x.access && ((x.unit == nullptr) == (e->unit == nullptr)) && (!x.unit || std::strcmp(x.unit, e->unit) == 0);
+        if (x.min != kT38None) ok = ok && approx(expose_min(*e), x.min, 1e-9);
+        if (x.max != kT38None) ok = ok && approx(expose_max(*e), x.max, 1e-9);
+        if (x.step != kT38None) ok = ok && approx(expose_step(*e), x.step, 1e-9);
+        else ok = ok && e->value_step == 0;
+        if (x.min == kT38None && x.max == kT38None) ok = ok && e->value_min == 0 && e->value_max == 0;   // z2m sets no bounds: neither does the def
+        if (want_t == ExposeType::Enum) ok = ok && t38_words(*e, x.values);
+        if (!ok) std::printf("  t38_exposes: %s %s: type %d access %u unit %s min %g max %g step %g\n", who, x.key, static_cast<int>(e->type), acc,
+                             e->unit ? e->unit : "-", expose_min(*e), expose_max(*e), expose_step(*e));
+        check(ok, what);
+    }
+    char what[200];
+    std::snprintf(what, sizeof what, "t38_exposes: %s lists exactly z2m's %zu exposes (found %zu)", who, rows, static_cast<std::size_t>(d.exposes_count));
+    check(rows > 0 && d.exposes_count == rows, what);
+    // z2m: e.battery() is a diagnostic 0..100 %.
+    const Expose* b = find_expose(d, "battery");
+    std::snprintf(what, sizeof what, "t38_exposes: %s battery is a diagnostic 0..100", who);
+    check(b && b->category == ExposeCategory::Diagnostic && b->value_min == 0 && b->value_max == 100, what);
+}
+
+struct T38Def { const char* model; const char* vendor; const char* mid; const char* mfr; bool magic; };
+const T38Def kT38Defs[] = {
+    {"S-LUX-ZB", "Tuya", "TS0601", "_TZE200_pisltm67", false},
+    {"S-LUX-ZB", "Tuya", "isltm67", "_TYST11_pisltm67", false},
+    {"TS0601_pir", "Tuya", "TS0601", "_TZE200_f1pvdgoh", true},
+    {"TS0601_pir", "Tuya", "TS0601", "_TZE200_me6wtiqs", true},
+    {"TS0601_pir", "Tuya", "TS0601", "_TZE200_ghynnvos", true},
+    {"TS0601_pir", "Tuya", "?B", "_TZE200_f1pvdgoh", true},   // z2m `\u0000B`: the hub renders a leading NUL as `?`
+    {"ZPIR-10", "Tuya", "TS0601", "_TZE200_ppuj1vem", true},
+    {"SZT06 V2.0", "Tuya", "TS0601", "_TZ3000_kkerjand", false},
+    {"ZS-SF00", "Arteco", "Arteco", "A89G12C", true},
+    {"DHT0001", "Excellux", "Excellux", "DHT0001", true},
+    {"DHT0001", "Excellux", "Excellux", "DHTA001", true},
+    {"ZG-105NTH", "Excellux", "Excellux", "NTCHT01", true},
+    {"ZG-105NTH", "Excellux", "Excellux", "NTCHT02", true},
+    {"ZG-105NTH", "Excellux", "Excellux", "NTCHT03", true},
+    {"ZG-103V", "Excellux", "Excellux", "VABRATE", true},
+};
+
+// Identity (model and vendor as z2m), the magic packet (tuyaBase({dp: true}) sends it, S-LUX-ZB and SZT06 have none: legacy fromZigbee / modern extends
+// without tuyaBase), no phantom `state` / `voltage` exposes, no genOnOff bind, and the exposes of the model once.
+void t38_identity() {
+    std::set<std::string> done;
+    const PreparedDefinition* first[16] = {};
+    std::size_t n = 0;
+    for (const T38Def& f : kT38Defs) {
+        char who[100], what[260];
+        std::snprintf(who, sizeof who, "%s (%s / %s)", f.model, f.mid, f.mfr);
+        const PreparedDefinition* d = resolve(f.mid, f.mfr);
+        std::snprintf(what, sizeof what, "t38_identity: %s resolves", who);
+        check(d != nullptr, what);
+        if (!d) continue;
+        std::snprintf(what, sizeof what, "t38_identity: %s is model %s, vendor %s", who, f.model, f.vendor);
+        check(is(d, f.model) && d->vendor && std::strcmp(d->vendor, f.vendor) == 0, what);
+        Rec r;
+        bool resolved = false;
+        t11_configure(f.mid, f.mfr, r, resolved);
+        std::snprintf(what, sizeof what, "t38_identity: %s gets %d magic read(s) (z2m: %s)", who, f.magic ? 1 : 0, f.magic ? "tuyaBase({dp: true})" : "no tuyaBase");
+        check(t11_magic_reads(r) == (f.magic ? 1 : 0), what);
+        std::snprintf(what, sizeof what, "t38_identity: %s carries the stub or a magic step, not both", who);
+        check(!(t11_has_stub(*d) && t11_has_step(*d)), what);
+        std::snprintf(what, sizeof what, "t38_identity: %s has no genOnOff bind and no `state` expose", who);
+        check(!bound_to(*d, 0x0006) && !find_expose(*d, "state"), what);
+        if (std::strcmp(f.model, "SZT06 V2.0") != 0) {
+            std::snprintf(what, sizeof what, "t38_identity: %s has no phantom `voltage` expose and binds / reports nothing (z2m binds nothing)", who);
+            check(!find_expose(*d, "voltage") && !bound_to(*d, 0x0001) && d->reports_count == 0, what);
+        }
+        if (done.insert(f.model).second) {
+            first[n++] = d;
+            t38_exposes_of(*d, f.model, f.model);
+        } else {
+            std::snprintf(what, sizeof what, "t38_identity: %s is the same definition as the first fingerprint of %s", who, f.model);
+            bool same = false;
+            for (std::size_t i = 0; i < n; ++i) same |= first[i] == d;
+            check(same, what);
+        }
+    }
+    // The stub and the wrong device they were: no definition carries the old names.
+    for (const char* m : {"TS0601_body", "TS0601_hcho_co2", "TS0601__TZE200_f1pvdgoh", "TS0601__TZE200_me6wtiqs", "TS0601__TZE200_ghynnvos", "TS0601__TZ3000_kkerjand"}) {
+        char what[160];
+        std::snprintf(what, sizeof what, "t38_identity: no definition is called %s any more", m);
+        check(named(m) == nullptr, what);
+    }
+}
+
+// S-LUX-ZB: legacy.fromZigbee.SLUXZB (lib/legacy.ts:4009-4028): DP2 illuminance, DP4 battery, DP1 brightness_level {0 low, 1 middle, 2 high} from any wire type; the
+// body-presence rows it replaces (presence, fall_detected, heart_rate) are gone. z2m binds genBasic only (tuya.ts:7286-7290), no configure of its own.
+void t38_slux() {
+    const PreparedDefinition* d = resolve("TS0601", "_TZE200_pisltm67");
+    if (!d) { check(false, "t38_slux: resolves"); return; }
+    const char* who = "S-LUX-ZB";
+    check(d->bindings_count == 1 && d->bindings[0].cluster_id == 0x0000 && d->bindings[0].endpoint == 1, "t38_slux: binds genBasic on endpoint 1 and nothing else (tuya.ts:7286-7290)");
+    check(d->tuya_legacy_datapoints, "t38_slux: legacy Tuya converter, no retransmit filter");
+    t38_one(*d, who, 2, 0x02, t37_num(123), "illuminance", 123);       // oracle: {"illuminance":123}
+    t38_one(*d, who, 2, 0x02, t37_num(0), "illuminance", 0);
+    t38_one(*d, who, 4, 0x02, t37_num(87), "battery", 87);              // {"battery":87}
+    const char* lvl[] = {"low", "middle", "high"};
+    for (std::uint8_t v = 0; v < 3; ++v) {
+        t38_word(*d, who, 1, 0x04, {v}, "brightness_level", lvl[v]);   // enum
+        t38_word(*d, who, 1, 0x02, t37_num(v), "brightness_level", lvl[v]);   // value
+    }
+    // z2m: no word for 3, so the converter returns {} and publishes no brightness_level (the hub's runtime lists the unmapped datapoint as `dp_1`).
+    check(!has(tuya_report(*d, 1, 0x04, {3}, test_ctx()), "brightness_level"), "t38_slux: DP1 enum 3 has no word and publishes no brightness_level (oracle {})");
+    for (const char* k : {"presence", "fall_detected", "heart_rate", "state"}) {
+        char what[120];
+        std::snprintf(what, sizeof what, "t38_slux: DP1 / DP2 / DP3 reports publish no %s", k);
+        const DispatchResult a = tuya_report(*d, 1, 0x01, {1}, test_ctx());
+        const DispatchResult b = tuya_report(*d, 2, 0x01, {1}, test_ctx());
+        const DispatchResult c = tuya_report(*d, 3, 0x02, t37_num(60), test_ctx());
+        check(!has(a, k) && !has(b, k) && !has(c, k), what);
+    }
+    const Expose* bl = find_expose(*d, "brightness_level");
+    check(bl && bl->type == ExposeType::Enum && bl->access == Access::State, "t38_slux: brightness_level is a read-only enum");
+}
+
+// TS0601_pir (tuya.ts:17792-17828) and ZPIR-10 (:24522-24533): DP1 occupancy = trueFalse0 (`v === 0`), DP4 battery raw, DP101 illuminance raw.
+void t38_presence(const PreparedDefinition& d, const char* who) {
+    t38_bool(d, who, 1, 0x04, {0}, "occupancy", true);                 // oracle: enum 0 -> true
+    t38_bool(d, who, 1, 0x04, {1}, "occupancy", false);
+    t38_bool(d, who, 1, 0x02, t37_num(0), "occupancy", true);          // value 0 -> true
+    t38_bool(d, who, 1, 0x02, t37_num(1), "occupancy", false);
+    t38_one(d, who, 4, 0x02, t37_num(100), "battery", 100);
+    t38_one(d, who, 101, 0x02, t37_num(215), "illuminance", 215);
+    t38_one(d, who, 101, 0x02, t37_num(2312), "illuminance", 2312);
+    for (const char* k : {"state", "voltage", "formaldehyde", "co2", "humidity"}) {
+        char what[160];
+        std::snprintf(what, sizeof what, "t38_presence: %s publishes no %s", who, k);
+        const DispatchResult a = tuya_report(d, 2, 0x02, t37_num(1000), test_ctx());
+        const DispatchResult b = tuya_report(d, 3, 0x02, t37_num(500), test_ctx());
+        const DispatchResult c = tuya_report(d, 18, 0x02, t37_num(215), test_ctx());
+        const DispatchResult e = tuya_report(d, 19, 0x02, t37_num(500), test_ctx());
+        check(!has(a, k) && !has(b, k) && !has(c, k) && !has(e, k), what);
+    }
+}
+
+void t38_pir_zpir() {
+    const PreparedDefinition* ids[] = {resolve("TS0601", "_TZE200_f1pvdgoh"), resolve("TS0601", "_TZE200_me6wtiqs"), resolve("TS0601", "_TZE200_ghynnvos"),
+                                       resolve("?B", "_TZE200_f1pvdgoh")};
+    const char* names[] = {"TS0601_pir _TZE200_f1pvdgoh", "TS0601_pir _TZE200_me6wtiqs", "TS0601_pir _TZE200_ghynnvos", "TS0601_pir ?B / _TZE200_f1pvdgoh"};
+    for (int i = 0; i < 4; ++i) {
+        if (!ids[i]) { check(false, "t38_pir: resolves"); continue; }
+        t38_presence(*ids[i], names[i]);
+        char what[160];
+        std::snprintf(what, sizeof what, "t38_pir: %s is one definition with the other three", names[i]);
+        check(ids[i] == ids[0], what);
+    }
+    // z2m's white labels of the model (tuya.ts:17811-17814): Immax 07527L (_TZE200_me6wtiqs), Conecto COZIGPMS (_TZE200_ghynnvos).
+    check(t33_has(ids[0], "Immax", "07527L") && t33_has(ids[0], "Conecto", "COZIGPMS"), "t38_pir: white labels Immax 07527L and Conecto COZIGPMS");
+    // z2m lists battery for every id but _TZE200_ghynnvos (a function of the device): the hub lists the superset and still decodes DP4 for all.
+    check(find_expose(*ids[0], "battery") != nullptr, "t38_pir: battery is listed (the superset: z2m hides it on _TZE200_ghynnvos only)");
+    if (const PreparedDefinition* z = resolve("TS0601", "_TZE200_ppuj1vem")) t38_presence(*z, "ZPIR-10 _TZE200_ppuj1vem");
+    else check(false, "t38_zpir: resolves");
+}
+
+// ZS-SF00 (tuya.ts:29469-29486): the soil sensor datapoints; seven settings are writable, the calibrations as raw int32 (a negative one in two's complement).
+struct T38Row { std::uint8_t dp; const char* key; std::uint32_t raw; double want; };
+struct T38Wr { const char* key; double v; std::uint8_t dp; std::uint32_t raw; };
+void t38_rows(const PreparedDefinition& d, const char* who, std::initializer_list<T38Row> rows) {
+    for (const T38Row& r : rows) t38_one(d, who, r.dp, 0x02, t37_num(r.raw), r.key, r.want);
+}
+void t38_writes(const PreparedDefinition& d, const char* who, std::initializer_list<T38Wr> ws) {
+    for (const T38Wr& w : ws) t38_write(d, who, w.key, w.v, w.dp, w.raw);
+}
+void t38_levels(const PreparedDefinition& d, const char* who, std::uint8_t dp, const char* key, std::initializer_list<const char*> words) {
+    std::uint8_t v = 0;
+    for (const char* w : words) t38_word(d, who, dp, 0x04, {v++}, key, w);
+}
+
+void t38_sf00() {
+    const PreparedDefinition* d = resolve("Arteco", "A89G12C");
+    if (!d) { check(false, "t38_sf00: resolves"); return; }
+    const char* who = "ZS-SF00";
+    t38_rows(*d, who, {{3, "soil_moisture", 215, 215}, {5, "temperature", 215, 21.5}, {5, "temperature", 0xFFFFFFFBu, -0.5}, {14, "battery", 100, 100},
+                       {101, "humidity", 215, 215}, {102, "illuminance", 2312, 2312}, {103, "soil_sampling", 100, 100}, {104, "soil_calibration", 0xFFFFFFFBu, -5},
+                       {105, "humidity_calibration", 215, 215}, {106, "illuminance_calibration", 0xFFFFFFFBu, -5}, {107, "temperature_calibration", 215, 21.5},
+                       {107, "temperature_calibration", 0xFFFFFFFBu, -0.5}, {110, "soil_warning", 100, 100}, {112, "soil_fertility", 2312, 2312},
+                       {114, "soil_fertility_warning_setting", 215, 215}});
+    t38_levels(*d, who, 111, "water_warning", {"none", "alarm"});
+    t38_levels(*d, who, 115, "soil_fertility_warning", {"none", "alarm"});
+    t38_writes(*d, who, {{"soil_sampling", 5, 103, 5}, {"soil_calibration", -5, 104, 0xFFFFFFFBu}, {"humidity_calibration", 1, 105, 1}, {"illuminance_calibration", 21.5, 106, 22},
+                         {"temperature_calibration", 1, 107, 10}, {"temperature_calibration", -0.5, 107, 0xFFFFFFFBu}, {"temperature_calibration", 0.01, 107, 0},
+                         {"soil_warning", 5, 110, 5}, {"soil_fertility_warning_setting", 5, 114, 5}});
+}
+
+// DHT0001 (tuya.ts:29937-29952): temperature / humidity / calibrations / thresholds all /100; the warnings are {none 0, low 1, high 2}.
+void t38_dht() {
+    for (const char* mfr : {"DHT0001", "DHTA001"}) {
+        const PreparedDefinition* d = resolve("Excellux", mfr);
+        if (!d) { check(false, "t38_dht: resolves"); continue; }
+        char who[40];
+        std::snprintf(who, sizeof who, "DHT0001 %s", mfr);
+        t38_rows(*d, who, {{4, "battery", 100, 100}, {5, "temperature", 2312, 23.12}, {5, "temperature", 0xFFFFFFFBu, -0.05}, {101, "sampling_interval", 215, 215},
+                           {114, "temperature_calibration", 215, 2.15}, {115, "temperature_v0_set", 2312, 23.12}, {116, "temperature_v1_set", 0xFFFFFFFBu, -0.05},
+                           {118, "humidity", 2312, 23.12}, {119, "humidity_calibration", 100, 1}, {120, "humidity_v0_set", 215, 2.15}, {121, "humidity_v1_set", 100, 1}});
+        t38_levels(*d, who, 117, "temperature_warning", {"none", "low", "high"});
+        t38_levels(*d, who, 122, "humidity_warning", {"none", "low", "high"});
+    }
+    const PreparedDefinition* d = resolve("Excellux", "DHT0001");
+    if (!d) return;
+    t38_writes(*d, "DHT0001", {{"sampling_interval", 5, 101, 5}, {"temperature_calibration", 0.01, 114, 1}, {"temperature_calibration", 23.12, 114, 2312},
+                               {"temperature_calibration", -0.5, 114, 0xFFFFFFCEu}, {"temperature_v0_set", 1, 115, 100}, {"temperature_v1_set", -23.12, 116, 0xFFFFF6F8u},
+                               {"humidity_calibration", -0.5, 119, 0xFFFFFFCEu}, {"humidity_v0_set", 21.5, 120, 2150}, {"humidity_v1_set", 5, 121, 500}});
+    check(t33_has(d, "Excellux", "DHTA001"), "t38_dht: white label Excellux DHTA001 (tuya.ts:29874)");
+}
+
+// ZG-105NTH (tuya.ts:30061-30081): the probe on /10, the rest as DHT0001; two white labels (tuya.ts:29959-29962).
+void t38_105nth() {
+    for (const char* mfr : {"NTCHT01", "NTCHT02", "NTCHT03"}) {
+        const PreparedDefinition* d = resolve("Excellux", mfr);
+        if (!d) { check(false, "t38_105nth: resolves"); continue; }
+        char who[40];
+        std::snprintf(who, sizeof who, "ZG-105NTH %s", mfr);
+        t38_rows(*d, who, {{1, "probe_temperature", 215, 21.5}, {1, "probe_temperature", 0xFFFFFFFBu, -0.5}, {4, "battery", 100, 100}, {5, "temperature", 2312, 23.12},
+                           {101, "sampling_interval", 215, 215}, {108, "probe_temperature_calibration", 215, 21.5}, {109, "probe_temperature_v0_set", 2312, 231.2},
+                           {110, "probe_temperature_v1_set", 0xFFFFFFFBu, -0.5}, {114, "temperature_calibration", 215, 2.15}, {115, "temperature_v0_set", 2312, 23.12},
+                           {116, "temperature_v1_set", 100, 1}, {118, "humidity", 2312, 23.12}, {119, "humidity_calibration", 215, 2.15}, {120, "humidity_v0_set", 100, 1},
+                           {121, "humidity_v1_set", 0xFFFFFFFBu, -0.05}});
+        t38_levels(*d, who, 112, "probe_temperature_warning", {"none", "low", "high"});
+        t38_levels(*d, who, 117, "temperature_warning", {"none", "low", "high"});
+        t38_levels(*d, who, 122, "humidity_warning", {"none", "low", "high"});
+    }
+    const PreparedDefinition* d = resolve("Excellux", "NTCHT01");
+    if (!d) return;
+    t38_writes(*d, "ZG-105NTH", {{"sampling_interval", 5, 101, 5}, {"probe_temperature_calibration", 1, 108, 10}, {"probe_temperature_calibration", -0.5, 108, 0xFFFFFFFBu},
+                                 {"probe_temperature_v0_set", 21.5, 109, 215}, {"probe_temperature_v1_set", -5, 110, 0xFFFFFFCEu}, {"temperature_calibration", 0.01, 114, 1},
+                                 {"temperature_v0_set", 23.12, 115, 2312}, {"temperature_v1_set", -0.5, 116, 0xFFFFFFCEu}, {"humidity_calibration", 5, 119, 500},
+                                 {"humidity_v0_set", 1, 120, 100}, {"humidity_v1_set", 23.12, 121, 2312}});
+    check(t33_has(d, "Excellux", "ZG-106NTH") && t33_has(d, "Excellux", "EZ-L01NTH"), "t38_105nth: white labels ZG-106NTH and EZ-L01NTH");
+}
+
+// ZG-103V (tuya.ts:30241-30247): DP3 vibration (raw: a bool datapoint), DP4 battery, DP6 vibration_sensitivity (0..50, writable).
+void t38_103v() {
+    const PreparedDefinition* d = resolve("Excellux", "VABRATE");
+    if (!d) { check(false, "t38_103v: resolves"); return; }
+    const char* who = "ZG-103V";
+    t38_bool(*d, who, 3, 0x01, {1}, "vibration", true);                // oracle: bool 1 -> true
+    t38_bool(*d, who, 3, 0x01, {0}, "vibration", false);
+    t38_rows(*d, who, {{4, "battery", 100, 100}, {6, "vibration_sensitivity", 215, 215}});
+    t38_writes(*d, who, {{"vibration_sensitivity", 5, 6, 5}, {"vibration_sensitivity", 0, 6, 0}, {"vibration_sensitivity", 21.5, 6, 22}});
+}
+
+// SZT06 V2.0 (tuya.ts:22992-22998): m.temperature() + m.humidity() + m.identify({isSleepy}) + m.battery({voltage: true}); a plain Zigbee device (no 0xEF00).
+Bytes t38_report(std::uint16_t attr, std::uint8_t type, std::initializer_list<std::uint8_t> value) {
+    Bytes f = {0x18, ++g_t27_tsn, 0x0A, std::uint8_t(attr & 0xFF), std::uint8_t(attr >> 8), type};
+    f.insert(f.end(), value.begin(), value.end());
+    return f;
+}
+void t38_szt06() {
+    const PreparedDefinition* d = resolve("TS0601", "_TZ3000_kkerjand");
+    if (!d) { check(false, "t38_szt06: resolves"); return; }
+    RuntimeContext& ctx = test_ctx();
+    DispatchResult r = zcl(*d, 0x0402, t38_report(0x0000, 0x29, {0x08, 0x09}), ctx);          // 2312 -> 23.12
+    check(r.merged.count == 1 && approx(f_of(r, "temperature"), 23.12, 1e-4), "t38_szt06: temperature 2312 -> 23.12 (oracle {temperature: 23.12})");
+    r = zcl(*d, 0x0402, t38_report(0x0000, 0x29, {0x00, 0xFE}), ctx);                           // -512 -> -5.12
+    check(r.merged.count == 1 && approx(f_of(r, "temperature"), -5.12, 1e-4), "t38_szt06: temperature -512 -> -5.12");
+    r = zcl(*d, 0x0405, t38_report(0x0000, 0x21, {0x8F, 0x19}), ctx);                          // 6543 -> 65.43
+    check(r.merged.count == 1 && approx(f_of(r, "humidity"), 65.43, 1e-4), "t38_szt06: humidity 6543 -> 65.43 (oracle {humidity: 65.43})");
+    Bytes both = {0x18, ++g_t27_tsn, 0x0A, 0x21, 0x00, 0x20, 150, 0x20, 0x00, 0x20, 30};       // percentage 150 (half percent) + voltage 30 (x 100 mV)
+    r = zcl(*d, 0x0001, both, ctx);
+    check(r.merged.count == 2 && approx(f_of(r, "battery"), 75, 1e-4) && approx(f_of(r, "voltage"), 3000, 1e-4), "t38_szt06: battery 150 -> 75 %, voltage 30 -> 3000 mV (oracle)");
+    r = zcl(*d, 0x0001, t38_report(0x0021, 0x20, {0xFF}), ctx);
+    check(!has(r, "battery"), "t38_szt06: battery 255 is invalid and publishes nothing (oracle {})");
+    r = zcl(*d, 0x0006, t38_report(0x0000, 0x10, {1}), ctx);
+    check(!has(r, "state"), "t38_szt06: a genOnOff report publishes no `state` (z2m has none)");
+    // Binds and reporting as z2m's configure (m.temperature / m.humidity {10 s, 1 h, 100}, m.battery {1 h, MAX, 10}); no genOnOff bind.
+    check(d->bindings_count == 3 && bound_to(*d, 0x0402) && bound_to(*d, 0x0405) && bound_to(*d, 0x0001) && !bound_to(*d, 0x0006), "t38_szt06: binds msTemperatureMeasurement, msRelativeHumidity, genPowerCfg");
+    auto rep = [&](std::uint16_t cl, std::uint16_t attr, std::uint16_t mn, std::uint16_t mx, std::uint32_t ch) {
+        for (std::size_t i = 0; i < d->reports_count; ++i) {
+            const ReportingSpec& s = d->reports[i];
+            if (s.cluster_id == cl && s.attr_id == attr) return s.min_interval == mn && s.max_interval == mx && s.reportable_change == ch;
+        }
+        return false;
+    };
+    check(d->reports_count == 3 && rep(0x0402, 0x0000, 10, 3600, 100) && rep(0x0405, 0x0000, 10, 3600, 100) && rep(0x0001, 0x0021, 3600, 65000, 10),
+          "t38_szt06: reporting {10 s, 1 h, 100} for temperature and humidity, {1 h, MAX, 10} for the battery percentage (oracle configure)");
+    // The configure reads the three attributes back, in z2m's order, and sends no magic packet.
+    Rec rc;
+    bool resolved = false;
+    t11_configure("TS0601", "_TZ3000_kkerjand", rc, resolved);
+    std::vector<std::pair<std::uint16_t, Bytes>> reads;
+    for (const Sent& s : rc.reads) reads.push_back({s.cluster, s.payload});
+    const std::vector<std::pair<std::uint16_t, Bytes>> want = {{0x0402, {0x00, 0x00}}, {0x0405, {0x00, 0x00}}, {0x0001, {0x21, 0x00}}};
+    check(reads == want, "t38_szt06: configure reads temperature, humidity, then battery percentage (oracle configure order), no magic packet");
+    check(d->power_source_when_unknown == 0x03 && d->configure == nullptr, "t38_szt06: power source Battery when unknown (m.battery), no configure stub");
+    // identify: genIdentify identify {identifytime: 3}, a settable enum in the config category; the battery voltage is a diagnostic mV.
+    const Enc e = encode(*d, "identify", str("identify"), ctx);
+    check(e.ok && e.cluster == 0x0003 && e.frame.size() >= 5 && e.frame[2] == 0x00 && e.frame[e.frame.size() - 2] == 3 && e.frame[e.frame.size() - 1] == 0,
+          "t38_szt06: identify -> genIdentify identify {identifytime 3} (oracle)");
+    const Expose* idf = find_expose(*d, "identify");
+    const Expose* vol = find_expose(*d, "voltage");
+    check(idf && idf->category == ExposeCategory::Config && vol && vol->category == ExposeCategory::Diagnostic, "t38_szt06: identify is config, voltage is diagnostic (modernExtend.ts:410, :567)");
+}
+
+void t38_sensor_graduations() {
+    t38_identity();
+    t38_slux();
+    t38_pir_zpir();
+    t38_sf00();
+    t38_dht();
+    t38_105nth();
+    t38_103v();
+    t38_szt06();
+}
+
 }  // namespace
 
 int main() {
@@ -10991,6 +11362,7 @@ int main() {
     t35_all();
     t36_all();
     t37_th_aq();
+    t38_sensor_graduations();
     if (g_failures) { std::printf("%d check(s) failed\n", g_failures); return 1; }
     std::printf("zhc_parity_tuya_tests: all checks passed\n");
     return 0;
