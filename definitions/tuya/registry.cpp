@@ -96,7 +96,6 @@ extern const PreparedDefinition kDef_WHD02;
 extern const PreparedDefinition kDefGen__TZ3000_kkerjand;
 extern const PreparedDefinition kDefGen__TZ3000_kz1anoi8;
 extern const PreparedDefinition kDefGen__TZ3000_pjb1ua0m;
-extern const PreparedDefinition kDefGen__TZ3000_uim07oem;
 extern const PreparedDefinition kDefGen__TZ3000_xfs39dbf;
 extern const PreparedDefinition kDefGen__TZ3210_3ulg9kpo;
 extern const PreparedDefinition kDefGen__TZ3210_7vgttna6;
@@ -964,7 +963,6 @@ extern const PreparedDefinition kDefTZE200_dsjszp0x;
 extern const PreparedDefinition kDefTZE200_dual_curtain;
 extern const PreparedDefinition kDefTZE200_dual_dimmer;
 extern const PreparedDefinition kDefTZE200_dust;
-extern const PreparedDefinition kDefTZE200_e3oitdyu;
 extern const PreparedDefinition kDefTZE200_e4cfv1l0;
 extern const PreparedDefinition kDefTZE200_emeter;
 extern const PreparedDefinition kDefTZE200_ev_charger;
@@ -995,13 +993,12 @@ extern const PreparedDefinition kDefTZE200_humidifier;
 extern const PreparedDefinition kDefTZE200_husqqvux;
 extern const PreparedDefinition kDefTZE200_hvac;
 extern const PreparedDefinition kDefTZE200_hvac_v2;
-extern const PreparedDefinition kDefTZE200_illuminance;
+extern const PreparedDefinition kDefTS0601_dimmer_1_gang_2;
 extern const PreparedDefinition kDefTZE200_ir_blaster;
 extern const PreparedDefinition kDefTZE200_ir_heater;
 extern const PreparedDefinition kDefTZE200_kettle;
 extern const PreparedDefinition kDefTZE200_leaf;
 extern const PreparedDefinition kDefTZE200_light_curtain;
-extern const PreparedDefinition kDefTZE200_light_sensor;
 extern const PreparedDefinition kDefTZE200_light_uv;
 extern const PreparedDefinition kDefTZE200_load_relay;
 extern const PreparedDefinition kDefTZE200_lock;
@@ -1088,8 +1085,6 @@ extern const PreparedDefinition kDefTZE200_swamp;
 extern const PreparedDefinition kDefTZE200_switch_2g_cd;
 extern const PreparedDefinition kDefTZE200_switch_2gang;
 extern const PreparedDefinition kDefTZE200_switch_3g_cd;
-extern const PreparedDefinition kDefTZE200_switch_3gang;
-extern const PreparedDefinition kDefTZE200_switch_4gang;
 extern const PreparedDefinition kDefTZE200_switch_6gang;
 extern const PreparedDefinition kDefTZE200_switch_countdown;
 extern const PreparedDefinition kDefTZE200_tank;
@@ -1145,7 +1140,8 @@ extern const PreparedDefinition kDef_TS011F_plug_3;
 extern const PreparedDefinition kDef_TS0202_3;
 extern const PreparedDefinition kDef_TS0501B_dimmer;
 extern const PreparedDefinition kDef_TS0501B_dimmer_2;
-extern const PreparedDefinition kDef_TYONOFFTS;
+extern const PreparedDefinition kDef_1_ZB_WSD;
+extern const PreparedDefinition kDef_1_ZB_WSD_i2ij4rb3;
 extern const PreparedDefinition kDef_TZ_ZT01_GA4;
 extern const PreparedDefinition kDef_ZC_W1;
 extern const PreparedDefinition kDef_ZG_101K;
@@ -1351,7 +1347,6 @@ extern const PreparedDefinition* const kTuyaRegistry[] = {
     &kDefGen__TZ3000_kkerjand,
     &kDefGen__TZ3000_kz1anoi8,
     &kDefGen__TZ3000_pjb1ua0m,
-    &kDefGen__TZ3000_uim07oem,
     &kDefGen__TZ3000_xfs39dbf,
     &kDefGen__TZ3210_3ulg9kpo,
     &kDefGen__TZ3210_7vgttna6,
@@ -2216,7 +2211,6 @@ extern const PreparedDefinition* const kTuyaRegistry[] = {
     &kDefTZE200_dual_curtain,
     &kDefTZE200_dual_dimmer,
     &kDefTZE200_dust,
-    &kDefTZE200_e3oitdyu,
     &kDefTZE200_e4cfv1l0,
     &kDefTZE200_emeter,
     &kDefTZE200_ev_charger,
@@ -2247,13 +2241,12 @@ extern const PreparedDefinition* const kTuyaRegistry[] = {
     &kDefTZE200_husqqvux,
     &kDefTZE200_hvac,
     &kDefTZE200_hvac_v2,
-    &kDefTZE200_illuminance,
+    &kDefTS0601_dimmer_1_gang_2,
     &kDefTZE200_ir_blaster,
     &kDefTZE200_ir_heater,
     &kDefTZE200_kettle,
     &kDefTZE200_leaf,
     &kDefTZE200_light_curtain,
-    &kDefTZE200_light_sensor,
     &kDefTZE200_light_uv,
     &kDefTZE200_load_relay,
     &kDefTZE200_lock,
@@ -2339,8 +2332,6 @@ extern const PreparedDefinition* const kTuyaRegistry[] = {
     &kDefTZE200_switch_2g_cd,
     &kDefTZE200_switch_2gang,
     &kDefTZE200_switch_3g_cd,
-    &kDefTZE200_switch_3gang,
-    &kDefTZE200_switch_4gang,
     &kDefTZE200_switch_6gang,
     &kDefTZE200_switch_countdown,
     &kDefTZE200_tank,
@@ -2408,7 +2399,8 @@ extern const PreparedDefinition* const kTuyaRegistry[] = {
     &kDef_TS0202_3,
     &kDef_TS0501B_dimmer,
     &kDef_TS0501B_dimmer_2,
-    &kDef_TYONOFFTS,
+    &kDef_1_ZB_WSD,
+    &kDef_1_ZB_WSD_i2ij4rb3,
     &kDef_TZ_ZT01_GA4,
     &kDef_ZC_W1,
     &kDef_ZG_101K,

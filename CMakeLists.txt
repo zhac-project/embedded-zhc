@@ -73,7 +73,6 @@ add_library(zhc_definitions OBJECT
     definitions/tuya/TZE200_motion.cpp
     definitions/tuya/TZE200_alarm.cpp
     definitions/tuya/TZE200_plug_metering.cpp
-    definitions/tuya/TZE200_switch_3gang.cpp
     definitions/tuya/TZE200_trv.cpp
     definitions/tuya/TS0001.cpp
     definitions/tuya/gq8b1uv.cpp
@@ -97,7 +96,8 @@ add_library(zhc_definitions OBJECT
     definitions/tuya/TS110E.cpp
     definitions/tuya/TZE200_vzekyi4c.cpp
     definitions/tuya/TZE200_co_alarm.cpp
-    definitions/tuya/TZE200_illuminance.cpp
+    definitions/tuya/TS0601_dimmer_1_gang_2.cpp
+    definitions/tuya/1_ZB_WSD.cpp
     definitions/tuya/TZE200_formaldehyde.cpp
     definitions/tuya/TZE200_voc.cpp
     definitions/tuya/TZE200_smoke2.cpp
@@ -106,7 +106,6 @@ add_library(zhc_definitions OBJECT
     definitions/tuya/TZE200_pm25.cpp
     definitions/tuya/TZE200_switch_countdown.cpp
     definitions/tuya/TZE200_switch_2gang.cpp
-    definitions/tuya/TZE200_switch_4gang.cpp
     definitions/tuya/TZE204_plug.cpp
     definitions/tuya/TZE200_trv_v2.cpp
     definitions/tuya/TZE200_radar_v2.cpp
@@ -181,7 +180,6 @@ add_library(zhc_definitions OBJECT
     definitions/tuya/TS011F_GPO.cpp
     definitions/tuya/TZE200_motion_lux.cpp
     definitions/tuya/TS0601_cover_with_switch.cpp
-    definitions/tuya/TZE200_light_sensor.cpp
     definitions/tuya/TZE200_noise.cpp
     definitions/tuya/TZE200_presence_th.cpp
     definitions/tuya/TZE200_relay_1g.cpp
@@ -365,7 +363,6 @@ add_library(zhc_definitions OBJECT
     definitions/tuya/TZE200_c88teujp.cpp
     definitions/tuya/TZE200_cpmgn2cf.cpp
     definitions/tuya/TZE200_dsjszp0x.cpp
-    definitions/tuya/TZE200_e3oitdyu.cpp
     definitions/tuya/TZE200_g1o5lwkd.cpp
     definitions/tuya/TZE200_tz32mtia.cpp
     definitions/tuya/TZE200_bxeedvvy.cpp

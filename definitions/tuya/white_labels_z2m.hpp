@@ -534,4 +534,16 @@ inline constexpr ::zhc::WhiteLabel kZG_105NTH[] = {
     {"Excellux", "ZG-106NTH"},
     {"Excellux", "EZ-L01NTH"},
 };
+// z2m TS0001
+// without Moes / ZS-US1-LN: ZHAC keeps it on the definition of its manufacturer only
+inline constexpr ::zhc::WhiteLabel kTS0001_generic[] = {
+    {"CR Smart Home", "TS0001"},
+    {"Lonsonho", "X701"},
+    {"Bandi", "BDS03G1"},
+    {"Nous", "B1Z"},
+    {"Tuya", "XMSJ"},
+    {"Tuya", "ZG-001"},
+    {"Nova Digital", "SA-1"},
+    {"Mowe", "MW786Z"},
+};
 }  // namespace zhc::tuya::z2m_white_labels

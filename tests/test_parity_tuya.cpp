@@ -2254,7 +2254,7 @@ const T11Pair kT11Silent[] = {
     {"TS0601", "_TZE200_ryfmq5rl"},  // kDefTS0601_air_quality_ryfmq5rl -> z2m tuya:TS0601_air_quality_sensor
     {"TS0601", "_TZE200_fctwhugx"},  // kDefTZE200_relay_power -> z2m tuya:TS0601_cover_1
     {"TS0601", "_TZE200_rddyvrci"},  // kDefTZE200_roller_shade -> z2m tuya:TS0601_cover_1
-    {"TS0601", "_TZE200_fsb6zw01"},  // kDefTZE200_switch_4gang -> z2m tuya:TS0601_din
+    {"TS0601", "_TZE200_fsb6zw01"},  // kDefTS0601_din -> z2m tuya:TS0601_din
     {"TS0601", "_TZE200_zpzndjez"},  // kDefTZE200_zpzndjez -> z2m tuya:TS0601_cover_1
     {"TS0601", "_TZE200_eegnwoyw"},  // kDefTS0601_cover_2 -> z2m tuya:TS0601_cover_2
     {"TS0601", "_TZE204_kyzjsjo3"},  // kDef_QAT44Z4H -> z2m qa:QAT44Z4H
@@ -2306,7 +2306,7 @@ const T11Pair kT11Gap[] = {
     {"TS0041A", "_TYZB01_ub7urdza"},  // kDef_SBDV_00032 -> z2m sber:SBDV-00032
     {"TS1101", "_TZ3000_7ysdnebc"},  // kDefGen__TZ3000_7ysdnebc -> z2m tuya:TS1101_dimmer_module_2ch
     {"TS1002", "_TZ3000_etufnltx"},  // kDefGen__TZ3000_etufnltx -> z2m tuya:F00XN00-04-1
-    {"TS0601", "_TZ3000_uim07oem"},  // kDefGen__TZ3000_uim07oem -> z2m tuya:TS0601_switch
+    {"TS0601", "_TZ3000_uim07oem"},  // kDefTS0601_switch_4g -> z2m tuya:TS0601_switch
     {"TS0601", "_TZE200_2dpplnsn"},  // kDefGen__TZE200_2dpplnsn -> z2m tuya:HT-10
     {"TS0601", "_TZE200_f1pvdgoh"},  // kDefTS0601_pir -> z2m tuya:TS0601_pir
     {"TS0601", "_TZE200_ghynnvos"},  // kDefTS0601_pir_ghynnvos -> z2m tuya:TS0601_pir
@@ -2324,7 +2324,7 @@ const T11Pair kT11Gap[] = {
     {"TS0111", "_TYZB01_ymcdbl3u"},  // kDef_TS0111_valve -> z2m tuya:TS0111_valve
     {"TS011F", "_TZ3000_2uollq9d"},  // kDef_TS011F_plug_3 -> z2m tuya:TS011F_plug_3
     {"TS0202", "_TYZB01_vwqnz1sn"},  // kDef_TS0202_3 -> z2m tuya:TS0202_3
-    {"TS0001", "_TZE21C_dohbhb5k"},  // kDef_TYONOFFTS -> z2m tuya:1-ZB-WSD
+    {"TS0001", "_TZE21C_dohbhb5k"},  // kDef_1_ZB_WSD -> z2m tuya:1-ZB-WSD
     {"TS0201", "_TZ3000_bguser20"},  // kDef_WSD500A -> z2m tuya:WSD500A
     {"Excellux", "DSS0010"},  // kDef_ZG_101K -> z2m tuya:ZG-101K
     {"Excellux", "VABRATE"},  // kDef_ZG_103V -> z2m tuya:ZG-103V
@@ -9733,7 +9733,7 @@ bool t32_generated(const char* model) {
 
 void t32_no_generated_names() {
     static const char* const kLeft[] = {
-        "TS004F__TZ3000_402vrq2i", "TS1002__TZ3000_etufnltx", "TS004F__TZ3000_gwkzibhs", "TS0601__TZ3000_uim07oem",
+        "TS004F__TZ3000_402vrq2i", "TS1002__TZ3000_etufnltx", "TS004F__TZ3000_gwkzibhs",
         "TS0601__TZE200_2dpplnsn", "TS0601__TZE200_npj9bug3",
         "TS0601__TZE200_wrmhp6b3", "TS0601__TZE200_wv90ladg", "TS0601__TZE200_xby0s3ta", "TS0601__TZE200_znzs7yaw", "TS0601__TZE200_zyrdrmno",
         "TS0601__TZE204_bvfld3xc", "TS0601__TZE204_wbhaespm", "TS0601__TZE284_5ys44kzo", "TS0601__TZE284_aaeaifez", "TS0601__TZE284_awepdiwi",
@@ -9752,7 +9752,7 @@ void t32_no_generated_names() {
         }
     }
     check(unexpected == 0, "t32_no_generated_names: no Tuya definition keeps a generated TSxxxx__<manufacturer> model but the listed ones");
-    check(generated <= static_cast<int>(sizeof(kLeft) / sizeof(kLeft[0])), "t32_no_generated_names: the listed ones are at most 17 (later tasks only shrink the list)");
+    check(generated <= static_cast<int>(sizeof(kLeft) / sizeof(kLeft[0])), "t32_no_generated_names: the listed ones are at most 16 (later tasks only shrink the list)");
 }
 
 void t32_all() {
@@ -9984,7 +9984,9 @@ void t34_power_source() {
     // Scimagic 1-ZB-WSD too (tuyaBase only, no power source) and keeps the Tuya TS0001 value (S4 stray, a later task repoints it).
     t34_expect("TS0002_basic", "TS0002", "_TZ3000_01gpyda5", 0x01, 0);
     t34_expect("TS0001", "TS0001", nullptr, 0x01, 0);
-    t34_expect("TS0001 / Scimagic stray", "TS0001", "_TZE21C_i2ij4rb3", 0x01, 0);
+    // `_TZE21C_i2ij4rb3` was a stray on the plain TS0001 (mains when unknown) until Task 39 gave it z2m's 1-ZB-WSD definition (tuya.ts:26601-26606,
+    // tuyaBase({dp: true}); z2m's own configure leaves the power source Unknown, task-34-z2m-power-source.json): none.
+    t34_expect("1-ZB-WSD (Scimagic, was the TS0001 stray)", "TS0001", "_TZE21C_i2ij4rb3", 0x00, 0);
     // m.forcePowerSource({powerSource: "Mains (single phase)"}): always wins, so the override and no when-unknown value. TS0601_cover_8
     // (tuya.ts:10772), ZM25TQ (:10834), TS0012_switch_module (:14857), TS0013_switch_module (:14919, macro), AY-601ZL (:14958), ME201WZ
     // (:24897), TLC2206 (:24945), 872WZ (:24977).
@@ -11327,6 +11329,361 @@ void t38_sensor_graduations() {
     t38_szt06();
 }
 
+// ── Task 39: switches, dimmers and a DIN meter on the wrong definition ───────────────────────────────────────────────────────────────────
+// SYNTHESIS S4 #5 TS0601_dimmer_1_gang_2 (tuya.ts:6853, `_TZE200_whpb9yts`; was an illuminance sensor), #6 TS0601_dimmer_2 (:6901,
+// `_TZE200_e3oitdyu`; was a read-only 2-gang switch), #9 / #10 / #11 TS0601_switch (:7439, `_TZE200_oisqyl4o` was a light sensor,
+// `_TZ3000_uim07oem` a placeholder, `_TZE200_7deq70b8` a 3-gang switch + the stray model id ZG-302Z3, which z2m gives to TS0013 :14872),
+// #23 TS0601_din (:14650, `_TZE200_fsb6zw01`; was a 4-gang switch), #41 1-ZB-WSD (:26601, `_TZE21C_dohbhb5k` / `_TZE21C_i2ij4rb3`; a battery
+// stub and the plain TS0001 switch). Expected values: scripts/t39_z2m_vectors.js (z2m's own converters, task-39-z2m-vectors.txt). The exposes
+// are z2m's (the same script, per manufacturer: tests/test_parity_tuya_t39_exposes.inc). Every fingerprint is resolved, never named.
+#include "test_parity_tuya_t39_exposes.inc"
+
+// The definition lists exactly z2m's exposes for `tag` ("<z2m model>/<manufacturer>"): key, type, access, unit, bounds, words; nothing else.
+void t39_exposes_of(const PreparedDefinition& d, const char* who, const char* tag) {
+    std::size_t rows = 0;
+    for (const T38Expose& x : kT39Exposes) {
+        if (std::strcmp(x.model, tag) != 0) continue;
+        ++rows;
+        char what[260];
+        std::snprintf(what, sizeof what, "t39_exposes: %s lists %s (%s, access %u)", who, x.key, x.type, x.access);
+        const Expose* e = find_expose(d, x.key);
+        if (!e) { check(false, what); continue; }
+        const ExposeType want_t = std::strcmp(x.type, "numeric") == 0 ? ExposeType::Numeric : std::strcmp(x.type, "enum") == 0 ? ExposeType::Enum : ExposeType::Binary;
+        const unsigned acc = e->access == Access::State ? 1u : e->access == Access::Set ? 2u : 3u;
+        bool ok = e->type == want_t && acc == x.access && ((x.unit == nullptr) == (e->unit == nullptr)) && (!x.unit || std::strcmp(x.unit, e->unit) == 0);
+        if (x.min != kT38None) ok = ok && approx(expose_min(*e), x.min, 1e-9);
+        if (x.max != kT38None) ok = ok && approx(expose_max(*e), x.max, 1e-9);
+        if (x.step != kT38None) ok = ok && approx(expose_step(*e), x.step, 1e-9);
+        else ok = ok && e->value_step == 0;
+        if (x.min == kT38None && x.max == kT38None) ok = ok && e->value_min == 0 && e->value_max == 0;
+        if (want_t == ExposeType::Enum) ok = ok && t38_words(*e, x.values);
+        if (!ok) std::printf("  t39_exposes: %s %s: type %d access %u unit %s min %g max %g step %g\n", who, x.key, static_cast<int>(e->type), acc,
+                             e->unit ? e->unit : "-", expose_min(*e), expose_max(*e), expose_step(*e));
+        check(ok, what);
+    }
+    char what[200];
+    std::snprintf(what, sizeof what, "t39_exposes: %s lists exactly z2m's %zu exposes (found %zu)", who, rows, static_cast<std::size_t>(d.exposes_count));
+    check(rows > 0 && d.exposes_count == rows, what);
+}
+
+bool t39_label(const PreparedDefinition& d, const char* vendor, const char* model) {
+    for (std::size_t i = 0; i < d.white_labels_count; ++i)
+        if (std::strcmp(d.white_labels[i].vendor, vendor) == 0 && std::strcmp(d.white_labels[i].model, model) == 0) return true;
+    return false;
+}
+
+// The hub's configure of a device with this fingerprint: `magic` reads of the Tuya magic packet (z2m: tuyaBase / tuyaMagicPacket /
+// configureMagicPacket = 1, none = 0) and exactly the binds in `want` (endpoint, cluster), in order, every bind accepted.
+void t39_configure(const char* who, const char* mid, const char* mfr, int magic, std::initializer_list<std::pair<int, int>> want) {
+    Rec r;
+    bool resolved = false;
+    t11_configure(mid, mfr, r, resolved);
+    char what[260];
+    std::snprintf(what, sizeof what, "t39_configure: %s (%s / %s) resolves", who, mid, mfr);
+    check(resolved, what);
+    std::snprintf(what, sizeof what, "t39_configure: %s (%s / %s) sends %d magic read(s)", who, mid, mfr, magic);
+    check(t11_magic_reads(r) == magic, what);
+    bool same = r.binds.size() == want.size();
+    std::size_t i = 0;
+    for (const auto& w : want) {
+        if (same && (r.binds[i].ep != w.first || r.binds[i].cluster != w.second)) same = false;
+        ++i;
+    }
+    std::snprintf(what, sizeof what, "t39_configure: %s (%s / %s) binds exactly z2m's %zu cluster(s)", who, mid, mfr, want.size());
+    if (!same) {
+        std::printf("  t39_configure: %s binds:", who);
+        for (const Sent& b : r.binds) std::printf(" ep%u/0x%04X", b.ep, b.cluster);
+        std::printf("\n");
+    }
+    check(same, what);
+}
+
+// A write: the frame the hub sends for key = value, byte for byte (Bool / enum / value datapoint).
+void t39_bool_write(const PreparedDefinition& d, const char* who, const char* key, bool on, std::uint8_t dp) {
+    char what[200];
+    std::snprintf(what, sizeof what, "t39: %s write %s = %s -> DP%u bool %d (z2m dataRequest)", who, key, on ? "true" : "false", dp, on ? 1 : 0);
+    bytes_are(encode(d, key, bval(on), test_ctx()), tuya_frame({dp, 0x01, 0x00, 0x01, static_cast<std::uint8_t>(on ? 1 : 0)}), what);
+}
+void t39_enum_write(const PreparedDefinition& d, const char* who, const char* key, const char* word, std::uint8_t dp, std::uint8_t raw) {
+    char what[200];
+    std::snprintf(what, sizeof what, "t39: %s write %s = %s -> DP%u enum %u", who, key, word, dp, raw);
+    bytes_are(encode(d, key, str(word), test_ctx()), tuya_frame({dp, 0x04, 0x00, 0x01, raw}), what);
+}
+// A read-back of the key writes nothing at the hub's own datapoint writer (no row): used for the keys the old definition had.
+bool t39_unknown_key(const PreparedDefinition& d, const char* key) { return !encode(d, key, bval(true), test_ctx()).ok; }
+
+// ── TS0601_dimmer_1_gang_2 ──────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+// tuyaBase({dp: true}) (tuya.ts:6853-6876). DP1 state (onOff), DP3 brightness and DP5 max_brightness scale0_254to0_1000 (Math.round: 100 -> 25,
+// 127 -> 32, 215 -> 55, 250 -> 64), DP6 countdown raw, DP4 light_type / DP14 power_on_behavior plain-number lookups (a value or an enum
+// datapoint, Q4: the hub writes the Enum row, z2m a value datapoint), DP21 backlight_mode enum. Exposes state, brightness, countdown, light_type,
+// power_on_behavior, backlight_mode; binds nothing; the magic packet.
+void t39_dimmer_1() {
+    const PreparedDefinition* d = resolve("TS0601", "_TZE200_whpb9yts");
+    if (!d) { check(false, "t39_dimmer_1: _TZE200_whpb9yts resolves"); return; }
+    const char* who = "TS0601_dimmer_1_gang_2";
+    check(is(d, "TS0601_dimmer_1_gang_2") && d->vendor && std::strcmp(d->vendor, "Tuya") == 0, "t39_dimmer_1: _TZE200_whpb9yts is Tuya / TS0601_dimmer_1_gang_2 (tuya.ts:6853-6855)");
+    check(d->white_labels_count == 0 && !d->tuya_legacy_datapoints, "t39_dimmer_1: z2m lists no white label and uses the modern datapoint handler (tuyaBase({dp: true}))");
+    t38_bool(*d, who, 1, 0x01, {1}, "state", true);
+    t38_bool(*d, who, 1, 0x01, {0}, "state", false);
+    for (const auto& [raw, want] : std::initializer_list<std::pair<std::uint32_t, double>>{{0, 0}, {2, 1}, {100, 25}, {127, 32}, {215, 55}, {250, 64}, {500, 127}, {1000, 254}}) {
+        t38_one(*d, who, 3, 0x02, t37_num(raw), "brightness", want);
+        t38_one(*d, who, 5, 0x02, t37_num(raw), "max_brightness", want);
+    }
+    t38_one(*d, who, 6, 0x02, t37_num(60), "countdown", 60);
+    t38_one(*d, who, 6, 0x02, t37_num(43200), "countdown", 43200);
+    for (const auto& [raw, word] : std::initializer_list<std::pair<std::uint8_t, const char*>>{{0, "led"}, {1, "incandescent"}, {2, "halogen"}}) {
+        t38_word(*d, who, 4, 0x04, {raw}, "light_type", word);                  // enum datapoint
+        t38_word(*d, who, 4, 0x02, t37_num(raw), "light_type", word);           // value datapoint (the plain-number lookup)
+    }
+    for (const auto& [raw, word] : std::initializer_list<std::pair<std::uint8_t, const char*>>{{0, "off"}, {1, "on"}, {2, "previous"}}) {
+        t38_word(*d, who, 14, 0x04, {raw}, "power_on_behavior", word);
+        t38_word(*d, who, 14, 0x02, t37_num(raw), "power_on_behavior", word);
+    }
+    for (const auto& [raw, word] : std::initializer_list<std::pair<std::uint8_t, const char*>>{{0, "off"}, {1, "normal"}, {2, "inverted"}})
+        t38_word(*d, who, 21, 0x04, {raw}, "backlight_mode", word);
+    // The illuminance sensor it was: DP2 / DP14 no longer mean illuminance / battery.
+    const DispatchResult old = tuya_report(*d, 2, 0x02, t37_num(215), test_ctx());
+    check(!has(old, "illuminance") && !has(old, "battery"), "t39_dimmer_1: DP2 is no illuminance any more");   // an unmapped datapoint is listed as dp_2, the house fallback
+    // writes: z2m dataRequest (oracle task-39-z2m-vectors.txt)
+    t39_bool_write(*d, who, "state", true, 1);
+    t39_bool_write(*d, who, "state", false, 1);
+    for (const auto& [v, raw] : std::initializer_list<std::pair<int, std::uint32_t>>{{0, 0}, {1, 4}, {100, 394}, {127, 500}, {254, 1000}}) {
+        char what[200];
+        std::snprintf(what, sizeof what, "t39: %s write brightness = %d -> DP3 value %u", who, v, static_cast<unsigned>(raw));
+        bytes_are(encode(*d, "brightness", real(static_cast<float>(v)), test_ctx()),
+                  tuya_frame({3, 0x02, 0x00, 0x04, static_cast<std::uint8_t>(raw >> 24), static_cast<std::uint8_t>(raw >> 16), static_cast<std::uint8_t>(raw >> 8),
+                              static_cast<std::uint8_t>(raw)}), what);
+    }
+    t38_write(*d, who, "max_brightness", 127, 5, 500);
+    t38_write(*d, who, "max_brightness", 254, 5, 1000);
+    t38_write(*d, who, "countdown", 60, 6, 60);
+    t38_write(*d, who, "countdown", 43200, 6, 43200);
+    // Q4: z2m writes light_type / power_on_behavior as a value datapoint; the hub keeps the Enum row (decode takes both).
+    t39_enum_write(*d, who, "light_type", "incandescent", 4, 1);
+    t39_enum_write(*d, who, "power_on_behavior", "previous", 14, 2);
+    t39_enum_write(*d, who, "backlight_mode", "inverted", 21, 2);
+    check(t39_unknown_key(*d, "illuminance") && t39_unknown_key(*d, "battery"), "t39_dimmer_1: no writer for the sensor's old keys");
+    t39_exposes_of(*d, who, "TS0601_dimmer_1_gang_2/_TZE200_whpb9yts");
+    t39_configure(who, "TS0601", "_TZE200_whpb9yts", 1, {});   // tuyaBase({dp: true}): the magic packet, no bind
+    check(d->power_source_when_unknown == 0 && d->power_source_override == 0, "t39_dimmer_1: z2m's configure sets no power source");
+    check(named("TS0601_illum") == nullptr, "t39_dimmer_1: no definition is called TS0601_illum any more");
+}
+
+// ── TS0601_dimmer_2 `_TZE200_e3oitdyu` ──────────────────────────────────────────────────────────────────────────────────────────────────────
+// The definition of `_TZE200_fjjbhx9d` (tuya.ts:6901-6969; Moes MS-105B is its white label): two dpLight channels (DP1 / 2 / 3 / 5 and DP7 / 8 /
+// 9 / 11 state, brightness, min, max, brightness scaled 0..1000 -> 0..254), a countdown per channel (DP6 / DP12), power_on_behavior DP14 and
+// backlight_mode DP21 as enums; tuyaMagicPacket, no bind.
+void t39_dimmer_2() {
+    const PreparedDefinition* d = resolve("TS0601", "_TZE200_e3oitdyu");
+    const PreparedDefinition* sib = resolve("TS0601", "_TZE200_fjjbhx9d");
+    if (!d || !sib) { check(false, "t39_dimmer_2: resolves"); return; }
+    const char* who = "TS0601_dimmer_2 (_TZE200_e3oitdyu)";
+    check(is(d, "TS0601_dimmer_2") && d->vendor && std::strcmp(d->vendor, "Tuya") == 0, "t39_dimmer_2: _TZE200_e3oitdyu is Tuya / TS0601_dimmer_2");
+    check(d == sib && is(resolve("TS0601", "_TZE200_gwkapsoq"), "TS0601_dimmer_2") && is(resolve("TS0601", "_TZE204_zenj4lxv"), "TS0601_dimmer_2"),
+          "t39_dimmer_2: `_TZE200_e3oitdyu` is the definition of `_TZE200_fjjbhx9d`; all four fingerprints of z2m's TS0601_dimmer_2 are that model (tuya.ts:6903)");
+    check(t39_label(*d, "Moes", "MS-105B") && t39_label(*d, "Moes", "ZS-EUD_2gang") && t39_label(*d, "Moes", "ZS-SR-EUD-2"), "t39_dimmer_2: white labels MS-105B, ZS-EUD_2gang, ZS-SR-EUD-2 (tuya.ts:6906-6908)");
+    t38_bool(*d, who, 1, 0x01, {1}, "state_l1", true);
+    t38_bool(*d, who, 7, 0x01, {0}, "state_l2", false);
+    for (const auto& [raw, want] : std::initializer_list<std::pair<std::uint32_t, double>>{{0, 0}, {100, 25}, {127, 32}, {250, 64}, {500, 127}, {1000, 254}}) {
+        t38_one(*d, who, 2, 0x02, t37_num(raw), "brightness_l1", want);     // the datapoint the old definition decoded as nothing
+        t38_one(*d, who, 8, 0x02, t37_num(raw), "brightness_l2", want);
+    }
+    t38_one(*d, who, 3, 0x02, t37_num(1000), "min_brightness_l1", 254);
+    t38_one(*d, who, 5, 0x02, t37_num(500), "max_brightness_l1", 127);
+    t38_one(*d, who, 9, 0x02, t37_num(1000), "min_brightness_l2", 254);
+    t38_one(*d, who, 11, 0x02, t37_num(500), "max_brightness_l2", 127);
+    t38_one(*d, who, 6, 0x02, t37_num(60), "countdown_l1", 60);
+    t38_one(*d, who, 12, 0x02, t37_num(60), "countdown_l2", 60);
+    t38_word(*d, who, 14, 0x04, {2}, "power_on_behavior", "previous");
+    t38_word(*d, who, 21, 0x04, {2}, "backlight_mode", "inverted");
+    t39_bool_write(*d, who, "state_l1", true, 1);
+    t39_bool_write(*d, who, "state_l2", false, 7);
+    for (const auto& [v, raw] : std::initializer_list<std::pair<int, std::uint32_t>>{{0, 0}, {1, 4}, {100, 394}, {127, 500}, {254, 1000}}) {
+        char what[200];
+        std::snprintf(what, sizeof what, "t39: %s write brightness_l1 = %d -> DP2 value %u", who, v, static_cast<unsigned>(raw));
+        bytes_are(encode(*d, "brightness_l1", real(static_cast<float>(v)), test_ctx()),
+                  tuya_frame({2, 0x02, 0x00, 0x04, static_cast<std::uint8_t>(raw >> 24), static_cast<std::uint8_t>(raw >> 16), static_cast<std::uint8_t>(raw >> 8),
+                              static_cast<std::uint8_t>(raw)}), what);
+    }
+    t38_write(*d, who, "brightness_l2", 127, 8, 500);
+    t38_write(*d, who, "min_brightness_l1", 127, 3, 500);
+    t38_write(*d, who, "max_brightness_l2", 254, 11, 1000);
+    t38_write(*d, who, "countdown_l1", 60, 6, 60);
+    t38_write(*d, who, "countdown_l2", 43200, 12, 43200);
+    t39_enum_write(*d, who, "power_on_behavior", "previous", 14, 2);
+    t39_enum_write(*d, who, "backlight_mode", "inverted", 21, 2);
+    t39_exposes_of(*d, who, "TS0601_dimmer_2/_TZE200_e3oitdyu");
+    t39_configure(who, "TS0601", "_TZE200_e3oitdyu", 1, {});   // tuyaMagicPacket() (tuya.ts:6914), no bind
+    check(named("TS0601_e3oitdyu") == nullptr, "t39_dimmer_2: no definition is called TS0601_e3oitdyu any more");
+}
+
+// ── TS0601_switch ───────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+// tuya.ts:7439-7468: legacy fz tuya_switch (legacy.ts:3664-3682: DP1..4 -> state_l1..state_l4, on = a non-zero value; any other datapoint is
+// ignored), tz tuya_switch_state (:5104: state_lN -> DP N, a bool); exposes state_l1..4 (StateSet); configure = the magic packet + genOnOff binds
+// on endpoint 1, and on 2 / 3 / 4 when the device has them.
+void t39_switch() {
+    const char* who = "TS0601_switch";
+    const PreparedDefinition* ref = resolve("TS0601", "_TZE200_js3mgbjb");
+    if (!ref) { check(false, "t39_switch: _TZE200_js3mgbjb resolves"); return; }
+    check(is(ref, "TS0601_switch") && ref->vendor && std::strcmp(ref->vendor, "Tuya") == 0, "t39_switch: _TZE200_js3mgbjb is Tuya / TS0601_switch");
+    for (const char* mfr : {"_TZE200_oisqyl4o", "_TZ3000_uim07oem", "_TZE200_js3mgbjb", "_TZE200_7deq70b8", "_TZE204_ptaqh9tk"}) {
+        char w[160], what[260];
+        std::snprintf(w, sizeof w, "TS0601_switch (%s)", mfr);
+        const PreparedDefinition* d = resolve("TS0601", mfr);
+        std::snprintf(what, sizeof what, "t39_switch: %s is the one TS0601_switch definition (tuya.ts:7441-7442)", mfr);
+        check(d == ref, what);
+        if (d != ref) continue;
+        for (std::uint8_t n = 1; n <= 4; ++n) {
+            char key[16];
+            std::snprintf(key, sizeof key, "state_l%u", n);
+            t38_bool(*d, w, n, 0x01, {1}, key, true);
+            t38_bool(*d, w, n, 0x01, {0}, key, false);
+            t39_bool_write(*d, w, key, true, n);
+            t39_bool_write(*d, w, key, false, n);
+        }
+        // z2m: a datapoint above 4 is ignored (`endpoint in model.endpoint(...)`); the old light sensor's DP4 battery / DP5 tamper are state_l4 / no key
+        const DispatchResult dp5 = tuya_report(*d, 5, 0x01, {1}, test_ctx());
+        std::snprintf(what, sizeof what, "t39_switch: %s DP5 is no gang and no tamper (z2m: null)", mfr);
+        check(!has(dp5, "tamper") && !has(dp5, "state_l1") && !has(dp5, "state_l2") && !has(dp5, "state_l3") && !has(dp5, "state_l4"), what);
+        t39_configure(w, "TS0601", mfr, 1, {{1, 0x0006}, {2, 0x0006}, {3, 0x0006}, {4, 0x0006}});
+        std::snprintf(what, sizeof what, "t39_switch: %s binds genOnOff on endpoint 1, endpoints 2..4 are optional (z2m: only when the device has them)", mfr);
+        check(binds(*d, 1, 0x0006) && d->bindings_optional_count == 3 && d->bindings[0].endpoint == 1, what);
+        std::snprintf(what, sizeof what, "t39_switch: %s sets no power source (z2m's configure sets none)", mfr);
+        check(d->power_source_when_unknown == 0 && d->power_source_override == 0, what);
+        std::snprintf(what, sizeof what, "t39_switch: %s legacy datapoint handler, 4 white labels (tuya.ts:7451-7456)", mfr);
+        check(d->tuya_legacy_datapoints && t39_label(*d, "Norklmes", "MKS-CM-W5") && t39_label(*d, "Somgoms", "ZSQB-SMB-ZB") && t39_label(*d, "Moes", "WS-EUB1-ZG") &&
+              t39_label(*d, "AVATTO", "ZGB-WS-EU"), what);
+    }
+    // the zigbeeModel ids z2m lists next to the fingerprints
+    check(resolve("qnazj70", "_TZE200_anything") == ref && resolve("kjintbl", "_TZE200_anything") == ref, "t39_switch: qnazj70 / kjintbl are TS0601_switch (tuya.ts:7440)");
+    t39_exposes_of(*ref, who, "TS0601_switch/_TZE200_7deq70b8");
+    // The 3-gang definition and its stray model id: z2m's ZG-302Z3 is TS0013's (tuya.ts:14872).
+    const PreparedDefinition* stray = resolve("ZG-302Z3", "_TZE200_7deq70b8");
+    check(is(stray, "TS0013") && stray == resolve("ZG-302Z3", "HOBEIAN"), "t39_switch: ZG-302Z3 from `_TZE200_7deq70b8` is TS0013, as from any other manufacturer (tuya.ts:14872)");
+    for (const char* m : {"TS0601_light_sensor", "TS0601__TZ3000_uim07oem", "TS0601_switch_3gang", "TS0601_switch_4g"}) {
+        char what[160];
+        std::snprintf(what, sizeof what, "t39_switch: no definition is called %s any more", m);
+        check(named(m) == nullptr, what);
+    }
+}
+
+// ── TS0601_din `_TZE200_fsb6zw01` ───────────────────────────────────────────────────────────────────────────────────────────────────────────
+// tuya.ts:14650-14661, legacy fz tuya_dinrail_switch (legacy.ts:3684-3710): DP1 state, DP17 energy / 100, DP18 current / 1000, DP19 power / 10, DP20
+// voltage / 10 (any other datapoint ignored); tz tuya_switch_state DP1 bool; exposes state (StateSet), voltage, power, current, energy;
+// configure binds genOnOff on endpoint 1 only (no magic packet).
+void t39_din() {
+    const PreparedDefinition* d = resolve("TS0601", "_TZE200_fsb6zw01");
+    const PreparedDefinition* sib = resolve("TS0601", "_TZE200_byzdayie");
+    if (!d || !sib) { check(false, "t39_din: resolves"); return; }
+    const char* who = "TS0601_din (_TZE200_fsb6zw01)";
+    check(is(d, "TS0601_din") && d->vendor && std::strcmp(d->vendor, "Tuya") == 0, "t39_din: _TZE200_fsb6zw01 is Tuya / TS0601_din");
+    check(d == sib && d == resolve("TS0601", "_TZE200_ewxhg6o9"), "t39_din: the three fingerprints of z2m's TS0601_din are one definition (tuya.ts:14650)");
+    t38_bool(*d, who, 1, 0x01, {1}, "state", true);
+    t38_bool(*d, who, 1, 0x01, {0}, "state", false);
+    t38_one(*d, who, 17, 0x02, t37_num(12345), "energy", 123.45);       // oracle: {"energy":123.45}
+    t38_one(*d, who, 18, 0x02, t37_num(12345), "current", 12.345);
+    t38_one(*d, who, 19, 0x02, t37_num(2312), "power", 231.2);
+    t38_one(*d, who, 20, 0x02, t37_num(2312), "voltage", 231.2);
+    t38_one(*d, who, 20, 0x02, t37_num(2301), "voltage", 230.1);
+    t38_one(*d, who, 19, 0x02, t37_num(100), "power", 10);
+    // the 4-gang switch it was: DP2..DP4 are no gangs, no state_lN is published
+    for (std::uint8_t n = 2; n <= 4; ++n) {
+        const DispatchResult r = tuya_report(*d, n, 0x01, {1}, test_ctx());
+        char what[160];
+        std::snprintf(what, sizeof what, "t39_din: DP%u is no gang any more (z2m ignores it)", n);
+        check(!has(r, "state_l2") && !has(r, "state_l3") && !has(r, "state_l4"), what);
+    }
+    t39_bool_write(*d, who, "state", true, 1);
+    t39_bool_write(*d, who, "state", false, 1);
+    t39_exposes_of(*d, who, "TS0601_din/_TZE200_fsb6zw01");
+    check(t39_unknown_key(*d, "state_l3"), "t39_din: no writer for state_l3 any more");
+    t39_configure(who, "TS0601", "_TZE200_fsb6zw01", 0, {{1, 0x0006}});   // a legacy definition: no tuyaBase, only the genOnOff bind
+    check(!t11_has_stub(*d) && !t11_has_step(*d) && d->tuya_legacy_datapoints, "t39_din: legacy handler, no magic packet");
+}
+
+// ── 1-ZB-WSD ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+// tuya.ts:26601-26707, tuyaBase({dp: true}); TS0001 / `_TZE21C_dohbhb5k` and `_TZE21C_i2ij4rb3` (Scimagic). The datapoint table is the same for
+// both; the expose list is a function of the manufacturer (humidity, humidity_calibration, humidity_range, humidity_target and the words dehumidify /
+// wet only on `_TZE21C_i2ij4rb3`), so the two manufacturers are two definitions with one model.
+void t39_wsd_one(const PreparedDefinition& d, const char* who) {
+    t38_bool(d, who, 2, 0x01, {1}, "state", true);
+    t38_bool(d, who, 2, 0x01, {0}, "state", false);
+    t38_one(d, who, 27, 0x02, t37_num(215), "temperature", 21.5);                 // divideBy10
+    t38_one(d, who, 27, 0x02, t37_num(0xFFFFFFFBu), "temperature", -0.5);
+    t38_one(d, who, 30, 0x02, t37_num(1), "temperature_calibration", 0.5);         // divideBy2
+    t38_one(d, who, 30, 0x02, t37_num(0xFFFFFFFBu), "temperature_calibration", -2.5);
+    t38_one(d, who, 29, 0x02, t37_num(25), "temperature_range", 2.5);              // divideBy10
+    t38_bool(d, who, 9, 0x01, {1}, "auto_work", true);
+    t38_bool(d, who, 9, 0x01, {0}, "auto_work", false);
+    t38_one(d, who, 22, 0x02, t37_num(235), "temperature_target", 23.5);           // divideBy10
+    t38_one(d, who, 22, 0x02, t37_num(0xFFFFFFFBu), "temperature_target", -0.5);
+    for (const auto& [raw, word] : std::initializer_list<std::pair<std::uint8_t, const char*>>{{0, "heating"}, {1, "dehumidify"}, {2, "cooling"}, {3, "wet"}}) {
+        t38_word(d, who, 8, 0x04, {raw}, "mode", word);                            // plain-number lookup: an enum datapoint ...
+        t38_word(d, who, 8, 0x02, t37_num(raw), "mode", word);                     // ... or a value datapoint
+    }
+    t38_bool(d, who, 56, 0x01, {1}, "delay", true);
+    t38_bool(d, who, 56, 0x01, {0}, "delay", false);
+    t38_one(d, who, 55, 0x02, t37_num(5), "delay_time", 5);
+    // z2m decodes the humidity rows for both manufacturers (raw); only the expose list differs
+    t38_one(d, who, 46, 0x02, t37_num(55), "humidity", 55);
+    t38_one(d, who, 47, 0x02, t37_num(0xFFFFFFFFu), "humidity_calibration", -1);
+    t38_one(d, who, 41, 0x02, t37_num(50), "humidity_target", 50);
+    t38_one(d, who, 42, 0x02, t37_num(5), "humidity_range", 5);
+    // writes (task-39-z2m-vectors.txt)
+    t39_bool_write(d, who, "state", true, 2);
+    t39_bool_write(d, who, "state", false, 2);
+    t39_bool_write(d, who, "auto_work", true, 9);
+    t39_bool_write(d, who, "delay", false, 56);
+    t38_write(d, who, "temperature_calibration", -10, 30, 0xFFFFFFECu);
+    t38_write(d, who, "temperature_calibration", -0.5, 30, 0xFFFFFFFFu);
+    t38_write(d, who, "temperature_calibration", 2.5, 30, 5);
+    t38_write(d, who, "temperature_calibration", 10, 30, 20);
+    t38_write(d, who, "temperature_range", 1, 29, 10);
+    t38_write(d, who, "temperature_range", 2.5, 29, 25);
+    t38_write(d, who, "temperature_range", 10, 29, 100);
+    t38_write(d, who, "temperature_target", -100, 22, 0xFFFFFC18u);
+    t38_write(d, who, "temperature_target", -0.5, 22, 0xFFFFFFFBu);
+    t38_write(d, who, "temperature_target", 23.5, 22, 235);
+    t38_write(d, who, "temperature_target", 100, 22, 1000);
+    t38_write(d, who, "delay_time", 5, 55, 5);
+    t38_write(d, who, "humidity_target", 50, 41, 50);
+    t38_write(d, who, "humidity_range", 5, 42, 5);
+    t38_write(d, who, "humidity_calibration", -1, 47, 0xFFFFFFFFu);
+    // mode: z2m writes a value datapoint (dataRequest dp8 value 0,0,0,1); the Enum row stays the writer (Q4)
+    t39_enum_write(d, who, "mode", "dehumidify", 8, 1);
+    t39_enum_write(d, who, "mode", "cooling", 8, 2);
+    check(d.bindings_count == 0 && d.power_source_when_unknown == 0 && d.power_source_override == 0 && !d.tuya_legacy_datapoints,
+          "t39_wsd: binds nothing, sets no power source (tuyaBase({dp: true})), modern datapoint handler");
+}
+
+void t39_wsd() {
+    const PreparedDefinition* a = resolve("TS0001", "_TZE21C_dohbhb5k");
+    const PreparedDefinition* b = resolve("TS0001", "_TZE21C_i2ij4rb3");
+    if (!a || !b) { check(false, "t39_wsd: resolves"); return; }
+    check(is(a, "1-ZB-WSD") && a->vendor && std::strcmp(a->vendor, "Scimagic") == 0, "t39_wsd: _TZE21C_dohbhb5k is Scimagic / 1-ZB-WSD (tuya.ts:26603-26604)");
+    check(is(b, "1-ZB-WSD") && b->vendor && std::strcmp(b->vendor, "Scimagic") == 0, "t39_wsd: _TZE21C_i2ij4rb3 is Scimagic / 1-ZB-WSD (the plain TS0001 switch before)");
+    check(a != b, "t39_wsd: the expose list depends on the manufacturer: two definitions");
+    t39_wsd_one(*a, "1-ZB-WSD (_TZE21C_dohbhb5k)");
+    t39_wsd_one(*b, "1-ZB-WSD (_TZE21C_i2ij4rb3)");
+    t39_exposes_of(*a, "1-ZB-WSD (_TZE21C_dohbhb5k)", "1-ZB-WSD/_TZE21C_dohbhb5k");
+    t39_exposes_of(*b, "1-ZB-WSD (_TZE21C_i2ij4rb3)", "1-ZB-WSD/_TZE21C_i2ij4rb3");
+    check(!find_expose(*a, "humidity") && find_expose(*b, "humidity"), "t39_wsd: humidity is listed only on _TZE21C_i2ij4rb3 (tuya.ts:26611)");
+    t39_configure("1-ZB-WSD", "TS0001", "_TZE21C_dohbhb5k", 1, {});
+    t39_configure("1-ZB-WSD", "TS0001", "_TZE21C_i2ij4rb3", 1, {});
+    // the plain TS0001 switch keeps every other manufacturer, with its mains power source (Task 34)
+    const PreparedDefinition* plain = resolve("TS0001", "_TZ3000_zzzzzzzz");
+    check(is(plain, "TS0001") && plain->power_source_when_unknown == 0x01 && plain != a && plain != b, "t39_wsd: another TS0001 manufacturer is still the plain switch");
+    check(named("TYONOFFTS") == nullptr, "t39_wsd: no definition is called TYONOFFTS any more");
+}
+
+void t39_switch_repoints() {
+    t39_dimmer_1();
+    t39_dimmer_2();
+    t39_switch();
+    t39_din();
+    t39_wsd();
+}
+
 }  // namespace
 
 int main() {
@@ -11378,6 +11735,7 @@ int main() {
     t36_all();
     t37_th_aq();
     t38_sensor_graduations();
+    t39_switch_repoints();
     if (g_failures) { std::printf("%d check(s) failed\n", g_failures); return 1; }
     std::printf("zhc_parity_tuya_tests: all checks passed\n");
     return 0;
