@@ -780,7 +780,7 @@ constexpr ::zhc::tuya::TuyaDpMapEntry kTbl_TuyaDpMapEntry_5e33b25a345f[26] = {
     ::zhc::tuya::dp::holiday_boco(143, "holiday_start_stop"),
 };
 constexpr ::zhc::tuya::TuyaDpMapEntry kTbl_TuyaDpMapEntry_5ebda9600ed1[8] = {
-    { 1, "state", ::zhc::TuyaDpType::Bool, 1, nullptr, 0, 0 },
+    ::zhc::tuya::dp::state_skip_on_brightness(1, "state"),   // z2m tuya.ts:6820 skip: stateOnAndBrightnessPresent (all 27 users are TS0601_dimmer_1_gang_1)
     ::zhc::tuya::dp::scale_0_254(2, "brightness"),
     ::zhc::tuya::dp::scale_0_254(3, "min_brightness"),
     { 4, "light_type", ::zhc::TuyaDpType::Enum, 1, ::zhc::shared_tables::kTbl_TuyaEnumEntry_5cfc600e1e25, sizeof(::zhc::shared_tables::kTbl_TuyaEnumEntry_5cfc600e1e25)/sizeof(::zhc::shared_tables::kTbl_TuyaEnumEntry_5cfc600e1e25[0]) },

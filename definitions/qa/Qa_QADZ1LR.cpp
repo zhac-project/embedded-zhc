@@ -6,6 +6,7 @@
 // z2m-source: qa.ts #QADZ1LR.
 #include "definitions/tuya/_shared.hpp"
 #include "definitions/tuya/dp.hpp"
+#include "definitions/tuya/dp_extra.hpp"
 #include "definitions/tuya/extend.hpp"
 #include "definitions/tuya/factories.hpp"
 #include "definitions/_shared_tables/tables_tuya.hpp"
@@ -14,13 +15,12 @@ namespace zhc::devices::qa {
 namespace {
 static constexpr const auto& kPowerOnBehavior14 = ::zhc::shared_tables::kTbl_TuyaEnumEntry_e6908795ae10;
 constexpr ::zhc::tuya::TuyaEnumEntry kSwitchType101[] = { {0,"toggle"}, {1,"momentary"} };
-constexpr float kBrightnessScale = 1000.0f / 254.0f;  // z2m scale0_254to0_1000
 struct cfg {
     static constexpr ::zhc::tuya::TuyaDpMapEntry e[] = {
-        ::zhc::tuya::dp::binary(1, "state"),
-        { 2, "brightness", ::zhc::TuyaDpType::Numeric, 1, nullptr, 0, 0, kBrightnessScale },
-        { 3, "min_brightness", ::zhc::TuyaDpType::Numeric, 1, nullptr, 0, 0, kBrightnessScale },
-        { 5, "max_brightness", ::zhc::TuyaDpType::Numeric, 1, nullptr, 0, 0, kBrightnessScale },
+        ::zhc::tuya::dp::state_skip_on_brightness(1, "state"),
+        ::zhc::tuya::dp::scale_0_254(2, "brightness"),
+        ::zhc::tuya::dp::scale_0_254(3, "min_brightness"),
+        ::zhc::tuya::dp::scale_0_254(5, "max_brightness"),
         ::zhc::tuya::dp::numeric(6, "countdown", 1),
         ::zhc::tuya::dp::enum_lookup(14, "power_on_behavior", kPowerOnBehavior14, 3),
         ::zhc::tuya::dp::enum_lookup(101, "switch_type", kSwitchType101, 2),

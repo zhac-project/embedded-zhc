@@ -13,6 +13,7 @@
 // z2m-source: moes.ts #SFD02-Z.
 #include "definitions/tuya/_shared.hpp"
 #include "definitions/tuya/dp.hpp"
+#include "definitions/tuya/dp_extra.hpp"
 #include "definitions/tuya/extend.hpp"
 #include "definitions/tuya/factories.hpp"
 #include "definitions/_shared_tables/tables_tuya.hpp"
@@ -20,7 +21,6 @@
 namespace zhc::devices::moes {
 namespace {
 
-constexpr float kBrightnessScale = 1000.0f / 254.0f;  // z2m scale0_254to0_1000
 
 static constexpr const auto& kLightType = ::zhc::shared_tables::kTbl_TuyaEnumEntry_5cfc600e1e25;
 static constexpr const auto& kPowerOn = ::zhc::shared_tables::kTbl_TuyaEnumEntry_e6908795ae10;
@@ -36,11 +36,11 @@ constexpr const char* kVibrationOpts[] = { "Gear 0", "Gear 1", "Gear 2", "Gear 3
 
 struct cfg_sfd02 {
     static constexpr ::zhc::tuya::TuyaDpMapEntry e[] = {
-        ::zhc::tuya::dp::binary(1, "state"),
-        { 2, "brightness",     ::zhc::TuyaDpType::Numeric, 1, nullptr, 0, 0, kBrightnessScale },
-        { 3, "min_brightness", ::zhc::TuyaDpType::Numeric, 1, nullptr, 0, 0, kBrightnessScale },
+        ::zhc::tuya::dp::state_skip_on_brightness(1, "state"),
+        ::zhc::tuya::dp::scale_0_254(2, "brightness"),
+        ::zhc::tuya::dp::scale_0_254(3, "min_brightness"),
         { 4, "light_type", ::zhc::TuyaDpType::Numeric, 1, kLightType, 3, ::zhc::tuya::kTuyaDpFlagNumericLookup },
-        { 5, "max_brightness", ::zhc::TuyaDpType::Numeric, 1, nullptr, 0, 0, kBrightnessScale },
+        ::zhc::tuya::dp::scale_0_254(5, "max_brightness"),
         ::zhc::tuya::dp::numeric(6, "countdown", 1),
         { 14, "power_on_behavior", ::zhc::TuyaDpType::Numeric, 1, kPowerOn, 3, ::zhc::tuya::kTuyaDpFlagNumericLookup },
         ::zhc::tuya::dp::enum_lookup(21, "backlight_mode", kBacklight, 3),
@@ -82,11 +82,11 @@ constexpr std::uint8_t kNumLookup = ::zhc::tuya::kTuyaDpFlagNumericLookup;
 
 struct cfg_sfd02_2 {
     static constexpr ::zhc::tuya::TuyaDpMapEntry e[] = {
-        ::zhc::tuya::dp::binary(1, "state"),
-        { 2, "brightness",     ::zhc::TuyaDpType::Numeric, 1, nullptr, 0, 0, kBrightnessScale },
-        { 3, "min_brightness", ::zhc::TuyaDpType::Numeric, 1, nullptr, 0, 0, kBrightnessScale },
+        ::zhc::tuya::dp::state_skip_on_brightness(1, "state"),
+        ::zhc::tuya::dp::scale_0_254(2, "brightness"),
+        ::zhc::tuya::dp::scale_0_254(3, "min_brightness"),
         { 4, "light_type", ::zhc::TuyaDpType::Numeric, 1, kLightType, 3, kNumLookup },
-        { 5, "max_brightness", ::zhc::TuyaDpType::Numeric, 1, nullptr, 0, 0, kBrightnessScale },
+        ::zhc::tuya::dp::scale_0_254(5, "max_brightness"),
         ::zhc::tuya::dp::numeric(6, "countdown", 1),
         { 14, "power_on_behavior", ::zhc::TuyaDpType::Numeric, 1, kPowerOn, 3, kNumLookup },
         ::zhc::tuya::dp::enum_lookup(21, "indicator_status", kIndicator2, 3),

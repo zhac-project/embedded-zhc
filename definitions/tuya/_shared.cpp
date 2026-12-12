@@ -1616,6 +1616,29 @@ bool config_cb_data_query(std::uint16_t, std::uint8_t endpoint, RuntimeContext& 
     return send_data_query(ctx, endpoint);
 }
 
+// z2m tuya.skip.stateOnAndBrightnessPresent: `meta.message.brightness != null && meta.state.state === meta.message.state`. The message is
+// ctx.tz_message (brightness is only looked at, never taken: it is written on its own); the kept state is the shadow's text of `key`
+// ("1" / "0" for a Bool, a word as it is). Nothing kept, no message or a state word that is no on / off: not skipped.
+static bool tuya_state_matches_kept_with_brightness(std::string_view key, const Value& written, RuntimeContext& ctx) {
+    bool has_brightness = false;
+    for (std::uint8_t i = 0; ctx.tz_message && i < ctx.tz_message_count && i < 32; ++i) {
+        const KeyValue& kv = ctx.tz_message[i];
+        if (kv.key && std::strcmp(kv.key, "brightness") == 0) { has_brightness = true; break; }
+    }
+    if (!has_brightness || !ctx.state_text) return false;
+    char kept[48], k[40];
+    if (key.size() >= sizeof k) return false;
+    std::memcpy(k, key.data(), key.size());
+    k[key.size()] = '\0';
+    if (!ctx.state_text(ctx.device_index, k, kept, sizeof kept)) return false;
+    kept[sizeof kept - 1] = '\0';
+    Value kv{};
+    kv.type = ValueType::StringRef;
+    kv.str = kept;
+    bool a = false, b = false;
+    return value_as_bool(kv, a) && value_as_bool(written, b) && a == b;
+}
+
 bool tz_tuya_datapoints(std::string_view key,
                          const Value& input,
                          const TzConverter& self,
@@ -1652,6 +1675,12 @@ bool tz_tuya_datapoints(std::string_view key,
     switch (entry->type) {
         case TuyaDpType::Bool:
             if (!encode_bool(*entry, input, val)) return false;
+            // z2m skip: tuya.skip.stateOnAndBrightnessPresent (lib/tuya.ts:1338-1343): `brightness` in the message and the kept state
+            // already the written one -> no state frame (the write is kept: frame size 0; the brightness frame goes on its own).
+            if ((entry->flags & kTuyaDpFlagSkipOnBrightness) && tuya_state_matches_kept_with_brightness(key, input, ctx)) {
+                out_size = 0;
+                return true;
+            }
             val_len = 1;
             break;
         case TuyaDpType::Numeric:

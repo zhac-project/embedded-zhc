@@ -13,19 +13,19 @@
 // z2m-source: zemismart.ts #ZMD-208-2.
 #include "definitions/tuya/_shared.hpp"
 #include "definitions/tuya/dp.hpp"
+#include "definitions/tuya/dp_extra.hpp"
 #include "definitions/tuya/factories.hpp"
 
 namespace zhc::devices::zemismart {
 namespace {
 
-constexpr float kBrightnessScale = 1000.0f / 254.0f;  // z2m scale [0, 254, 0, 1000]
 
 struct cfg {
     static constexpr ::zhc::tuya::TuyaDpMapEntry e[] = {
         ::zhc::tuya::dp::binary(1, "state_l1"),
-        { 2, "brightness_l1", ::zhc::TuyaDpType::Numeric, 1, nullptr, 0, 0, kBrightnessScale },
+        ::zhc::tuya::dp::scale_0_254(2, "brightness_l1"),
         ::zhc::tuya::dp::binary(7, "state_l2"),
-        { 8, "brightness_l2", ::zhc::TuyaDpType::Numeric, 1, nullptr, 0, 0, kBrightnessScale },
+        ::zhc::tuya::dp::scale_0_254(8, "brightness_l2"),
     };
     static constexpr ::zhc::tuya::TuyaDatapointMap dp_map{ e, sizeof(e) / sizeof(e[0]) };
 };

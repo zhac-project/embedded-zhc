@@ -16221,6 +16221,172 @@ void t58_inching() {
     }
 }
 
+// ── Task 60: DP dimmers and knob dimmers ─────────────────────────────────────────────────────────────────────────────────────────────────
+// z2m scale0_254to0_1000 = mapNumberRange (Math.round): wire 250 -> 63.5 -> 64. tuya.skip.stateOnAndBrightnessPresent (lib/tuya.ts:1338-1343): a `state`
+// write is dropped when `brightness` is in the message and the kept state is the written one. MG-DIM02Z brightness (tuya.ts:221-244).
+// TS0601_knob_dimmer_switch (tuya.ts:26743-26792): DP103 brightness scale(0, 254, 0, 1000), DP107 color_temp scale(154, 370, 0, 1000), configure = genBasic tuyaSetup.
+struct T60One { Enc3 e; };
+Enc3 t60_one(const PreparedDefinition& d, std::initializer_list<T21Kept> kept, std::initializer_list<KeyValue> message, const char* key, const Value& v, std::uint8_t frame) {
+    RuntimeContext& c = t21_ctx(kept);
+    static std::vector<KeyValue> msg;   // outlives the call: ctx keeps the pointer
+    msg.assign(message.begin(), message.end());
+    if (!msg.empty()) { c.tz_message = msg.data(); c.tz_message_count = static_cast<std::uint8_t>(msg.size()); }
+    return encode_n(d, key, v, c, frame);
+}
+void t60_state_skip(const PreparedDefinition& d, const char* who, const char* state_key, std::uint8_t dp, const Bytes& bri_frame_500) {
+    char what[240];
+    const KeyValue on_bri[] = {{"state", str("ON")}, {"brightness", uval(127)}};
+    // kept ON + {state ON, brightness 127}: no state frame (kept, size 0), the brightness is DP value 500 on its own.
+    Enc3 e = t60_one(d, {{state_key, "1"}}, {on_bri[0], on_bri[1]}, state_key, str("ON"), 0);
+    std::snprintf(what, sizeof what, "t60: %s kept ON, {state ON, brightness 127}: the state write is dropped (z2m skip, no frame)", who);
+    check(e.ok && e.frame.empty(), what);
+    e = t60_one(d, {{state_key, "ON"}}, {on_bri[0], on_bri[1]}, state_key, bval(true), 0);
+    std::snprintf(what, sizeof what, "t60: %s kept \"ON\" (a word) + Bool true: dropped too", who);
+    check(e.ok && e.frame.empty(), what);
+    e = t60_one(d, {{state_key, "1"}}, {on_bri[0], on_bri[1]}, "brightness", uval(127), 0);
+    std::snprintf(what, sizeof what, "t60: %s brightness 127 of that message -> only the brightness DP (value 500)", who);
+    bytes_are(e, bri_frame_500, what);
+    // kept OFF, nothing kept, state differs, no brightness in the message: the state frame goes.
+    const Bytes on = tuya_frame({dp, 0x01, 0x00, 0x01, 0x01}), off = tuya_frame({dp, 0x01, 0x00, 0x01, 0x00});
+    std::snprintf(what, sizeof what, "t60: %s kept OFF + {state ON, brightness}: state ON is written", who);
+    bytes_are(t60_one(d, {{state_key, "0"}}, {on_bri[0], on_bri[1]}, state_key, str("ON"), 0), on, what);
+    std::snprintf(what, sizeof what, "t60: %s nothing kept + {state ON, brightness}: state ON is written", who);
+    bytes_are(t60_one(d, {}, {on_bri[0], on_bri[1]}, state_key, str("ON"), 0), on, what);
+    const KeyValue off_bri[] = {{"state", str("OFF")}, {"brightness", uval(127)}};
+    std::snprintf(what, sizeof what, "t60: %s kept ON + {state OFF, brightness}: state OFF is written (not equal)", who);
+    bytes_are(t60_one(d, {{state_key, "1"}}, {off_bri[0], off_bri[1]}, state_key, str("OFF"), 0), off, what);
+    const KeyValue only_state[] = {{"state", str("ON")}};
+    std::snprintf(what, sizeof what, "t60: %s kept ON + {state ON} alone: written (z2m: no brightness in the message)", who);
+    bytes_are(t60_one(d, {{state_key, "1"}}, {only_state[0]}, state_key, str("ON"), 0), on, what);
+}
+void t60_lights() {
+    // MG-DIM02Z
+    {
+        const char* who = "t60 MG-DIM02Z";
+        const PreparedDefinition* d = resolve("TS0601", "_TZE284_da26abzz");
+        check(d && std::strcmp(d->model, "MG-DIM02Z") == 0, "t60: MG-DIM02Z (_TZE284_da26abzz) resolves");
+        if (d) {
+            t46_rows(*d, who, {{142, kT42Value, t42_i32(250), "brightness", 'f', 64, nullptr}, {142, kT42Value, t42_i32(700), "brightness", 'f', 178, nullptr},
+                               {142, kT42Value, t42_i32(1000), "brightness", 'f', 254, nullptr}, {142, kT42Value, t42_i32(0), "brightness", 'f', 0, nullptr}});
+            const DispatchResult r = tuya_report(*d, 142, kT42Value, t42_i32(250), test_ctx());
+            const Value* v = r.merged.find("brightness");
+            check(v && (v->type == ValueType::Int || v->type == ValueType::Uint), "t60: MG-DIM02Z brightness is a whole number (z2m Math.round), not 63.5");
+            char what[240];
+            // brightness 0: ONLY dp141 = false
+            Enc3 e = t60_one(*d, {}, {{"brightness", uval(0)}}, "brightness", uval(0), 0);
+            bytes_are(e, tuya_frame({141, 0x01, 0x00, 0x01, 0x00}), "t60: MG-DIM02Z brightness 0 -> only DP141 false");
+            check(e.ok && e.before == 0 && e.after == 0, "t60: MG-DIM02Z brightness 0 sends no other frame (no DP142)");
+            // brightness alone: dp141 true first, then dp142 = round(v * 1000 / 254)
+            e = t60_one(*d, {}, {{"brightness", uval(127)}}, "brightness", uval(127), 0);
+            bytes_are(e, tuya_frame({142, 0x02, 0x00, 0x04, 0x00, 0x00, 0x01, 0xF4}), "t60: MG-DIM02Z brightness 127 -> DP142 value 500");
+            check(e.ok && e.before == 1 && e.after == 0, "t60: MG-DIM02Z brightness without state: one frame before the main one (z2m sends dp141 true first)");
+            {   // the extra frame comes from the converter that made frame 0, on the same ctx
+                RuntimeContext& c = t21_ctx({});
+                static const KeyValue only_bri[] = {{"brightness", uval(127)}};
+                c.tz_message = only_bri; c.tz_message_count = 1;
+                (void)encode_n(*d, "brightness", uval(127), c, 0);
+                bytes_are(encode_n(*d, "brightness", uval(127), c, 1), tuya_frame({141, 0x01, 0x00, 0x01, 0x01}), "t60: MG-DIM02Z the frame before it is DP141 true");
+            }
+            // brightness with state in the message: dp142 only
+            e = t60_one(*d, {}, {{"state", str("ON")}, {"brightness", uval(127)}}, "brightness", uval(127), 0);
+            bytes_are(e, tuya_frame({142, 0x02, 0x00, 0x04, 0x00, 0x00, 0x01, 0xF4}), "t60: MG-DIM02Z brightness 127 with state in the message -> DP142 value 500");
+            check(e.ok && e.before == 0, "t60: MG-DIM02Z brightness with state in the message: no extra DP141 frame");
+            // clamp 1..254
+            bytes_are(t60_one(*d, {}, {{"state", str("ON")}, {"brightness", uval(300)}}, "brightness", uval(300), 0),
+                      tuya_frame({142, 0x02, 0x00, 0x04, 0x00, 0x00, 0x03, 0xE8}), "t60: MG-DIM02Z brightness 300 clamps to 254 -> value 1000");
+            bytes_are(t60_one(*d, {}, {{"state", str("ON")}, {"brightness", real(0.4f)}}, "brightness", real(0.4f), 0),
+                      tuya_frame({142, 0x02, 0x00, 0x04, 0x00, 0x00, 0x00, 0x04}), "t60: MG-DIM02Z brightness 0.4 clamps to 1 -> round(3.94) = 4");
+            std::snprintf(what, sizeof what, "t60: MG-DIM02Z brightness 'x' is refused");
+            check(!t60_one(*d, {}, {}, "brightness", str("x"), 0).ok, what);
+            t60_state_skip(*d, "MG-DIM02Z", "state", 141, tuya_frame({142, 0x02, 0x00, 0x04, 0x00, 0x00, 0x01, 0xF4}));
+        }
+    }
+    // dimmer_1_gang_1 (shared table 5ebda9600ed1) and the dimmers with the same skip
+    for (const char* m : {"_TZE200_ip2akl4w", "_TZE204_vevc4c6g", "_TZE200_dfxkcots"}) {
+        const char* who = "t60 TS0601_dimmer_1_gang_1";
+        const PreparedDefinition* d = t46_def(m, who);
+        if (!d) continue;
+        check(std::strcmp(d->model, "TS0601_dimmer_1_gang_1") == 0, "t60: the fingerprint is TS0601_dimmer_1_gang_1");
+        t60_state_skip(*d, who, "state", 1, tuya_frame({2, 0x02, 0x00, 0x04, 0x00, 0x00, 0x01, 0xF4}));
+    }
+    {
+        const char* who = "t60 TS0601_dimmer_1_gang_2";
+        const PreparedDefinition* d = t46_def("_TZE200_whpb9yts", who);
+        if (d) t60_state_skip(*d, who, "state", 1, tuya_frame({3, 0x02, 0x00, 0x04, 0x00, 0x00, 0x01, 0xF4}));
+    }
+    {
+        const char* who = "t60 SFD02-Z";
+        const PreparedDefinition* d = t46_def("_TZE284_t88bjhfu", who);
+        if (d) {
+            t46_rows(*d, who, {{2, kT42Value, t42_i32(250), "brightness", 'f', 64, nullptr}, {3, kT42Value, t42_i32(250), "min_brightness", 'f', 64, nullptr}, {5, kT42Value, t42_i32(250), "max_brightness", 'f', 64, nullptr}});
+            t60_state_skip(*d, who, "state", 1, tuya_frame({2, 0x02, 0x00, 0x04, 0x00, 0x00, 0x01, 0xF4}));
+        }
+    }
+    {
+        const char* who = "t60 QADZ1LR";
+        const PreparedDefinition* d = t46_def("_TZE28C1000000_brx4eku5", who);
+        if (d) {
+            t46_rows(*d, who, {{2, kT42Value, t42_i32(250), "brightness", 'f', 64, nullptr}, {3, kT42Value, t42_i32(250), "min_brightness", 'f', 64, nullptr}, {5, kT42Value, t42_i32(250), "max_brightness", 'f', 64, nullptr}});
+            t60_state_skip(*d, who, "state", 1, tuya_frame({2, 0x02, 0x00, 0x04, 0x00, 0x00, 0x01, 0xF4}));
+        }
+    }
+    {
+        const char* who = "t60 ZMD-208-2";
+        const PreparedDefinition* d = t46_def("_TZE28C1000000_gheewd2t", who);
+        if (d) t46_rows(*d, who, {{2, kT42Value, t42_i32(250), "brightness_l1", 'f', 64, nullptr}, {8, kT42Value, t42_i32(250), "brightness_l2", 'f', 64, nullptr}});
+    }
+    // dimmer_3 DP101 backlight_color
+    for (const char* m : {"_TZE200_vm1gyrso", "_TZE200_vizxbhco", "_TZE204_1v1dxkck", "_TZE204_znvwzxkq", "_TZE284_znvwzxkq"}) {
+        const char* who = "t60 TS0601_dimmer_3";
+        const PreparedDefinition* d = t46_def(m, who);
+        if (!d) continue;
+        check(std::strcmp(d->model, "TS0601_dimmer_3") == 0, "t60: the fingerprint is TS0601_dimmer_3");
+        t46_rows(*d, who, {{101, kT42Enum, {0}, "backlight_color", 's', 0, "red"}, {101, kT42Enum, {1}, "backlight_color", 's', 0, "blue"}, {101, kT42Enum, {2}, "backlight_color", 's', 0, "green"},
+                           {101, kT42Enum, {3}, "backlight_color", 's', 0, "white"}, {101, kT42Enum, {4}, "backlight_color", 's', 0, "yellow"}, {101, kT42Enum, {5}, "backlight_color", 's', 0, "magenta"},
+                           {101, kT42Enum, {6}, "backlight_color", 's', 0, "cyan"}, {101, kT42Enum, {7}, "backlight_color", 's', 0, "warm_white"}, {101, kT42Enum, {8}, "backlight_color", 'n', 0, nullptr},
+                           {2, kT42Value, t42_i32(1000), "brightness_l1", 'f', 254, nullptr}, {4, kT42Enum, {2}, "light_type_l1", 's', 0, "halogen"}});
+        t45_wr(*d, who, "backlight_color", str("warm_white"), 101, 0x04, {7});
+        t45_wr(*d, who, "backlight_color", str("blue"), 101, 0x04, {1});
+        t45_no(*d, who, "backlight_color", str("pink"), "z2m: Key 'pink' not found");
+    }
+    // dimmer_knob DP21 indicator_mode
+    {
+        const char* who = "t60 TS0601_dimmer_knob";
+        const PreparedDefinition* d = t46_def("_TZE200_p0gzbqct", who);
+        if (d) {
+            t46_rows(*d, who, {{21, kT42Enum, {0}, "indicator_mode", 's', 0, "none"}, {21, kT42Enum, {2}, "indicator_mode", 's', 0, "pos"}, {21, kT42Value, t42_i32(1), "indicator_mode", 's', 0, "relay"},
+                               {21, kT42Value, t42_i32(3), "indicator_mode", 'n', 0, nullptr}});
+            t45_wr(*d, who, "indicator_mode", str("relay"), 21, 0x04, {1});
+            t60_state_skip(*d, who, "state", 1, tuya_frame({2, 0x02, 0x00, 0x04, 0x00, 0x00, 0x01, 0xF4}));
+        }
+    }
+    // knob dimmer switch
+    for (const char* m : {"_TZE284_tgeqdjgk", "_TZE200_tgeqdjgk"}) {
+        const char* who = "t60 TS0601_knob_dimmer_switch";
+        const PreparedDefinition* d = t46_def(m, who);
+        if (!d) continue;
+        t46_rows(*d, who, {{107, kT42Value, t42_i32(500), "color_temp", 'f', 262, nullptr}, {107, kT42Value, t42_i32(0), "color_temp", 'f', 154, nullptr}, {107, kT42Value, t42_i32(1000), "color_temp", 'f', 370, nullptr},
+                           {107, kT42Value, t42_i32(250), "color_temp", 'f', 208, nullptr},
+                           {103, kT42Value, t42_i32(1000), "brightness", 'f', 254, nullptr}, {103, kT42Value, t42_i32(500), "brightness", 'f', 127, nullptr}, {103, kT42Value, t42_i32(250), "brightness", 'f', 64, nullptr}});
+        t45_wr(*d, who, "color_temp", uval(262), 107, 0x02, t42_i32(500));
+        t45_wr(*d, who, "color_temp", uval(154), 107, 0x02, t42_i32(0));
+        t45_wr(*d, who, "color_temp", uval(370), 107, 0x02, t42_i32(1000));
+        t45_wr(*d, who, "color_temp", uval(208), 107, 0x02, t42_i32(250));
+        t45_wr(*d, who, "brightness", uval(127), 103, 0x02, t42_i32(500));
+        t45_wr(*d, who, "brightness", uval(254), 103, 0x02, t42_i32(1000));
+        t45_no(*d, who, "color_temp", str("warm"), "a word is no mired value");
+        // configure: the magic packet first, then genBasic tuyaSetup (cmd 0xF0, no payload) on endpoint 1
+        Rec r;
+        RuntimeContext& ctx = rec_ctx(r);
+        const bool ok = run_configure(*d, ctx);
+        g_rec = nullptr;
+        bool tuya_setup = false;
+        for (const Sent& s : r.cmds) if (s.ep == 1 && s.cluster == 0x0000 && s.cmd == 0xF0 && s.payload.empty()) tuya_setup = true;
+        check(ok && tuya_setup, "t60: knob dimmer switch configure sends genBasic cmd 0xF0 (tuyaSetup) to endpoint 1");
+        check(r.reads.size() == 1 && r.reads[0].ep == 1 && r.reads[0].cluster == 0x0000, "t60: knob dimmer switch configure still sends the magic packet read (genBasic, endpoint 1) once");
+    }
+}
+
 }  // namespace
 
 int main() {
@@ -16296,6 +16462,7 @@ int main() {
     t56_fix1();
     t59_covers();
     t58_inching();
+    t60_lights();
     if (g_failures) { std::printf("%d check(s) failed\n", g_failures); return 1; }
     std::printf("zhc_parity_tuya_tests: all checks passed\n");
     return 0;

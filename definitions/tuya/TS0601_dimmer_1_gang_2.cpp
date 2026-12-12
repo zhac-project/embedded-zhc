@@ -6,8 +6,8 @@
 //   {led, incandescent, halogen}, DP6 countdown, DP14 power_on_behavior {off, on, previous}, DP21 backlight_mode {off, normal, inverted}.
 //   DP4 / DP14 are plain-number lookups in z2m (a value or an enum datapoint): the Enum row writes, a decode-only Numeric twin reads (Q4).
 //   max_brightness is decoded and writable but not exposed (z2m lists no expose for it). Binds nothing; the magic packet at configure.
-//   z2m's `skip: stateOnAndBrightnessPresent` on DP1 (drop the state write when a brightness comes with it) is not done: the hub has no
-//   such hook.
+//   z2m's `skip: stateOnAndBrightnessPresent` on DP1 (tuya.ts:6866): a `state` write is dropped (kept, no frame) when the message carries
+//   `brightness` and the kept state is already the written one (dp::state_skip_on_brightness, Task 60).
 // z2m-source: tuya.ts #TS0601_dimmer_1_gang_2.
 #include "definitions/tuya/_shared.hpp"
 #include "definitions/tuya/dp.hpp"
@@ -24,7 +24,7 @@ static constexpr const auto& kBacklight = ::zhc::shared_tables::kTbl_TuyaEnumEnt
 constexpr std::uint8_t kN3 = 3;
 struct cfg {
     static constexpr ::zhc::tuya::TuyaDpMapEntry e[] = {
-        ::zhc::tuya::dp::binary(1, "state"),
+        ::zhc::tuya::dp::state_skip_on_brightness(1, "state"),
         ::zhc::tuya::dp::scale_0_254(3, "brightness"),
         ::zhc::tuya::dp::enum_lookup(4, "light_type", kLightType, kN3),
         ::zhc::tuya::dp::lookup_twin(4, "light_type", kLightType, kN3, ::zhc::TuyaDpType::Numeric),

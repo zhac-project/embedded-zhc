@@ -8,6 +8,8 @@
 //     publishes Math.round(v * 254 / 1000) and writes Math.round(v * 1000 / 254) (the write is the
 //     float-divisor encode every scaled datapoint uses; the decode rounds, as z2m does). dp::scale_0_254_n(dp, key,
 //     device_max) is the same for a device that counts 0..device_max (z2m scale(0, 254, 0, device_max)).
+//   dp::state_skip_on_brightness(dp, key) — a Bool `state` row whose write is dropped when the message also carries `brightness` and the kept state
+//     already equals the written one (z2m tuya.skip.stateOnAndBrightnessPresent, lib/tuya.ts:1338-1343: no 100 % -> X % jump on a dimmer that is on).
 //   dp::brightness_steps(dp, key) — the five-step brightness of the fan-and-light module (see below).
 //   dp::text(dp, key) — a string datapoint published and written as text (z2m valueConverter.raw on a
 //     dataTypes.string datapoint: getDataValue joins the bytes into a string; a string value is sent with
@@ -63,15 +65,19 @@ inline constexpr std::uint16_t kTuyaDpFlagText = 0x800;
 // A row that only decodes: tz_tuya_datapoints never picks it for a write of its key (the row before it, of the other wire
 // type, does). The twin of a plain-number lookup (dp::lookup_twin) carries it.
 inline constexpr std::uint16_t kTuyaDpFlagDecodeOnly = 0x1000;
+// A Bool `state` row with z2m `skip: tuya.skip.stateOnAndBrightnessPresent` (lib/tuya.ts:1338-1343): a write of `state` is dropped (no frame,
+// the write counts as kept) when the same message carries `brightness` and the kept `state` already equals the written one (dp::state_skip_on_brightness).
+inline constexpr std::uint16_t kTuyaDpFlagSkipOnBrightness = 0x2000;
 // Every TuyaDpMapEntry::flags bit is one distinct bit: a new flag that reuses a value fails to compile.
 static_assert(kTuyaDpFlagInvertBool + kTuyaDpFlagInvertPosition + kTuyaDpFlagScheduleDay + kTuyaDpFlagBoolEnum +
                       kTuyaDpFlagEnumBool + kTuyaDpFlagNumericLookup + kTuyaDpFlagSaswellSchedule + kTuyaDpFlagSigned8 +
-                      kTuyaDpFlagSigned16 + kTuyaDpFlagLookupFallback + kTuyaDpFlagText + kTuyaDpFlagDecodeOnly ==
+                      kTuyaDpFlagSigned16 + kTuyaDpFlagLookupFallback + kTuyaDpFlagText + kTuyaDpFlagDecodeOnly + kTuyaDpFlagSkipOnBrightness ==
                   (kTuyaDpFlagInvertBool | kTuyaDpFlagInvertPosition | kTuyaDpFlagScheduleDay | kTuyaDpFlagBoolEnum |
                    kTuyaDpFlagEnumBool | kTuyaDpFlagNumericLookup | kTuyaDpFlagSaswellSchedule | kTuyaDpFlagSigned8 |
-                   kTuyaDpFlagSigned16 | kTuyaDpFlagLookupFallback | kTuyaDpFlagText | kTuyaDpFlagDecodeOnly),
+                   kTuyaDpFlagSigned16 | kTuyaDpFlagLookupFallback | kTuyaDpFlagText | kTuyaDpFlagDecodeOnly | kTuyaDpFlagSkipOnBrightness),
               "TuyaDpMapEntry::flags: two flags share a bit");
-static_assert(kTuyaDpFlagDecodeOnly <= 0xFFFF && (kTuyaDpFlagDecodeOnly & (kTuyaDpFlagDecodeOnly - 1)) == 0 &&
+static_assert(kTuyaDpFlagSkipOnBrightness <= 0xFFFF && (kTuyaDpFlagSkipOnBrightness & (kTuyaDpFlagSkipOnBrightness - 1)) == 0 &&
+                  kTuyaDpFlagDecodeOnly <= 0xFFFF && (kTuyaDpFlagDecodeOnly & (kTuyaDpFlagDecodeOnly - 1)) == 0 &&
                   (kTuyaDpFlagText & (kTuyaDpFlagText - 1)) == 0,
               "flags is 16 bits, one bit per flag");
 // Longest text a write sends: the hub builds a write in a 64-byte frame, 9 bytes of it the setData header.
@@ -196,6 +202,11 @@ constexpr TuyaDpMapEntry scale_0_254_n(std::uint8_t dp_id, const char* key, std:
 
 constexpr TuyaDpMapEntry scale_0_254(std::uint8_t dp_id, const char* key) {
     return scale_0_254_n(dp_id, key, 1000);
+}
+
+// dpBinary with z2m `skip: tuya.skip.stateOnAndBrightnessPresent` (kTuyaDpFlagSkipOnBrightness): the `state` of a datapoint dimmer.
+constexpr TuyaDpMapEntry state_skip_on_brightness(std::uint8_t dp_id, const char* key) {
+    return { dp_id, key, TuyaDpType::Bool, 1, nullptr, 0, kTuyaDpFlagSkipOnBrightness };
 }
 
 // z2m's TS0601_fan_5_levels_and_light_5_levels DP105 `brightness` (tuya.ts:18489-18509): not a scale but five steps on

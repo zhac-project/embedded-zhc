@@ -3,6 +3,7 @@
 // Auto-generated from z2m devices/tuya.ts (fingerprint TS0601 / _TZE204_znvwzxkq).
 #include "definitions/tuya/_shared.hpp"
 #include "definitions/tuya/extend.hpp"
+#include "definitions/tuya/dimmer_rows.hpp"
 #include "definitions/_shared_tables/tables.hpp"
 #include "definitions/_shared_tables/tables_tuya.hpp"
 namespace zhc::devices::tuya {
@@ -18,7 +19,7 @@ static constexpr const auto& kEnum__TZE204_znvwzxkq_light_type_l3_dp18 = ::zhc::
 
 static constexpr const auto& kEnum__TZE204_znvwzxkq_backlight_mode_dp21 = ::zhc::shared_tables::kTbl_TuyaEnumEntry_ec86f05e977d;
 
-static constexpr const auto& kEntries__TZE204_znvwzxkq = ::zhc::shared_tables::kTbl_TuyaDpMapEntry_ddb652c61db0;
+static constexpr const auto& kEntries__TZE204_znvwzxkq = ::zhc::tuya::kDimmer3Dp;
 constexpr ::zhc::tuya::TuyaDatapointMap kMap__TZE204_znvwzxkq{ kEntries__TZE204_znvwzxkq, sizeof(kEntries__TZE204_znvwzxkq)/sizeof(kEntries__TZE204_znvwzxkq[0]) };
 constexpr FzConverter kFzDp__TZE204_znvwzxkq{
     .family            = FrameFamily::TuyaDp,

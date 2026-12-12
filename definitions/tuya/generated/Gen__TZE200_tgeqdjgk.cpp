@@ -3,6 +3,7 @@
 // Auto-generated from z2m devices/tuya.ts (fingerprint TS0601 / _TZE200_tgeqdjgk).
 #include "definitions/tuya/_shared.hpp"
 #include "definitions/tuya/extend.hpp"
+#include "definitions/tuya/dimmer_rows.hpp"
 #include "definitions/_shared_tables/tables_tuya.hpp"
 namespace zhc::devices::tuya {
 namespace {
@@ -21,7 +22,7 @@ static constexpr const auto& kEnum__TZE200_tgeqdjgk_action_dp112 = ::zhc::shared
 
 static constexpr const auto& kEnum__TZE200_tgeqdjgk_mode_dp141 = ::zhc::shared_tables::kTbl_TuyaEnumEntry_1e8b6f5dd7f5;
 
-static constexpr const auto& kEntries__TZE200_tgeqdjgk = ::zhc::shared_tables::kTbl_TuyaDpMapEntry_c5261bc57e18;
+static constexpr const auto& kEntries__TZE200_tgeqdjgk = ::zhc::tuya::kKnobDimmerDp;
 constexpr ::zhc::tuya::TuyaDatapointMap kMap__TZE200_tgeqdjgk{ kEntries__TZE200_tgeqdjgk, sizeof(kEntries__TZE200_tgeqdjgk)/sizeof(kEntries__TZE200_tgeqdjgk[0]) };
 constexpr FzConverter kFzDp__TZE200_tgeqdjgk{
     .family            = FrameFamily::TuyaDp,
@@ -48,7 +49,11 @@ constexpr TzConverter kTzDp__TZE200_tgeqdjgk{
     .fn          = &::zhc::tuya::tz_tuya_datapoints,
     .user_config = &kMap__TZE200_tgeqdjgk,
 };
-const TzConverter* const kTz__TZE200_tgeqdjgk[] = { &kTzDp__TZE200_tgeqdjgk };
+const TzConverter* const kTz__TZE200_tgeqdjgk[] = { &::zhc::tuya::kTzKnobColorTemp, &kTzDp__TZE200_tgeqdjgk };
+// z2m configure (tuya.ts:26783-26786): genBasic tuyaSetup (cmd 0xF0, no payload, default response off) after the magic packet of tuyaBase.
+constexpr ConfigStep kSteps[] = {
+    { ConfigStepOp::Cmd, 1, 0x0000, 0xF0, kStepFlagDisableDefaultResponse, nullptr, 0, 0, 0 },
+};
 constexpr const char* kM__TZE200_tgeqdjgk[] = { "TS0601" };
 constexpr const char* kN__TZE200_tgeqdjgk[] = { "_TZE200_tgeqdjgk" };
 // --- auto-generated exposes by zhac-tools/emit/emit_exposes.py (26.105.0) ---
@@ -87,5 +92,7 @@ extern const PreparedDefinition kDefGen__TZE200_tgeqdjgk{
     .to_zigbee=kTz__TZE200_tgeqdjgk,
     .to_zigbee_count=sizeof(kTz__TZE200_tgeqdjgk)/sizeof(kTz__TZE200_tgeqdjgk[0]),
     .configure=::zhc::tuya::extend::tuya_base_configure(),
-    .on_event=nullptr };
+    .on_event=nullptr,
+    .config_steps=kSteps, .config_steps_count=sizeof(kSteps)/sizeof(kSteps[0]),
+    .configure_first = true };   // the magic packet goes before tuyaSetup, even when the step is refused
 }  // namespace zhc::devices::tuya
