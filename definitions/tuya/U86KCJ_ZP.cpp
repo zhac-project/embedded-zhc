@@ -5,46 +5,18 @@
 // action scene_<id>, id = the frame's last byte (005f0c3b: its first byte). z2m reads msg.data, the whole raw frame:
 // here DecodedMessage::raw_data. A frame shorter than a ZCL header (3 bytes; 5 with the manufacturer bit) is not
 // decoded by the library and publishes nothing. The two model ids differ in that byte, so they are two definitions.
+// The converter lives in tuya/scene_recall.hpp (TS0026 uses it too).
 // z2m-source: tuya.ts #U86KCJ-ZP
-#include <cstdio>
-
 #include "definitions/_generic/_shared.hpp"
+#include "definitions/tuya/scene_recall.hpp"   // fz_scene_65029 (shared with TS0026, which also has the genScenes recall)
 #include "zhc/runtime/dispatch.hpp"
 
 namespace zhc::devices::tuya {
 namespace {
 
-bool fz_scene_65029(const DecodedMessage& msg, const FzConverter& self, const PreparedDefinition&, RuntimeContext& ctx,
-                    FixedPayload<ZHC_FIXED_PAYLOAD_CAP>& out) {
-    // Only a cluster-specific frame reaches z2m as `raw` (its data the frame); a global one on 65029 parses to an
-    // attributeReport there (W6-H2, review M7).
-    if (msg.raw_data.empty() || (msg.raw_data.front() & 0x03) != 0x01) return false;
-    const bool first = self.user_config != nullptr;
-    const unsigned id = first ? msg.raw_data.front() : msg.raw_data.back();
-    char buf[12];
-    const int w = std::snprintf(buf, sizeof buf, "scene_%u", id);
-    const char* s = w > 0 ? ctx.alloc_str(buf, static_cast<std::size_t>(w)) : nullptr;
-    if (!s) return false;
-    Value v{}; v.type = ValueType::StringRef; v.str = s;
-    return out.put("action", v);
-}
-constexpr std::uint32_t kAnyType = type_bit(MessageType::AttributeReport) | type_bit(MessageType::ReadResponse) |
-                                   type_bit(MessageType::Read) | type_bit(MessageType::Write) |
-                                   type_bit(MessageType::Command) | type_bit(MessageType::Raw);
-constexpr int kFirstByte = 1;
-constexpr FzConverter scene_fz(Direction d, const void* first) {
-    return FzConverter{ .family = FrameFamily::Zcl, .cluster = "65029", .type_mask = kAnyType,
-                        .command_id = WILDCARD_CMD_ID, .attr_id = WILDCARD_ATTR_ID, .endpoint = WILDCARD_ENDPOINT,
-                        .frame_flags_mask = 0, .frame_flags_value = 0, .direction = d,
-                        .fn = { .zcl_fn = fz_scene_65029 }, .user_config = first };
-}
 // The frame's direction bit is whatever its first byte holds: both directions.
-constexpr FzConverter kFzLastS2C = scene_fz(Direction::ServerToClient, nullptr);
-constexpr FzConverter kFzLastC2S = scene_fz(Direction::ClientToServer, nullptr);
-constexpr FzConverter kFzFirstS2C = scene_fz(Direction::ServerToClient, &kFirstByte);
-constexpr FzConverter kFzFirstC2S = scene_fz(Direction::ClientToServer, &kFirstByte);
-const FzConverter* const kFzLast[] = { &kFzLastS2C, &kFzLastC2S };
-const FzConverter* const kFzFirst[] = { &kFzFirstS2C, &kFzFirstC2S };
+const FzConverter* const kFzLast[] = { &::zhc::tuya::kFzScene65029LastS2C, &::zhc::tuya::kFzScene65029LastC2S };
+const FzConverter* const kFzFirst[] = { &::zhc::tuya::kFzScene65029FirstS2C, &::zhc::tuya::kFzScene65029FirstC2S };
 
 constexpr const char* kScenes[] = { "scene_1", "scene_2", "scene_3", "scene_4", "scene_5", "scene_6" };
 constexpr Expose kExposes[] = {

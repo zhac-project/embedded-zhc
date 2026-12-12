@@ -209,6 +209,7 @@
 #include <set>
 #include <span>
 #include <string>
+#include <tuple>
 #include <type_traits>
 #include <vector>
 #include "zhc/devices/adeo_registry.hpp"
@@ -9733,10 +9734,10 @@ bool t32_generated(const char* model) {
 
 void t32_no_generated_names() {
     static const char* const kLeft[] = {
-        "TS004F__TZ3000_402vrq2i", "TS1002__TZ3000_etufnltx", "TS004F__TZ3000_gwkzibhs",
+        "TS004F__TZ3000_402vrq2i", "TS004F__TZ3000_gwkzibhs",
         "TS0601__TZE200_2dpplnsn", "TS0601__TZE200_npj9bug3",
         "TS0601__TZE200_wrmhp6b3", "TS0601__TZE200_wv90ladg", "TS0601__TZE200_xby0s3ta", "TS0601__TZE200_znzs7yaw", "TS0601__TZE200_zyrdrmno",
-        "TS0601__TZE204_bvfld3xc", "TS0601__TZE204_wbhaespm", "TS0601__TZE284_5ys44kzo", "TS0601__TZE284_aaeaifez", "TS0601__TZE284_awepdiwi",
+        "TS0601__TZE204_bvfld3xc", "TS0601__TZE204_wbhaespm", "TS0601__TZE284_aaeaifez", "TS0601__TZE284_awepdiwi",
         "TS0601__TZE284_koxaopnk",
     };
     int generated = 0, unexpected = 0;
@@ -9752,7 +9753,7 @@ void t32_no_generated_names() {
         }
     }
     check(unexpected == 0, "t32_no_generated_names: no Tuya definition keeps a generated TSxxxx__<manufacturer> model but the listed ones");
-    check(generated <= static_cast<int>(sizeof(kLeft) / sizeof(kLeft[0])), "t32_no_generated_names: the listed ones are at most 16 (later tasks only shrink the list)");
+    check(generated <= static_cast<int>(sizeof(kLeft) / sizeof(kLeft[0])), "t32_no_generated_names: the listed ones are at most 14 (later tasks only shrink the list)");
 }
 
 void t32_all() {
@@ -11732,6 +11733,462 @@ void t39_switch_repoints() {
     t39_wsd();
 }
 
+
+// ── Task 40: scene switches and remotes ──────────────────────────────────────────────────────────────────────────────────────────────────────
+// TS0026 (tuya.ts:15071; fzLocal.scenes_recall_scene_65029 :1903, fzLocal.scene_recall :1891), F00XN00-04-1 (:22429; combineActions of
+// commandsOnOff + commandsLevelCtrl, m.battery), TYSCENECUBE (:26708; convLocal.sceneCubeAction :493, dpBattery 0x0a), TLSR82xx_2btn_remote
+// (:28956; fzLocal.TLSR82xxAction :1863) and the ZS06 IR blaster (:17537, lib/zosung.ts). Expected values: scripts/t40_z2m_vectors.js (z2m's own
+// converters, task-40-z2m-vectors.txt); the exposes are z2m's (tests/test_parity_tuya_t40_exposes.inc, the same script). Every fingerprint is
+// resolved, never named.
+#include "test_parity_tuya_t40_exposes.inc"
+
+// The definition lists exactly z2m's exposes for `model` (key, type, access, unit, bounds, words), except the keys in `deferred` (which z2m lists
+// and the hub does not yet), with z2m's description and category.
+void t40_exposes_of(const PreparedDefinition& d, const char* who, const char* model, std::initializer_list<const char*> deferred = {}) {
+    std::size_t rows = 0;
+    for (const T38Expose& x : kT40Exposes) {
+        if (std::strcmp(x.model, model) != 0) continue;
+        bool skip = false;
+        for (const char* k : deferred) skip = skip || std::strcmp(k, x.key) == 0;
+        char what[260];
+        if (skip) {
+            std::snprintf(what, sizeof what, "t40_exposes: %s does not list %s yet (deferred: the Zosung timings codec)", who, x.key);
+            check(find_expose(d, x.key) == nullptr, what);
+            continue;
+        }
+        ++rows;
+        std::snprintf(what, sizeof what, "t40_exposes: %s lists %s (%s, access %u)", who, x.key, x.type, x.access);
+        const Expose* e = find_expose(d, x.key);
+        if (!e) { check(false, what); continue; }
+        const ExposeType want_t = std::strcmp(x.type, "numeric") == 0 ? ExposeType::Numeric : std::strcmp(x.type, "enum") == 0 ? ExposeType::Enum
+                                : std::strcmp(x.type, "text") == 0 ? ExposeType::String : ExposeType::Binary;
+        const unsigned acc = e->access == Access::State ? 1u : e->access == Access::Set ? 2u : 3u;
+        bool ok = e->type == want_t && acc == x.access && ((x.unit == nullptr) == (e->unit == nullptr)) && (!x.unit || std::strcmp(x.unit, e->unit) == 0);
+        if (x.min != kT38None) ok = ok && approx(expose_min(*e), x.min, 1e-9);
+        if (x.max != kT38None) ok = ok && approx(expose_max(*e), x.max, 1e-9);
+        if (x.step != kT38None) ok = ok && approx(expose_step(*e), x.step, 1e-9);
+        else ok = ok && e->value_step == 0;
+        if (x.min == kT38None && x.max == kT38None) ok = ok && e->value_min == 0 && e->value_max == 0;
+        if (want_t == ExposeType::Enum) ok = ok && t38_words(*e, x.values);
+        if (!ok) std::printf("  t40_exposes: %s %s: type %d access %u unit %s min %g max %g step %g\n", who, x.key, static_cast<int>(e->type), acc,
+                             e->unit ? e->unit : "-", expose_min(*e), expose_max(*e), expose_step(*e));
+        check(ok, what);
+        // z2m's description and category of the same row.
+        for (const T40Desc& t : kT40Descs) {
+            if (std::strcmp(t.model, model) != 0 || std::strcmp(t.key, x.key) != 0) continue;
+            std::snprintf(what, sizeof what, "t40_exposes: %s %s reads \"%s\" (z2m)", who, x.key, t.desc);
+            check(e->description && std::strcmp(e->description, t.desc) == 0, what);
+        }
+        bool diagnostic = false;
+        for (const T40Cat& t : kT40Cats)
+            diagnostic = diagnostic || (std::strcmp(t.model, model) == 0 && std::strcmp(t.key, x.key) == 0 && std::strcmp(t.cat, "diagnostic") == 0);
+        std::snprintf(what, sizeof what, "t40_exposes: %s %s is %s (z2m)", who, x.key, diagnostic ? "diagnostic" : "not diagnostic");
+        check((e->category == ExposeCategory::Diagnostic) == diagnostic, what);
+    }
+    char what[200];
+    std::snprintf(what, sizeof what, "t40_exposes: %s lists exactly z2m's %zu exposes (found %zu)", who, rows, static_cast<std::size_t>(d.exposes_count));
+    check(rows > 0 && d.exposes_count == rows, what);
+}
+
+// A cluster-specific command (or any frame) from the device on `cluster` and endpoint `ep`; `group` != 0 = it was sent to that group.
+DispatchResult t40_send(const PreparedDefinition& d, std::uint16_t cluster, std::uint8_t ep, const Bytes& frame, RuntimeContext& ctx, std::uint16_t group = 0) {
+    InboundApsFrame raw{};
+    raw.cluster_id = cluster; raw.src_endpoint = ep; raw.dst_endpoint = 1; raw.linkquality = 200; raw.group_id = group;
+    raw.data = std::span<const std::uint8_t>(frame.data(), frame.size());
+    DecodedMessage msg{};
+    if (!decode_frame(raw, {}, msg)) { check(false, "t40: a frame decodes"); return {}; }
+    return dispatch_from_zigbee(msg, {}, d, raw, ctx);
+}
+bool t40_action(const DispatchResult& r, const char* want) { return s_is(r, "action", want); }
+bool t40_u_is(const DispatchResult& r, const char* key, std::uint64_t want) {
+    const Value* v = r.merged.find(key);
+    return v && ((v->type == ValueType::Uint && v->u == want) || (v->type == ValueType::Int && v->i >= 0 && static_cast<std::uint64_t>(v->i) == want));
+}
+
+// ── TS0026: 6 button scene wall switch ───────────────────────────────────────────────────────────────────────────────────────────────────────
+// z2m: fromZigbee [scenes_recall_scene_65029, scene_recall], exposes [action scene_1..6], no configure, no bind, no toZigbee.
+//   65029 raw: `scene_<last byte of the frame>`, no transaction filter (tuya.ts:1903-1909).
+//   genScenes commandRecall: `scene_<sceneid>` (any id), `action_group` when sent to a group, transaction filter (tuya.ts:1891-1901).
+void t40_ts0026() {
+    const PreparedDefinition* d = resolve("TS0026", "_TZ3000_anything");
+    if (!d || !is(d, "TS0026")) { check(false, "t40_ts0026: TS0026 resolves"); return; }
+    const char* who = "TS0026";
+    check(d == resolve("TS0026", nullptr) && d->vendor && std::strcmp(d->vendor, "Tuya") == 0, "t40_ts0026: the zigbeeModel alone reaches it; vendor Tuya (tuya.ts:15072-15074)");
+    t40_exposes_of(*d, who, "TS0026");
+    Rec r;
+    bool resolved = false;
+    t11_configure("TS0026", "_TZ3000_anything", r, resolved);
+    check(resolved && r.binds.empty() && r.reads.empty() && d->bindings_count == 0 && d->reports_count == 0,
+          "t40_ts0026: z2m has no configure, no bind (a non-DP scene switch has no 0xEF00 cluster)");
+    check(!d->publish_duplicate_transaction && d->to_zigbee_count == 0, "t40_ts0026: z2m has no publishDuplicateTransaction and no toZigbee");
+
+    RuntimeStore<1> st{};
+    g_t19_now = 90000;
+    // cluster 65029 (0xFE05), cluster-specific frames: the LAST byte is the scene (vectors: [01 10 00 03] -> scene_3, [11 11 00 06] -> scene_6, ...).
+    struct Raw { Bytes f; const char* want; };
+    for (const Raw& c : {Raw{{0x01, 0x10, 0x00, 0x03}, "scene_3"}, Raw{{0x11, 0x11, 0x00, 0x06}, "scene_6"}, Raw{{0x01, 0x12, 0x00, 0x01}, "scene_1"},
+                         Raw{{0x01, 0x00, 0x00, 0x00}, "scene_0"}}) {
+        char what[160];
+        std::snprintf(what, sizeof what, "t40_ts0026: raw 65029 frame ending 0x%02X -> %s (z2m scenes_recall_scene_65029)", c.f.back(), c.want);
+        check(t40_action(t40_send(*d, 0xFE05, 1, c.f, t19_ctx(st)), c.want), what);
+    }
+    // No transaction filter on a raw frame: the same frame (the same TSN) twice is two actions (z2m fzLocal.scenes_recall_scene_65029 never calls it).
+    {
+        const Bytes f = {0x01, 0x10, 0x00, 0x03};
+        const DispatchResult a = t40_send(*d, 0xFE05, 1, f, t19_ctx(st)), b = t40_send(*d, 0xFE05, 1, f, t19_ctx(st));
+        check(t40_action(a, "scene_3") && t40_action(b, "scene_3"), "t40_ts0026: the same 65029 frame twice publishes twice (no TSN filter, as z2m)");
+    }
+    // A global frame on 65029 (an attribute report) is `scene_undefined` in z2m; the hub publishes nothing (as U86KCJ-ZP, W6-H2 M7).
+    check(!has(t40_send(*d, 0xFE05, 1, {0x18, 0x11, 0x0A, 0x00, 0x00, 0x20, 0x03}, t19_ctx(st)), "action"), "t40_ts0026: a global frame on 65029 publishes no scene");
+
+    // genScenes commandRecall (0x05): groupid u16, sceneid u8. TSN filter per device + endpoint, `action_group`, any scene id.
+    auto recall = [&](std::uint8_t tsn, std::uint8_t scene, std::uint8_t ep = 1, std::uint16_t group = 0) {
+        return t40_send(*d, 0x0005, ep, t19_cmd(tsn, 0x05, {static_cast<std::uint8_t>(group & 0xFF), static_cast<std::uint8_t>(group >> 8), scene}),
+                        t19_ctx(st), group);
+    };
+    g_t19_now = 100000;
+    check(t40_action(recall(20, 2), "scene_2") && !has(recall(20, 2), "action"), "t40_ts0026: recall scene 2 -> scene_2; the same TSN again publishes nothing (z2m hasAlreadyProcessedMessage)");
+    check(t40_action(recall(21, 3), "scene_3"), "t40_ts0026: recall scene 3 (new TSN) -> scene_3");
+    {
+        const DispatchResult g = recall(22, 6, 1, 7);
+        check(t40_action(g, "scene_6") && t40_u_is(g, "action_group", 7), "t40_ts0026: recall scene 6 sent to group 7 -> scene_6 + action_group 7 (z2m addActionGroup)");
+    }
+    check(t40_action(recall(23, 0), "scene_0") && t40_action(recall(24, 17), "scene_17"), "t40_ts0026: scene ids are not limited to 1..6: scene_0, scene_17");
+    check(t40_action(recall(20, 2, 2), "scene_2"), "t40_ts0026: TSN 20 from endpoint 2 is new (the key is device + endpoint)");
+    g_t19_now += 10001;
+    check(t40_action(recall(20, 2), "scene_2"), "t40_ts0026: TSN 20 after 10 s is free again");
+    check(!has(recall(30, 2), "recall_2") && !has(t40_send(*d, 0x0005, 1, t19_cmd(31, 0x05, {0x00, 0x00, 0x02}), t19_ctx(st)), "recall_2"),
+          "t40_ts0026: the label is scene_<n>, not the generic recall_<n>");
+    // The old definition decoded genOnOff 0xFD as single / double / hold (kFzTuyaOnOffAction): z2m has no such converter here.
+    {
+        const DispatchResult r1 = t40_send(*d, 0x0006, 1, t19_cmd(40, 0xFD, {0x00}), t19_ctx(st));
+        check(!has(r1, "action"), "t40_ts0026: a genOnOff 0xFD frame publishes no single / double / hold (z2m has no converter for it)");
+    }
+    t19_ctx(st).store = nullptr;
+}
+
+// ── F00XN00-04-1: FORIA dimmer, 4 scenes ─────────────────────────────────────────────────────────────────────────────────────────────────────
+// z2m (tuya.ts:22429-22451): tuyaMagicPacket + m.battery({voltage: true}) + combineActions [actionEnumLookup commandTuyaAction scene_1..4 (data[1]),
+// commandsOnOff, commandsLevelCtrl]; combineActions keeps the exposes and the fromZigbee only: no bind for the actions, the battery bind + reporting
+// + read from m.battery. DEFERRED (Q3, PROGRESS.md "Synthesis": hardware capture first): the scene_1..4 decode from commandTuyaAction and its four
+// action values; the other six action values are published.
+void t40_f00xn00() {
+    const PreparedDefinition* d = resolve("TS1002", "_TZ3000_etufnltx");
+    if (!d) { check(false, "t40_f00xn00: _TZ3000_etufnltx resolves"); return; }
+    const char* who = "F00XN00-04-1";
+    check(is(d, "F00XN00-04-1") && d->vendor && std::strcmp(d->vendor, "FORIA") == 0, "t40_f00xn00: TS1002 / _TZ3000_etufnltx is FORIA / F00XN00-04-1 (tuya.ts:22431-22432)");
+    // z2m's action list minus the four scene words (deferred); battery / voltage as z2m.
+    const Expose* a = find_expose(*d, "action");
+    check(a && a->type == ExposeType::Enum && a->access == Access::State && a->enum_count == 6 && t38_words(*a, "on,off,toggle,brightness_move_up,brightness_move_down,brightness_stop"),
+          "t40_f00xn00: action lists on, off, toggle, brightness_move_up / down / stop (z2m's list without the deferred scene_1..4)");
+    for (const T38Expose& x : kT40Exposes) {
+        if (std::strcmp(x.model, "F00XN00-04-1") != 0 || std::strcmp(x.key, "action") == 0) continue;
+        const Expose* e = find_expose(*d, x.key);
+        char what[200];
+        std::snprintf(what, sizeof what, "t40_f00xn00: %s is %s %s%s%s, access %u, diagnostic (z2m m.battery)", x.key, x.type, x.unit ? "in " : "", x.unit ? x.unit : "", "", x.access);
+        check(e && e->type == ExposeType::Numeric && e->access == Access::State && e->unit && std::strcmp(e->unit, x.unit) == 0 && e->category == ExposeCategory::Diagnostic, what);
+    }
+    {
+        const Expose* b = find_expose(*d, "battery");
+        check(b && b->value_min == 0 && b->value_max == 100 && b->description && std::strcmp(b->description, "Remaining battery in %") == 0, "t40_f00xn00: battery 0..100, z2m's description");
+        const Expose* v = find_expose(*d, "voltage");
+        check(v && v->description && std::strcmp(v->description, "Reported battery voltage in millivolts") == 0, "t40_f00xn00: voltage, z2m's description");
+        check(a && a->description && std::strcmp(a->description, "Triggered action (e.g. a button click)") == 0 && a->category == ExposeCategory::Diagnostic &&
+                  !find_expose(*d, "state"), "t40_f00xn00: z2m's action description and category; no `state` expose (a scene remote has none)");
+    }
+    // configure: the magic packet once, then exactly m.battery's bind (genPowerCfg on 1), its reporting and its read; no 0xEF00 / genOnOff bind.
+    Rec r;
+    bool resolved = false;
+    t11_configure("TS1002", "_TZ3000_etufnltx", r, resolved);
+    check(resolved && t11_magic_reads(r) == 1, "t40_f00xn00: configure sends the magic packet once (tuyaMagicPacket)");
+    check(r.binds.size() == 1 && r.binds[0].ep == 1 && r.binds[0].cluster == 0x0001, "t40_f00xn00: binds genPowerCfg on endpoint 1 and nothing else (z2m: combineActions binds nothing)");
+    check(d->reports_count == 1 && d->reports[0].cluster_id == 0x0001 && d->reports[0].attr_id == 0x0021 && d->reports[0].min_interval == 3600 &&
+              d->reports[0].max_interval == 65000 && d->reports[0].reportable_change == 10, "t40_f00xn00: batteryPercentageRemaining reporting {1 h, MAX, 10} (m.battery)");
+    t39_magic_first("TS1002", "_TZ3000_etufnltx");   // z2m's tuyaMagicPacket is the first configure: a refused battery bind cannot withhold it
+    check(d->power_source_when_unknown == 0x03, "t40_f00xn00: a device with no power source gets Battery (m.battery -> configureSetPowerSourceWhenUnknown)");
+    check(!d->publish_duplicate_transaction, "t40_f00xn00: no publishDuplicateTransaction: the command converters filter a re-sent TSN");
+
+    RuntimeStore<1> st{};
+    g_t19_now = 70000;
+    auto go = [&](std::uint16_t cluster, std::uint8_t tsn, std::uint8_t cmd, std::initializer_list<std::uint8_t> p, std::uint16_t group = 0) {
+        return t40_send(*d, cluster, 1, t19_cmd(tsn, cmd, p), t19_ctx(st), group);
+    };
+    // genOnOff: on / off / offWithEffect -> off / toggle (commandsOnOff), TSN filter, action_group.
+    check(t40_action(go(0x0006, 100, 0x01, {}), "on") && !has(go(0x0006, 100, 0x01, {}), "action"), "t40_f00xn00: commandOn -> on; the same TSN again -> nothing (z2m command_on dedupes)");
+    check(t40_action(go(0x0006, 101, 0x00, {}), "off") && t40_action(go(0x0006, 102, 0x40, {0x00, 0x00}), "off") && t40_action(go(0x0006, 103, 0x02, {}), "toggle"),
+          "t40_f00xn00: commandOff -> off, commandOffWithEffect -> off, commandToggle -> toggle");
+    {
+        const DispatchResult g = go(0x0006, 104, 0x02, {}, 9);
+        check(t40_action(g, "toggle") && t40_u_is(g, "action_group", 9), "t40_f00xn00: toggle sent to group 9 -> toggle + action_group 9");
+    }
+    // genLevelCtrl: move up / down (+ action_rate), stop, step, move to level (commandsLevelCtrl's fromZigbee).
+    {
+        const DispatchResult m1 = go(0x0008, 105, 0x01, {0x00, 0x32}), m2 = go(0x0008, 106, 0x01, {0x01, 0x32}), m3 = go(0x0008, 107, 0x05, {0x00, 0x32});
+        check(t40_action(m1, "brightness_move_up") && t40_u_is(m1, "action_rate", 50) && t40_action(m2, "brightness_move_down") && t40_u_is(m2, "action_rate", 50) &&
+                  t40_action(m3, "brightness_move_up"), "t40_f00xn00: commandMove / WithOnOff -> brightness_move_up / down + action_rate 50");
+    }
+    check(t40_action(go(0x0008, 108, 0x03, {}), "brightness_stop") && t40_action(go(0x0008, 109, 0x07, {}), "brightness_stop"), "t40_f00xn00: commandStop / WithOnOff -> brightness_stop");
+    {
+        const DispatchResult s1 = go(0x0008, 110, 0x02, {0x00, 0x20, 0x0A, 0x00}), s2 = go(0x0008, 111, 0x06, {0x01, 0x20, 0x0A, 0x00});
+        check(t40_action(s1, "brightness_step_up") && t40_u_is(s1, "action_step_size", 32) && approx(f_of(s1, "action_transition_time"), 1.0) && t40_action(s2, "brightness_step_down"),
+              "t40_f00xn00: commandStep / WithOnOff -> brightness_step_up / down + action_step_size 32 + action_transition_time 1");
+        const DispatchResult l1 = go(0x0008, 112, 0x00, {0x80, 0x0A, 0x00}), l2 = go(0x0008, 113, 0x04, {0x80, 0x0A, 0x00});
+        check(t40_action(l1, "brightness_move_to_level") && t40_u_is(l1, "action_level", 128) && approx(f_of(l1, "action_transition_time"), 1.0) && t40_action(l2, "brightness_move_to_level"),
+              "t40_f00xn00: commandMoveToLevel / WithOnOff -> brightness_move_to_level + action_level 128 + action_transition_time 1");
+    }
+    // The Tuya 0xFD action: z2m reads the scene from data[1] (deferred); it is not read as a click type (single / double / hold) and not as on / off.
+    {
+        const DispatchResult t1 = go(0x0006, 114, 0xFD, {0x00, 0x01, 0x02});
+        const Value* act = t1.merged.find("action");
+        check(!act || !act->str || (std::strcmp(act->str, "single") && std::strcmp(act->str, "double") && std::strcmp(act->str, "hold") && std::strcmp(act->str, "on") && std::strcmp(act->str, "off")),
+              "t40_f00xn00: a commandTuyaAction frame is not read as a click type (the scene decode is deferred, Q3)");
+    }
+    // Battery: genPowerCfg report {percentage 200 -> 100 %, voltage 30 x 100 mV} and a read response {100 -> 50 %}.
+    {
+        const DispatchResult b = t40_send(*d, 0x0001, 1, {0x18, 0x50, 0x0A, 0x21, 0x00, 0x20, 200, 0x20, 0x00, 0x20, 30}, t19_ctx(st));
+        check(approx(f_of(b, "battery"), 100.0) && approx(f_of(b, "voltage"), 3000.0), "t40_f00xn00: battery report 200 -> battery 100, voltage 3000 (z2m fz.battery)");
+        const DispatchResult b2 = t40_send(*d, 0x0001, 1, {0x18, 0x51, 0x01, 0x21, 0x00, 0x00, 0x20, 100}, t19_ctx(st));
+        check(approx(f_of(b2, "battery"), 50.0), "t40_f00xn00: battery read response 100 -> battery 50");
+    }
+    // No `state` from a genOnOff attribute report (z2m has no onOff converter on this remote).
+    check(!has(t40_send(*d, 0x0006, 1, {0x18, 0x52, 0x0A, 0x00, 0x00, 0x10, 0x01}, t19_ctx(st)), "state"), "t40_f00xn00: a genOnOff attribute report publishes no `state`");
+    t19_ctx(st).store = nullptr;
+    (void)who;
+}
+
+// ── TYSCENECUBE: scene cube ──────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+// z2m (tuya.ts:26708-26720): tuyaMagicPacket + sceneCubeAction (convLocal tuya.ts:493: DP1..DP6 dpEnumLookup readOnly lookup {side_1: 0} .. {shake: 0};
+// valueConverterBasic.lookup throws on any other value: nothing published) + dpBattery(0x0a) raw. Those handlers (getHandlersForDP) have no transaction
+// filter, so a repeated TSN is published again (tuya.fz.datapoints, which has one, is not used): tuya_legacy_datapoints.
+void t40_scene_cube() {
+    const PreparedDefinition* d = resolve("TS0601", "_TZE284_5ys44kzo");
+    if (!d) { check(false, "t40_scene_cube: _TZE284_5ys44kzo resolves"); return; }
+    const char* who = "TYSCENECUBE";
+    check(is(d, "TYSCENECUBE") && d->vendor && std::strcmp(d->vendor, "iHseno") == 0, "t40_scene_cube: TS0601 / _TZE284_5ys44kzo is iHseno / TYSCENECUBE (tuya.ts:26709-26710)");
+    t40_exposes_of(*d, who, "TYSCENECUBE");
+    check(!find_expose(*d, "state") && !find_expose(*d, "voltage"), "t40_scene_cube: no `state` / `voltage` expose (the placeholder had them; the cube has neither)");
+    Rec r;
+    bool resolved = false;
+    t11_configure("TS0601", "_TZE284_5ys44kzo", r, resolved);
+    check(resolved && t11_magic_reads(r) == 1 && r.binds.empty() && d->bindings_count == 0 && d->reports_count == 0,
+          "t40_scene_cube: the magic packet once, no bind, no reporting (z2m: tuyaMagicPacket only)");
+    check(!t11_has_stub(*d) || !t11_has_step(*d), "t40_scene_cube: the magic packet comes from one place");
+    static const char* const kSides[] = {"side_1", "side_2", "side_3", "side_4", "knock", "shake"};
+    for (int i = 0; i < 6; ++i) {
+        const std::uint8_t dp = static_cast<std::uint8_t>(i + 1);
+        // z2m reads any wire type (getDataValue); the lookup holds 0 only: an enum or a value datapoint 0 is the action, anything else throws (nothing published).
+        t38_word(*d, who, dp, 0x04, {0}, "action", kSides[i]);
+        t38_word(*d, who, dp, 0x02, t37_num(0), "action", kSides[i]);
+        for (const auto& [type, data] : std::initializer_list<std::pair<std::uint8_t, Bytes>>{{0x04, {1}}, {0x04, {2}}, {0x02, t37_num(1)}, {0x02, t37_num(50)}, {0x01, {0}}, {0x01, {1}}}) {
+            char what[200];
+            std::snprintf(what, sizeof what, "t40_scene_cube: DP%u type %u [%u...] publishes no action (z2m throws: not in the lookup)", dp, type, data.back());
+            check(!has(tuya_report(*d, dp, type, data, test_ctx()), "action"), what);
+        }
+    }
+    // dpBattery(0x0a): the raw value.
+    t38_one(*d, who, 10, 0x02, t37_num(0), "battery", 0);
+    t38_one(*d, who, 10, 0x02, t37_num(50), "battery", 50);
+    t38_one(*d, who, 10, 0x02, t37_num(100), "battery", 100);
+    // No transaction filter (z2m's dpEnumLookup / dpBattery handlers never call hasAlreadyProcessedMessage): the same TSN twice is two actions. The
+    // control: TS0601_pir (tuyaBase({dp: true}), tuya.fz.datapoints) drops the second.
+    {
+        RuntimeStore<1> st{};
+        g_t19_now = 60000;
+        const DispatchResult a = tuya_report(*d, 3, 0x04, {0}, t19_ctx(st)), b = tuya_report(*d, 3, 0x04, {0}, t19_ctx(st));
+        check(d->tuya_legacy_datapoints && s_is(a, "action", "side_3") && s_is(b, "action", "side_3"), "t40_scene_cube: the same TSN twice publishes side_3 twice (z2m: no filter on these handlers)");
+        const PreparedDefinition* pir = resolve("TS0601", "_TZE200_f1pvdgoh");
+        if (pir) {
+            RuntimeStore<1> st2{};
+            const DispatchResult c = tuya_report(*pir, 1, 0x01, {0}, t19_ctx(st2)), e = tuya_report(*pir, 1, 0x01, {0}, t19_ctx(st2));
+            check(has(c, "occupancy") && !has(e, "occupancy"), "t40_scene_cube: control: a tuya.fz.datapoints definition (TS0601_pir) drops the same TSN the second time");
+        } else check(false, "t40_scene_cube: control definition resolves");
+        t19_ctx(st).store = nullptr;
+    }
+}
+
+// ── TLSR82xx_2btn_remote ─────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+// z2m (tuya.ts:28956-28979): fingerprint {modelID TLSR82xx, manufacturerName TELINK, applicationVersion 0, endpoint 1 {profile 260, device 0, in
+// [0, 3, 1, 6], out [4, 5, 4096]}, endpoint 2 {profile 260, device 0, in [0, 3, 6], out []}}; vendor Telink; fz [TLSR82xxAction, battery]; binds genOnOff
+// on 1 and 2. What the hub can match: the model id, the manufacturer name and the application version (find_definition passes it); NOT the endpoint
+// list (zhac_adapter.cpp passes none): an EndpointLayout with endpoints would never match there, so the fingerprint is the version alone (the ZXB3-125
+// pattern). A TELINK / TLSR82xx device that is not application version 0 (or whose version the host does not know) is no longer this remote.
+// scripts/t40_z2m_vectors.js ("TLSR82xx match" lines) is z2m's own isFingerprintMatch over every TLSR82xx definition.
+void t40_tlsr82xx() {
+    static const std::uint16_t kIn1[] = {0, 3, 1, 6}, kOut1[] = {4, 5, 4096}, kIn2[] = {0, 3, 6};
+    const DeviceEndpoint kEps[] = {{1, 260, 0, std::span<const std::uint16_t>(kIn1), std::span<const std::uint16_t>(kOut1)},
+                                   {2, 260, 0, std::span<const std::uint16_t>(kIn2), {}}};
+    const PreparedDefinition* hub = find_definition("TLSR82xx", "TELINK", all(), {}, 0);   // what the hub passes: no endpoints, application version 0
+    if (!is(hub, "TLSR82xx_2btn_remote")) { check(false, "t40_tlsr: TLSR82xx / TELINK at application version 0 is the 2 button remote"); return; }
+    const PreparedDefinition* d = hub;
+    check(d->vendor && std::strcmp(d->vendor, "Telink") == 0, "t40_tlsr: vendor Telink (tuya.ts:28969)");
+    check(find_definition("TLSR82xx", "TELINK", all(), kEps, 0) == d, "t40_tlsr: with z2m's two endpoints known and application version 0 it is the same definition");
+    // Not the remote: the version unknown, another version, another manufacturer spelling. (z2m: none of these matches any TLSR82xx definition but the
+    // other layouts' own; a device without the version is unsupported there. The hub's other passes may give it another definition: not this one.)
+    check(find_definition("TLSR82xx", "TELINK", all(), {}, -1) != d && resolve("TLSR82xx", "TELINK") != d,
+          "t40_tlsr: a TELINK device whose application version the host does not know is not the 2 button remote (z2m: undefined !== 0)");
+    check(find_definition("TLSR82xx", "TELINK", all(), {}, 1) != d && find_definition("TLSR82xx", "TELINK", all(), kEps, 1) != d,
+          "t40_tlsr: application version 1 is not the 2 button remote (even with z2m's endpoints)");
+    check(find_definition("TLSR82xx", "TELINK2", all(), {}, 0) != d && find_definition("TLSR82xx", nullptr, all(), {}, 0) != d, "t40_tlsr: another manufacturer name / none is not the 2 button remote");
+    check(d->zigbee_models_count == 0 && d->manufacturer_names_count == 0 && d->fingerprints_count == 1, "t40_tlsr: matched by the fingerprint alone: no plain model id and no manufacturer list a later pass could use");
+    // Definitions that share the model id keep their devices.
+    check(is(find_definition("TLSR82xx", "Aubor", all(), {}, 0), "allesin_cover") && is(find_definition("TLSR82xx", "AwoX", all(), {}, 0), "AwoX-light") &&
+              !is(find_definition("TLSR82xx", "AwoX", all(), {}, 0), "TLSR82xx_2btn_remote"), "t40_tlsr: Aubor and AwoX devices keep their definitions");
+
+    t40_exposes_of(*d, "TLSR82xx_2btn_remote", "TLSR82xx_2btn_remote");
+    // fzLocal.TLSR82xxAction: an attribute report or a read response carrying onOff -> on_<endpoint> / off_<endpoint> (vectors); nothing without onOff.
+    for (const auto& [ep, v, want] : std::initializer_list<std::tuple<int, int, const char*>>{{1, 1, "on_1"}, {1, 0, "off_1"}, {2, 1, "on_2"}, {2, 0, "off_2"}}) {
+        char what[200];
+        std::snprintf(what, sizeof what, "t40_tlsr: attribute report onOff %d on endpoint %d -> %s", v, ep, want);
+        check(t40_action(t40_send(*d, 0x0006, static_cast<std::uint8_t>(ep), {0x18, 0x60, 0x0A, 0x00, 0x00, 0x10, static_cast<std::uint8_t>(v)}, test_ctx()), want), what);
+        std::snprintf(what, sizeof what, "t40_tlsr: read response onOff %d on endpoint %d -> %s", v, ep, want);
+        check(t40_action(t40_send(*d, 0x0006, static_cast<std::uint8_t>(ep), {0x18, 0x61, 0x01, 0x00, 0x00, 0x00, 0x10, static_cast<std::uint8_t>(v)}, test_ctx()), want), what);
+    }
+    check(!has(t40_send(*d, 0x0006, 1, {0x18, 0x62, 0x0A, 0x01, 0x40, 0x21, 0x05, 0x00}, test_ctx()), "action"), "t40_tlsr: a report without onOff (onTime only) publishes no action");
+    {
+        const DispatchResult b = t40_send(*d, 0x0001, 1, {0x18, 0x63, 0x0A, 0x21, 0x00, 0x20, 200, 0x20, 0x00, 0x20, 30}, test_ctx());
+        check(approx(f_of(b, "battery"), 100.0) && approx(f_of(b, "voltage"), 3000.0), "t40_tlsr: battery report 200 -> battery 100, voltage 3000 (z2m fz.battery)");
+    }
+    Rec r;
+    bool resolved = false;
+    // The two genOnOff binds: pinned by the SLS suite on the model name; here also reached through the fingerprint.
+    RuntimeContext& ctx = rec_ctx(r);
+    run_configure(*d, ctx);
+    g_rec = nullptr;
+    (void)resolved;
+    check(r.binds.size() == 2 && r.binds[0].ep == 1 && r.binds[0].cluster == 0x0006 && r.binds[1].ep == 2 && r.binds[1].cluster == 0x0006 && t11_magic_reads(r) == 0,
+          "t40_tlsr: configure binds genOnOff on endpoints 1 and 2 and sends no magic packet (z2m has no tuyaBase here)");
+}
+
+// ── ZS06: IR blaster (TS1201) ────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+// z2m (tuya.ts:17537-17570): fingerprint TS1201 + nine _TZ3290_ ids (and zigbeeModel TS1201); the Zosung IR codec (lib/zosung.ts) with no battery.
+// `_TZ3290_gnl5a6a5xvql7c2a` (white label Tuya UFO-R4Z) is ZS06's, not the Moes UFO-R11's (moes.ts:1873: six ids without it).
+// The definition runs the library's Zosung codec (definitions/zosung/_shared.cpp), which both ZS06 and UFO-R11 use: the learn sequence and the send
+// sequence below are z2m's own bytes (vectors: lib/zosung.ts fz 00 / 03 / 05, tz zosung_ir_code_to_send + fz 01 / 02 / 04).
+// DEFERRED (Zosung timings codec, shared by every Zosung definition): learned_ir_timings and ir_emitter.
+Bytes t40_ir_frame(std::uint8_t cmd, std::initializer_list<std::uint8_t> body) {
+    Bytes f = {0x19, 0x70, cmd};   // cluster-specific, server -> client, default response disabled
+    f.insert(f.end(), body.begin(), body.end());
+    return f;
+}
+void t40_zs06_match() {
+    const PreparedDefinition* g = resolve("TS1201", "_TZ3290_gnl5a6a5xvql7c2a");
+    if (!is(g, "ZS06")) { check(false, "t40_zs06: _TZ3290_gnl5a6a5xvql7c2a is ZS06"); return; }
+    check(g->vendor && std::strcmp(g->vendor, "Tuya") == 0 && !find_expose(*g, "battery") && !find_expose(*g, "voltage") && !bound_to(*g, 0x0001),
+          "t40_zs06: it has no battery / voltage expose and no genPowerCfg bind (z2m's ZS06 has none; the Moes UFO-R11 had)");
+    bool wl = false;
+    for (std::size_t i = 0; i < g->white_labels_count; ++i) wl = wl || (!std::strcmp(g->white_labels[i].vendor, "Tuya") && !std::strcmp(g->white_labels[i].model, "UFO-R4Z"));
+    check(wl, "t40_zs06: Tuya UFO-R4Z is one of its white labels (tuya.ts:17566)");
+    // The other ZS06 ids (z2m's list) keep it; the white label ZXZIR-02 keeps the Aubess definition.
+    for (const char* m : {"_TZ3290_rlkmy85q4pzoxobl", "_TZ3290_jxvzqatwgsaqzx1u", "_TZ3290_lypnqvlem5eq1ree", "_TZ3290_yac64inudpovoaba", "_TZ3290_uc8lwbi2", "_TZ3290_8xzb2ghn", "_TZ3290_s6ezpa3j"}) {
+        char what[160];
+        std::snprintf(what, sizeof what, "t40_zs06: %s is still ZS06", m);
+        check(is(resolve("TS1201", m), "ZS06"), what);
+    }
+    check(is(resolve("TS1201", "_TZ3290_acv1iuslxi3shaaj"), "ZXZIR-02"), "t40_zs06: _TZ3290_acv1iuslxi3shaaj is still the Aubess ZXZIR-02 (z2m: ZS06's white label)");
+    // The UFO-R11's six ids (moes.ts:1873-1880) are untouched: UFO-R11 with battery + voltage and the genPowerCfg bind.
+    for (const char* m : {"_TZ3290_j37rooaxrcdcqo5n", "_TZ3290_ot6ewjvmejq5ekhl", "_TZ3290_xjpbcxn92aaxvmlz", "_TZ3290_yyax9ajf", "_TZ3290_nkpxapoz", "_TZ3290_785fbxik"}) {
+        const PreparedDefinition* u = resolve("TS1201", m);
+        char what[200];
+        std::snprintf(what, sizeof what, "t40_zs06: %s is still the Moes UFO-R11 with battery, voltage and the genPowerCfg bind", m);
+        check(is(u, "UFO-R11") && u->vendor && !std::strcmp(u->vendor, "Moes") && find_expose(*u, "battery") && find_expose(*u, "voltage") && bound_to(*u, 0x0001), what);
+    }
+    check(is(resolve("TS1201", "_TZ3290_u9xac5rv"), "ZS05") && is(resolve("TS1201", "_TZ3290_lidgqyzu"), "ZS05") && is(resolve("TS1201", "x"), "ZS06"),
+          "t40_zs06: the WMUN ZS05 ids keep their definition; a TS1201 with another manufacturer is ZS06 (zigbeeModel TS1201)");
+    t40_exposes_of(*g, "ZS06", "ZS06", {"learned_ir_timings", "ir_emitter"});
+}
+std::string t40_hex(const Bytes& b) {
+    std::string s;
+    char h[4];
+    for (std::uint8_t x : b) { std::snprintf(h, sizeof h, "%02x", x); s += h; }
+    return s;
+}
+bool t40_cmd_is(const Sent& s, std::uint16_t cluster, std::uint8_t cmd, const Bytes& payload) { return s.cluster == cluster && s.cmd == cmd && s.payload == payload; }
+void t40_zs06_codec() {
+    const PreparedDefinition* d = resolve("TS1201", "_TZ3290_gnl5a6a5xvql7c2a");
+    if (!is(d, "ZS06")) { check(false, "t40_zs06_codec: resolves"); return; }
+    // Learn (vectors, z2m fz 00 / 03 / 05): the device announces 70 bytes (cmd 00, seq 0x1234), delivers 56 + 14 (cmd 03, byte sum 196 / 23), says done (cmd 05).
+    const Bytes learned = {0x03, 0x0a, 0x11, 0x18, 0x1f, 0x26, 0x2d, 0x34, 0x3b, 0x42, 0x49, 0x50, 0x57, 0x5e, 0x65, 0x6c, 0x73, 0x7a, 0x81, 0x88, 0x8f, 0x96, 0x9d, 0xa4, 0xab, 0xb2,
+                           0xb9, 0xc0, 0xc7, 0xce, 0xd5, 0xdc, 0xe3, 0xea, 0xf1, 0xf8, 0xff, 0x06, 0x0d, 0x14, 0x1b, 0x22, 0x29, 0x30, 0x37, 0x3e, 0x45, 0x4c, 0x53, 0x5a, 0x61, 0x68,
+                           0x6f, 0x76, 0x7d, 0x84, 0x8b, 0x92, 0x99, 0xa0, 0xa7, 0xae, 0xb5, 0xbc, 0xc3, 0xca, 0xd1, 0xd8, 0xdf, 0xe6};
+    check(t40_hex(learned) == "030a11181f262d343b424950575e656c737a81888f969da4abb2b9c0c7ced5dce3eaf1f8ff060d141b222930373e454c535a61686f767d848b9299a0a7aeb5bcc3cad1d8dfe6",
+          "t40_zs06_codec: the learned bytes are the vector's");
+    const Bytes ann = {0x34, 0x12, 0x46, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x04, 0xE0, 0x01, 0x02, 0x00, 0x00};
+    Rec r;
+    RuntimeContext& ctx = rec_ctx(r);
+    DispatchResult res = t40_send(*d, 0xED00, 1, t40_ir_frame(0x00, {0x34, 0x12, 0x46, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x04, 0xE0, 0x01, 0x02, 0x00, 0x00}), ctx);
+    // z2m: cmd 01 {zero 0, the announcement verbatim}, then cmd 02 {seq, position 0, maxlen 56}.
+    Bytes want01 = {0x00};
+    want01.insert(want01.end(), ann.begin(), ann.end());
+    check(r.cmds.size() == 2 && t40_cmd_is(r.cmds[0], 0xED00, 0x01, want01) && t40_cmd_is(r.cmds[1], 0xED00, 0x02, {0x34, 0x12, 0x00, 0x00, 0x00, 0x00, 0x38}),
+          "t40_zs06_codec: cmd 00 -> cmd 01 echo + cmd 02 request {seq 0x1234, position 0, maxlen 56} (z2m zosung_send_ir_code_00)");
+    auto chunk = [&](std::uint32_t pos, std::size_t n, std::uint8_t crc) {
+        Bytes body = {0x00, 0x34, 0x12, static_cast<std::uint8_t>(pos), static_cast<std::uint8_t>(pos >> 8), 0x00, 0x00, static_cast<std::uint8_t>(n)};
+        body.insert(body.end(), learned.begin() + pos, learned.begin() + pos + n);
+        body.push_back(crc);
+        Bytes f = {0x19, 0x71, 0x03};
+        f.insert(f.end(), body.begin(), body.end());
+        return f;
+    };
+    r.cmds.clear();
+    t40_send(*d, 0xED00, 1, chunk(0, 56, 196), ctx);
+    check(r.cmds.size() == 1 && t40_cmd_is(r.cmds[0], 0xED00, 0x02, {0x34, 0x12, 0x38, 0x00, 0x00, 0x00, 0x38}),
+          "t40_zs06_codec: chunk 1 (56 bytes, sum 196) -> cmd 02 {seq, position 56, maxlen 56} (z2m zosung_send_ir_code_03)");
+    r.cmds.clear();
+    t40_send(*d, 0xED00, 1, chunk(56, 14, 23), ctx);
+    check(r.cmds.size() == 1 && t40_cmd_is(r.cmds[0], 0xED00, 0x04, {0x00, 0x34, 0x12, 0x00, 0x00}), "t40_zs06_codec: chunk 2 (14 bytes, sum 23) -> cmd 04 {0, seq, 0}");
+    r.cmds.clear();
+    res = t40_send(*d, 0xED00, 1, t40_ir_frame(0x05, {0x34, 0x12, 0x00, 0x00}), ctx);
+    const Value* lc = res.merged.find("learned_ir_code");
+    check(lc && lc->type == ValueType::StringRef && lc->str &&
+              std::strcmp(lc->str, "AwoRGB8mLTQ7QklQV15lbHN6gYiPlp2kq7K5wMfO1dzj6vH4/wYNFBsiKTA3PkVMU1phaG92fYSLkpmgp661vMPK0djf5g==") == 0,
+          "t40_zs06_codec: cmd 05 -> learned_ir_code = the base64 of the 70 bytes (z2m zosung_send_ir_code_05)");
+    check(r.cmds.size() == 1 && r.cmds[0].cluster == 0xE004 && r.cmds[0].cmd == 0x00, "t40_zs06_codec: and the study ack on the IR control cluster (cluster 0xE004, cmd 0)");
+    check(!has(res, "learned_ir_timings"), "t40_zs06_codec: learned_ir_timings is not published yet (deferred: the Zosung timings codec)");
+
+    // Send (vectors, z2m tz zosung_ir_code_to_send): the key code is wrapped {"key_num":1,"delay":300,"key1":{...,"key_code":"<code>"}} (190 bytes for this
+    // code); cmd 00 {seq, length 190, 0, 0xE004, 1, 2, 0}; the device asks for 50-byte parts (cmd 02) which come back as cmd 03 with their byte sums; cmd 04 -> cmd 05.
+    const std::string code = "JgBQAAABKZIUEBQRExIUEBQRExIUEBQQFBEUEBQRExEUEBQQFBEUEBQRExIUEBQQFBEUEBQQFBEUEBQRExEUEBQQFBEUEBQQFBAUEBQQFBEUEBQ=";
+    r.cmds.clear();
+    const Enc e = encode(*d, "ir_code_to_send", str(code.c_str()), ctx);
+    // FC 0x11, TSN (patched by the hub), cmd 0x00, seq u16, length u32, unk1 u32, unk2 u16, unk3 u8, cmd u8, unk4 u16
+    const bool frame_ok = e.ok && e.frame.size() == 19 && e.frame[0] == 0x11 && e.frame[2] == 0x00 && e.cluster == 0xED00 && e.frame[5] == 190 && e.frame[6] == 0 && e.frame[7] == 0 && e.frame[8] == 0 &&
+                          e.frame[9] == 0 && e.frame[10] == 0 && e.frame[11] == 0 && e.frame[12] == 0 && e.frame[13] == 0x04 && e.frame[14] == 0xE0 && e.frame[15] == 0x01 &&
+                          e.frame[16] == 0x02 && e.frame[17] == 0 && e.frame[18] == 0;
+    if (!frame_ok) { std::printf("  t40_zs06_codec: send frame:"); print_frame(e.frame); }
+    check(frame_ok, "t40_zs06_codec: ir_code_to_send -> cmd 00 {length 190, unk1 0, unk2 0xE004, unk3 1, cmd 2, unk4 0} (z2m)");
+    if (!frame_ok) { g_rec = nullptr; return; }
+    const std::uint8_t sl = e.frame[3], sh = e.frame[4];
+    check(((sh << 8) | sl) == 0x1235, "t40_zs06_codec: the sequence number follows the last transfer (+1)");
+    const struct { std::uint32_t pos; std::size_t n; std::uint8_t crc; } kParts[] = {{0, 50, 207}, {50, 50, 188}, {100, 50, 243}};
+    for (const auto& p : kParts) {
+        r.cmds.clear();
+        t40_send(*d, 0xED00, 1, t40_ir_frame(0x02, {sl, sh, static_cast<std::uint8_t>(p.pos), 0x00, 0x00, 0x00, 0x38}), ctx);
+        char what[200];
+        std::snprintf(what, sizeof what, "t40_zs06_codec: the device asks for position %u -> cmd 03 with %zu bytes of the envelope, byte sum %u (z2m zosung_send_ir_code_02)", p.pos, p.n, p.crc);
+        const std::string env = "{\"key_num\":1,\"delay\":300,\"key1\":{\"num\":1,\"freq\":38000,\"type\":1,\"key_code\":\"" + code + "\"}}";
+        Bytes want = {0x00, sl, sh, static_cast<std::uint8_t>(p.pos), 0x00, 0x00, 0x00, static_cast<std::uint8_t>(p.n)};
+        want.insert(want.end(), env.begin() + p.pos, env.begin() + p.pos + p.n);
+        want.push_back(p.crc);
+        check(r.cmds.size() == 1 && t40_cmd_is(r.cmds[0], 0xED00, 0x03, want), what);
+    }
+    r.cmds.clear();
+    t40_send(*d, 0xED00, 1, t40_ir_frame(0x04, {0x00, sl, sh, 0x00, 0x00}), ctx);
+    check(r.cmds.size() == 1 && t40_cmd_is(r.cmds[0], 0xED00, 0x05, {sl, sh, 0x00, 0x00}), "t40_zs06_codec: cmd 04 -> cmd 05 {seq, 0} (z2m zosung_send_ir_code_04)");
+    // learn_ir_code: the library's frame on the IR control cluster (0xE004, cmd 0).
+    const Enc on = encode(*d, "learn_ir_code", bval(true), ctx), off = encode(*d, "learn_ir_code", bval(false), ctx);
+    check(on.ok && off.ok && on.cluster == 0xE004 && off.cluster == 0xE004 && on.frame[2] == 0x00 && on.frame != off.frame, "t40_zs06_codec: learn_ir_code ON / OFF are two frames on the IR control cluster");
+    g_rec = nullptr;
+}
+
+void t40_scene_remotes() {
+    t40_ts0026();
+    t40_f00xn00();
+    t40_scene_cube();
+    t40_tlsr82xx();
+    t40_zs06_match();
+    t40_zs06_codec();
+}
+
 }  // namespace
 
 int main() {
@@ -11784,6 +12241,7 @@ int main() {
     t37_th_aq();
     t38_sensor_graduations();
     t39_switch_repoints();
+    t40_scene_remotes();
     if (g_failures) { std::printf("%d check(s) failed\n", g_failures); return 1; }
     std::printf("zhc_parity_tuya_tests: all checks passed\n");
     return 0;

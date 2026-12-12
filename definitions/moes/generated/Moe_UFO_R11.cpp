@@ -5,6 +5,9 @@
 //
 // z2m-source: moes.ts #UFO-R11 (lines ~1303-1340).
 //
+// Six manufacturer ids, z2m's (moes.ts:1873-1880). `_TZ3290_gnl5a6a5xvql7c2a` is the Tuya ZS06 / UFO-R4Z (tuya.ts:17544), with no
+// battery: it left this definition for definitions/tuya/ZS06.cpp (Task 40).
+//
 // Wired against the Zosung IR runtime (clusters 0xED00 + 0xE004).
 // HARDWARE TESTING REQUIRED — protocol implementation faithful to
 // z2m's reference but not yet exercised on real hardware.
@@ -29,7 +32,7 @@ const TzConverter* const kTz_UFO_R11[] = {
 };
 
 constexpr const char* kModels_UFO_R11[] = { "TS1201" };
-constexpr const char* kManus_UFO_R11[] = { "_TZ3290_j37rooaxrcdcqo5n", "_TZ3290_ot6ewjvmejq5ekhl", "_TZ3290_xjpbcxn92aaxvmlz", "_TZ3290_gnl5a6a5xvql7c2a", "_TZ3290_yyax9ajf", "_TZ3290_nkpxapoz", "_TZ3290_785fbxik" };
+constexpr const char* kManus_UFO_R11[] = { "_TZ3290_j37rooaxrcdcqo5n", "_TZ3290_ot6ewjvmejq5ekhl", "_TZ3290_xjpbcxn92aaxvmlz", "_TZ3290_yyax9ajf", "_TZ3290_nkpxapoz", "_TZ3290_785fbxik" };
 }  // namespace
 
 

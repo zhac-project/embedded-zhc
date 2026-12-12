@@ -674,14 +674,14 @@ Phase 1 + Phase 2 parity work landed 2026-04-27 (see `docs/parity/MOES_PARITY.md
 ### `UFO-R11` — Universal smart IR remote control
 **Status:** ✅ FULL (verified against z2m source — hardware test pending; see Caveats)
 **z2m vendor:** `Moes`  
-**Fingerprints (7):** `_TZ3290_j37rooaxrcdcqo5n`, `_TZ3290_ot6ewjvmejq5ekhl`, `_TZ3290_xjpbcxn92aaxvmlz`, `_TZ3290_gnl5a6a5xvql7c2a`, `_TZ3290_yyax9ajf`, `_TZ3290_nkpxapoz`, `_TZ3290_785fbxik`  
-**ZHC port files (8):** `Moe_UFO_R11.cpp`, `Moes__TZ3290_785fbxik.cpp`, `Moes__TZ3290_gnl5a6a5xvql7c2a.cpp`, `Moes__TZ3290_j37rooaxrcdcqo5n.cpp`, `Moes__TZ3290_nkpxapoz.cpp`, `Moes__TZ3290_ot6ewjvmejq5ekhl.cpp`, `Moes__TZ3290_xjpbcxn92aaxvmlz.cpp`, `Moes__TZ3290_yyax9ajf.cpp`
+**Fingerprints (6):** `_TZ3290_j37rooaxrcdcqo5n`, `_TZ3290_ot6ewjvmejq5ekhl`, `_TZ3290_xjpbcxn92aaxvmlz`, `_TZ3290_yyax9ajf`, `_TZ3290_nkpxapoz`, `_TZ3290_785fbxik` (z2m moes.ts:1873-1880; `_TZ3290_gnl5a6a5xvql7c2a` is the Tuya ZS06 / UFO-R4Z, `tuya/ZS06.cpp`)  
+**ZHC port files (7):** `Moe_UFO_R11.cpp`, `Moes__TZ3290_785fbxik.cpp`, `Moes__TZ3290_j37rooaxrcdcqo5n.cpp`, `Moes__TZ3290_nkpxapoz.cpp`, `Moes__TZ3290_ot6ewjvmejq5ekhl.cpp`, `Moes__TZ3290_xjpbcxn92aaxvmlz.cpp`, `Moes__TZ3290_yyax9ajf.cpp`
 
 | Aspect | z2m | ZHC |
 |---|---|---|
 | fromZigbee | `fzZosung.zosung_send_ir_code_00..05`, `fz.battery` | `::zhc::zosung::kFzZosungSendIrCode_00..05`, `::zhc::generic::kFzBattery` |
 | toZigbee | `tzZosung.zosung_ir_code_to_send`, `tzZosung.zosung_learn_ir_code` | `::zhc::zosung::kTzZosungIrCodeToSend`, `::zhc::zosung::kTzZosungLearnIrCode` |
-| configure | `INLINE_FN` (binds genPowerCfg + IRTransmit + IRControl) | declarative `bindings[]` (same three clusters; `_TZ3290_gnl5a6a5xvql7c2a` skips genPowerCfg per z2m) |
+| configure | `INLINE_FN` (binds genPowerCfg + IRTransmit + IRControl) | declarative `bindings[]` (same three clusters) |
 | exposes | `learn_ir_code` (binary set), `learned_ir_code` (text state), `ir_code_to_send` (text set), `battery`, `voltage` | identical (ExposeType::String introduced for the two text exposes) |
 | extend | `zosung.zosungExtend.addZosungIRTransmitCluster`, `addZosungIRControlCluster` | clusters 0xED00 / 0xE004 added to `cluster_id_to_name`; runtime in `definitions/zosung/_shared.{hpp,cpp}` |
 

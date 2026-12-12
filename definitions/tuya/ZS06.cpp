@@ -4,6 +4,8 @@
 // z2m-source: tuya.ts #ZS06
 //   zosung IR transmit / control clusters; fz zosung_send_ir_code_00 … _05; tz zosung_ir_code_to_send /
 //   zosung_learn_ir_code (library zosung, as WMUN ZS05 / Moes UFO-R11). No configure (= z2m).
+// `_TZ3290_gnl5a6a5xvql7c2a` (white label Tuya UFO-R4Z, tuya.ts:17544) reaches this definition through the model id, like the other ZS06 ids: it was listed on
+// the Moes UFO-R11 (moes/generated/Moe_UFO_R11.cpp), which z2m does not do (moes.ts:1873-1880) and which adds a battery and a genPowerCfg bind the device has not.
 // Deferred: learned_ir_timings and ir_emitter (the library's Zosung converters have neither: z2m decodes the learned
 // code into timings with its Tuya IR codec and routes ir_emitter; Zosung class item) — ZS06 keeps z2m's other 3.
 #include "definitions/_generic/_shared.hpp"
