@@ -2,7 +2,7 @@
   "model": "TS0207",
   "manufacturer": "Tuya",
   "manufacturer_name": "_TZ3210_p68kms0l",
-  "scenario": "cleaning-reminder-inverse",
+  "scenario": "cleaning-reminder-not-inverted",
   "prior_state": {},
   "dp_frame": {
     "dps": [
@@ -11,7 +11,7 @@
     ]
   },
   "expected": {
-    "cleaning_reminder": true,
+    "cleaning_reminder": false,
     "battery": 100
   }
 }
