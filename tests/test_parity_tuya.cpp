@@ -16613,7 +16613,33 @@ void t61_knob_groups() {
     // unassigned: the group only
     {
         const DispatchResult r = t40_send(*d, 0x0006, 1, {0x01, 0x0B, 0x01}, t21_ctx({}), 9);
-        check(t40_u_is(r, "action_group", 9) && s_is(r, "assignment_status", "unassigned") && !has(r, "action"), "t61: unassigned, group 9, on -> action_group 9 and assignment_status unassigned, no action");
+        check(t40_u_is(r, "action_group", 9) && !has(r, "assignment_status") && !has(r, "action"),
+              "t61: unassigned, group 9, on -> action_group 9 only: no assignment_status (a kept \"unassigned\" would outrank the later assign / bind write)");
+    }
+    // fix wave (final review I-1): z2m's order is bind (or assign), then press; a press BEFORE the assign must not lock the knob out of its light actions
+    {
+        const DispatchResult p1 = t40_send(*d, 0x0006, 1, {0x01, 0x30, 0x01}, t21_ctx({}), 9);
+        check(t40_u_is(p1, "action_group", 9) && !has(p1, "assignment_status") && !has(p1, "action"), "t61: press -> assign -> press: the first press publishes the group only");
+        const DispatchResult p2 = t40_send(*d, 0x0006, 1, {0x01, 0x31, 0x01}, t21_ctx({{"assign_button_1", "assign"}}), 9);
+        check(s_is(p2, "action", "light_1_on") && t40_u_is(p2, "base_group_id", 9) && s_is(p2, "assignment_status", "ready"), "t61: press -> assign_button_1 -> press fires light_1_on and takes group 9 as the base");
+        // a knob whose state was kept by the earlier firmware (assignment_status "unassigned") is not locked out either
+        const DispatchResult p3 = t40_send(*d, 0x0006, 1, {0x01, 0x32, 0x00}, t21_ctx({{"assign_button_1", "assign"}, {"assignment_status", "unassigned"}}), 9);
+        check(s_is(p3, "action", "light_1_off") && s_is(p3, "assignment_status", "ready"), "t61: a kept legacy \"unassigned\" does not outrank assign_button_1");
+        const DispatchResult p4 = t40_send(*d, 0x0006, 1, {0x01, 0x33, 0x01}, t21_ctx({{"set_base_group_id", "100"}, {"assignment_status", "unassigned"}}), 120);
+        check(s_is(p4, "action", "light_2_on") && t40_u_is(p4, "action_button", 2), "t61: a kept legacy \"unassigned\" does not outrank set_base_group_id (z2m: it sets ready)");
+        // bind_all_light / bind_all_curtain -> press (z2m: the bind sets waiting_button_1 unless the knob is ready with a base); bind_all_scene sets nothing
+        for (const char* bind : {"bind_all_light", "bind_all_curtain"}) {
+            const DispatchResult b = t40_send(*d, 0x0006, 1, {0x01, 0x34, 0x01}, t21_ctx({{bind, "bind"}}), 9);
+            std::snprintf(what, sizeof what, "t61: %s -> press fires light_1_on and takes group 9 as the base", bind);
+            check(s_is(b, "action", "light_1_on") && t40_u_is(b, "base_group_id", 9) && s_is(b, "assignment_status", "ready"), what);
+        }
+        const DispatchResult sc = t40_send(*d, 0x0006, 1, {0x01, 0x35, 0x01}, t21_ctx({{"bind_all_scene", "bind"}}), 9);
+        check(t40_u_is(sc, "action_group", 9) && !has(sc, "action"), "t61: bind_all_scene sets no waiting state (z2m returns {}): the press publishes the group only");
+        const DispatchResult rd = t40_send(*d, 0x0006, 1, {0x01, 0x36, 0x01}, t21_ctx({{"bind_all_light", "bind"}, {"assignment_status", "ready"}, {"base_group_id", "100"}}), 120);
+        check(s_is(rd, "action", "light_2_on") && !has(rd, "base_group_id"), "t61: a ready knob with a base ignores a kept bind_all_light (z2m: the bind leaves it ready)");
+        // the level converter takes the same waiting state
+        const DispatchResult lv = t40_send(*d, 0x0008, 1, {0x01, 0x37, 0x00, 60, 0x00, 0x00}, t21_ctx({{"bind_all_light", "bind"}}), 9);
+        check(s_is(lv, "action", "light_1_brightness") && t40_u_is(lv, "brightness", 60) && s_is(lv, "assignment_status", "ready"), "t61: bind_all_light -> a level press fires light_1_brightness");
     }
     // brightness: direction against the kept level (genLevelCtrl moveToLevelWithOnOff 0x04 / moveToLevel 0x00)
     {

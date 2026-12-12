@@ -43,8 +43,11 @@ constexpr FzConverter kFzDp__TZE284_nj7sfid2{
 // (group - base_group_id) / 20 + 1 (1..4). No transaction-number filter (these local converters never call hasAlreadyProcessedMessage).
 // Kept state (z2m meta.state): base_group_id, assignment_status, brightness, brightness_direction, color_temp, color_temp_direction (this converter
 // publishes them, so the hub keeps them). The hub keeps only the key a write names, so z2m's states set by a write are read from the written keys:
-// `set_base_group_id` is the base group id and `assign_button_1` (a kept write, no later `assignment_status`) is "waiting_button_1" until the first press
-// publishes `assignment_status`. NOT reproduced: a second assign_button_1 after the knob is ready (the write keeps the same value, so the hub cannot see it).
+// `set_base_group_id` is the base group id (z2m: ready), and `assign_button_1`, `bind_all_light` and `bind_all_curtain` (kept writes; z2m: waiting_button_1) are
+// "waiting_button_1" until the first press publishes `assignment_status` "ready". The kept status counts only as "waiting_button_1" or "ready" with a base:
+// an "unassigned" is never published (z2m does, but the hub keeps it and it would outrank the assign / bind write that follows in z2m's normal order, bind then
+// press) and one kept by an earlier firmware is ignored. NOT reproduced: a second assign_button_1 / bind after the knob is ready (the write keeps the same
+// value, so the hub cannot see it), and a set_base_group_id written after the knob took its base from a press (the kept base_group_id is read first).
 bool knob_kept_int(RuntimeContext& ctx, const char* key, std::int64_t& v) {
     char b[48];
     if (!ctx.state_text || !ctx.state_text(ctx.device_index, key, b, sizeof b)) return false;
@@ -64,13 +67,12 @@ KnobState knob_state(RuntimeContext& ctx) {
     char b[48];
     std::int64_t base = 0;
     const bool have_base = knob_kept_int(ctx, "base_group_id", base) || knob_kept_int(ctx, "set_base_group_id", base);
-    const bool status_kept = knob_kept_text(ctx, "assignment_status", b, sizeof b);
-    if (status_kept) {
-        k.waiting = std::strcmp(b, "waiting_button_1") == 0;
-        k.ready = std::strcmp(b, "ready") == 0 && have_base && base > 0;
+    if (knob_kept_text(ctx, "assignment_status", b, sizeof b) && std::strcmp(b, "waiting_button_1") == 0) {
+        k.waiting = true;
     } else if (have_base && base > 0) {
         k.ready = true;
-    } else if (knob_kept_text(ctx, "assign_button_1", b, sizeof b)) {
+    } else if (knob_kept_text(ctx, "assign_button_1", b, sizeof b) || knob_kept_text(ctx, "bind_all_light", b, sizeof b) ||
+               knob_kept_text(ctx, "bind_all_curtain", b, sizeof b)) {
         k.waiting = true;
     }
     k.base = base;
@@ -103,10 +105,10 @@ bool knob_light(const DecodedMessage& msg, RuntimeContext& ctx, FixedPayload<ZHC
     if (st.waiting) { button = 1; assign = true; }
     else if (st.ready) { button = knob_button(group, st.base); if (!button) return false; }
     else {
-        // unassigned: z2m publishes the group (and the level / colour temperature) only
+        // unassigned: the group (and the level / colour temperature) only. z2m also publishes assignment_status "unassigned" on an on / off press; here it
+        // would be kept and outrank a later assign / bind write, so the light actions would never fire (final review I-1).
         bool ok = knob_put_int(out, "action_group", group);
         if (extra_key && have_extra) ok = knob_put_int(out, extra_key, extra) && ok;
-        if (!extra_key) ok = knob_put_str(ctx, out, "assignment_status", "unassigned") && ok;
         return ok;
     }
     char action[48];
@@ -173,7 +175,7 @@ constexpr TzConverter kTzDp__TZE284_nj7sfid2{
 // apart, transaction number 0x10 + slot - 1, payload [0x01, 0x01, mode, 12-byte name "<Scene|Light|Curtain> <slot>" (zero padded), 4-byte suffix: ff ff ff ff
 // with the slot number at index slot - 1]. Frame 0 is slot 1, frames 1..3 the others (tz_frames_after = 3, tz_gap_ms = 500 before each of them).
 // The value written is not read (z2m: any). z2m's extra state `assignment_status` = waiting_button_1 after a light / curtain bind is not published (the
-// hub keeps the written key only).
+// hub keeps the written key only); the press converters read the kept bind_all_light / bind_all_curtain as that waiting state (knob_state).
 bool tz_knob_bind_all(std::string_view, const Value&, const TzConverter& self, const PreparedDefinition&, RuntimeContext& ctx,
                       std::span<std::uint8_t> out, std::size_t& out_size) {
     out_size = 0;
