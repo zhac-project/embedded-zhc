@@ -3,6 +3,7 @@
 // Auto-generated from z2m devices/tuya.ts (fingerprint TS0601 / _TZE204_7gclukjs).
 #include "definitions/tuya/_shared.hpp"
 #include "definitions/tuya/extend.hpp"
+#include "definitions/tuya/zy_m100.hpp"
 namespace zhc::devices::tuya {
 namespace {
 
@@ -15,8 +16,11 @@ constexpr ::zhc::tuya::TuyaDpMapEntry kEntries__TZE204_7gclukjs[] = {
     { 9, "distance", ::zhc::TuyaDpType::Numeric, 10, nullptr, 0, 0 },
     { 105, "presence_timeout", ::zhc::TuyaDpType::Numeric, 1, nullptr, 0, 0 },
     { 103, "illuminance", ::zhc::TuyaDpType::Numeric, 1, nullptr, 0, 0 },
+    // z2m tuya.ts:21176 `[1, "state", lookup({none: 0, presence: 1, move: 2})]`: plain numbers, a value row and an enum twin (Task 55).
+    ::zhc::tuya::dp::numeric_lookup(1, "state", ::zhc::tuya::kZyM100State, sizeof(::zhc::tuya::kZyM100State)/sizeof(::zhc::tuya::kZyM100State[0])),
+    ::zhc::tuya::dp::lookup_twin(1, "state", ::zhc::tuya::kZyM100State, sizeof(::zhc::tuya::kZyM100State)/sizeof(::zhc::tuya::kZyM100State[0]), ::zhc::TuyaDpType::Enum),
 };
-constexpr ::zhc::tuya::TuyaDatapointMap kMap__TZE204_7gclukjs{ kEntries__TZE204_7gclukjs, 8 };
+constexpr ::zhc::tuya::TuyaDatapointMap kMap__TZE204_7gclukjs{ kEntries__TZE204_7gclukjs, sizeof(kEntries__TZE204_7gclukjs)/sizeof(kEntries__TZE204_7gclukjs[0]) };
 constexpr FzConverter kFzDp__TZE204_7gclukjs{
     .family            = FrameFamily::TuyaDp,
     .cluster           = "manuSpecificTuya",

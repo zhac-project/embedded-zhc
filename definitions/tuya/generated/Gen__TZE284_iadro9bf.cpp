@@ -3,13 +3,15 @@
 // Auto-generated from z2m devices/tuya.ts (fingerprint TS0601 / _TZE284_iadro9bf).
 #include "definitions/tuya/_shared.hpp"
 #include "definitions/tuya/extend.hpp"
+#include "definitions/tuya/zy_m100.hpp"
 #include "definitions/_shared_tables/tables.hpp"
 #include "definitions/_shared_tables/tables_tuya.hpp"
 namespace zhc::devices::tuya {
 namespace {
 
-static constexpr const auto& kEntries__TZE284_iadro9bf = ::zhc::shared_tables::kTbl_TuyaDpMapEntry_5f3b81f32d11;
-constexpr ::zhc::tuya::TuyaDatapointMap kMap__TZE284_iadro9bf{ kEntries__TZE284_iadro9bf, 8 };
+// z2m tuya.ts:17393-17406 ZY-M100-S_2 DP1 presence (trueFalse0 for _TZE284_iadro9bf): the shared 8 rows + DP1 (zy_m100.hpp, Task 55).
+static constexpr const auto& kEntries__TZE284_iadro9bf = ::zhc::tuya::kZyM100S2RowsInv;
+constexpr ::zhc::tuya::TuyaDatapointMap kMap__TZE284_iadro9bf{ kEntries__TZE284_iadro9bf, sizeof(kEntries__TZE284_iadro9bf)/sizeof(kEntries__TZE284_iadro9bf[0]) };
 constexpr FzConverter kFzDp__TZE284_iadro9bf{
     .family            = FrameFamily::TuyaDp,
     .cluster           = "manuSpecificTuya",

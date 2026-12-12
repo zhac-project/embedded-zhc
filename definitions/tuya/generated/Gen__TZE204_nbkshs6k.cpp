@@ -3,6 +3,7 @@
 // Auto-generated from z2m devices/tuya.ts (fingerprint TS0601 / _TZE204_nbkshs6k).
 #include "definitions/tuya/_shared.hpp"
 #include "definitions/tuya/extend.hpp"
+#include "definitions/tuya/dp.hpp"
 #include "definitions/_shared_tables/tables_tuya.hpp"
 namespace zhc::devices::tuya {
 namespace {
@@ -19,8 +20,9 @@ constexpr ::zhc::tuya::TuyaDpMapEntry kEntries__TZE204_nbkshs6k[] = {
     { 9, "sensitivity", ::zhc::TuyaDpType::Enum, 1, kEnum__TZE204_nbkshs6k_sensitivity_dp9, sizeof(kEnum__TZE204_nbkshs6k_sensitivity_dp9)/sizeof(kEnum__TZE204_nbkshs6k_sensitivity_dp9[0]) },
     { 10, "keep_time", ::zhc::TuyaDpType::Enum, 1, kEnum__TZE204_nbkshs6k_keep_time_dp10, sizeof(kEnum__TZE204_nbkshs6k_keep_time_dp10)/sizeof(kEnum__TZE204_nbkshs6k_keep_time_dp10[0]) },
     { 12, "illuminance", ::zhc::TuyaDpType::Numeric, 1, nullptr, 0, 0 },
+    ::zhc::tuya::dp::binary_inv(1, "presence"),   // z2m tuya.ts:23921 lookup({True: 0, False: 1}): wire 0 = present (Task 55)
 };
-constexpr ::zhc::tuya::TuyaDatapointMap kMap__TZE204_nbkshs6k{ kEntries__TZE204_nbkshs6k, 3 };
+constexpr ::zhc::tuya::TuyaDatapointMap kMap__TZE204_nbkshs6k{ kEntries__TZE204_nbkshs6k, sizeof(kEntries__TZE204_nbkshs6k)/sizeof(kEntries__TZE204_nbkshs6k[0]) };
 constexpr FzConverter kFzDp__TZE204_nbkshs6k{
     .family            = FrameFamily::TuyaDp,
     .cluster           = "manuSpecificTuya",

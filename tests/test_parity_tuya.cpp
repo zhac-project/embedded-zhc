@@ -15603,6 +15603,114 @@ void t54_sensors() {
     t54_zm35hq();
 }
 
+// ---------------------------------------------------------------------------------------------------------------------------------------------
+// Task 55: presence (1) - the ZY-M100 family. Expected values: scripts/t54_56_z2m_vectors.js (z2m's own converters; task-54-56-z2m-vectors.txt).
+// ZY-M100-S_2 DP1 `presence` (tuya.ts:17393-17406: trueFalse1, `_TZE284_iadro9bf` trueFalse0; on a bool-typed datapoint z2m's `true === 1` is false, a JS
+// quirk: ZHAC reads a bool, an enum and a value datapoint alike), ZY-M100-S_3 DP1 (:23921 lookup({True: 0, False: 1}), the Bool a Binary expose wants),
+// ZY-M100-24G DP105 `state` + DP106 / DP111 divideBy10FromOnly (:21119-21127), ZY-M100-24GV2 DP1 `state` (:21176), ZY-M100-24GV3 DP2 / DP102 drop 0
+// (:21286, :21291), RT_ZCZ03Z DP1 trueFalse(4) (:23696).
+
+void t55_s2() {
+    for (const char* m : {"_TZE204_qasjif9e", "_TZE200_qasjif9e", "_TZE204_ztqnh5cg", "_TZE204_iadro9bf", "_TZE284_iadro9bf"}) {
+        const char* who = "t55 ZY-M100-S_2";
+        const PreparedDefinition* d = t46_def(m, who);
+        if (!d) continue;
+        const bool inv = std::strcmp(m, "_TZE284_iadro9bf") == 0;   // z2m: trueFalse0 for this manufacturer only
+        t46_rows(*d, who, {
+            {1, kT42Bool, {1}, "presence", 'b', inv ? 0.0 : 1.0, nullptr}, {1, kT42Bool, {0}, "presence", 'b', inv ? 1.0 : 0.0, nullptr},
+            {1, kT42Value, t42_i32(1), "presence", 'b', inv ? 0.0 : 1.0, nullptr}, {1, kT42Value, t42_i32(0), "presence", 'b', inv ? 1.0 : 0.0, nullptr},
+            {1, kT42Enum, {1}, "presence", 'b', inv ? 0.0 : 1.0, nullptr}, {1, kT42Enum, {0}, "presence", 'b', inv ? 1.0 : 0.0, nullptr},
+            {9, kT42Value, t42_i32(250), "target_distance", 'f', 2.5, nullptr}, {102, kT42Value, t42_i32(25), "fading_time", 'f', 2.5, nullptr},
+            {101, kT42Value, t42_i32(15), "detection_delay", 'f', 1.5, nullptr}, {104, kT42Value, t42_i32(120), "illuminance", 'f', 120, nullptr},
+        });
+    }
+}
+
+void t55_s3() {
+    const char* who = "t55 ZY-M100-S_3";
+    const PreparedDefinition* d = t46_def("_TZE204_nbkshs6k", who);
+    if (!d) return;
+    // lookup({True: 0, False: 1}): wire 0 = present (z2m publishes the words "True" / "False"; the Binary expose wants a Bool)
+    t46_rows(*d, who, {
+        {1, kT42Value, t42_i32(0), "presence", 'b', 1, nullptr}, {1, kT42Value, t42_i32(1), "presence", 'b', 0, nullptr},
+        {1, kT42Enum, {0}, "presence", 'b', 1, nullptr}, {1, kT42Enum, {1}, "presence", 'b', 0, nullptr},
+        {12, kT42Value, t42_i32(33), "illuminance", 'f', 33, nullptr},
+    });
+}
+
+void t55_24g() {
+    const char* who = "t55 ZY-M100-24G";
+    const PreparedDefinition* d = t46_def("_TZE204_ijxvkhd0", who);
+    if (!d) return;
+    t46_rows(*d, who, {
+        {106, kT42Value, t42_i32(50), "motion_sensitivity", 'f', 5, nullptr}, {106, kT42Value, t42_i32(55), "motion_sensitivity", 'f', 5.5, nullptr},
+        {111, kT42Value, t42_i32(70), "presence_sensitivity", 'f', 7, nullptr},
+        {105, kT42Enum, {0}, "state", 's', 0, "none"}, {105, kT42Value, t42_i32(0), "state", 's', 0, "none"},
+        {105, kT42Enum, {1}, "state", 's', 0, "presence"}, {105, kT42Value, t42_i32(1), "state", 's', 0, "presence"},
+        {105, kT42Enum, {2}, "state", 's', 0, "move"}, {105, kT42Value, t42_i32(2), "state", 's', 0, "move"},
+        {105, kT42Enum, {3}, "state", 'n', 0, nullptr}, {105, kT42Value, t42_i32(3), "state", 'n', 0, nullptr},
+        {112, kT42Bool, {1}, "presence", 'b', 1, nullptr},
+    });
+    // divideBy10FromOnly: the write sends the number as given
+    t45_wr(*d, who, "motion_sensitivity", uval(5), 106, 0x02, t42_i32(5));
+    t45_wr(*d, who, "motion_sensitivity", uval(10), 106, 0x02, t42_i32(10));
+    t45_wr(*d, who, "presence_sensitivity", uval(7), 111, 0x02, t42_i32(7));
+}
+
+void t55_24gv2() {
+    const char* who = "t55 ZY-M100-24GV2";
+    const PreparedDefinition* d = t46_def("_TZE204_7gclukjs", who);
+    if (!d) return;
+    t46_rows(*d, who, {
+        {1, kT42Enum, {0}, "state", 's', 0, "none"}, {1, kT42Value, t42_i32(0), "state", 's', 0, "none"},
+        {1, kT42Enum, {1}, "state", 's', 0, "presence"}, {1, kT42Value, t42_i32(1), "state", 's', 0, "presence"},
+        {1, kT42Enum, {2}, "state", 's', 0, "move"}, {1, kT42Value, t42_i32(2), "state", 's', 0, "move"},
+        {1, kT42Enum, {3}, "state", 'n', 0, nullptr}, {1, kT42Value, t42_i32(3), "state", 'n', 0, nullptr},
+        {104, kT42Bool, {1}, "presence", 'b', 1, nullptr},
+    });
+}
+
+void t55_24gv3() {
+    // the three definitions on table d0e5eb599306 (four ids): z2m `v === 0 ? undefined : v` on DP2 and DP102
+    for (const char* m : {"_TZE200_gkfbdvyx", "_TZE204_gkfbdvyx", "_TZE204_ya4ft0w4", "_TZE200_ya4ft0w4"}) {
+        const char* who = "t55 ZY-M100-24GV3";
+        const PreparedDefinition* d = t46_def(m, who);
+        if (!d) continue;
+        t46_rows(*d, who, {
+            {2, kT42Value, t42_i32(0), "move_sensitivity", 'n', 0, nullptr}, {2, kT42Value, t42_i32(5), "move_sensitivity", 'f', 5, nullptr},
+            {2, kT42Value, t42_i32(10), "move_sensitivity", 'f', 10, nullptr},
+            {102, kT42Value, t42_i32(0), "presence_sensitivity", 'n', 0, nullptr}, {102, kT42Value, t42_i32(5), "presence_sensitivity", 'f', 5, nullptr},
+            {102, kT42Value, t42_i32(10), "presence_sensitivity", 'f', 10, nullptr},
+            {2, kT42Value, t42_i32(0), "dp_2", 'n', 0, nullptr},
+        });
+        t45_wr(*d, who, "move_sensitivity", uval(5), 2, 0x02, t42_i32(5));
+        t45_wr(*d, who, "presence_sensitivity", uval(7), 102, 0x02, t42_i32(7));
+    }
+}
+
+void t55_rt_zcz03z() {
+    const char* who = "t55 RT_ZCZ03Z";
+    const PreparedDefinition* d = t46_def("_TZE204_uxllnywp", who);
+    if (!d) return;
+    // trueFalse(4): true only when the datapoint is 4, whatever its wire type
+    t46_rows(*d, who, {
+        {1, kT42Enum, {4}, "presence", 'b', 1, nullptr}, {1, kT42Value, t42_i32(4), "presence", 'b', 1, nullptr},
+        {1, kT42Enum, {0}, "presence", 'b', 0, nullptr}, {1, kT42Value, t42_i32(0), "presence", 'b', 0, nullptr},
+        {1, kT42Enum, {3}, "presence", 'b', 0, nullptr}, {1, kT42Value, t42_i32(3), "presence", 'b', 0, nullptr},
+        {1, kT42Enum, {5}, "presence", 'b', 0, nullptr}, {1, kT42Value, t42_i32(5), "presence", 'b', 0, nullptr},
+        {101, kT42Value, t42_i32(120), "target_distance", 'f', 120, nullptr},
+    });
+}
+
+void t55_zy_m100() {
+    t55_s2();
+    t55_s3();
+    t55_24g();
+    t55_24gv2();
+    t55_24gv3();
+    t55_rt_zcz03z();
+}
+
 }  // namespace
 
 int main() {
@@ -15670,6 +15778,7 @@ int main() {
     t52_th_env();
     t53_motion();
     t54_sensors();
+    t55_zy_m100();
     if (g_failures) { std::printf("%d check(s) failed\n", g_failures); return 1; }
     std::printf("zhc_parity_tuya_tests: all checks passed\n");
     return 0;

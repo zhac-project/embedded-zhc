@@ -3,6 +3,7 @@
 // Auto-generated from z2m devices/tuya.ts (fingerprint TS0601 / _TZE204_uxllnywp).
 #include "definitions/tuya/_shared.hpp"
 #include "definitions/tuya/extend.hpp"
+#include "definitions/tuya/zy_m100.hpp"
 namespace zhc::devices::tuya {
 namespace {
 
@@ -14,8 +15,11 @@ constexpr ::zhc::tuya::TuyaDpMapEntry kEntries__TZE204_uxllnywp[] = {
     { 107, "detection_distance_max", ::zhc::TuyaDpType::Numeric, 1, nullptr, 0, 0 },
     { 108, "detection_distance_min", ::zhc::TuyaDpType::Numeric, 1, nullptr, 0, 0 },
     { 111, "presence_sensitivity", ::zhc::TuyaDpType::Numeric, 1, nullptr, 0, 0 },
+    // z2m tuya.ts:23696 trueFalse(4): DP1 `presence` is true only when the datapoint is 4 (Task 55); an enum datapoint and a value datapoint both read.
+    { 1, "presence", ::zhc::TuyaDpType::Enum, 1, ::zhc::tuya::kZyM100Four, 1, ::zhc::tuya::kTuyaDpFlagEnumBool },
+    ::zhc::tuya::dp::value_is(1, "presence", ::zhc::tuya::kZyM100Four, 1),
 };
-constexpr ::zhc::tuya::TuyaDatapointMap kMap__TZE204_uxllnywp{ kEntries__TZE204_uxllnywp, 7 };
+constexpr ::zhc::tuya::TuyaDatapointMap kMap__TZE204_uxllnywp{ kEntries__TZE204_uxllnywp, sizeof(kEntries__TZE204_uxllnywp)/sizeof(kEntries__TZE204_uxllnywp[0]) };
 constexpr FzConverter kFzDp__TZE204_uxllnywp{
     .family            = FrameFamily::TuyaDp,
     .cluster           = "manuSpecificTuya",

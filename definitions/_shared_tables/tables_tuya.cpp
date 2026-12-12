@@ -4,6 +4,7 @@
 // Tables spelled identically in two or more definition files, kept once in flash.
 #include "definitions/_shared_tables/tables_tuya.hpp"
 #include "definitions/tuya/dp_extra.hpp"
+#include "definitions/tuya/zy_m100.hpp"
 #include "definitions/_generic/_shared.hpp"
 #include "definitions/_generic/ballast.hpp"
 #include "definitions/_generic/bit_flags.hpp"
@@ -1851,12 +1852,12 @@ constexpr ::zhc::tuya::TuyaDpMapEntry kTbl_TuyaDpMapEntry_cf09267fccb4[29] = {
 };
 constexpr ::zhc::tuya::TuyaDpMapEntry kTbl_TuyaDpMapEntry_d0e5eb599306[9] = {
     ::zhc::tuya::dp::none_presence_move(1),   // z2m ZY-M100-24GV3 DP1 -> state + presence (Task 44, tuya.ts:21251-21275)
-    { 2, "move_sensitivity", ::zhc::TuyaDpType::Numeric, 1, nullptr, 0, 0 },
+    ::zhc::tuya::dp::numeric_drop_zero(2, "move_sensitivity"),   // z2m tuya.ts:21286 `v === 0 ? undefined : v` (Task 55)
     { 3, "detection_distance_min", ::zhc::TuyaDpType::Numeric, 100, nullptr, 0, 0 },
     { 4, "detection_distance_max", ::zhc::TuyaDpType::Numeric, 100, nullptr, 0, 0 },
     { 9, "distance", ::zhc::TuyaDpType::Numeric, 10, nullptr, 0, 0 },
     { 101, "find_switch", ::zhc::TuyaDpType::Bool, 1, nullptr, 0, 0 },
-    { 102, "presence_sensitivity", ::zhc::TuyaDpType::Numeric, 1, nullptr, 0, 0 },
+    ::zhc::tuya::dp::numeric_drop_zero(102, "presence_sensitivity"),   // z2m tuya.ts:21291 (Task 55)
     { 103, "illuminance", ::zhc::TuyaDpType::Numeric, 1, nullptr, 0, 0 },
     { 105, "presence_timeout", ::zhc::TuyaDpType::Numeric, 1, nullptr, 0, 0 },
 };
