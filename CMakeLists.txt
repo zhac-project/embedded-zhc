@@ -187,10 +187,8 @@ add_library(zhc_definitions OBJECT
     definitions/tuya/TZE200_scenario.cpp
     definitions/tuya/TZE200_timer_switch.cpp
     definitions/tuya/TZE200_floor_ctrl.cpp
-    definitions/tuya/TZE200_trv_bt.cpp
     definitions/tuya/TZE200_thermostat_v3.cpp
     definitions/tuya/TZE200_ac_remote.cpp
-    definitions/tuya/TZE200_fan_speed.cpp
     definitions/tuya/TZE200_roller_shade.cpp
     definitions/tuya/TZE200_tilt_blinds.cpp
     definitions/tuya/TZE200_siren.cpp
@@ -237,7 +235,6 @@ add_library(zhc_definitions OBJECT
     definitions/tuya/TZE200_dual_dimmer.cpp
     definitions/tuya/TZE200_rf_ctrl.cpp
     definitions/tuya/TZE200_usb_sw.cpp
-    definitions/tuya/TZE200_ir_heater.cpp
     definitions/tuya/TZE200_fan_thermo.cpp
     definitions/tuya/TZE200_dehumid.cpp
     definitions/tuya/TZE200_evap_cool.cpp
@@ -360,13 +357,10 @@ add_library(zhc_definitions OBJECT
     definitions/tuya/TZE200_aao6qtcs.cpp
     definitions/tuya/TZE200_bqcqqjpb.cpp
     definitions/tuya/TZE200_c88teujp.cpp
-    definitions/tuya/TZE200_cpmgn2cf.cpp
     definitions/tuya/TZE200_dsjszp0x.cpp
     definitions/tuya/TZE200_g1o5lwkd.cpp
     definitions/tuya/TZE200_tz32mtia.cpp
     definitions/tuya/TZE200_bxeedvvy.cpp
-    definitions/tuya/TZE200_cwnjrr72.cpp
-    definitions/tuya/TZE200_husqqvux.cpp
     definitions/tuya/TZE200_4hbc6bwa.cpp
     definitions/tuya/TZE200_gz8j3tva.cpp
     definitions/tuya/TZE200_e4cfv1l0.cpp

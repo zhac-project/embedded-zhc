@@ -124,14 +124,16 @@ static void force_time_updates_bht002() {
     // The flag is orthogonal to the epoch: BHT-002 is "1970" in z2m.
     assert(tuya::time_start(bht, "_TZE200_aoclfnxz", "TS0601") == 1);
     // The neo / thermostat defs list a bare zigbeeModel beside their `_T...`
-    // names; only the full manufacturerNames are keys.
+    // names; only the full manufacturerNames are keys, but for `kud7u2l`: no
+    // other definition has that modelID, so z2m's TS0601_thermostat pushes the
+    // clock (tuya.ts:11502, :11544) of every device that reports it (Task 42).
     PreparedDefinition blank{};
     assert(tuya::force_time_updates(blank, "_TZE200_d0yu2xgi", "TS0601"));
     assert(tuya::force_time_updates(blank, "_TZE200_t1blo2bj", "TS0601"));
     assert(tuya::force_time_updates(blank, "_TZE204_q76rtoa9", "TS0601"));
     assert(tuya::force_time_updates(blank, "_TZE200_ckud7u2l", "TS0601"));
     assert(!tuya::force_time_updates(blank, "_TZ3000_anything", "0yu2xgi"));
-    assert(!tuya::force_time_updates(blank, "_TZ3000_anything", "kud7u2l"));
+    assert(tuya::force_time_updates(blank, "_TZ3000_anything", "kud7u2l"));
     // TS0049: z2m flags one def that lists no manufacturer, and three
     // others are not flagged, so the bare modelID is no key.
     assert(!tuya::force_time_updates(blank, "_TZ3000_anything", "TS0049"));

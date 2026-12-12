@@ -412,10 +412,13 @@ namespace {
 // generator feeds it.
 // Names are the definition's fingerprint manufacturerNames and whiteLabel
 // fingerprints, all `_T...`. The bare zigbeeModel names the script below also
-// prints (neo `0yu2xgi`, `1blo2bj`, `lrfgpny`, `q76rtoa9`, tuya `kud7u2l`,
-// `TS0049`) are left out: a modelID key would also flag the unflagged
-// definitions that share the modelID (TS0049 has three), and those names never
-// match a manufacturerName. Re-collect at the next parity round with (from
+// prints (neo `0yu2xgi`, `1blo2bj`, `lrfgpny`, `q76rtoa9`, `TS0049`) are left
+// out: a modelID key would also flag the unflagged definitions that share the
+// modelID (TS0049 has three), and those names never match a manufacturerName.
+// The one exception is tuya `kud7u2l` (TS0601_thermostat, tuya.ts:11502): no
+// other definition has that modelID, so a device that reports it (the old
+// `_TYST11_ckud7u2l` firmware) is this definition whatever its manufacturerName
+// and z2m pushes its clock hourly (Task 42). Re-collect at the next parity round with (from
 // z2m's src/devices; the output has one line per definition):
 //
 //   node -e '
@@ -523,7 +526,7 @@ constexpr const char* kForceTimeUpdates[] = {
     "_TZE200_8whxpsiw", "_TZE200_9sfg7gm0", "_TZE200_ckud7u2l", "_TZE200_cpmgn2cf",
     "_TZE200_cwnjrr72", "_TZE200_do5qy8zo", "_TZE200_lpwgshtl", "_TZE200_pvvbommb",
     "_TZE200_qjp4ynvi", "_TZE200_rk1wojce", "_TZE200_rndg81sf", "_TZE200_rufdtfyv",
-    "_TZE200_xby0s3ta", "_TZE200_ywdxldoj", "_TZE200_znlqjmih", "_TZE284_znlqjmih",
+    "_TZE200_xby0s3ta", "_TZE200_ywdxldoj", "_TZE200_znlqjmih", "_TZE284_znlqjmih", "kud7u2l",
     // tuya TV02-Zigbee
     "_TZE200_7yoranx2", "_TZE200_e9ba97vf", "_TZE200_fsow0qsk", "_TZE200_hue3yfsn",
     "_TZE200_husqqvux", "_TZE200_k1tumq4t", "_TZE200_kds0pmmv", "_TZE200_lhzapfg9",

@@ -35,6 +35,7 @@
 // z2m-source: lib/tuya.ts thermostatScheduleDayMultiDP_TRV602Z[_WithDayNumber], thermostatScheduleDayMultiDP_TRV603WZ, thermostatHolidayStartStopUnixTS,
 // thermostatScheduleDaySingleDP, thermostatHolidayStartStop, PO_BOCO_ELEC_schedule / _holiday, thermostatSchedule; devices/tuya.ts thermosphereScheduleDatapoints,
 // the BAC-002-ALZB DP101 / DP202 converters; lib/legacy.ts tuya_thermostat fz (:2395-2418) and tuya_thermostat_schedule_programming_mode (:5628-5654);
+// lib/legacy.ts tuya_thermostat fz windowDetection (:2384-2392) and tuya_thermostat_window_detection (:5401-5406);
 // z2m-source: lib/tuya.ts threshold_2 / threshold_3 / valueConverterBasic.thresholdBlocks; devices/tuya.ts spm01v25Thresholds /
 // spm02Thresholds / the data_report_duration templates (SPM01V2, SPM02V2.5, SDM01) / tzLocal.TS0601_rcbo_threshold.
 
@@ -74,6 +75,7 @@ inline constexpr std::uint8_t kTuyaRawWriterScheduleBoco     = 20;  // PO-BOCO-E
 inline constexpr std::uint8_t kTuyaRawWriterHolidayBoco      = 21;  // PO-BOCO-ELEC holiday_start_stop DP143: 8 bytes
 inline constexpr std::uint8_t kTuyaRawWriterSchedulesList    = 22;  // TS0601_smart_temperature_switch `schedules`: base64 string of 12-byte records <-> list of objects
 inline constexpr std::uint8_t kTuyaRawWriterThermosphere     = 23;  // thermosphere DP16: one slot per message, seven keys
+inline constexpr std::uint8_t kTuyaRawWriterWindowDetectionLegacy = 24;  // legacy TS0601_thermostat window_detection DP104: raw [on, temperature, minutes], written [on]
 
 struct TuyaRawWriter {
     TuyaDpExpandFn      expand;    // the expander of the rows this writer serves (the lookup key of a writer with no id)
@@ -228,6 +230,7 @@ bool tuya_dp_expand_holiday_unix_ts(const TuyaDpMapEntry& e, const Value& raw, R
 bool tuya_dp_expand_schedule_single(const TuyaDpMapEntry& e, const Value& raw, RuntimeContext& ctx, FixedPayload<ZHC_FIXED_PAYLOAD_CAP>& out);
 bool tuya_dp_expand_holiday_tv02(const TuyaDpMapEntry& e, const Value& raw, RuntimeContext& ctx, FixedPayload<ZHC_FIXED_PAYLOAD_CAP>& out);
 bool tuya_dp_expand_schedule_legacy(const TuyaDpMapEntry& e, const Value& raw, RuntimeContext& ctx, FixedPayload<ZHC_FIXED_PAYLOAD_CAP>& out);
+bool tuya_dp_expand_window_detection_legacy(const TuyaDpMapEntry& e, const Value& raw, RuntimeContext& ctx, FixedPayload<ZHC_FIXED_PAYLOAD_CAP>& out);
 bool tuya_dp_expand_schedule_bac002(const TuyaDpMapEntry& e, const Value& raw, RuntimeContext& ctx, FixedPayload<ZHC_FIXED_PAYLOAD_CAP>& out);
 bool tuya_dp_expand_schedule_boco(const TuyaDpMapEntry& e, const Value& raw, RuntimeContext& ctx, FixedPayload<ZHC_FIXED_PAYLOAD_CAP>& out);
 bool tuya_dp_expand_holiday_boco(const TuyaDpMapEntry& e, const Value& raw, RuntimeContext& ctx, FixedPayload<ZHC_FIXED_PAYLOAD_CAP>& out);
@@ -276,6 +279,11 @@ constexpr TuyaDpMapEntry holiday_tv02(std::uint8_t dp_id, const char* key) {
 }
 constexpr TuyaDpMapEntry schedule_legacy(std::uint8_t dp_id, const char* key) {
     return { dp_id, key, TuyaDpType::Raw, 1, nullptr, kTuyaRawWriterScheduleLegacy, 0, 0.0f, &tuya_dp_expand_schedule_legacy, nullptr };
+}
+// Legacy tuya_thermostat DP104 (lib/legacy.ts:2377-2481 fz, :5401-5406 tz): the report is [on, temperature, minutes] (published as `key` = on),
+// the write is the one byte [on]. Decode and write the one key.
+constexpr TuyaDpMapEntry window_detection_legacy(std::uint8_t dp_id, const char* key) {
+    return { dp_id, key, TuyaDpType::Raw, 1, nullptr, kTuyaRawWriterWindowDetectionLegacy, 0, 0.0f, &tuya_dp_expand_window_detection_legacy, nullptr };
 }
 constexpr TuyaDpMapEntry schedule_bac002(std::uint8_t dp_id, const char* key) {
     return { dp_id, key, TuyaDpType::Raw, 1, nullptr, kTuyaRawWriterScheduleBac002, 0, 0.0f, &tuya_dp_expand_schedule_bac002, nullptr };

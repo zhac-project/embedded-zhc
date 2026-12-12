@@ -9736,7 +9736,7 @@ void t32_no_generated_names() {
     static const char* const kLeft[] = {
         "TS004F__TZ3000_402vrq2i", "TS004F__TZ3000_gwkzibhs",
         "TS0601__TZE200_2dpplnsn", "TS0601__TZE200_npj9bug3",
-        "TS0601__TZE200_wrmhp6b3", "TS0601__TZE200_wv90ladg", "TS0601__TZE200_xby0s3ta", "TS0601__TZE200_znzs7yaw",
+        "TS0601__TZE200_wrmhp6b3", "TS0601__TZE200_wv90ladg", "TS0601__TZE200_znzs7yaw",
         "TS0601__TZE204_bvfld3xc", "TS0601__TZE204_wbhaespm", "TS0601__TZE284_aaeaifez", "TS0601__TZE284_awepdiwi",
         "TS0601__TZE284_koxaopnk",
     };
@@ -9753,7 +9753,7 @@ void t32_no_generated_names() {
         }
     }
     check(unexpected == 0, "t32_no_generated_names: no Tuya definition keeps a generated TSxxxx__<manufacturer> model but the listed ones");
-    check(generated <= static_cast<int>(sizeof(kLeft) / sizeof(kLeft[0])), "t32_no_generated_names: the listed ones are at most 13 (later tasks only shrink the list)");
+    check(generated <= static_cast<int>(sizeof(kLeft) / sizeof(kLeft[0])), "t32_no_generated_names: the listed ones are at most 12 (later tasks only shrink the list)");
 }
 
 void t32_all() {
@@ -12727,6 +12727,340 @@ void t41_cover_stubs() {
     t41_zb_sm();
 }
 
+// ── Task 42: thermostats that sat on placeholder definitions ────────────────────────────────────────────────────────────────────────────────────
+// z2m TS0601_thermostat (tuya.ts:11501-11610; legacy.fromZigbee.tuya_thermostat lib/legacy.ts:2377-2481, legacy.toZigbee.tuya_thermostat_* :5395-5680;
+// meta tuyaThermostatPreset {0 away .. 6 complex} / tuyaThermostatSystemMode {0 auto, 1 heat, 2 off}; tuyaBase({forceTimeUpdates, timeStart "1970"}))
+// lists 20 TS0601 manufacturers + zigbeeModel kud7u2l; three of them (`_TZE200_cwnjrr72`, `_TZE200_cpmgn2cf`, `_TZE200_xby0s3ta`) were placeholder
+// definitions that decoded nothing of it. TV02-Zigbee (tuya.ts:11905-12100) lists `_TZE200_husqqvux` and `_TZE200_mudxchsu` (both were stubs), thermostat_5
+// (:12566) `_TZE200_p3dbf6qs` (was the infrared-heater stub), TRV602 (:12922) `_TZE200_9mjy74mp` (was the fan-speed stub). Owner ruling: thermostats keep
+// FLAT exposes (z2m's 24 expose entries are 25 keys once its climate composite, 6 of them, is listed one by one). Expected values: scripts/t42_z2m_vectors.js (z2m's own
+// converters; task-42-z2m-vectors.txt); the exposes are z2m's (tests/test_parity_tuya_t42_exposes.inc, the same script).
+#include "test_parity_tuya_t42_exposes.inc"
+
+// The definition lists exactly z2m's exposes for `model` (key, type, access, unit, bounds, words, description, category).
+void t42_exposes_of(const PreparedDefinition& d, const char* who, const char* model) {
+    std::size_t rows = 0;
+    for (const T38Expose& x : kT42Exposes) {
+        if (std::strcmp(x.model, model) != 0) continue;
+        ++rows;
+        char what[260];
+        std::snprintf(what, sizeof what, "t42_exposes: %s lists %s (%s, access %u)", who, x.key, x.type, x.access);
+        const Expose* e = find_expose(d, x.key);
+        if (!e) { check(false, what); continue; }
+        const ExposeType want_t = std::strcmp(x.type, "numeric") == 0 ? ExposeType::Numeric : std::strcmp(x.type, "enum") == 0 ? ExposeType::Enum
+                                : std::strcmp(x.type, "text") == 0 ? ExposeType::String : ExposeType::Binary;
+        const unsigned acc = e->access == Access::State ? 1u : e->access == Access::Set ? 2u : 3u;
+        bool ok = e->type == want_t && acc == x.access && ((x.unit == nullptr) == (e->unit == nullptr)) && (!x.unit || std::strcmp(x.unit, e->unit) == 0);
+        if (x.min != kT38None) ok = ok && approx(expose_min(*e), x.min, 1e-9);
+        if (x.max != kT38None) ok = ok && approx(expose_max(*e), x.max, 1e-9);
+        if (x.step != kT38None) ok = ok && approx(expose_step(*e), x.step, 1e-9);
+        else ok = ok && e->value_step == 0;
+        if (x.min == kT38None && x.max == kT38None) ok = ok && e->value_min == 0 && e->value_max == 0;
+        if (want_t == ExposeType::Enum) ok = ok && t38_words(*e, x.values);
+        if (!ok) std::printf("  t42_exposes: %s %s: type %d access %u unit %s min %g max %g step %g\n", who, x.key, static_cast<int>(e->type), acc,
+                             e->unit ? e->unit : "-", expose_min(*e), expose_max(*e), expose_step(*e));
+        check(ok, what);
+        for (const T42Desc& t : kT42Descs) {
+            if (std::strcmp(t.model, model) != 0 || std::strcmp(t.key, x.key) != 0) continue;
+            std::snprintf(what, sizeof what, "t42_exposes: %s %s reads \"%.60s\" (z2m)", who, x.key, t.desc);
+            check(e->description && std::strcmp(e->description, t.desc) == 0, what);
+        }
+        bool diagnostic = false, config = false;
+        for (const T42Cat& t : kT42Cats) {
+            if (std::strcmp(t.model, model) != 0 || std::strcmp(t.key, x.key) != 0) continue;
+            diagnostic = diagnostic || std::strcmp(t.cat, "diagnostic") == 0;
+            config = config || std::strcmp(t.cat, "config") == 0;
+        }
+        std::snprintf(what, sizeof what, "t42_exposes: %s %s is %s (z2m)", who, x.key, diagnostic ? "diagnostic" : config ? "config" : "not categorised");
+        check((e->category == ExposeCategory::Diagnostic) == diagnostic && (e->category == ExposeCategory::Config) == config, what);
+    }
+    char what[200];
+    std::snprintf(what, sizeof what, "t42_exposes: %s lists exactly z2m's %zu exposes (found %zu)", who, rows, static_cast<std::size_t>(d.exposes_count));
+    check(rows == 25 && d.exposes_count == rows, what);
+}
+
+// z2m's fingerprint list of TS0601_thermostat (tuya.ts:11504-11522), in z2m's order.
+constexpr const char* kT42Names[] = {
+    "_TZE200_ckud7u2l", "_TZE200_ywdxldoj", "_TZE200_do5qy8zo", "_TZE200_cwnjrr72", "_TZE200_pvvbommb", "_TZE200_9sfg7gm0", "_TZE200_2atgpdho",
+    "_TZE200_znlqjmih", "_TZE284_znlqjmih", "_TZE200_8thwkzxl", "_TZE200_4eeyebrt", "_TZE200_8whxpsiw", "_TZE200_7fqkphoq", "_TZE200_rufdtfyv",
+    "_TZE200_lpwgshtl", "_TZE200_rk1wojce", "_TZE200_rndg81sf", "_TZE200_qjp4ynvi", "_TZE200_xby0s3ta", "_TZE200_cpmgn2cf",
+};
+
+Bytes t42_i32(std::int32_t v) {
+    const std::uint32_t u = static_cast<std::uint32_t>(v);
+    return {static_cast<std::uint8_t>(u >> 24), static_cast<std::uint8_t>(u >> 16), static_cast<std::uint8_t>(u >> 8), static_cast<std::uint8_t>(u)};
+}
+constexpr int kT42Raw = 0x00, kT42Bool = 0x01, kT42Value = 0x02, kT42Enum = 0x04;
+
+// One decode: the datapoint through the definition; `kind` f = a number (any of Int / Uint / Float), b = a Bool, s = a word, n = the key is not published.
+struct T42Dec { int dp; int type; Bytes data; const char* key; char kind; double num; const char* word; };
+void t42_decode_rows(const PreparedDefinition& d, const char* who, const T42Dec* rows, std::size_t n) {
+    for (std::size_t i = 0; i < n; ++i) {
+        const T42Dec& r = rows[i];
+        const DispatchResult res = tuya_report(d, static_cast<std::uint8_t>(r.dp), static_cast<std::uint8_t>(r.type), r.data, test_ctx());
+        bool ok = false;
+        char what[200];
+        switch (r.kind) {
+            case 'f': ok = has(res, r.key) && approx(f_of(res, r.key), r.num, 1e-4); std::snprintf(what, sizeof what, "t42_decode: %s DP%d -> %s %g (z2m)", who, r.dp, r.key, r.num); break;
+            case 'b': ok = b_is(res, r.key, r.num != 0); std::snprintf(what, sizeof what, "t42_decode: %s DP%d -> %s %s (z2m)", who, r.dp, r.key, r.num != 0 ? "true" : "false"); break;
+            case 's': ok = s_is(res, r.key, r.word); std::snprintf(what, sizeof what, "t42_decode: %s DP%d -> %s \"%s\" (z2m)", who, r.dp, r.key, r.word); break;
+            default:  ok = !has(res, r.key); std::snprintf(what, sizeof what, "t42_decode: %s DP%d publishes no %s (z2m)", who, r.dp, r.key); break;
+        }
+        check(ok, what);
+    }
+}
+
+// z2m legacy.fromZigbee.tuya_thermostat, one row per key of a datapoint (task-42-z2m-vectors.txt, "TS0601_thermostat DP... =>").
+void t42_legacy_decode(const PreparedDefinition& d) {
+    const T42Dec rows[] = {
+        {2, kT42Value, t42_i32(215), "current_heating_setpoint", 'f', 21.5, nullptr}, {2, kT42Value, t42_i32(50), "current_heating_setpoint", 'f', 5.0, nullptr},
+        {2, kT42Value, t42_i32(350), "current_heating_setpoint", 'f', 35.0, nullptr},
+        {3, kT42Value, t42_i32(205), "local_temperature", 'f', 20.5, nullptr}, {3, kT42Value, t42_i32(-15), "local_temperature", 'f', -1.5, nullptr},
+        {4, kT42Enum, {0}, "preset", 's', 0, "away"}, {4, kT42Enum, {0}, "away_mode", 'b', 1, nullptr},
+        {4, kT42Enum, {1}, "preset", 's', 0, "schedule"}, {4, kT42Enum, {1}, "away_mode", 'b', 0, nullptr},
+        {4, kT42Enum, {2}, "preset", 's', 0, "manual"}, {4, kT42Enum, {2}, "away_mode", 'b', 0, nullptr},
+        {4, kT42Enum, {3}, "preset", 's', 0, "comfort"}, {4, kT42Enum, {4}, "preset", 's', 0, "eco"}, {4, kT42Enum, {5}, "preset", 's', 0, "boost"},
+        {4, kT42Enum, {6}, "preset", 's', 0, "complex"}, {4, kT42Enum, {6}, "away_mode", 'b', 0, nullptr},
+        {4, kT42Enum, {7}, "preset", 'n', 0, nullptr},
+        {7, kT42Bool, {1}, "child_lock", 'b', 1, nullptr}, {7, kT42Bool, {0}, "child_lock", 'b', 0, nullptr},
+        {20, kT42Bool, {1}, "valve_detection", 'b', 1, nullptr}, {20, kT42Bool, {0}, "valve_detection", 'b', 0, nullptr},
+        {21, kT42Value, t42_i32(80), "battery", 'f', 80, nullptr},
+        {44, kT42Value, t42_i32(5), "local_temperature_calibration", 'f', 0.5, nullptr}, {44, kT42Value, t42_i32(-5), "local_temperature_calibration", 'f', -0.5, nullptr},
+        {44, kT42Value, t42_i32(-25), "local_temperature_calibration", 'f', -2.5, nullptr},
+        {102, kT42Value, t42_i32(16), "min_temperature", 'f', 16, nullptr}, {103, kT42Value, t42_i32(70), "max_temperature", 'f', 70, nullptr},
+        {104, kT42Raw, {1, 5, 8}, "window_detection", 'b', 1, nullptr}, {104, kT42Raw, {0, 5, 8}, "window_detection", 'b', 0, nullptr},
+        {104, kT42Raw, {1}, "window_detection", 'b', 1, nullptr},
+        {105, kT42Value, t42_i32(300), "boost_time", 'f', 300, nullptr},
+        {106, kT42Enum, {0}, "system_mode", 's', 0, "auto"}, {106, kT42Enum, {0}, "force", 's', 0, "normal"},
+        {106, kT42Enum, {1}, "system_mode", 's', 0, "heat"}, {106, kT42Enum, {1}, "force", 's', 0, "open"},
+        {106, kT42Enum, {2}, "system_mode", 's', 0, "off"}, {106, kT42Enum, {2}, "force", 's', 0, "close"},
+        {106, kT42Enum, {3}, "system_mode", 'n', 0, nullptr}, {106, kT42Enum, {3}, "force", 'n', 0, nullptr},
+        {107, kT42Value, t42_i32(21), "comfort_temperature", 'f', 21, nullptr}, {108, kT42Value, t42_i32(17), "eco_temperature", 'f', 17, nullptr},
+        {109, kT42Value, t42_i32(0), "position", 'f', 0, nullptr}, {109, kT42Value, t42_i32(0), "running_state", 's', 0, "idle"},
+        {109, kT42Value, t42_i32(1), "position", 'f', 1, nullptr}, {109, kT42Value, t42_i32(1), "running_state", 's', 0, "heat"},
+        {109, kT42Value, t42_i32(50), "position", 'f', 50, nullptr}, {109, kT42Value, t42_i32(50), "running_state", 's', 0, "heat"},
+        {109, kT42Value, t42_i32(100), "running_state", 's', 0, "heat"},
+        {110, kT42Bool, {1}, "battery_low", 'b', 1, nullptr}, {110, kT42Bool, {0}, "battery_low", 'b', 0, nullptr},
+        {111, kT42Enum, {0}, "week", 's', 0, "5+2"}, {111, kT42Enum, {1}, "week", 's', 0, "6+1"}, {111, kT42Enum, {2}, "week", 's', 0, "7"},
+        {111, kT42Enum, {3}, "week", 'n', 0, nullptr},
+        {114, kT42Value, t42_i32(12), "away_preset_temperature", 'f', 12, nullptr},
+        {115, kT42Bool, {1}, "window_open", 'b', 1, nullptr}, {115, kT42Bool, {0}, "window_open", 'b', 0, nullptr},
+        {116, kT42Bool, {1}, "auto_lock", 'b', 1, nullptr}, {116, kT42Bool, {0}, "auto_lock", 'b', 0, nullptr},
+        {117, kT42Value, t42_i32(3), "away_preset_days", 'f', 3, nullptr},
+    };
+    t42_decode_rows(d, "TS0601_thermostat", rows, sizeof(rows) / sizeof(rows[0]));
+}
+
+// One write: the key with a value gives exactly the frame z2m sends (a bool, value, enum or raw datapoint record).
+void t42_write(const PreparedDefinition& d, const char* key, const Value& v, int dp, int type, const Bytes& payload, const char* label) {
+    char what[220];
+    std::snprintf(what, sizeof what, "t42_write: TS0601_thermostat %s %s -> DP%d (z2m)", key, label, dp);
+    bytes_are(encode(d, key, v, test_ctx()), t24_frame(dp, type, payload), what);
+}
+void t42_refused(const PreparedDefinition& d, const char* key, const Value& v, const char* label) {
+    char what[220];
+    std::snprintf(what, sizeof what, "t42_write: TS0601_thermostat %s %s is refused", key, label);
+    check(!encode(d, key, v, test_ctx()).ok, what);
+}
+
+// legacy.toZigbee.tuya_thermostat_* (task-42-z2m-vectors.txt, "TS0601_thermostat write ...").
+void t42_legacy_writes(const PreparedDefinition& d) {
+    t42_write(d, "child_lock", bval(true), 7, kT42Bool, {1}, "true (LOCK)"); t42_write(d, "child_lock", bval(false), 7, kT42Bool, {0}, "false (UNLOCK)");
+    t42_write(d, "child_lock", str("LOCK"), 7, kT42Bool, {1}, "LOCK"); t42_write(d, "child_lock", str("UNLOCK"), 7, kT42Bool, {0}, "UNLOCK");
+    t42_write(d, "window_detection", bval(true), 104, kT42Raw, {1}, "true (ON)"); t42_write(d, "window_detection", bval(false), 104, kT42Raw, {0}, "false (OFF)");
+    t42_write(d, "window_detection", str("ON"), 104, kT42Raw, {1}, "ON"); t42_write(d, "window_detection", str("OFF"), 104, kT42Raw, {0}, "OFF");
+    t42_refused(d, "window_detection", str("maybe"), "\"maybe\"");
+    t42_write(d, "valve_detection", bval(true), 20, kT42Bool, {1}, "true (ON)"); t42_write(d, "valve_detection", str("OFF"), 20, kT42Bool, {0}, "OFF");
+    t42_write(d, "current_heating_setpoint", real(21.5f), 2, kT42Value, t42_i32(215), "21.5"); t42_write(d, "current_heating_setpoint", real(5.0f), 2, kT42Value, t42_i32(50), "5");
+    t42_write(d, "current_heating_setpoint", real(35.0f), 2, kT42Value, t42_i32(350), "35"); t42_write(d, "current_heating_setpoint", real(21.25f), 2, kT42Value, t42_i32(213), "21.25 (Math.round)");
+    t42_write(d, "auto_lock", bval(true), 116, kT42Bool, {1}, "true (AUTO)"); t42_write(d, "auto_lock", bval(false), 116, kT42Bool, {0}, "false (MANUAL)");
+    t42_write(d, "local_temperature_calibration", real(2.5f), 44, kT42Value, t42_i32(25), "2.5"); t42_write(d, "local_temperature_calibration", real(-2.5f), 44, kT42Value, t42_i32(-25), "-2.5 (two's complement)");
+    t42_write(d, "local_temperature_calibration", real(0.0f), 44, kT42Value, t42_i32(0), "0"); t42_write(d, "local_temperature_calibration", real(-9.0f), 44, kT42Value, t42_i32(-90), "-9");
+    t42_write(d, "local_temperature_calibration", real(9.0f), 44, kT42Value, t42_i32(90), "9");
+    t42_write(d, "min_temperature", uval(16), 102, kT42Value, t42_i32(16), "16"); t42_write(d, "max_temperature", uval(70), 103, kT42Value, t42_i32(70), "70");
+    t42_write(d, "boost_time", uval(300), 105, kT42Value, t42_i32(300), "300"); t42_write(d, "comfort_temperature", uval(21), 107, kT42Value, t42_i32(21), "21");
+    t42_write(d, "eco_temperature", uval(17), 108, kT42Value, t42_i32(17), "17");
+    t42_write(d, "force", str("normal"), 106, kT42Enum, {0}, "normal"); t42_write(d, "force", str("open"), 106, kT42Enum, {1}, "open");
+    t42_write(d, "force", str("close"), 106, kT42Enum, {2}, "close"); t42_refused(d, "force", str("foo"), "\"foo\" (z2m throws)");
+    // system_mode is DP106 (the force-mode datapoint, tuya_thermostat_force_to_mode), NOT DP4.
+    t42_write(d, "system_mode", str("auto"), 106, kT42Enum, {0}, "auto"); t42_write(d, "system_mode", str("heat"), 106, kT42Enum, {1}, "heat");
+    t42_write(d, "system_mode", str("off"), 106, kT42Enum, {2}, "off"); t42_refused(d, "system_mode", str("foo"), "\"foo\" (z2m throws)");
+    // preset is DP4 (tuya_thermostat_preset, meta tuyaThermostatPreset).
+    const struct { const char* w; std::uint8_t v; } presets[] = {{"away", 0}, {"schedule", 1}, {"manual", 2}, {"comfort", 3}, {"eco", 4}, {"boost", 5}, {"complex", 6}};
+    for (const auto& p : presets) t42_write(d, "preset", str(p.w), 4, kT42Enum, {p.v}, p.w);
+    t42_refused(d, "preset", str("foo"), "\"foo\" (z2m throws)");
+    // away_mode (tuya_thermostat_away_mode): ON = the away preset (enum 0), OFF = the schedule preset (enum 1), both on DP4.
+    t42_write(d, "away_mode", str("ON"), 4, kT42Enum, {0}, "ON"); t42_write(d, "away_mode", str("OFF"), 4, kT42Enum, {1}, "OFF");
+    t42_write(d, "away_mode", bval(true), 4, kT42Enum, {0}, "true"); t42_write(d, "away_mode", bval(false), 4, kT42Enum, {1}, "false");
+    t42_write(d, "away_preset_temperature", uval(12), 114, kT42Value, t42_i32(12), "12"); t42_write(d, "away_preset_days", uval(3), 117, kT42Value, t42_i32(3), "3");
+    t42_write(d, "week", str("5+2"), 111, kT42Enum, {0}, "5+2"); t42_write(d, "week", str("6+1"), 111, kT42Enum, {1}, "6+1");
+    t42_write(d, "week", str("7"), 111, kT42Enum, {2}, "7"); t42_refused(d, "week", str("foo"), "\"foo\" (z2m would send enum 0)");
+    // z2m has no converter for the keys it only reads.
+    for (const char* k : {"local_temperature", "battery_low", "window_open", "position", "running_state", "battery"}) {
+        char what[160];
+        std::snprintf(what, sizeof what, "t42_write: TS0601_thermostat %s is read only (z2m has no converter)", k);
+        check(!encode(d, k, uval(1), test_ctx()).ok && !encode(d, k, bval(true), test_ctx()).ok, what);
+    }
+    // Every writable expose has a write above (z2m's 20 toZigbee keys).
+    const char* const kWritable[] = {"child_lock", "window_detection", "valve_detection", "current_heating_setpoint", "system_mode", "local_temperature_calibration", "preset",
+                                     "auto_lock", "away_mode", "away_preset_days", "boost_time", "comfort_temperature", "eco_temperature", "force", "max_temperature",
+                                     "min_temperature", "away_preset_temperature", "week", "workdays_schedule", "holidays_schedule"};
+    std::size_t writable = 0;
+    for (std::size_t i = 0; i < d.exposes_count; ++i) {
+        if (d.exposes[i].access == Access::State) continue;
+        ++writable;
+        bool listed = false;
+        for (const char* k : kWritable) listed = listed || std::strcmp(k, d.exposes[i].name) == 0;
+        char what[160];
+        std::snprintf(what, sizeof what, "t42_write: the writable expose %s is one of z2m's 20 toZigbee keys", d.exposes[i].name);
+        check(listed, what);
+    }
+    check(writable == sizeof(kWritable) / sizeof(kWritable[0]), "t42_write: TS0601_thermostat has exactly z2m's 20 writable exposes");
+}
+
+void t42_time_and_configure() {
+    const PreparedDefinition* base = resolve("TS0601", "_TZE200_2atgpdho");
+    if (!base) { check(false, "t42_time: the thermostat resolves"); return; }
+    // tuyaBase({forceTimeUpdates: true, timeStart: "1970"}): the epoch and the hourly push come by name (tuya/_shared.cpp), so a name that moved between
+    // definitions keeps both.
+    for (const char* n : kT42Names) {
+        char what[160];
+        std::snprintf(what, sizeof what, "t42_time: %s answers the clock request in 1970 time and has the hourly push (tuya.ts:11544)", n);
+        check(zhc::tuya::time_start(*base, n, "TS0601") == 1 && zhc::tuya::force_time_updates(*base, n, "TS0601"), what);
+    }
+    // z2m's zigbeeModel `kud7u2l` is a thermostat of any manufacturer: it gets the same clock settings (the old modelID of the `_TYST11_ckud7u2l` firmware).
+    check(zhc::tuya::time_start(*base, "_TYST11_ckud7u2l", "kud7u2l") == 1 && zhc::tuya::force_time_updates(*base, "_TYST11_ckud7u2l", "kud7u2l"),
+          "t42_time: modelID kud7u2l with any manufacturer has the hourly push too (tuya.ts:11502, :11544)");
+    // The other four: TV02 (1970 + push, tuya.ts:11952), thermostat_5 (2000, no push, :12578), TRV602 (1970 + push, :12928).
+    for (const char* n : {"_TZE200_husqqvux", "_TZE200_mudxchsu"})
+        check(zhc::tuya::time_start(*base, n, "TS0601") == 1 && zhc::tuya::force_time_updates(*base, n, "TS0601"), "t42_time: the two TV02 names have 1970 time and the hourly push");
+    check(zhc::tuya::time_start(*base, "_TZE200_p3dbf6qs", "TS0601") == 2 && !zhc::tuya::force_time_updates(*base, "_TZE200_p3dbf6qs", "TS0601"),
+          "t42_time: _TZE200_p3dbf6qs has 2000 time and no push (thermostat_5)");
+    check(zhc::tuya::time_start(*base, "_TZE200_9mjy74mp", "TS0601") == 1 && zhc::tuya::force_time_updates(*base, "_TZE200_9mjy74mp", "TS0601"),
+          "t42_time: _TZE200_9mjy74mp has 1970 time and the hourly push (TRV602)");
+    // configure: z2m's tuyaBase sends the magic packet (and the firmware-id request the hub cannot) and binds nothing: the stubs bound genOnOff.
+    for (const char* n : {"_TZE200_ckud7u2l", "_TZE200_cwnjrr72", "_TZE200_cpmgn2cf", "_TZE200_xby0s3ta", "_TZE200_husqqvux", "_TZE200_mudxchsu", "_TZE200_p3dbf6qs", "_TZE200_9mjy74mp"}) {
+        const PreparedDefinition* d = resolve("TS0601", n);
+        if (!d) { check(false, "t42_configure: the fingerprint resolves"); continue; }
+        char who[64];
+        std::snprintf(who, sizeof who, "%s", n);
+        t41_seq_is(*d, who, {kT41Magic});
+    }
+}
+
+// The four repoints, each a fingerprint z2m lists on a definition it sat beside as a stub.
+void t42_other_repoints() {
+    // TV02-Zigbee: `_TZE200_husqqvux` (Tesla TSL-TRV-TV01ZG) and `_TZE200_mudxchsu` (TV05-ZG curve). z2m: DP16 /10 current_heating_setpoint, DP24 /10 local_temperature,
+    // DP40 lockUnlock child_lock, DP35 trueFalse0 battery_low; none of the stub's setpoint / temperature / battery keys.
+    const PreparedDefinition* ref = resolve("TS0601", "_TZE200_sur6q7ko");
+    for (const char* n : {"_TZE200_husqqvux", "_TZE200_mudxchsu"}) {
+        const PreparedDefinition* d = resolve("TS0601", n);
+        char who[64], what[200];
+        std::snprintf(who, sizeof who, "TV02 %s", n);
+        if (!d || !is(d, "TV02-Zigbee")) { std::snprintf(what, sizeof what, "t42_tv02: %s resolves to TV02-Zigbee", n); check(false, what); continue; }
+        std::snprintf(what, sizeof what, "t42_tv02: %s is the same definition kind as _TZE200_sur6q7ko (same exposes)", n);
+        check(ref && d->exposes_count == ref->exposes_count && std::strcmp(d->vendor, "Tuya") == 0, what);
+        const T42Dec rows[] = {
+            {16, kT42Value, t42_i32(215), "current_heating_setpoint", 'f', 21.5, nullptr}, {16, kT42Value, t42_i32(215), "setpoint", 'n', 0, nullptr},
+            {24, kT42Value, t42_i32(205), "local_temperature", 'f', 20.5, nullptr}, {24, kT42Value, t42_i32(205), "temperature", 'n', 0, nullptr},
+            {40, kT42Bool, {1}, "child_lock", 'b', 1, nullptr}, {40, kT42Bool, {0}, "child_lock", 'b', 0, nullptr},
+            {35, kT42Bool, {1}, "battery_low", 'b', 0, nullptr}, {35, kT42Value, t42_i32(80), "battery", 'n', 0, nullptr},
+            {27, kT42Value, t42_i32(5), "local_temperature_calibration", 'f', 0.5, nullptr},
+            {107, kT42Bool, {0}, "system_mode", 's', 0, "heat"}, {107, kT42Bool, {1}, "system_mode", 's', 0, "off"},
+        };
+        t42_decode_rows(*d, who, rows, sizeof(rows) / sizeof(rows[0]));
+        std::snprintf(what, sizeof what, "t42_tv02: %s writes the setpoint 21.5 as DP16 215 (z2m)", n);
+        bytes_are(encode(*d, "current_heating_setpoint", real(21.5f), test_ctx()), t24_frame(16, kT42Value, t42_i32(215)), what);
+        std::snprintf(what, sizeof what, "t42_tv02: %s writes child_lock true as DP40 bool 1 (z2m)", n);
+        bytes_are(encode(*d, "child_lock", bval(true), test_ctx()), t24_frame(40, kT42Bool, {1}), what);
+        // the stub's own keys are not writable any more (z2m has no such key)
+        check(!encode(*d, "setpoint", real(21.5f), test_ctx()).ok, "t42_tv02: the stub's `setpoint` key is gone");
+    }
+    // thermostat_5: `_TZE200_p3dbf6qs` (AVATTO ME167_1) was the infrared-heater stub (DP1 state, DP2 heat_level, DP4 countdown).
+    {
+        const PreparedDefinition* d = resolve("TS0601", "_TZE200_p3dbf6qs");
+        const PreparedDefinition* ref5 = resolve("TS0601", "_TZE200_hvaxb2tc");
+        if (!d || !is(d, "TS0601_thermostat_5")) { check(false, "t42_thermostat_5: _TZE200_p3dbf6qs resolves to TS0601_thermostat_5"); }
+        else {
+            check(d == ref5, "t42_thermostat_5: _TZE200_p3dbf6qs is the definition of _TZE200_hvaxb2tc");
+            check(t41_has_wl(*d, "AVATTO", "ME167_1") && t41_has_wl(*d, "AVATTO", "TRV06_1b"), "t42_thermostat_5: white labels AVATTO ME167_1 and TRV06_1b (tuya.ts:12572-12576)");
+            const T42Dec rows[] = {
+                {4, kT42Value, t42_i32(215), "current_heating_setpoint", 'f', 21.5, nullptr}, {5, kT42Value, t42_i32(195), "local_temperature", 'f', 19.5, nullptr},
+                {2, kT42Enum, {0}, "system_mode", 's', 0, "auto"}, {2, kT42Enum, {1}, "system_mode", 's', 0, "heat"}, {2, kT42Enum, {2}, "system_mode", 's', 0, "off"},
+                {3, kT42Enum, {0}, "running_state", 's', 0, "heat"}, {3, kT42Enum, {1}, "running_state", 's', 0, "idle"},
+                {7, kT42Bool, {1}, "child_lock", 'b', 1, nullptr}, {36, kT42Bool, {1}, "frost_protection", 'b', 1, nullptr},
+                {1, kT42Bool, {1}, "state", 'n', 0, nullptr}, {2, kT42Enum, {1}, "heat_level", 'n', 0, nullptr},
+            };
+            t42_decode_rows(*d, "thermostat_5 _TZE200_p3dbf6qs", rows, sizeof(rows) / sizeof(rows[0]));
+            bytes_are(encode(*d, "current_heating_setpoint", real(21.5f), test_ctx()), t24_frame(4, kT42Value, t42_i32(215)), "t42_thermostat_5: the setpoint 21.5 is DP4 215 (z2m)");
+            bytes_are(encode(*d, "system_mode", str("heat"), test_ctx()), t24_frame(2, kT42Enum, {1}), "t42_thermostat_5: system_mode heat is DP2 enum 1 (z2m)");
+        }
+    }
+    // TRV602: `_TZE200_9mjy74mp` (Moes TRV801) was the fan-speed stub (DP1 fan_speed, DP4 duration).
+    {
+        const PreparedDefinition* d = resolve("TS0601", "_TZE200_9mjy74mp");
+        const PreparedDefinition* ref6 = resolve("TS0601", "_TZE204_9mjy74mp");
+        if (!d || !is(d, "TRV602")) { check(false, "t42_trv602: _TZE200_9mjy74mp resolves to TRV602"); }
+        else {
+            check(d == ref6, "t42_trv602: _TZE200_9mjy74mp is the definition of _TZE204_9mjy74mp");
+            check(t41_has_wl(*d, "Moes", "TRV801"), "t42_trv602: white label Moes TRV801 (tuya.ts:12927)");
+            const T42Dec rows[] = {
+                {2, kT42Value, t42_i32(215), "current_heating_setpoint", 'f', 21.5, nullptr}, {3, kT42Value, t42_i32(205), "local_temperature", 'f', 20.5, nullptr},
+                {12, kT42Bool, {1}, "child_lock", 'b', 1, nullptr}, {13, kT42Value, t42_i32(80), "battery", 'f', 80, nullptr},
+                {108, kT42Value, t42_i32(450), "position", 'f', 45, nullptr},
+                {111, kT42Enum, {2}, "display_brightness", 's', 0, "low"}, {114, kT42Enum, {1}, "mode", 's', 0, "eco"},
+                {1, kT42Enum, {0}, "fan_speed", 'n', 0, nullptr},
+            };
+            t42_decode_rows(*d, "TRV602 _TZE200_9mjy74mp", rows, sizeof(rows) / sizeof(rows[0]));
+            bytes_are(encode(*d, "current_heating_setpoint", real(21.5f), test_ctx()), t24_frame(2, kT42Value, t42_i32(215)), "t42_trv602: the setpoint 21.5 is DP2 215 (z2m)");
+            bytes_are(encode(*d, "child_lock", bval(true), test_ctx()), t24_frame(12, kT42Bool, {1}), "t42_trv602: child_lock true is DP12 bool 1 (z2m)");
+        }
+    }
+}
+
+// The registered placeholders are gone: no Tuya definition keeps their model strings.
+void t42_stubs_gone() {
+    for (const char* m : {"TS0601_cwnjrr72", "TS0601_cpmgn2cf", "TS0601__TZE200_xby0s3ta", "TS0601_husqqvux", "TS0601_trv_bt", "TS0601_ir_heater", "TS0601_fan_speed"}) {
+        char what[160];
+        std::snprintf(what, sizeof what, "t42_stubs_gone: no registered definition is still named %s", m);
+        check(named(m) == nullptr, what);
+    }
+}
+
+void t42_thermostat_repoints() {
+    const PreparedDefinition* base = resolve("TS0601", "_TZE200_2atgpdho");
+    if (!base || !is(base, "TS0601_thermostat")) { check(false, "t42_thermostat: _TZE200_2atgpdho is the legacy TS0601_thermostat definition"); return; }
+    check(std::strcmp(base->vendor, "Tuya") == 0, "t42_thermostat: vendor Tuya (tuya.ts:11526)");
+    // z2m's 20 names and zigbeeModel kud7u2l: one definition (the three placeholders' names moved onto it).
+    check(base->manufacturer_names_count == sizeof(kT42Names) / sizeof(kT42Names[0]), "t42_thermostat: the definition lists z2m's 20 manufacturer names");
+    for (const char* n : kT42Names) {
+        char what[160];
+        std::snprintf(what, sizeof what, "t42_thermostat: %s resolves to the TS0601_thermostat definition", n);
+        check(resolve("TS0601", n) == base, what);
+    }
+    check(resolve("kud7u2l", nullptr) == base && resolve("kud7u2l", "_TYST11_ckud7u2l") == base, "t42_thermostat: zigbeeModel kud7u2l (any manufacturer) is the TS0601_thermostat definition");
+    check(t41_has_wl(*base, "Moes", "HY368") && t41_has_wl(*base, "Immax", "07732B") && t41_has_wl(*base, "THALEOS", "HY368"), "t42_thermostat: z2m's white labels (tuya.ts:11529-11540) are kept");
+    t42_exposes_of(*base, "TS0601_thermostat", "TS0601_thermostat");
+    check(find_expose(*base, "climate") == nullptr, "t42_thermostat: no climate composite (owner ruling: thermostats keep flat exposes)");
+    t42_legacy_decode(*base);
+    t42_legacy_writes(*base);
+    // One decode per repoint: each former placeholder now decodes z2m's layout (DP2 setpoint, DP4 preset, DP106 system_mode), and not its stub keys.
+    for (const char* n : {"_TZE200_cwnjrr72", "_TZE200_cpmgn2cf", "_TZE200_xby0s3ta"}) {
+        const PreparedDefinition* d = resolve("TS0601", n);
+        char who[64];
+        std::snprintf(who, sizeof who, "TS0601_thermostat %s", n);
+        const T42Dec rows[] = {
+            {2, kT42Value, t42_i32(215), "current_heating_setpoint", 'f', 21.5, nullptr}, {4, kT42Enum, {2}, "preset", 's', 0, "manual"},
+            {106, kT42Enum, {2}, "system_mode", 's', 0, "off"}, {16, kT42Value, t42_i32(215), "setpoint", 'n', 0, nullptr}, {1, kT42Bool, {1}, "vibration", 'n', 0, nullptr},
+        };
+        if (d) t42_decode_rows(*d, who, rows, sizeof(rows) / sizeof(rows[0]));
+        else check(false, "t42_thermostat: the placeholder fingerprint resolves");
+    }
+    t42_other_repoints();
+    t42_time_and_configure();
+    t42_stubs_gone();
+}
+
 }  // namespace
 
 int main() {
@@ -12781,6 +13115,7 @@ int main() {
     t39_switch_repoints();
     t40_scene_remotes();
     t41_cover_stubs();
+    t42_thermostat_repoints();
     if (g_failures) { std::printf("%d check(s) failed\n", g_failures); return 1; }
     std::printf("zhc_parity_tuya_tests: all checks passed\n");
     return 0;

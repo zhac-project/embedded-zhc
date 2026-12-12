@@ -341,7 +341,6 @@ extern const PreparedDefinition kDefGen__TZE200_x8diwkqb;
 extern const PreparedDefinition kDefGen__TZE200_x8fp01wi;
 extern const PreparedDefinition kDefGen__TZE200_x9axofse;
 extern const PreparedDefinition kDefGen__TZE200_xaabybja;
-extern const PreparedDefinition kDefGen__TZE200_xby0s3ta;
 extern const PreparedDefinition kDefGen__TZE200_xpvamyfz;
 extern const PreparedDefinition kDefGen__TZE200_xu4a5rhj;
 extern const PreparedDefinition kDefGen__TZE200_yh7aoahi;
@@ -948,8 +947,6 @@ extern const PreparedDefinition kDefTZE200_coffee;
 extern const PreparedDefinition kDef_TS0601_cover_with_1_switch;
 extern const PreparedDefinition kDefTZE200_conveyor;
 extern const PreparedDefinition kDefTZE200_cover;
-extern const PreparedDefinition kDefTZE200_cpmgn2cf;
-extern const PreparedDefinition kDefTZE200_cwnjrr72;
 extern const PreparedDefinition kDefTZE200_dehumid;
 extern const PreparedDefinition kDefTZE200_digital_scale;
 extern const PreparedDefinition kDefTZE200_dimmer;
@@ -966,7 +963,6 @@ extern const PreparedDefinition kDefTZE200_ev_charger;
 extern const PreparedDefinition kDefTZE200_evap_cool;
 extern const PreparedDefinition kDefTZE200_fall;
 extern const PreparedDefinition kDefTZE200_fan_dim;
-extern const PreparedDefinition kDefTZE200_fan_speed;
 extern const PreparedDefinition kDefTZE200_fan_thermo;
 extern const PreparedDefinition kDefTZE200_floor_ctrl;
 extern const PreparedDefinition kDefTZE200_floor_thermo;
@@ -987,12 +983,10 @@ extern const PreparedDefinition kDefTZE200_gz8j3tva;
 extern const PreparedDefinition kDef_ZPIR_10;
 extern const PreparedDefinition kDefTZE200_heated_mat;
 extern const PreparedDefinition kDefTZE200_humidifier;
-extern const PreparedDefinition kDefTZE200_husqqvux;
 extern const PreparedDefinition kDefTZE200_hvac;
 extern const PreparedDefinition kDefTZE200_hvac_v2;
 extern const PreparedDefinition kDefTS0601_dimmer_1_gang_2;
 extern const PreparedDefinition kDefTZE200_ir_blaster;
-extern const PreparedDefinition kDefTZE200_ir_heater;
 extern const PreparedDefinition kDefTZE200_kettle;
 extern const PreparedDefinition kDefTZE200_leaf;
 extern const PreparedDefinition kDefTZE200_light_curtain;
@@ -1093,7 +1087,6 @@ extern const PreparedDefinition kDefTZE200_timer_switch;
 extern const PreparedDefinition kDefTZE200_touch_panel;
 extern const PreparedDefinition kDefTZE200_towel_warmer;
 extern const PreparedDefinition kDefTZE200_trv;
-extern const PreparedDefinition kDefTZE200_trv_bt;
 extern const PreparedDefinition kDefTZE200_trv_v2;
 extern const PreparedDefinition kDefTZE200_tz32mtia;
 extern const PreparedDefinition kDefTZE200_underfloor;
@@ -1589,7 +1582,6 @@ extern const PreparedDefinition* const kTuyaRegistry[] = {
     &kDefGen__TZE200_x8fp01wi,
     &kDefGen__TZE200_x9axofse,
     &kDefGen__TZE200_xaabybja,
-    &kDefGen__TZE200_xby0s3ta,
     &kDefGen__TZE200_xpvamyfz,
     &kDefGen__TZE200_xu4a5rhj,
     &kDefGen__TZE200_yh7aoahi,
@@ -2193,8 +2185,6 @@ extern const PreparedDefinition* const kTuyaRegistry[] = {
     &kDef_TS0601_cover_with_1_switch,
     &kDefTZE200_conveyor,
     &kDefTZE200_cover,
-    &kDefTZE200_cpmgn2cf,
-    &kDefTZE200_cwnjrr72,
     &kDefTZE200_dehumid,
     &kDefTZE200_digital_scale,
     &kDefTZE200_dimmer,
@@ -2211,7 +2201,6 @@ extern const PreparedDefinition* const kTuyaRegistry[] = {
     &kDefTZE200_evap_cool,
     &kDefTZE200_fall,
     &kDefTZE200_fan_dim,
-    &kDefTZE200_fan_speed,
     &kDefTZE200_fan_thermo,
     &kDefTZE200_floor_ctrl,
     &kDefTZE200_floor_thermo,
@@ -2232,12 +2221,10 @@ extern const PreparedDefinition* const kTuyaRegistry[] = {
     &kDef_ZPIR_10,
     &kDefTZE200_heated_mat,
     &kDefTZE200_humidifier,
-    &kDefTZE200_husqqvux,
     &kDefTZE200_hvac,
     &kDefTZE200_hvac_v2,
     &kDefTS0601_dimmer_1_gang_2,
     &kDefTZE200_ir_blaster,
-    &kDefTZE200_ir_heater,
     &kDefTZE200_kettle,
     &kDefTZE200_leaf,
     &kDefTZE200_light_curtain,
@@ -2338,7 +2325,6 @@ extern const PreparedDefinition* const kTuyaRegistry[] = {
     &kDefTZE200_touch_panel,
     &kDefTZE200_towel_warmer,
     &kDefTZE200_trv,
-    &kDefTZE200_trv_bt,
     &kDefTZE200_trv_v2,
     &kDefTZE200_tz32mtia,
     &kDefTZE200_underfloor,

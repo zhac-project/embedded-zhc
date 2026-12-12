@@ -1111,6 +1111,17 @@ bool encode_schedule_legacy(const TuyaDpMapEntry&, std::string_view, const Value
     return true;
 }
 
+// ── legacy TS0601_thermostat: window_detection (DP104) ───────────────────────────────────────────────────────────────────────────────────────
+// z2m tuya_thermostat_window_detection sends the one byte [value === "ON" ? 1 : 0]; the report is [on, temperature, minutes].
+bool encode_window_detection_legacy(const TuyaDpMapEntry&, std::string_view, const Value& in, RuntimeContext&,
+                                    std::uint8_t* payload, std::uint16_t cap, std::uint16_t& len) {
+    bool on = false;
+    if (cap < 1 || !value_as_bool(in, on)) return false;   // stricter: z2m sends OFF for any word that is not "ON"
+    payload[0] = on ? 1 : 0;
+    len = 1;
+    return true;
+}
+
 // ── BAC-002-ALZB: schedule_text -> DP101 ─────────────────────────────────────────────────────────────────────────────────────────────────────
 // One segment as the regex of tuya.ts:9496 reads it, whole: ([01][0-9]|2[0-3]):([0-5][0-9])/([0-3]?[0-9](\.[05])?). z2m's scan reads "40" as "4" and "20.7" as "20".
 bool bac_segment(std::string_view t, std::uint8_t* r) {
@@ -1347,6 +1358,7 @@ const char* const kKeysScheduleTv02[]   = { "schedule" };
 const char* const kKeysHolidayStartStop[] = { "holiday_start_stop" };
 const char* const kKeysLegacy[]         = { "workdays_schedule", "holidays_schedule" };
 const char* const kKeysBac002[]         = { "schedule_text" };
+const char* const kKeysWindowLegacy[]   = { "window_detection" };
 const char* const kKeysSchedulesList[]  = { "schedules" };
 
 }  // namespace
@@ -1452,6 +1464,15 @@ bool tuya_dp_expand_schedule_legacy(const TuyaDpMapEntry& e, const Value& raw, R
         off += static_cast<std::size_t>(w);
     }
     return put_text(e, ctx, out, tmp, off);
+}
+
+// tuya_thermostat fz, DP104: [on, temperature, minutes]; z2m publishes window_detection ON / OFF (`value[0]`) and window_detection_params {temperature, minutes}
+// (an object no expose carries, not ported). A report with no byte publishes nothing.
+bool tuya_dp_expand_window_detection_legacy(const TuyaDpMapEntry& e, const Value& raw, RuntimeContext&, FixedPayload<ZHC_FIXED_PAYLOAD_CAP>& out) {
+    if (raw.type != ValueType::BytesRef || raw.bytes.empty() || !e.out_key) return false;
+    Value v{}; v.type = ValueType::Bool; v.b = raw.bytes[0] != 0;
+    out.put(e.out_key, v);
+    return true;
 }
 
 // BAC-002-ALZB DP101: twelve [hour][minute][2 x temperature], "HH:MM/T" with T = byte / 2 (20, 20.5), all twelve joined by " ". Published as `schedule_text`, the key
@@ -1626,6 +1647,7 @@ extern const TuyaRawWriter kTuyaRawWriters[] = {
     { &tuya_dp_expand_holiday_tv02,      &encode_holiday_tv02,      kKeysHolidayStartStop, std::size(kKeysHolidayStartStop), kTuyaRawWriterHolidayTv02, &schedule_row_has_key, 3 },
     { &tuya_dp_expand_schedule_legacy,   &encode_schedule_legacy,   kKeysLegacy,   std::size(kKeysLegacy),   kTuyaRawWriterScheduleLegacy, &schedule_row_has_key },
     { &tuya_dp_expand_schedule_bac002,   &encode_schedule_bac002,   kKeysBac002,   std::size(kKeysBac002),   kTuyaRawWriterScheduleBac002, &schedule_row_has_key },
+    { &tuya_dp_expand_window_detection_legacy, &encode_window_detection_legacy, kKeysWindowLegacy, std::size(kKeysWindowLegacy), kTuyaRawWriterWindowDetectionLegacy, nullptr },
     { &tuya_dp_expand_schedule_boco,     &encode_schedule_boco,     kKeysSchedule, std::size(kKeysSchedule), kTuyaRawWriterScheduleBoco,   &schedule_row_has_key },
     { &tuya_dp_expand_holiday_boco,      &encode_holiday_boco,      kKeysHolidayStartStop, std::size(kKeysHolidayStartStop), kTuyaRawWriterHolidayBoco, &schedule_row_has_key },
     { &tuya_dp_expand_schedules_list,    &encode_schedules_list,    kKeysSchedulesList, std::size(kKeysSchedulesList), kTuyaRawWriterSchedulesList, &schedule_row_has_key, 3 },

@@ -43,7 +43,8 @@ constexpr TzConverter kTzDp__TZE204_9mjy74mp{
 };
 const TzConverter* const kTz__TZE204_9mjy74mp[] = { &kTzDp__TZE204_9mjy74mp };
 constexpr const char* kM__TZE204_9mjy74mp[] = { "TS0601" };
-constexpr const char* kN__TZE204_9mjy74mp[] = { "_TZE204_9mjy74mp" };
+// z2m lists `_TZE200_9mjy74mp` (Moes TRV801) on this definition too (tuya.ts:12923); it was the fan-speed stub (Task 42).
+constexpr const char* kN__TZE204_9mjy74mp[] = { "_TZE204_9mjy74mp", "_TZE200_9mjy74mp" };
 // --- auto-generated exposes by zhac-tools/emit/emit_exposes.py (26.105.0) ---
 constexpr const char* kAutoOpts__TZE204_9mjy74mp_11[] = {"auto", "manual", "off", "on"};
 constexpr const char* kAutoOpts__TZE204_9mjy74mp_12[] = {"auto", "heat", "off"};
@@ -84,7 +85,7 @@ static constexpr const auto& kWhiteLabels_Gen_TZE204_9mjy74mp = ::zhc::shared_ta
 extern const PreparedDefinition kDefGen__TZE204_9mjy74mp{
     .zigbee_models=kM__TZE204_9mjy74mp,.zigbee_models_count=1,
     .manufacturer_name_prefix=nullptr,
-    .manufacturer_names=kN__TZE204_9mjy74mp,.manufacturer_names_count=1,
+    .manufacturer_names=kN__TZE204_9mjy74mp,.manufacturer_names_count=sizeof(kN__TZE204_9mjy74mp)/sizeof(kN__TZE204_9mjy74mp[0]),
     .model="TRV602",.vendor="Tuya",
     .meta=nullptr,.exposes=kAutoExposes__TZE204_9mjy74mp,.exposes_count=sizeof(kAutoExposes__TZE204_9mjy74mp)/sizeof(kAutoExposes__TZE204_9mjy74mp[0]),
     .white_labels=kWhiteLabels_Gen_TZE204_9mjy74mp, .white_labels_count=sizeof(kWhiteLabels_Gen_TZE204_9mjy74mp)/sizeof(kWhiteLabels_Gen_TZE204_9mjy74mp[0]),

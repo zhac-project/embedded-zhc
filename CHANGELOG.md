@@ -261,6 +261,27 @@ The detail entries below name every key.
   (`_TZE200_gubdgai2`, model `TS0601_dual_curtain` → `M515EGBZTN`, vendor Tuya → Quoya) was a dual curtain placeholder (`position_left`, `position_right`, `moving`, no control); it is the roller blind of
   `_TZE200_vdiuwbkq` now (`state`, `position` with 100 open, `motor_direction`, `cover_limit`; the motor counts the other way and the hub flips both ways), and on both ids **`border` (up, down, up_delete,
   down_delete, remove_top_bottom) → `cover_limit` (set_up, set_down, delete_up, delete_down, delete_both)**.
+- **Tuya thermostats that sat on placeholder definitions now follow Zigbee2MQTT: TS0601_thermostat (`_TZE200_cwnjrr72`, `_TZE200_cpmgn2cf`, `_TZE200_xby0s3ta` and the 17 ids it already had), TV02-Zigbee
+  (`_TZE200_husqqvux`, `_TZE200_mudxchsu`), TS0601_thermostat_5 (`_TZE200_p3dbf6qs`) and TRV602 (`_TZE200_9mjy74mp`).** **Breaking per fingerprint** (rules and dashboards on the old keys need the new ones;
+  re-interview the device so it gets the new list; the placeholders bound a cluster Zigbee2MQTT does not (on / off, `_TZE200_xby0s3ta` the Tuya one), the new definitions bind none): **`_TZE200_cwnjrr72`** (model `TS0601_cwnjrr72` →
+  `TS0601_thermostat`) had `setpoint`, `temperature` and `battery`: **`setpoint` → `current_heating_setpoint`, `temperature` → `local_temperature`, `battery` stays a number but is no longer shown, and the
+  switch `state` is gone**; **`_TZE200_cpmgn2cf`** (`TS0601_cpmgn2cf` → `TS0601_thermostat`) was a vibration placeholder (`vibration`, `battery`), both gone; **`_TZE200_xby0s3ta`**
+  (`TS0601__TZE200_xby0s3ta` → `TS0601_thermostat`) was a placeholder (`state`, `battery`, `voltage`), all gone. The **TS0601_thermostat** definition (Moes HY368 / HY369RT, SHOJZJ 378RT, Silvercrest TVR01,
+  Immax 07732B / 07732L, Evolveo Heat M30, Emos P5630S, THALEOS HY368, 20 ids and the old model id `kud7u2l`) showed only `current_heating_setpoint` (5 to 35, step 0.5), `child_lock` and the two schedule
+  texts; it now has all of Zigbee2MQTT's keys, listed one by one (no climate composite): `child_lock`, `window_detection`, `window_open`, `battery_low`, `valve_detection`, `position`,
+  `current_heating_setpoint`, `local_temperature`, `system_mode` (heat, auto, off: it is written to the valve-mode datapoint, not to the preset one), `local_temperature_calibration` (-9 to 9, step 0.5),
+  `preset` (schedule, manual, boost, complex, comfort, eco, away), `running_state`, `auto_lock`, `away_mode`, `away_preset_days`, `boost_time`, `comfort_temperature`, `eco_temperature`, `force`
+  (normal, open, close), `max_temperature` (16 to 70), `min_temperature`, `away_preset_temperature`, `week` (5+2, 6+1, 7), `workdays_schedule` and `holidays_schedule`; `local_temperature`,
+  `battery_low`, `window_open`, `position` and `running_state` are read only. A thermostat that reports the model id `kud7u2l` now also gets its clock pushed every hour, as Zigbee2MQTT does for it.
+  **`_TZE200_husqqvux`** (`TS0601_husqqvux` → `TV02-Zigbee`) and **`_TZE200_mudxchsu`** (`TS0601_trv_bt` → `TV02-Zigbee`) had `setpoint` (mudxchsu `current_heating_setpoint`), `temperature`, `battery` and
+  (mudxchsu) `child_lock`: **`setpoint` → `current_heating_setpoint`, `temperature` → `local_temperature`, `battery` → `battery_low` (true when low)**, and they get the TV02-Zigbee keys (`preset`,
+  `system_mode`, `heating_stop`, `frost_protection`, `open_window`, `working_day`, `comfort_temperature`, `eco_temperature`, schedules and the rest). **`_TZE200_p3dbf6qs`** (AVATTO ME167_1, `TS0601_ir_heater`
+  → `TS0601_thermostat_5`) was an infrared heater placeholder (`state`, `heat_level`, `countdown`): **all three are gone**, it has the radiator valve keys of `_TZE200_hvaxb2tc` (`system_mode`,
+  `running_state`, `current_heating_setpoint`, `local_temperature`, `child_lock`, `frost_protection`, `scale_protection`, `pi_heating_demand`, the schedules ...). **`_TZE200_9mjy74mp`** (Moes TRV801,
+  `TS0601_fan_speed` → `TRV602`) was a fan speed placeholder (`fan_speed`, `duration`): **both are gone**, it has the TRV602 keys (`current_heating_setpoint`, `local_temperature`, `battery`, `child_lock`,
+  `position`, `min_temperature`, `max_temperature`, `display_brightness`, `screen_orientation`, `mode`, the schedules ...). Not done: the window detection `temperature` and `minutes` that the
+  TS0601_thermostat reports (Zigbee2MQTT keeps them in an object no control shows) and its `window_detect` write; the TV02-Zigbee `preset` words (auto, manual, holiday) and `_TZE200_mudxchsu`'s own holiday
+  value are a later task.
 
 **Behaviour copied from Zigbee2MQTT that may surprise.** These follow Zigbee2MQTT exactly, quirks included:
 
@@ -285,6 +306,9 @@ The detail entries below name every key.
   through another path that does not flip), and `goto_positon` FAVORITE sends the kept `favorite_position` as it is; a `favorite_position` of 101 (the motor's "not set") shows no value, and
   FAVORITE after the motor cleared it sends the last value the hub stored (Zigbee2MQTT sends 0).
 - Tuya TS030F `calibration_time`: a write is multiplied by 10 and a report is divided by 100, as Zigbee2MQTT does, so a written 50 reads back as 5.
+- Tuya TS0601_thermostat `window_detection`: a write sends only the on / off byte (Zigbee2MQTT does too), so the detection temperature and minutes the device keeps are reset by the device's own rule. `system_mode`
+  and `force` are two views of one datapoint (auto = normal, heat = open, off = close): writing one moves the other. `preset` away sets `away_mode` on, every other preset sets it off, and `away_mode` off writes the
+  schedule preset.
 
 **Schneider EER53000 (Wiser radiator valve, EH-ZB-VACT).** The valve listens only for a few seconds after it
 reports, so its settings are kept and sent when it next reports, from the hub's endpoint 11, as Zigbee2MQTT

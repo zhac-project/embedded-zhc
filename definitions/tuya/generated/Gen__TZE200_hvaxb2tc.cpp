@@ -61,7 +61,8 @@ constexpr TzConverter kTzDp__TZE200_hvaxb2tc{
 };
 const TzConverter* const kTz__TZE200_hvaxb2tc[] = { &kTzDp__TZE200_hvaxb2tc };
 constexpr const char* kM__TZE200_hvaxb2tc[] = { "TS0601" };
-constexpr const char* kN__TZE200_hvaxb2tc[] = { "_TZE200_hvaxb2tc" };
+// z2m lists `_TZE200_p3dbf6qs` (AVATTO ME167_1) on this definition too (tuya.ts:12567); it was the infrared-heater stub (Task 42).
+constexpr const char* kN__TZE200_hvaxb2tc[] = { "_TZE200_hvaxb2tc", "_TZE200_p3dbf6qs" };
 // --- auto-generated exposes by zhac-tools/emit/emit_exposes.py (26.105.0) ---
 constexpr const char* kAutoOpts__TZE200_hvaxb2tc_4[] = {"auto", "heat", "off"};
 constexpr const char* kAutoOpts__TZE200_hvaxb2tc_5[] = {"idle", "heat"};
@@ -92,7 +93,7 @@ static constexpr const auto& kWhiteLabels_Gen_TZE200_hvaxb2tc = ::zhc::shared_ta
 extern const PreparedDefinition kDefGen__TZE200_hvaxb2tc{
     .zigbee_models=kM__TZE200_hvaxb2tc,.zigbee_models_count=1,
     .manufacturer_name_prefix=nullptr,
-    .manufacturer_names=kN__TZE200_hvaxb2tc,.manufacturer_names_count=1,
+    .manufacturer_names=kN__TZE200_hvaxb2tc,.manufacturer_names_count=sizeof(kN__TZE200_hvaxb2tc)/sizeof(kN__TZE200_hvaxb2tc[0]),
     .model="TS0601_thermostat_5",.vendor="Tuya",
     .meta=nullptr,.exposes=kAutoExposes__TZE200_hvaxb2tc,.exposes_count=sizeof(kAutoExposes__TZE200_hvaxb2tc)/sizeof(kAutoExposes__TZE200_hvaxb2tc[0]),
     .white_labels=kWhiteLabels_Gen_TZE200_hvaxb2tc, .white_labels_count=sizeof(kWhiteLabels_Gen_TZE200_hvaxb2tc)/sizeof(kWhiteLabels_Gen_TZE200_hvaxb2tc[0]),
