@@ -341,6 +341,13 @@ The detail entries below name every key.
   `_TZE204_lzriup1j` and `_TZE204_gops3slb` count manual first, the others auto first) and `working_day` (disabled, 6-1, 5-2, 7; `_TZE200_viy9ihs7` numbers 6-1 and 5-2 the other way round), each as that device's
   Zigbee2MQTT definition. **BOT-R9V-ZB** shows `valve_state` (open, close) and `running_state` (heat, idle) from its one valve datapoint. **L2-T-F-MF** shows and sets `child_lock` (locked, unlocked).
   **ZG-WK-DA-Wh-Zigbee** shows and sets `preset` (manual, auto) and `local_temperature_calibration`, and shows `running_state`.
+- **Tuya fan-coil and air-conditioning thermostats follow Zigbee2MQTT.** **Fan-coil `_TZE200_xixlazkg`** shows and sets `system_mode` (heat, cool, dry, fan_only, emergency_heating, auto), its setpoint is held to 10 to 35 and
+  `preset` is the words `off` / `on`; **Breaking:** `preset` was `true` / `false`. **AE-720K** (`_TZE284_mul9abs3`) shows the room temperature (the unit reports tenths or whole degrees: above 60 it is divided by 10).
+  **U86KWF-ZPSJ** binds and reports on endpoint 9 as Zigbee2MQTT does (it was bound on endpoint 1, where the device has no thermostat) and no longer lists a `fan_mode` switch that never worked. **TYBAC-006**
+  shows `valve` (open = `true`) and `system_mode` (off, cool, heat, fan_only: power and mode are two datapoints).
+
+**Behaviour copied from Zigbee2MQTT that may surprise.** These follow Zigbee2MQTT exactly, quirks included:
+
 - Gluon ST001 `system_mode`: only `"off"` powers it off; **any other value, `false`, `0` and `"OFF"`
   included, powers it on**.
 - On / off settings on Zigbee2MQTT's plain binary converter (Aqara `flip_indicator_light` and `button_lock`,

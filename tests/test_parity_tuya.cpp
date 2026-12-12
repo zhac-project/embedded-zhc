@@ -14634,6 +14634,115 @@ void t47_all() {
 }
 
 
+// ── Task 48: thermostats (4) — fan coil, BAC family, U86KWF-ZPSJ, TYBAC-006, AE-720K ────────────────────────────────────────────────────────
+// z2m tuya.ts:9242 (TS0601_thermostat_fancoil), :26009-26051 (AE-669K), :25912 (AE-940K), :25956 (AE-720K: DP24 `v > 60 ? v / 10 : v`, :25996-26003), :15413 (U86KWF-ZPSJ:
+// bind + reporting on endpoint 9, :15446-15456), :21886 (TYBAC-006: DP36 valve lookup({OPEN: 0, CLOSE: 1}), DP1 + DP2 system_mode, :21934-21987).
+// Expected values: scripts/t46_z2m_vectors.js (task-46-48-z2m-vectors.txt). `valve` is a Binary State expose: true = OPEN (W6-T7c2).
+void t48_fancoil() {
+    const char* who = "t48 fancoil";
+    const PreparedDefinition* d = t46_def("_TZE200_xixlazkg", who);
+    if (!d) return;
+    t46_rows(*d, who, {
+        {2, kT42Enum, {0}, "system_mode", 's', 0, "fan_only"}, {2, kT42Enum, {1}, "system_mode", 's', 0, "cool"}, {2, kT42Enum, {2}, "system_mode", 's', 0, "dry"},
+        {2, kT42Enum, {3}, "system_mode", 's', 0, "heat"}, {2, kT42Enum, {4}, "system_mode", 's', 0, "auto"}, {2, kT42Enum, {5}, "system_mode", 's', 0, "emergency_heating"},
+        {2, kT42Enum, {6}, "system_mode", 'n', 0, nullptr},
+        {1, kT42Bool, {0}, "preset", 's', 0, "off"}, {1, kT42Bool, {1}, "preset", 's', 0, "on"},
+    });
+    const char* const modes[] = {"fan_only", "cool", "dry", "heat", "auto", "emergency_heating"};
+    for (int i = 0; i < 6; ++i) t45_wr(*d, who, "system_mode", str(modes[i]), 2, 0x04, {static_cast<std::uint8_t>(i)});
+    t45_no(*d, who, "system_mode", str("foo"), "z2m: Key 'foo' not found");
+    t45_wr(*d, who, "preset", str("off"), 1, 0x01, {0});
+    t45_wr(*d, who, "preset", str("on"), 1, 0x01, {1});
+    const Expose* sm = find_expose(*d, "system_mode");
+    check(sm && sm->type == ExposeType::Enum && sm->access == Access::StateSet && t38_words(*sm, "heat,cool,dry,fan_only,emergency_heating,auto"),
+          "t48: fancoil system_mode [heat, cool, dry, fan_only, emergency_heating, auto] StateSet (tuya.ts:9255)");
+    const Expose* p = find_expose(*d, "preset");
+    check(p && p->type == ExposeType::Enum && p->access == Access::StateSet && t38_words(*p, "off,on"), "t48: fancoil preset [off, on] StateSet (tuya.ts:9262)");
+    const Expose* sp = find_expose(*d, "current_heating_setpoint");
+    check(sp && approx(expose_min(*sp), 10) && approx(expose_max(*sp), 35) && approx(expose_step(*sp), 1), "t48: fancoil setpoint 10..35 step 1 (tuya.ts:9252)");
+    t46_rows(*d, who, {{44, kT42Value, t42_i32(5), "local_temperature_calibration", 'f', 5, nullptr}, {44, kT42Value, t42_i32(-5), "local_temperature_calibration", 'f', -5, nullptr}});
+}
+
+void t48_ae() {
+    const PreparedDefinition* d = t46_def("_TZE284_mul9abs3", "t48 AE-720K");
+    if (d) {
+        t46_rows(*d, "t48 AE-720K", {
+            {24, kT42Value, t42_i32(257), "local_temperature", 'f', 25.7, nullptr}, {24, kT42Value, t42_i32(26), "local_temperature", 'f', 26, nullptr},
+            {24, kT42Value, t42_i32(60), "local_temperature", 'f', 60, nullptr}, {24, kT42Value, t42_i32(61), "local_temperature", 'f', 6.1, nullptr},
+            {24, kT42Value, t42_i32(600), "local_temperature", 'f', 60, nullptr}, {24, kT42Value, t42_i32(0), "local_temperature", 'f', 0, nullptr},
+            {24, kT42Value, t42_i32(300), "local_temperature", 'f', 30, nullptr},
+        });
+        t45_no(*d, "t48 AE-720K", "local_temperature", real(25.0f), "read only (z2m has no `to`)");
+    }
+    for (const char* m : {"_TZE200_wem3gxyx", "_TZE204_mul9abs3"}) {   // AE-940K / AE-669K: z2m maps no DP24
+        const PreparedDefinition* o = t46_def(m, "AE-940K / AE-669K");
+        if (o) t46_rows(*o, "t48 AE-940K/669K", {{24, kT42Value, t42_i32(257), "local_temperature", 'n', 0, nullptr}});
+    }
+}
+
+// U86KWF-ZPSJ (zigbeeModel HY0080): bind hvacThermostat + hvacFanCtrl on endpoint 9 and seven reports (lib/reporting.ts:139-242).
+struct T48Rep { std::uint8_t ep; std::uint16_t cluster, attr; std::uint8_t type; std::uint16_t min, max; std::uint32_t change; };
+struct T48Cfg { std::vector<std::pair<std::uint8_t, std::uint16_t>> binds; std::vector<T48Rep> reps; };
+T48Cfg* g_t48 = nullptr;
+bool t48_bind(std::uint16_t, std::uint8_t ep, std::uint16_t cl) { g_t48->binds.push_back({ep, cl}); return true; }
+bool t48_report(std::uint16_t, std::uint8_t ep, std::uint16_t cl, std::uint16_t attr, std::uint8_t type, std::uint16_t mn, std::uint16_t mx, std::uint32_t ch, std::uint16_t) {
+    g_t48->reps.push_back({ep, cl, attr, type, mn, mx, ch}); return true;
+}
+void t48_u86kwf() {
+    const PreparedDefinition* d = resolve("HY0080", "");
+    if (!d || !is(d, "U86KWF-ZPSJ")) { check(false, "t48: HY0080 resolves to U86KWF-ZPSJ"); return; }
+    T48Cfg c; g_t48 = &c;
+    RuntimeContext& ctx = test_ctx();
+    const auto b = ctx.configure_bind; const auto r = ctx.configure_report; const auto rd = ctx.configure_read;
+    ctx.configure_bind = t48_bind; ctx.configure_report = t48_report; ctx.configure_read = nullptr;
+    const bool ok = run_configure(*d, ctx);
+    ctx.configure_bind = b; ctx.configure_report = r; ctx.configure_read = rd;
+    g_t48 = nullptr;
+    check(ok, "t48: U86KWF-ZPSJ configure runs");
+    bool therm = false, fan = false, other_ep = false;
+    for (const auto& x : c.binds) { if (x.first != 9) other_ep = true; if (x.first == 9 && x.second == 0x0201) therm = true; if (x.first == 9 && x.second == 0x0202) fan = true; }
+    check(therm && fan && !other_ep && c.binds.size() == 2, "t48: U86KWF-ZPSJ binds hvacThermostat and hvacFanCtrl on endpoint 9 only (tuya.ts:15446-15448)");
+    // lib/reporting.ts: localTemp {0, 3600, 10}, systemMode {10, 3600, -}, occupied / unoccupied heating / cooling setpoint {0, 3600, 10}, fanMode {0, 3600, 0}.
+    const T48Rep want[] = {
+        {9, 0x0201, 0x0000, 0x29, 0, 3600, 10}, {9, 0x0201, 0x001C, 0x30, 10, 3600, 0}, {9, 0x0201, 0x0012, 0x29, 0, 3600, 10}, {9, 0x0201, 0x0014, 0x29, 0, 3600, 10},
+        {9, 0x0201, 0x0011, 0x29, 0, 3600, 10}, {9, 0x0201, 0x0013, 0x29, 0, 3600, 10}, {9, 0x0202, 0x0000, 0x30, 0, 3600, 0},
+    };
+    check(c.reps.size() == 7, "t48: U86KWF-ZPSJ configures seven reports (tuya.ts:15449-15455)");
+    for (const T48Rep& w : want) {
+        bool found = false;
+        for (const T48Rep& g : c.reps)
+            found = found || (g.ep == w.ep && g.cluster == w.cluster && g.attr == w.attr && g.type == w.type && g.min == w.min && g.max == w.max && g.change == w.change);
+        char what[160];
+        std::snprintf(what, sizeof what, "t48: U86KWF-ZPSJ reports cluster 0x%04X attr 0x%04X on ep 9 %u/%u/%u", w.cluster, w.attr, w.min, w.max, static_cast<unsigned>(w.change));
+        check(found, what);
+    }
+    check(find_expose(*d, "fan_mode") == nullptr, "t48: U86KWF-ZPSJ lists no fan_mode (z2m exposes only the climate keys, tuya.ts:15428-15440)");
+}
+
+void t48_tybac() {
+    const char* who = "t48 TYBAC-006";
+    for (const char* m : {"_TZE204_mpbki2zm", "_TZE204_qujphad5"}) {
+        const PreparedDefinition* d = t46_def(m, who);
+        if (!d) continue;
+        t46_rows(*d, who, {
+            {36, kT42Enum, {0}, "valve", 'b', 1, nullptr}, {36, kT42Enum, {1}, "valve", 'b', 0, nullptr},
+            {36, kT42Value, t42_i32(0), "valve", 'b', 1, nullptr}, {36, kT42Value, t42_i32(1), "valve", 'b', 0, nullptr},
+        });
+        t45_no(*d, who, "valve", bval(true), "read only (z2m ea.STATE)");
+        const Expose* v = find_expose(*d, "valve");
+        check(v && v->type == ExposeType::Binary && v->access == Access::State, "t48: TYBAC-006 valve is a Binary State expose (tuya.ts:21921)");
+        t46_rows(*d, who, {{2, kT42Enum, {1}, "system_mode", 's', 0, "heat"}, {1, kT42Bool, {0}, "system_mode", 's', 0, "off"}});
+        t45_wr(*d, who, "system_mode", str("off"), 1, 0x01, {0});
+    }
+}
+
+void t48_all() {
+    t48_fancoil();
+    t48_ae();
+    t48_u86kwf();
+    t48_tybac();
+}
+
 }  // namespace
 
 int main() {
@@ -14694,6 +14803,7 @@ int main() {
     t45_thermostats();
     t46_all();
     t47_all();
+    t48_all();
     if (g_failures) { std::printf("%d check(s) failed\n", g_failures); return 1; }
     std::printf("zhc_parity_tuya_tests: all checks passed\n");
     return 0;

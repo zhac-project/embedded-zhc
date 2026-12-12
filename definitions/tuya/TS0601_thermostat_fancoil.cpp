@@ -20,10 +20,14 @@
 namespace zhc::devices::tuya {
 namespace {
 static constexpr const auto& kFanMode_fancoil = ::zhc::shared_tables::kTbl_TuyaEnumEntry_25f810d475bb;
+// z2m tuya.ts:9269-9279 DP2 system_mode lookup({fan_only: enum 0, cool: 1, dry: 2, heat: 3, auto: 4, emergency_heating: 5}); DP1 preset lookup({off: false, on: true}) (:9262).
+constexpr ::zhc::tuya::TuyaEnumEntry kSystemMode_fancoil[] = { { 0, "fan_only" }, { 1, "cool" }, { 2, "dry" }, { 3, "heat" }, { 4, "auto" }, { 5, "emergency_heating" } };
+constexpr ::zhc::tuya::TuyaEnumEntry kPreset_fancoil[] = { { 0, "off" }, { 1, "on" } };
 
 struct cfg_fancoil {
     static constexpr ::zhc::tuya::TuyaDpMapEntry e[] = {
-        ::zhc::tuya::dp::binary(1, "preset"),
+        { 1, "preset", ::zhc::TuyaDpType::Bool, 1, kPreset_fancoil, 2, ::zhc::tuya::kTuyaDpFlagBoolEnum },
+        ::zhc::tuya::dp::enum_lookup(2, "system_mode", kSystemMode_fancoil, 6),
         ::zhc::tuya::dp::numeric(16, "current_heating_setpoint", 1),
         ::zhc::tuya::dp::numeric(24, "local_temperature", 10),
         ::zhc::tuya::dp::enum_lookup(28, "fan_mode", kFanMode_fancoil, 4),
@@ -38,10 +42,13 @@ using FX = ::zhc::tuya::factory::TuyaRw<cfg_fancoil>;
 // Keyed before the DP writer (it would send a negative calibration as s32).
 const TzConverter* const kTz[] = { &::zhc::tuya::Calibration4096<44>::tz, FX::tz_array[0] };
 constexpr const char* kFanOpts[] = { "low", "medium", "high", "auto" };
+constexpr const char* kSystemModeOpts[] = { "heat", "cool", "dry", "fan_only", "emergency_heating", "auto" };   // z2m withSystemMode order (tuya.ts:9255)
+constexpr const char* kPresetOpts[] = { "off", "on" };
 constexpr Expose kExp[] = {
-    {"preset",                   ExposeType::Binary,  ::zhc::Access::StateSet, nullptr, "Thermostat on/off",       nullptr,    0},
+    {"system_mode",              ExposeType::Enum,    ::zhc::Access::StateSet, nullptr, "Mode of this device",     kSystemModeOpts, 6},
+    {"preset",                   ExposeType::Enum,    ::zhc::Access::StateSet, nullptr, "Thermostat on/off",       kPresetOpts, 2},
     {"local_temperature",        ExposeType::Numeric, ::zhc::Access::State,    "\u00b0C",    "Measured temperature",    nullptr,    0},
-    {"current_heating_setpoint", ExposeType::Numeric, ::zhc::Access::StateSet, "\u00b0C",    "Target temperature",      nullptr,    0},
+    {"current_heating_setpoint", ExposeType::Numeric, ::zhc::Access::StateSet, "\u00b0C",    "Target temperature",      nullptr,    0, ExposeCategory::State, 10, 35, 1},
     {"fan_mode",                 ExposeType::Enum,    ::zhc::Access::StateSet, nullptr, "Fan mode",                kFanOpts,   4},
     {"local_temperature_calibration", ExposeType::Numeric, ::zhc::Access::StateSet, "\u00b0C", "Offset to add/subtract to the local temperature", nullptr, 0, ExposeCategory::State, -99, 99, 1, 1},
     {"child_lock",               ExposeType::Binary,  ::zhc::Access::StateSet, nullptr, "Child lock",              nullptr,    0},

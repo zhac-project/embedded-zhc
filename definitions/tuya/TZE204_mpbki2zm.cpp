@@ -5,6 +5,8 @@
 // Otherwise a verbatim copy of the generated file.
 // Auto-generated from z2m devices/tuya.ts (fingerprint TS0601 / _TZE204_mpbki2zm).
 #include "definitions/tuya/_shared.hpp"
+#include "definitions/tuya/dp.hpp"
+#include "definitions/tuya/dp_extra.hpp"
 #include "definitions/tuya/raw_write.hpp"
 #include "definitions/tuya/calibration_4096.hpp"
 #include "definitions/tuya/extend.hpp"
@@ -14,7 +16,16 @@ namespace {
 
 static constexpr const auto& kEnum__TZE204_mpbki2zm_fan_mode_dp28 = ::zhc::shared_tables::kTbl_TuyaEnumEntry_25f810d475bb;
 
+// z2m tuya.ts:21934-21987: DP1 power + DP2 mode are one `system_mode` (decoded and written; the expose waits for t36_explicit_exposes.py to know the cross-DP helpers, then it is listed) (the mode while on, default cool; a DP2 report is the mode whatever the power).
+constexpr ::zhc::tuya::TuyaSystemModeCfg kSysMode__TZE204_mpbki2zm{ 1, 2, ::zhc::tuya::kTuyaFcuSystemModes, 3, "cool", false };
+// DP36 valve: lookup({OPEN: 0, CLOSE: 1}) with plain numbers (tuya.ts:22005), a Binary State expose: true = OPEN, read from a value or an enum datapoint.
+constexpr ::zhc::tuya::TuyaEnumEntry kEnum__TZE204_mpbki2zm_valve_open[] = { { 0, "true" } };
+
 constexpr ::zhc::tuya::TuyaDpMapEntry kEntries__TZE204_mpbki2zm[] = {
+    ::zhc::tuya::dp::system_mode_power(kSysMode__TZE204_mpbki2zm),
+    ::zhc::tuya::dp::system_mode_mode(kSysMode__TZE204_mpbki2zm),
+    { 36, "valve", ::zhc::TuyaDpType::Enum, 1, kEnum__TZE204_mpbki2zm_valve_open, 1, ::zhc::tuya::kTuyaDpFlagEnumBool | ::zhc::tuya::kTuyaDpFlagDecodeOnly },
+    ::zhc::tuya::dp::value_is(36, "valve", kEnum__TZE204_mpbki2zm_valve_open, 1),
     { 4, "eco_mode", ::zhc::TuyaDpType::Bool, 1, nullptr, 0, 0 },
     { 16, "current_heating_setpoint", ::zhc::TuyaDpType::Numeric, 10, nullptr, 0, 0 },
     { 19, "max_temperature", ::zhc::TuyaDpType::Numeric, 10, nullptr, 0, 0 },
@@ -35,7 +46,7 @@ constexpr ::zhc::tuya::TuyaDpMapEntry kEntries__TZE204_mpbki2zm[] = {
     ::zhc::tuya::dp::schedule_day(112, "schedule_monday", 4, 1),
     { 101, "manual_mode", ::zhc::TuyaDpType::Bool, 1, nullptr, 0, 0 },
 };
-constexpr ::zhc::tuya::TuyaDatapointMap kMap__TZE204_mpbki2zm{ kEntries__TZE204_mpbki2zm, 19 };
+constexpr ::zhc::tuya::TuyaDatapointMap kMap__TZE204_mpbki2zm{ kEntries__TZE204_mpbki2zm, sizeof(kEntries__TZE204_mpbki2zm)/sizeof(kEntries__TZE204_mpbki2zm[0]) };
 constexpr FzConverter kFzDp__TZE204_mpbki2zm{
     .family            = FrameFamily::TuyaDp,
     .cluster           = "manuSpecificTuya",
@@ -68,6 +79,7 @@ constexpr const char* kN__TZE204_mpbki2zm[] = { "_TZE204_mpbki2zm", "_TZE204_quj
 // Exposes: z2m's own list (tuya.ts #TYBAC-006), the keys this definition has a converter for (Task 36).
 constexpr const char* kExposeOpts_TZE204_mpbki2zm_fan_mode[] = {"low", "medium", "high", "auto"};
 constexpr Expose kExposes_TZE204_mpbki2zm[] = {
+    { "valve", ExposeType::Binary, Access::State, nullptr, "3-Way Valve State", nullptr, 0 },
     { "local_temperature", ExposeType::Numeric, Access::State, "°C", nullptr, nullptr, 0 },
     { "current_heating_setpoint", ExposeType::Numeric, Access::StateSet, "°C", nullptr, nullptr, 0, ExposeCategory::State, 50, 350, 5, 1 },
     { "fan_mode", ExposeType::Enum, Access::StateSet, nullptr, nullptr, kExposeOpts_TZE204_mpbki2zm_fan_mode, 4 },

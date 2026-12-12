@@ -4,6 +4,8 @@
 #include <cstring>
 
 #include "definitions/tuya/_shared.hpp"
+#include "definitions/tuya/dp.hpp"
+#include "definitions/tuya/dp_extra.hpp"
 #include "zhc/runtime/dispatch.hpp"
 #include "definitions/tuya/extend.hpp"
 #include "definitions/_shared_tables/tables_tuya.hpp"
@@ -14,8 +16,16 @@ static constexpr const auto& kEnum__TZE284_mul9abs3_system_mode_dp2 = ::zhc::sha
 
 static constexpr const auto& kEnum__TZE284_mul9abs3_fan_mode_dp28 = ::zhc::shared_tables::kTbl_TuyaEnumEntry_25f810d475bb;
 
-static constexpr const auto& kEntries__TZE284_mul9abs3 = ::zhc::shared_tables::kTbl_TuyaDpMapEntry_ac8dc8359265;
-constexpr ::zhc::tuya::TuyaDatapointMap kMap__TZE284_mul9abs3{ kEntries__TZE284_mul9abs3, 5 };
+// The shared table (AE-940K, AE-669K, AE-720K) plus DP24: z2m maps `local_temperature` only on AE-720K, `v > 60 ? v / 10 : v` (tuya.ts:25996-26003).
+constexpr ::zhc::tuya::TuyaDpMapEntry kEntries__TZE284_mul9abs3[] = {
+    { 1, "state", ::zhc::TuyaDpType::Bool, 1, nullptr, 0, 0 },
+    { 2, "system_mode", ::zhc::TuyaDpType::Enum, 1, kEnum__TZE284_mul9abs3_system_mode_dp2, sizeof(kEnum__TZE284_mul9abs3_system_mode_dp2)/sizeof(kEnum__TZE284_mul9abs3_system_mode_dp2[0]) },
+    { 16, "current_heating_setpoint", ::zhc::TuyaDpType::Numeric, 1, nullptr, 0, 0 },
+    ::zhc::tuya::dp::div10_above(24, "local_temperature", 60),
+    { 28, "fan_mode", ::zhc::TuyaDpType::Enum, 1, kEnum__TZE284_mul9abs3_fan_mode_dp28, sizeof(kEnum__TZE284_mul9abs3_fan_mode_dp28)/sizeof(kEnum__TZE284_mul9abs3_fan_mode_dp28[0]) },
+    { 40, "child_lock", ::zhc::TuyaDpType::Bool, 1, nullptr, 0, 0 },
+};
+constexpr ::zhc::tuya::TuyaDatapointMap kMap__TZE284_mul9abs3{ kEntries__TZE284_mul9abs3, sizeof(kEntries__TZE284_mul9abs3)/sizeof(kEntries__TZE284_mul9abs3[0]) };
 constexpr FzConverter kFzDp__TZE284_mul9abs3{
     .family            = FrameFamily::TuyaDp,
     .cluster           = "manuSpecificTuya",

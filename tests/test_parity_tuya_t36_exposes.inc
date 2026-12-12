@@ -165,6 +165,8 @@ const T36ExpRow kT36Exp[] = {
     {"TS0601", "_TZE204_qujphad5", "min_temperature_limit", 0, 3, "°C", 15.0, 30.0, 0.0, "", 104, 2},
     {"TS0601", "_TZE204_mpbki2zm", "deadzone_temperature", 0, 3, "°C", 0.0, 5.0, 1.0, "", 103, 2},
     {"TS0601", "_TZE204_qujphad5", "deadzone_temperature", 0, 3, "°C", 0.0, 5.0, 1.0, "", 103, 2},
+    {"TS0601", "_TZE204_mpbki2zm", "valve", 2, 1, nullptr, NAN, NAN, NAN, "", 36, 0},
+    {"TS0601", "_TZE204_qujphad5", "valve", 2, 1, nullptr, NAN, NAN, NAN, "", 36, 0},
     {"TS0601", "_TZE204_mpbki2zm", "manual_mode", 2, 3, nullptr, NAN, NAN, NAN, "", 101, 1},
     {"TS0601", "_TZE204_qujphad5", "manual_mode", 2, 3, nullptr, NAN, NAN, NAN, "", 101, 1},
     {"TS0601", "_TZE204_mpbki2zm", "schedule_monday", 3, 3, nullptr, NAN, NAN, NAN, "", 112, 0},

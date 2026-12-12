@@ -27,13 +27,23 @@ constexpr Expose kAutoExposes[] = {
     {"local_temperature", ExposeType::Numeric, Access::State, "°C", nullptr, nullptr, 0},
     {"occupied_heating_setpoint", ExposeType::Numeric, Access::StateSet, "°C", nullptr, nullptr, 0, ExposeCategory::State, 50, 300, 5, 1},
     {"system_mode", ExposeType::Enum, Access::StateSet, nullptr, nullptr, kW6V_U86KWF_ZPSJ_sm_system_mode, sizeof(kW6V_U86KWF_ZPSJ_sm_system_mode) / sizeof(kW6V_U86KWF_ZPSJ_sm_system_mode[0])},
-    {"fan_mode", ExposeType::Binary, Access::StateSet, nullptr, nullptr, nullptr, 0},
     {"running_state", ExposeType::Enum, Access::State, nullptr, nullptr, kW6V_U86KWF_ZPSJ_running_state, sizeof(kW6V_U86KWF_ZPSJ_running_state) / sizeof(kW6V_U86KWF_ZPSJ_running_state[0])},
     {"local_temperature_calibration", ExposeType::Numeric, Access::StateSet, "°C", nullptr, nullptr, 0, ExposeCategory::State, -300, 300, 1, 1},
     {"pi_heating_demand", ExposeType::Numeric, Access::State, "%", nullptr, nullptr, 0, ExposeCategory::State, 0, 100},
 };
 
-static constexpr const auto& kAutoBindings = ::zhc::shared_tables::kTbl_BindingSpec_76d179a932a8;
+// z2m configure (tuya.ts:15446-15456): everything on endpoint 9 (the shared binding table carries endpoint 1): bind hvacThermostat + hvacFanCtrl and the seven
+// reports of lib/reporting.ts:139-242 (localTemp {0, 3600, 10}, systemMode {10, 3600}, the four setpoints {0, 3600, 10}, fanMode {0, 3600}).
+constexpr ::zhc::BindingSpec kAutoBindings[] = { { 9, 0x0201 }, { 9, 0x0202 } };
+constexpr ::zhc::ReportingSpec kAutoReports[] = {
+    { 9, 0x0201, 0x0000, 0x29, 0, 3600, 10, 0 },   // localTemp
+    { 9, 0x0201, 0x001C, 0x30, 10, 3600, 0, 0 },   // systemMode
+    { 9, 0x0201, 0x0012, 0x29, 0, 3600, 10, 0 },   // occupiedHeatingSetpoint
+    { 9, 0x0201, 0x0014, 0x29, 0, 3600, 10, 0 },   // unoccupiedHeatingSetpoint
+    { 9, 0x0201, 0x0011, 0x29, 0, 3600, 10, 0 },   // occupiedCoolingSetpoint
+    { 9, 0x0201, 0x0013, 0x29, 0, 3600, 10, 0 },   // unoccupiedCoolingSetpoint
+    { 9, 0x0202, 0x0000, 0x30, 0, 3600, 0, 0 },    // fanMode
+};
 // --- end auto-generated block ---
 
 const TzConverter* const kTzW6_U86KWF_ZPSJ[] = {
@@ -53,6 +63,7 @@ extern const PreparedDefinition kDefU86KWF_ZPSJ{
     .to_zigbee=kTzW6_U86KWF_ZPSJ, .to_zigbee_count=sizeof(kTzW6_U86KWF_ZPSJ)/sizeof(kTzW6_U86KWF_ZPSJ[0]),
     .configure=nullptr, .on_event=nullptr,
 .bindings=kAutoBindings,.bindings_count=sizeof(kAutoBindings)/sizeof(kAutoBindings[0]),
+.reports=kAutoReports,.reports_count=sizeof(kAutoReports)/sizeof(kAutoReports[0]),
 };
 
 }  // namespace zhc::devices::tuya
