@@ -3,6 +3,7 @@
 // Auto-generated from z2m devices/tuya.ts (fingerprint TS0601 / _TZE200_hyhl5y36).
 #include "definitions/tuya/_shared.hpp"
 #include "definitions/tuya/extend.hpp"
+#include "definitions/tuya/radar_rows.hpp"
 #include "definitions/_shared_tables/tables_tuya.hpp"
 namespace zhc::devices::tuya {
 namespace {
@@ -15,8 +16,9 @@ static constexpr const auto& kEnum__TZE200_hyhl5y36_lux_mode_dp119 = ::zhc::shar
 
 static constexpr const auto& kEnum__TZE200_hyhl5y36_lux_report_mode_dp120 = ::zhc::shared_tables::kTbl_TuyaEnumEntry_56996e194e06;
 
-static constexpr const auto& kEntries__TZE200_hyhl5y36 = ::zhc::shared_tables::kTbl_TuyaDpMapEntry_c55d3a50fd1d;
-constexpr ::zhc::tuya::TuyaDatapointMap kMap__TZE200_hyhl5y36{ kEntries__TZE200_hyhl5y36, 20 };
+// z2m tuya.ts:29103 MSA201Z: the shared 20 rows + DP1 state / presence (radar_rows.hpp, Task 56).
+static constexpr const auto& kEntries__TZE200_hyhl5y36 = ::zhc::tuya::kMsa201zRows;
+constexpr ::zhc::tuya::TuyaDatapointMap kMap__TZE200_hyhl5y36{ kEntries__TZE200_hyhl5y36, sizeof(kEntries__TZE200_hyhl5y36)/sizeof(kEntries__TZE200_hyhl5y36[0]) };
 constexpr FzConverter kFzDp__TZE200_hyhl5y36{
     .family            = FrameFamily::TuyaDp,
     .cluster           = "manuSpecificTuya",

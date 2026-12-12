@@ -20,8 +20,11 @@ constexpr ::zhc::tuya::TuyaDpMapEntry kEntries__TZE204_eaulras5[] = {
     { 3, "closest_detection_distance", ::zhc::TuyaDpType::Numeric, 100, nullptr, 0, 0 },
     { 4, "largest_movement_detection_distance", ::zhc::TuyaDpType::Numeric, 100, nullptr, 0, 0 },
     { 108, "largest_presence_detection_distance", ::zhc::TuyaDpType::Numeric, 100, nullptr, 0, 0 },
+    // z2m tuya.ts:25264-25265 lookup({ON: false, OFF: true}): an inverted Bool (wire false = ON), Bool + Binary (Task 56).
+    { 106, "restore_factory", ::zhc::TuyaDpType::Bool, 1, nullptr, 0, ::zhc::tuya::kTuyaDpFlagInvertBool },
+    { 107, "led_indicator", ::zhc::TuyaDpType::Bool, 1, nullptr, 0, ::zhc::tuya::kTuyaDpFlagInvertBool },
 };
-constexpr ::zhc::tuya::TuyaDatapointMap kMap__TZE204_eaulras5{ kEntries__TZE204_eaulras5, 13 };
+constexpr ::zhc::tuya::TuyaDatapointMap kMap__TZE204_eaulras5{ kEntries__TZE204_eaulras5, sizeof(kEntries__TZE204_eaulras5)/sizeof(kEntries__TZE204_eaulras5[0]) };
 constexpr FzConverter kFzDp__TZE204_eaulras5{
     .family            = FrameFamily::TuyaDp,
     .cluster           = "manuSpecificTuya",

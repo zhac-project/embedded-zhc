@@ -15711,6 +15711,133 @@ void t55_zy_m100() {
     t55_rt_zcz03z();
 }
 
+// ---------------------------------------------------------------------------------------------------------------------------------------------
+// Task 56: presence (2) - other radars. Expected values: scripts/t54_56_z2m_vectors.js (z2m's own converters; task-54-56-z2m-vectors.txt).
+// MTD285-ZB DP1 composite (tuya.ts:21669-21680: presence = v !== 0, state none / presence / move) and the write-only button DP123 `start_noise_collect`
+// (:21707-21715); NAS-PS09B2 DP11 (:22127); MSA201Z DP1 (:29271-29301; z2m refuses a write of `state`); PJ3201A DP106 / DP107 (:25264-25265, lookup({ON: false,
+// OFF: true}): an inverted Bool, Binary here); ZIS-03 (:31214-31287): nine StateSet settings, `presence` read only, configure sends DP107 true, DP108 true, DP112 false.
+
+void t56_mtd285() {
+    for (const char* m : {"_TZE204_aai5grix", "_TZE284_aai5grix"}) {
+        const char* who = "t56 MTD285-ZB";
+        const PreparedDefinition* d = t46_def(m, who);
+        if (!d) continue;
+        for (int v = 0; v <= 3; ++v) {
+            const char* st = v == 0 ? "none" : v == 1 ? "presence" : "move";
+            for (int type : {kT42Enum, kT42Value}) {
+                const DispatchResult r = tuya_report(*d, 1, static_cast<std::uint8_t>(type), type == kT42Enum ? Bytes{static_cast<std::uint8_t>(v)} : t42_i32(v), test_ctx());
+                char what[200];
+                std::snprintf(what, sizeof what, "t56: %s DP1 %s %d -> presence %s + state %s (z2m)", who, type == kT42Enum ? "enum" : "value", v, v != 0 ? "true" : "false", st);
+                check(b_is(r, "presence", v != 0) && s_is(r, "state", st), what);
+            }
+        }
+        t46_rows(*d, who, {
+            {123, kT42Enum, {1}, "noise_collect_status", 's', 0, "ongoing"}, {123, kT42Enum, {0}, "noise_collect_status", 's', 0, "start"},
+            {123, kT42Enum, {1}, "start_noise_collect", 'n', 0, nullptr}, {123, kT42Enum, {0}, "start_noise_collect", 'n', 0, nullptr},
+            {3, kT42Value, t42_i32(50), "min_distance", 'f', 5, nullptr}, {1, kT42Enum, {1}, "dp_1", 'n', 0, nullptr},
+        });
+        t45_wr(*d, who, "start_noise_collect", str("start"), 123, 0x04, {0});   // z2m `to: () => enum(0)`
+        t45_no(*d, who, "start_noise_collect", str("stop"), "z2m's button list is [start]");
+        t49_expose(*d, who, "start_noise_collect", ExposeType::Enum, Access::Set, "start");
+        t49_expose(*d, who, "state", ExposeType::Enum, Access::State, "none,presence,move");
+    }
+}
+
+void t56_nas_ps09b2() {
+    const char* who = "t56 NAS-PS09B2";
+    const PreparedDefinition* d = t46_def("_TZE204_kyhbrfyl", who);
+    if (!d) return;
+    t46_rows(*d, who, {
+        {11, kT42Enum, {0}, "human_motion_state", 's', 0, "none"}, {11, kT42Value, t42_i32(0), "human_motion_state", 's', 0, "none"},
+        {11, kT42Enum, {1}, "human_motion_state", 's', 0, "small"}, {11, kT42Value, t42_i32(1), "human_motion_state", 's', 0, "small"},
+        {11, kT42Enum, {2}, "human_motion_state", 's', 0, "large"}, {11, kT42Value, t42_i32(2), "human_motion_state", 's', 0, "large"},
+        {11, kT42Enum, {3}, "human_motion_state", 'n', 0, nullptr}, {11, kT42Value, t42_i32(3), "human_motion_state", 'n', 0, nullptr},
+        {1, kT42Bool, {1}, "occupancy", 'b', 1, nullptr},
+    });
+}
+
+void t56_msa201z() {
+    for (const char* m : {"_TZE284_ajuasrmx", "_TZE200_hyhl5y36", "_TZE284_ozf4e02o"}) {
+        const char* who = "t56 MSA201Z";
+        const PreparedDefinition* d = t46_def(m, who);
+        if (!d) continue;
+        // z2m: 0 -> state absence / presence false, 1 -> presence / true, 2 -> disabled / false (a value and an enum datapoint both read);
+        // an unknown value (z2m logs "Unknown DP1 value" and publishes absence / false) publishes presence false and no `state` here.
+        t46_rows(*d, who, {
+            {1, kT42Enum, {0}, "state", 's', 0, "absence"}, {1, kT42Value, t42_i32(0), "state", 's', 0, "absence"},
+            {1, kT42Enum, {1}, "state", 's', 0, "presence"}, {1, kT42Value, t42_i32(1), "state", 's', 0, "presence"},
+            {1, kT42Enum, {2}, "state", 's', 0, "disabled"}, {1, kT42Value, t42_i32(2), "state", 's', 0, "disabled"},
+            {1, kT42Enum, {0}, "presence", 'b', 0, nullptr}, {1, kT42Value, t42_i32(0), "presence", 'b', 0, nullptr},
+            {1, kT42Enum, {1}, "presence", 'b', 1, nullptr}, {1, kT42Value, t42_i32(1), "presence", 'b', 1, nullptr},
+            {1, kT42Enum, {2}, "presence", 'b', 0, nullptr}, {1, kT42Value, t42_i32(2), "presence", 'b', 0, nullptr},
+            {101, kT42Value, t42_i32(33), "illuminance", 'f', 33, nullptr},
+        });
+        t45_no(*d, who, "state", str("presence"), "z2m: No datapoint defined for 'state'");
+    }
+}
+
+void t56_pj3201a() {
+    const char* who = "t56 PJ3201A";
+    const PreparedDefinition* d = t46_def("_TZE204_eaulras5", who);
+    if (!d) return;
+    // lookup({ON: false, OFF: true}): wire false = ON (Bool true on the Binary expose)
+    t46_rows(*d, who, {
+        {107, kT42Bool, {0}, "led_indicator", 'b', 1, nullptr}, {107, kT42Bool, {1}, "led_indicator", 'b', 0, nullptr},
+        {106, kT42Bool, {0}, "restore_factory", 'b', 1, nullptr}, {106, kT42Bool, {1}, "restore_factory", 'b', 0, nullptr},
+        {104, kT42Bool, {1}, "presence", 'b', 1, nullptr},
+    });
+    t45_wr(*d, who, "led_indicator", str("ON"), 107, 0x01, {0});
+    t45_wr(*d, who, "led_indicator", str("OFF"), 107, 0x01, {1});
+    t45_wr(*d, who, "restore_factory", str("ON"), 106, 0x01, {0});
+    t45_wr(*d, who, "restore_factory", str("OFF"), 106, 0x01, {1});
+}
+
+void t56_zis03() {
+    for (const char* m : {"_TZE204_izy1g1mb", "_TZE204_f2rflfa6"}) {
+        const char* who = "t56 ZIS-03";
+        const PreparedDefinition* d = t46_def(m, who);
+        if (!d) continue;
+        t45_wr(*d, who, "radar", str("ON"), 108, 0x01, {1});
+        t45_wr(*d, who, "radar", str("OFF"), 108, 0x01, {0});
+        t45_wr(*d, who, "detection_range", uval(3), 4, 0x02, t42_i32(3));
+        t45_wr(*d, who, "sensitivity", str("high"), 113, 0x04, {2});
+        t45_wr(*d, who, "detection_area", str("left"), 111, 0x04, {1});
+        t45_wr(*d, who, "fading_time", uval(30), 104, 0x02, t42_i32(30));
+        t45_wr(*d, who, "indicator", str("ON"), 102, 0x01, {1});
+        t45_wr(*d, who, "presence_switch", str("OFF"), 107, 0x01, {0});
+        t45_wr(*d, who, "compensation_coefficient", uval(5), 106, 0x02, t42_i32(5));
+        t45_wr(*d, who, "state_reversal", str("ON"), 112, 0x01, {1});
+        t45_no(*d, who, "presence", str("ON"), "z2m: No datapoint defined for 'presence'");
+        for (const char* k : {"radar", "sensitivity", "detection_area", "indicator", "presence_switch", "state_reversal"})
+            t49_expose(*d, who, k, std::strcmp(k, "sensitivity") == 0 || std::strcmp(k, "detection_area") == 0 ? ExposeType::Enum : ExposeType::Binary, Access::StateSet);
+        const Expose* dr = find_expose(*d, "detection_range");
+        const Expose* fa = find_expose(*d, "fading_time");
+        const Expose* cc = find_expose(*d, "compensation_coefficient");
+        check(dr && dr->access == Access::StateSet && dr->value_min == 1 && dr->value_max == 7 && dr->value_step == 1, "t56: ZIS-03 detection_range StateSet 1..7 step 1 (z2m)");
+        check(fa && fa->access == Access::StateSet && fa->value_min == 2 && fa->value_max == 3600 && fa->value_step == 1, "t56: ZIS-03 fading_time StateSet 2..3600 step 1 (z2m)");
+        check(cc && cc->access == Access::StateSet && cc->value_min == 1 && cc->value_max == 10 && cc->value_step == 1, "t56: ZIS-03 compensation_coefficient StateSet 1..10 step 1 (z2m)");
+        // configure: the magic packet once, then Bool datapoints 107 = true, 108 = true, 112 = false (z2m tuya.ts:31221-31225)
+        Rec r; std::vector<T53Write> w;
+        const bool ok = t53_configure(*d, r, w);
+        check(ok, "t56: ZIS-03 configure succeeds");
+        check(t11_magic_reads(r) == 1, "t56: ZIS-03 configure sends the magic packet once");
+        const std::uint8_t want[3][2] = {{107, 1}, {108, 1}, {112, 0}};
+        int found = 0;
+        for (const auto& wd : want)
+            for (const Sent& c : r.cmds)
+                if (c.cluster == 0xEF00 && c.cmd == 0x00 && c.payload.size() == 7 && c.payload[2] == wd[0] && c.payload[3] == 0x01 && c.payload[4] == 0x00 && c.payload[5] == 0x01 && c.payload[6] == wd[1] && c.ep == 1) ++found;
+        check(found == 3, "t56: ZIS-03 configure sends DP107 true, DP108 true, DP112 false (z2m sendDataPointBool)");
+    }
+}
+
+void t56_radars() {
+    t56_mtd285();
+    t56_nas_ps09b2();
+    t56_msa201z();
+    t56_pj3201a();
+    t56_zis03();
+}
+
 }  // namespace
 
 int main() {
@@ -15779,6 +15906,7 @@ int main() {
     t53_motion();
     t54_sensors();
     t55_zy_m100();
+    t56_radars();
     if (g_failures) { std::printf("%d check(s) failed\n", g_failures); return 1; }
     std::printf("zhc_parity_tuya_tests: all checks passed\n");
     return 0;

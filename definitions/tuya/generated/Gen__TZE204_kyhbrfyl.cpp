@@ -3,8 +3,12 @@
 // Auto-generated from z2m devices/tuya.ts (fingerprint TS0601 / _TZE204_kyhbrfyl).
 #include "definitions/tuya/_shared.hpp"
 #include "definitions/tuya/extend.hpp"
+#include "definitions/tuya/dp_extra.hpp"
 namespace zhc::devices::tuya {
 namespace {
+
+// z2m tuya.ts:22127 `[11, "human_motion_state", lookup({none: 0, small: 1, large: 2})]`: plain numbers, a value row and an enum twin (Task 56).
+constexpr ::zhc::tuya::TuyaEnumEntry kHumanMotionState__TZE204_kyhbrfyl[] = { {0, "none"}, {1, "small"}, {2, "large"} };
 
 constexpr ::zhc::tuya::TuyaDpMapEntry kEntries__TZE204_kyhbrfyl[] = {
     { 1, "occupancy", ::zhc::TuyaDpType::Bool, 1, nullptr, 0, 0 },
@@ -13,8 +17,10 @@ constexpr ::zhc::tuya::TuyaDpMapEntry kEntries__TZE204_kyhbrfyl[] = {
     { 15, "radar_sensitivity", ::zhc::TuyaDpType::Numeric, 1, nullptr, 0, 0 },
     { 16, "presence_sensitivity", ::zhc::TuyaDpType::Numeric, 1, nullptr, 0, 0 },
     { 19, "dis_current", ::zhc::TuyaDpType::Numeric, 1, nullptr, 0, 0 },
+    ::zhc::tuya::dp::numeric_lookup(11, "human_motion_state", kHumanMotionState__TZE204_kyhbrfyl, sizeof(kHumanMotionState__TZE204_kyhbrfyl)/sizeof(kHumanMotionState__TZE204_kyhbrfyl[0])),
+    ::zhc::tuya::dp::lookup_twin(11, "human_motion_state", kHumanMotionState__TZE204_kyhbrfyl, sizeof(kHumanMotionState__TZE204_kyhbrfyl)/sizeof(kHumanMotionState__TZE204_kyhbrfyl[0]), ::zhc::TuyaDpType::Enum),
 };
-constexpr ::zhc::tuya::TuyaDatapointMap kMap__TZE204_kyhbrfyl{ kEntries__TZE204_kyhbrfyl, 6 };
+constexpr ::zhc::tuya::TuyaDatapointMap kMap__TZE204_kyhbrfyl{ kEntries__TZE204_kyhbrfyl, sizeof(kEntries__TZE204_kyhbrfyl)/sizeof(kEntries__TZE204_kyhbrfyl[0]) };
 constexpr FzConverter kFzDp__TZE204_kyhbrfyl{
     .family            = FrameFamily::TuyaDp,
     .cluster           = "manuSpecificTuya",

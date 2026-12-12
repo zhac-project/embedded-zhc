@@ -3,6 +3,7 @@
 // Auto-generated from z2m devices/tuya.ts (fingerprint TS0601 / _TZE204_aai5grix).
 #include "definitions/tuya/_shared.hpp"
 #include "definitions/tuya/extend.hpp"
+#include "definitions/tuya/radar_rows.hpp"
 #include "definitions/_shared_tables/tables_tuya.hpp"
 namespace zhc::devices::tuya {
 namespace {
@@ -53,8 +54,9 @@ static constexpr const auto& kEnum__TZE204_aai5grix_distance_report_dp131_on = :
 
 static constexpr const auto& kEnum__TZE204_aai5grix_speed_report_dp132_on = ::zhc::shared_tables::kTbl_TuyaEnumEntry_274321251be0;   // EnumBool: the true raw value (W6-T7c2)
 
-static constexpr const auto& kEntries__TZE204_aai5grix = ::zhc::shared_tables::kTbl_TuyaDpMapEntry_719a31140a98;
-constexpr ::zhc::tuya::TuyaDatapointMap kMap__TZE204_aai5grix{ kEntries__TZE204_aai5grix, 35 };
+// z2m tuya.ts:21580 MTD285-ZB: the shared 35 rows + DP1 presence / state + DP123 start_noise_collect (radar_rows.hpp, Task 56).
+static constexpr const auto& kEntries__TZE204_aai5grix = ::zhc::tuya::kMtd285Rows;
+constexpr ::zhc::tuya::TuyaDatapointMap kMap__TZE204_aai5grix{ kEntries__TZE204_aai5grix, sizeof(kEntries__TZE204_aai5grix)/sizeof(kEntries__TZE204_aai5grix[0]) };
 constexpr FzConverter kFzDp__TZE204_aai5grix{
     .family            = FrameFamily::TuyaDp,
     .cluster           = "manuSpecificTuya",
