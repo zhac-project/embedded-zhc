@@ -12317,7 +12317,7 @@ void t41_seq_is(const PreparedDefinition& d, const char* who, std::initializer_l
     for (const char* w : want) { if (same && got[i] != w) same = false; ++i; }
     if (!same) { std::printf("  t41 configure %s sent:", who); for (const std::string& s : got) std::printf(" %s", s.c_str()); std::printf("\n"); }
     char what[200];
-    std::snprintf(what, sizeof what, "t41_configure: %s sends exactly z2m's %zu step(s), in z2m's order", who, want.size());
+    std::snprintf(what, sizeof what, "t41_configure: %s sends exactly z2m's %zu step(s), in the hub's order (binds, reports, reads)", who, want.size());
     check(same, what);
 }
 // The genBasic magic read: R0000:0400 (manufacturerName 0x0004 first).
@@ -12458,7 +12458,7 @@ void t41_ts0301() {
     t41_cmd_check(*d, who, "position", uval(0), 0x0102, 0x05, {100}, "0 (goToLiftPercentage 100: closed)");
     t41_cmd_check(*d, who, "position", uval(40), 0x0102, 0x05, {60}, "40 (goToLiftPercentage 60)");
     t41_cmd_check(*d, who, "position", uval(100), 0x0102, 0x05, {0}, "100 (goToLiftPercentage 0: open)");
-    // configure: m.battery (bind, report, read), then windowCovering (bind, report, read)
+    // configure: z2m's steps (m.battery then windowCovering: bind, report, read each); the hub's order is binds, then reports, then reads
     t41_seq_is(*d, who, {"b0102", "b0001", "r0102:0008:1/65000/1", "r0001:0021:3600/65000/10", "R0001:2100", "R0102:0800"});
 }
 
@@ -12514,7 +12514,7 @@ void t41_ts030f() {
     t41_attr_check(*d, who, "motor_reversal", str("OFF"), 0x0102, 0xF002, 0x30, 0, "OFF (tuyaMotorReversal 0)");
     t41_attr_check(*d, who, "motor_reversal", bval(true), 0x0102, 0xF002, 0x30, 1, "true (UI Bool, tuyaMotorReversal 1)");
     t41_attr_check(*d, who, "motor_reversal", bval(false), 0x0102, 0xF002, 0x30, 0, "false (UI Bool, tuyaMotorReversal 0)");
-    // configure: binds, reports, the battery read, then the magic packet last
+    // configure: z2m's steps (binds, battery report + read, lift report, the magic packet last); the hub's order is binds, reports, then reads
     t41_seq_is(*d, who, {"b0001", "b0102", "r0001:0021:3600/65000/0", "r0102:0008:1/65000/1", "R0001:2100", kT41Magic});
 }
 

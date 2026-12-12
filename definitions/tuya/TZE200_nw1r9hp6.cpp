@@ -51,7 +51,7 @@ constexpr TzConverter kTzDp__TZE200_nw1r9hp6{
 };
 const TzConverter* const kTz__TZE200_nw1r9hp6[] = { &kTzDp__TZE200_nw1r9hp6 };
 constexpr const char* kM__TZE200_nw1r9hp6[] = { "TS0601" };
-// `_TZE200_68nvbio9` and `_TZE200_cf1sl3tj` (Zemismart ZM16EL-03/33, ZM85EL-2Z; tuya.ts:11815-11823) were on-off stubs that decoded DP2 and DP5 only and wrote nothing (Task 41).
+// `_TZE200_68nvbio9` and `_TZE200_cf1sl3tj` (Zemismart ZM16EL-03/33, ZM85EL-2Z; tuya.ts:11803-11814, :11831-11833) were on-off stubs that decoded DP2 and DP5 only and wrote nothing (Task 41).
 constexpr const char* kN__TZE200_nw1r9hp6[] = { "_TZE200_nw1r9hp6", "_TZE284_n73badib", "_TZE200_68nvbio9", "_TZE200_cf1sl3tj" };
 // --- auto-generated exposes by zhac-tools/emit/emit_exposes.py (26.105.0) ---
 constexpr const char* kAutoOpts__TZE200_nw1r9hp6_1[] = {"OPEN", "CLOSE", "STOP"};

@@ -7,7 +7,7 @@
 // (no `invert_cover` key in it), so `invert` is true: DP2 / DP3 give position = 100 - (value & 0xff) (published only for 0..100: state OPEN above 0, CLOSE at 0),
 // and a `position` write sends 100 - position (refused outside 0..100, as z2m throws). The motor's 0 is open. `goto_positon` goes through tuya_cover_control
 // instead, whose own invert is the `invert_cover` OPTION (off here: `_TZE200_zyrdrmno` is not in coverPositionInvert, lib/legacy.ts:513): 25 / 50 / 75 reach
-// DP2 as they are, and FAVORITE sends the kept favorite_position as it is. That is z2m's own (inconsistent) behaviour and it is ported as it is; both writes
+// DP2 as they are, and FAVORITE sends the kept favorite_position as it is (after the device cleared it, DP115 = 101, the hub sends the last stored value where z2m sends 0). That is z2m's own (inconsistent) behaviour and it is ported as it is; both writes
 // are pinned in the test (t41_zb_sm) and listed in the report for a hardware check.
 //
 // DP1 `state` {0 OPEN, 1 STOP, 2 CLOSE} (also the write: OPEN 0, CLOSE 2, STOP 1; coverStateOverride has no entry for these ids), DP5 `reverse_direction` = (value === 1)
@@ -117,6 +117,8 @@ bool tz_position(std::string_view, const Value& in, const TzConverter&, const Pr
 }
 // `goto_positon`: 25 / 50 / 75 (any whole number, parseInt) or FAVORITE (the kept favorite_position): tuya_cover_control's `position` with its own invert,
 // the `invert_cover` option, which is off: the value goes to DP2 as it is.
+// FAVORITE after the device cleared its favorite (DP115 = 101): z2m publishes null and FAVORITE then sends DP2 0 (null >= 0 is true in JS); the hub publishes nothing for 101 (it keeps the last
+// favorite_position it stored), so FAVORITE sends that last stored value. A favorite never reported: both refuse (z2m: undefined >= 0 is false, it throws).
 bool tz_goto(std::string_view, const Value& in, const TzConverter&, const PreparedDefinition&, RuntimeContext& ctx, std::span<std::uint8_t> out, std::size_t& n) {
     n = 0;
     char kept[48] = {};

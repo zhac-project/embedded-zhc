@@ -248,7 +248,7 @@ The detail entries below name every key.
   (the curtain / blind switch of BSEED, Danor, LoraTap, Nous, Zemismart, Girier, QA and Moes ZM-108-M; any manufacturer without a definition of its own) was an on / off switch (`state` ON / OFF, bound the on / off
   cluster); it is a cover now: `state` is OPEN / CLOSE / STOP (a write of ON or OFF still opens or closes it), `position` 0 to 100 (the module counts like Home Assistant: 100 is open, as reported), `moving`
   (UP, STOP, DOWN), `motor_reversal`, `calibration`, `calibration_time` (seconds, writable), `indicator_mode`, `backlight_mode`, `switch_type` and `switch_type_curtain` (four words; Zigbee2MQTT lists it for
-  three manufacturers, the hub lists it for all); its configure sends the Tuya set-up read and reads `switch_type` and binds nothing; the `calibration_to_open` / `_to_close` pair of two-motor modules and the
+  three manufacturers, the hub lists it for all, so the Nous B4Z is offered a fourth word, `button2-switch`, that Zigbee2MQTT's list for it leaves out and may not accept); its configure sends the Tuya set-up read and reads `switch_type` and binds nothing; the `calibration_to_open` / `_to_close` pair of two-motor modules and the
   stale-position fix of the Nous B4Z are not done, and Moes ZM-108-M is listed as a white label. **TS0301** (Yookee D10110_1 and the other covers with no definition of their own) was a button (`action`, no
   control, no position); it now has `state` (OPEN / CLOSE / STOP), `position` (100 is open: the motor reports 0 for open and the hub flips it, as Zigbee2MQTT does) and `battery`, binds the cover and battery
   clusters, and `action` is gone. **TS030F** (Lidl HG09648 Livarno roller blinds) was an on / off switch; it now has `state`, `position` (100 is open), `border` (up, down, up_delete, down_delete: set or delete
@@ -257,7 +257,7 @@ The detail entries below name every key.
   open, the hub flips it so 100 is open, and a `position` write is flipped back), `goto_positon` (25, 50, 75, FAVORITE), `motor_state`, `active_power`, `cycle_count`, `cycle_time`, `top_limit`, `bottom_limit`,
   `favorite_position`, `reverse_direction`, `motor_type` and `report`; `battery` and `voltage` are gone. **TS0601_cover_3 `_TZE200_68nvbio9` and `_TZE200_cf1sl3tj`** (Zemismart ZM16EL-03/33 and ZM85EL-2Z; model
   `TS0601_68nvbio9` / `TS0601_cf1sl3tj` → `TS0601_cover_3`) decoded only a position and a boolean `reverse` and wrote nothing; they are the TS0601_cover_3 definition now, like the other Zemismart cover motors:
-  `state`, `position` (both position datapoints), `battery`, `motor_fault`, `click_control` and the limit setting, and **`reverse` (true / false) → `reverse_direction` (forward / back)**. **M515EGBZTN**
+  `state`, `position` (both position datapoints), `battery`, `motor_fault` and `click_control`, and **`reverse` (true / false) → `reverse_direction` (forward / back)**. **M515EGBZTN**
   (`_TZE200_gubdgai2`, model `TS0601_dual_curtain` → `M515EGBZTN`, vendor Tuya → Quoya) was a dual curtain placeholder (`position_left`, `position_right`, `moving`, no control); it is the roller blind of
   `_TZE200_vdiuwbkq` now (`state`, `position` with 100 open, `motor_direction`, `cover_limit`; the motor counts the other way and the hub flips both ways), and on both ids **`border` (up, down, up_delete,
   down_delete, remove_top_bottom) → `cover_limit` (set_up, set_down, delete_up, delete_down, delete_both)**.
@@ -282,7 +282,9 @@ The detail entries below name every key.
   `voltage` / `current` / `power` value with 16-bit current and power, as Zigbee2MQTT does: `current` wraps above 65.5 A and
   `power` above 65535 W.
 - Tuya ZB-Sm: a `position` write is flipped (25 sends 75, the motor counts 0 for open), but `goto_positon` 25 / 50 / 75 sends the number as it is (Zigbee2MQTT's legacy converter sends it
-  through another path that does not flip), and `goto_positon` FAVORITE sends the kept `favorite_position` as it is; a `favorite_position` of 101 (the motor's "not set") shows no value.
+  through another path that does not flip), and `goto_positon` FAVORITE sends the kept `favorite_position` as it is; a `favorite_position` of 101 (the motor's "not set") shows no value, and
+  FAVORITE after the motor cleared it sends the last value the hub stored (Zigbee2MQTT sends 0).
+- Tuya TS030F `calibration_time`: a write is multiplied by 10 and a report is divided by 100, as Zigbee2MQTT does, so a written 50 reads back as 5.
 
 **Schneider EER53000 (Wiser radiator valve, EH-ZB-VACT).** The valve listens only for a few seconds after it
 reports, so its settings are kept and sent when it next reports, from the hub's endpoint 11, as Zigbee2MQTT
