@@ -108,8 +108,6 @@ add_library(zhc_definitions OBJECT
     definitions/tuya/TZE200_switch_2gang.cpp
     definitions/tuya/TZE204_plug.cpp
     definitions/tuya/TZE200_trv_v2.cpp
-    definitions/tuya/TZE200_radar_v2.cpp
-    definitions/tuya/TZE204_radar.cpp
     definitions/tuya/TS0043.cpp
     definitions/tuya/TS0044.cpp
     definitions/tuya/TS004F.cpp
@@ -157,7 +155,7 @@ add_library(zhc_definitions OBJECT
     definitions/tuya/TZE200_pool_thermo.cpp
     definitions/tuya/TZE200_hvac.cpp
     definitions/tuya/TZE200_ceiling_radar.cpp
-    definitions/tuya/TZE204_hires_radar.cpp
+    definitions/tuya/ZG_205Z.cpp
     definitions/tuya/TS0042.cpp
     definitions/tuya/TS0215A.cpp
     definitions/tuya/TZE200_rgbww.cpp

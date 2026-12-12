@@ -1023,7 +1023,6 @@ extern const PreparedDefinition kDefTZE200_presence_th;
 extern const PreparedDefinition kDefTZE200_pressure_vessel;
 extern const PreparedDefinition kDefTZE200_proj_screen;
 extern const PreparedDefinition kDefTZE200_purifier;
-extern const PreparedDefinition kDefTZE200_radar_v2;
 extern const PreparedDefinition kDefTZE200_radon;
 extern const PreparedDefinition kDefTZE200_rain;
 extern const PreparedDefinition kDefTZE200_relay_1g;
@@ -1108,9 +1107,8 @@ extern const PreparedDefinition kDefTZE200_wind;
 extern const PreparedDefinition kDefTZE200_window;
 extern const PreparedDefinition kDefTZE200_zone_heat;
 extern const PreparedDefinition kDefTZE200_zpzndjez;
-extern const PreparedDefinition kDefTZE204_hires_radar;
+extern const PreparedDefinition kDef_ZG_205Z;
 extern const PreparedDefinition kDefTZE204_plug;
-extern const PreparedDefinition kDefTZE204_radar;
 extern const PreparedDefinition kDefTZE204_thermostat_v4;
 
 
@@ -2261,7 +2259,6 @@ extern const PreparedDefinition* const kTuyaRegistry[] = {
     &kDefTZE200_pressure_vessel,
     &kDefTZE200_proj_screen,
     &kDefTZE200_purifier,
-    &kDefTZE200_radar_v2,
     &kDefTZE200_radon,
     &kDefTZE200_rain,
     &kDefTZE200_relay_1g,
@@ -2346,9 +2343,8 @@ extern const PreparedDefinition* const kTuyaRegistry[] = {
     &kDefTZE200_window,
     &kDefTZE200_zone_heat,
     &kDefTZE200_zpzndjez,
-    &kDefTZE204_hires_radar,
+    &kDef_ZG_205Z,
     &kDefTZE204_plug,
-    &kDefTZE204_radar,
     &kDefTZE204_thermostat_v4,
     &kDefD3_DPWK_TY,
     &kDefE220_KR4N0Z0_HA,
