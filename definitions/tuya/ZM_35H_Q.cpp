@@ -56,5 +56,6 @@ extern const PreparedDefinition kDef_ZM_35H_Q{
     .configure=nullptr, .on_event=nullptr,
     .config_steps=::zhc::tuya::kConfigStepsTuyaMagicPacket,
     .config_steps_count=::zhc::tuya::kConfigStepsTuyaMagicPacketCount,
+    .tuya_legacy_datapoints = true,   // z2m reads DP4 with legacy.fromZigbee.ZM35HQ_battery: no TSN retransmit filter (lib/legacy.ts:1225-1236)
 };
 }  // namespace zhc::devices::tuya

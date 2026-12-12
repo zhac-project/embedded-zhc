@@ -67,5 +67,6 @@ extern const PreparedDefinition kDef_ZIS_03{
     .from_zigbee=FX::fz_list,.from_zigbee_count=FX::fz_count,
     .to_zigbee=FX::tz_list,.to_zigbee_count=FX::tz_count,
     .configure=::zhc::tuya::extend::tuya_base_configure(),.on_event=nullptr,
-    .config_steps=kSteps, .config_steps_count=sizeof(kSteps)/sizeof(kSteps[0]) };
+    .config_steps=kSteps, .config_steps_count=sizeof(kSteps)/sizeof(kSteps[0]),
+    .configure_first = true };   // z2m: tuyaBase's magic packet precedes the three setting writes; a refused write must not withhold it
 }  // namespace zhc::devices::tuya

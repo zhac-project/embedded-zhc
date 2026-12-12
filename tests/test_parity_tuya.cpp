@@ -16063,6 +16063,45 @@ void t58_zcl_switches() {
     }
 }
 
+// ── Tasks 54-56 fix round 1 (task-54-56-review.md I-1 / M-2) ─────────────────────────────────────────────────────────────────────────────
+// I-1: ZIS-03 sends z2m's tuyaBase magic packet before its own configure (tuya.ts:31221-31225), so the packet is the FIRST configure action, ahead of the three setting
+// writes (every hook accepts here; the order is what is pinned). M-2: z2m reads ZM-35H-Q's DP4 with legacy.fromZigbee.ZM35HQ_battery (lib/legacy.ts:1225-1236), which has no
+// retransmit filter.
+std::vector<char> g_t56f_ev;
+bool t56f_read(std::uint16_t, std::uint8_t ep, std::uint16_t cl, const std::uint8_t*, std::uint8_t, std::uint16_t) {
+    g_t56f_ev.push_back(cl == 0x0000 && ep == 1 ? 'r' : 'x');
+    return true;
+}
+bool t56f_cmd(std::uint16_t, std::uint8_t, std::uint16_t, std::uint8_t, const std::uint8_t*, std::uint8_t, std::uint8_t, std::uint16_t, std::uint8_t) {
+    g_t56f_ev.push_back('c');
+    return true;
+}
+bool t56f_bind(std::uint16_t, std::uint8_t, std::uint16_t) { g_t56f_ev.push_back('b'); return true; }
+void t56_fix1() {
+    for (const char* m : {"_TZE204_izy1g1mb", "_TZE204_f2rflfa6"}) {
+        const PreparedDefinition* d = resolve("TS0601", m);
+        char what[300];
+        std::snprintf(what, sizeof what, "t56_fix1: ZIS-03 %s resolves", m);
+        check(d != nullptr && std::strcmp(d->model, "ZIS-03") == 0, what);
+        if (!d) continue;
+        RuntimeContext& ctx = test_ctx();
+        const auto b = ctx.configure_bind; const auto r = ctx.configure_read; const auto c = ctx.configure_cmd;
+        ctx.configure_bind = t56f_bind; ctx.configure_read = t56f_read; ctx.configure_cmd = t56f_cmd;
+        g_t56f_ev.clear();
+        run_configure(*d, ctx);
+        ctx.configure_bind = b; ctx.configure_read = r; ctx.configure_cmd = c;
+        const std::string seq(g_t56f_ev.begin(), g_t56f_ev.end());
+        std::snprintf(what, sizeof what, "t56_fix1: ZIS-03 %s sends the magic packet first, once, then the setting writes (z2m tuya.ts:31221-31225; got \"%s\")", m, seq.c_str());
+        check(!seq.empty() && seq[0] == 'r' && std::count(seq.begin(), seq.end(), 'r') == 1 && std::count(seq.begin(), seq.end(), 'c') >= 3, what);
+    }
+    for (const char* m : {"_TZ3040_fwxuzcf4", "_TZ3040_msl6wxk9"}) {
+        const PreparedDefinition* d = resolve("TS0202", m);
+        char what[200];
+        std::snprintf(what, sizeof what, "t56_fix1: ZM-35H-Q %s resolves and keeps the legacy datapoint path (no retransmit filter, z2m lib/legacy.ts:1225-1236)", m);
+        check(d != nullptr && std::strcmp(d->model, "ZM-35H-Q") == 0 && d->tuya_legacy_datapoints, what);
+    }
+}
+
 }  // namespace
 
 int main() {
@@ -16135,6 +16174,7 @@ int main() {
     t53_fix1();
     t57_dp_switches();
     t58_zcl_switches();
+    t56_fix1();
     if (g_failures) { std::printf("%d check(s) failed\n", g_failures); return 1; }
     std::printf("zhc_parity_tuya_tests: all checks passed\n");
     return 0;
