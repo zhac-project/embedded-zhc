@@ -100,7 +100,7 @@ const T36ExpRow kT36Exp[] = {
     {"TS0601", "_TZE204_eekpf0ft", "comfort_temperature", 0, 3, "°C", 5.0, 35.0, 0.5, "", 104, 2},
     {"TS0601", "_TZE204_eekpf0ft", "holiday_temperature", 0, 3, "°C", 5.0, 35.0, 0.5, "", 21, 2},
     {"TS0601", "_TZE204_eekpf0ft", "window_detection", 2, 3, nullptr, NAN, NAN, NAN, "", 14, 1},
-    {"TS0601", "_TZE204_eekpf0ft", "window_open", 1, 1, nullptr, NAN, NAN, NAN, "CLOSE|OPEN", 15, 4},
+    {"TS0601", "_TZE204_eekpf0ft", "window_open", 2, 1, nullptr, NAN, NAN, NAN, "", 15, 4},
     {"TS0601", "_TZE204_eekpf0ft", "scale_protection", 2, 3, nullptr, NAN, NAN, NAN, "", 39, 1},
     {"TS0601", "_TZE204_eekpf0ft", "frost_protection", 2, 3, nullptr, NAN, NAN, NAN, "", 36, 1},
     {"TS0601", "_TZE204_eekpf0ft", "frost_protection_temperature", 0, 3, "°C", 5.0, 35.0, 0.5, "", 105, 2},

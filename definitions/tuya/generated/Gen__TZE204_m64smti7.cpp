@@ -35,7 +35,7 @@ constexpr ::zhc::tuya::TuyaDpMapEntry kEntries__TZE204_m64smti7[] = {
     ::zhc::tuya::dp::threshold_2(17, &kThreshold2__TZE204_m64smti7),
     ::zhc::tuya::dp::threshold_3(18, &kThreshold3__TZE204_m64smti7),
     { 103, "temperature", ::zhc::TuyaDpType::Numeric, 1, nullptr, 0, 0 },
-    ::zhc::tuya::dp::fault_bitmap(9, "faults", &::zhc::tuya::kTuyaCircuitBreakerFaultTable),   // z2m circuitBreakerFaults (tuya.ts:14229),
+    ::zhc::tuya::dp::fault_bitmap(9, "faults", &::zhc::tuya::kTuyaCircuitBreakerFaultTable),   // z2m circuitBreakerFaults (tuya.ts:14229)
     ::zhc::tuya::dp::ignored(11),   // z2m `[11, null, null]` (tuya.ts:14243, RMDZB-1PNL63): Switch prepayment
     ::zhc::tuya::dp::ignored(12),   // z2m `[12, null, null]` (tuya.ts:14244, RMDZB-1PNL63): Energy reset
     ::zhc::tuya::dp::ignored(13),   // z2m `[13, null, null]` (tuya.ts:14245, RMDZB-1PNL63): Balance enertgy

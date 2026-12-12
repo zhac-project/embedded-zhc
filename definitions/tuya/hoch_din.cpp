@@ -69,8 +69,10 @@ bool fz_hoch_din(std::span<const TuyaDpRecord> dps,
                     {8, "over temperature threshold"}, {10, "over leakage current threshold"}, {16, "trip test"}, {128, "safety lock"} };
                 const std::int64_t v = be(b);
                 for (const auto& a : kAlarm) if (a.code == v) { putS("alarm", a.text); break; }
+                any = true;   // claimed even when the lookup has no word: z2m's `alarm: undefined` publishes nothing, the hub must not show a raw dp_26
                 break;
             }
+            case 27: any = true; break;   // power_on_behavior: kRcboRows decodes the three words; any other code is claimed here (z2m lookup[value] is undefined), not shown as dp_27
             case 9:   putI("countdown_timer", be(b)); break;                            // DP9
             case 29:  if (!b.empty()) putB("child_lock", b[b.size()-1] != 0); break;    // DP29
             case 101: if (b.size() >= 2) putF("voltage", static_cast<float>((b[1] | (b[0] << 8))) / 10.0f); break;

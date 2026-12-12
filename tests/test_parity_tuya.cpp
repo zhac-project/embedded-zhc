@@ -10544,7 +10544,7 @@ void t36_expose_converters() {
             std::snprintf(what, sizeof what, "t36_expose_converters: %s / %s `%s` (DP%d) shows exactly z2m's words", r.model_id, r.manufacturer, r.key, r.dp);
             check(same, what);
         } else {
-            const T36Wire w = r.wire == 1 ? T36Wire{0x01, {1}} : T36Wire{0x02, {0, 0, 0, 21}};
+            const T36Wire w = r.wire == 1 ? T36Wire{0x01, {1}} : r.wire == 4 ? T36Wire{0x04, {1}} : T36Wire{0x02, {0, 0, 0, 21}};
             std::snprintf(what, sizeof what, "t36_expose_converters: %s / %s `%s` (DP%d) is published when the datapoint reports", r.model_id, r.manufacturer, r.key, r.dp);
             check(has(tuya_report(*d, dp, w.type, w.data, t36_ctx()), r.key), what);
         }
@@ -10589,6 +10589,16 @@ void t36_expose_named() {
     t35_raw("TS0601", "_TZE204_vjpaih9f", "local_temperature_calibration", -95, 95, 5, 1, "t36_expose_named: thermostat_14 _TZE204 calibration -9.5..9.5 step 0.5");
     t35_raw("TS0601", "_TZE204_mpbki2zm", "local_temperature_calibration", -90, 90, 5, 1, "t36_expose_named: TYBAC-006 calibration -9..9 step 0.5");
     t35_raw("TS0601", "_TZE200_viy9ihs7", "local_temperature_calibration", -99, 99, 1, 1, "t36_expose_named: ZWT198 _TZE200_viy9ihs7 calibration -9.9..9.9 step 0.1");
+    // TR-M3Z window_open (tuya.ts:25737 lookup({CLOSE: enum(0), OPEN: enum(1)}), :25790 binary(OPEN, CLOSE) STATE): a State Binary that publishes true / false on both fingerprints
+    // (the W6-T7c2 rule; _TZE204 used to publish the words "OPEN" / "CLOSE" with an Enum expose while _TZE284 already published a Bool).
+    for (const char* mfr : {"_TZE204_eekpf0ft", "_TZE284_eekpf0ft"}) {
+        const PreparedDefinition* d = resolve("TS0601", mfr);
+        const Expose* wo = row("TS0601", mfr, "window_open");
+        std::snprintf(what, sizeof what, "t36_expose_named: TR-M3Z %s window_open is a State Binary", mfr);
+        check(wo && wo->type == ExposeType::Binary && wo->access == Access::State, what);
+        std::snprintf(what, sizeof what, "t36_expose_named: TR-M3Z %s DP15 enum 1 -> window_open true, enum 0 -> false (no words)", mfr);
+        check(d && b_is(tuya_report(*d, 15, 0x04, {1}, t36_ctx()), "window_open", true) && b_is(tuya_report(*d, 15, 0x04, {0}, t36_ctx()), "window_open", false), what);
+    }
     // thermostat_14 keeps battery_low (DP35 `battery_low`, errorOrBatteryLow) and the error expose is listed (tuya.ts:28465-).
     check(row("TS0601", "_TZE204_vjpaih9f", "battery_low") && row("TS0601", "_TZE204_vjpaih9f", "error"), "t36_expose_named: thermostat_14 _TZE204 lists battery_low and error");
 
@@ -10628,6 +10638,12 @@ void t36_rcbo() {
             check(s_is(tuya_report(*d, 26, 0x04, {a.v}, t36_ctx()), "alarm", a.word), what);
         }
         check(!has(tuya_report(*d, 26, 0x04, {3}, t36_ctx()), "alarm") && !has(tuya_report(*d, 26, 0x04, {255}, t36_ctx()), "alarm"), W("DP26 a code z2m's lookup lacks publishes no alarm"));
+        for (const T36Wire& w : {T36Wire{0x04, {3}}, T36Wire{0x04, {255}}, T36Wire{0x02, {0, 0, 0, 3}}, T36Wire{0x05, {3}}}) {
+            const int before = g_t36_unhandled;
+            const DispatchResult r26 = tuya_report(*d, 26, w.type, w.data, t36_ctx());
+            std::snprintf(what, sizeof what, "t36_rcbo: %s DP26 code %u (wire 0x%02x) is claimed and publishes nothing: no dp_26, handled", mfr, static_cast<unsigned>(w.data.back()), w.type);
+            check(r26.any_matched && r26.merged.count == 0 && !has(r26, "dp_26") && g_t36_unhandled == before, what);
+        }
         check(s_is(tuya_report(*d, 26, 0x02, {0, 0, 0, 8}, t36_ctx()), "alarm", "over temperature threshold") && s_is(tuya_report(*d, 26, 0x05, {128}, t36_ctx()), "alarm", "safety lock"),
               W("DP26 as a value (4 bytes) or a bitmap reads the same"));
         check(!has(tuya_report(*d, 26, 0x04, {4}, t36_ctx()), "dp_26"), W("DP26 does not surface as dp_26"));
@@ -10637,6 +10653,12 @@ void t36_rcbo() {
             check(s_is(tuya_report(*d, 27, 0x04, {static_cast<std::uint8_t>(v)}, t36_ctx()), "power_on_behavior", kPob[v]), what);
         }
         check(!has(tuya_report(*d, 27, 0x04, {3}, t36_ctx()), "power_on_behavior"), W("DP27 3 publishes nothing (z2m's lookup has no 3)"));
+        {
+            const int before = g_t36_unhandled;
+            const DispatchResult r27 = tuya_report(*d, 27, 0x04, {3}, t36_ctx()), r27b = tuya_report(*d, 27, 0x04, {255}, t36_ctx());
+            check(r27.any_matched && r27.merged.count == 0 && !has(r27, "dp_27") && r27b.any_matched && r27b.merged.count == 0 && !has(r27b, "dp_27") && g_t36_unhandled == before,
+                  W("DP27 3 / 255 are claimed and publish nothing: no dp_27, handled"));
+        }
         const Bytes p3 = {0x00, 0x08, 0xFC}, p6 = {0x00, 0x08, 0xFC, 0x00, 0x00, 0x64}, p9 = {0x00, 0x08, 0xFC, 0x00, 0x00, 0x64, 0x00, 0x01, 0x2C},
                     p12 = {0x00, 0x08, 0xFC, 0x00, 0x00, 0x64, 0x00, 0x01, 0x2C, 0x00, 0x02, 0x58};
         const DispatchResult w3 = tuya_report(*d, 103, 0x00, p3, t36_ctx()), w6 = tuya_report(*d, 103, 0x00, p6, t36_ctx()), w9 = tuya_report(*d, 103, 0x00, p9, t36_ctx()),

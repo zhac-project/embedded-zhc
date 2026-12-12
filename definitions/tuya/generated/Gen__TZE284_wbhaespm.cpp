@@ -25,7 +25,7 @@ constexpr ::zhc::tuya::TuyaDpMapEntry kEntries__TZE284_wbhaespm[] = {
     ::zhc::tuya::dp::threshold_3(18, &::zhc::tuya::kTuyaThreshold3),
     { 21, "leakage_test", ::zhc::TuyaDpType::Bool, 1, nullptr, 0, 0 },
     { 102, "temperature", ::zhc::TuyaDpType::Numeric, 10, nullptr, 0, 0 },
-    ::zhc::tuya::dp::fault_bitmap(9, "faults", &::zhc::tuya::kTuyaCircuitBreakerFaultTable),   // z2m circuitBreakerFaults (tuya.ts:14344),
+    ::zhc::tuya::dp::fault_bitmap(9, "faults", &::zhc::tuya::kTuyaCircuitBreakerFaultTable),   // z2m circuitBreakerFaults (tuya.ts:14344)
     ::zhc::tuya::dp::ignored(12),   // z2m `[12, null, null]` (tuya.ts:14365, STB3L-125-ZJ): Clear energy`
     ::zhc::tuya::dp::ignored(13),   // z2m `[13, null, null]` (tuya.ts:14366, STB3L-125-ZJ)
     ::zhc::tuya::dp::ignored(14),   // z2m `[14, null, null]` (tuya.ts:14367, STB3L-125-ZJ): Leakage current

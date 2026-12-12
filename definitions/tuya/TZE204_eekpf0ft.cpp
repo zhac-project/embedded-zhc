@@ -30,7 +30,7 @@ static constexpr const auto& kEnum__TZE204_eekpf0ft_preset_dp2 = ::zhc::shared_t
 
 static constexpr const auto& kEnum__TZE204_eekpf0ft_running_state_dp3 = ::zhc::shared_tables::kTbl_TuyaEnumEntry_7b4cd53a1427;
 
-static constexpr const auto& kEnum__TZE204_eekpf0ft_window_open_dp15 = ::zhc::shared_tables::kTbl_TuyaEnumEntry_e0822009490b;
+static constexpr const auto& kEnum__TZE204_eekpf0ft_window_open_dp15_on = ::zhc::shared_tables::kTbl_TuyaEnumEntry_b694e61ab62e;   // EnumBool: the true raw value, as _TZE284_eekpf0ft (W6-T7c2)
 
 constexpr ::zhc::tuya::TuyaDpMapEntry kEntries__TZE204_eekpf0ft[] = {
     { 101, "system_mode", ::zhc::TuyaDpType::Bool, 1, ::zhc::shared_tables::kTbl_TuyaEnumEntry_c6300a48af75, 2, ::zhc::tuya::kTuyaDpFlagBoolEnum },
@@ -41,7 +41,7 @@ constexpr ::zhc::tuya::TuyaDpMapEntry kEntries__TZE204_eekpf0ft[] = {
     { 6, "battery", ::zhc::TuyaDpType::Numeric, 1, nullptr, 0, 0 },
     { 7, "child_lock", ::zhc::TuyaDpType::Bool, 1, nullptr, 0, 0 },
     { 14, "window_detection", ::zhc::TuyaDpType::Bool, 1, nullptr, 0, 0 },
-    { 15, "window_open", ::zhc::TuyaDpType::Enum, 1, kEnum__TZE204_eekpf0ft_window_open_dp15, sizeof(kEnum__TZE204_eekpf0ft_window_open_dp15)/sizeof(kEnum__TZE204_eekpf0ft_window_open_dp15[0]) },
+    { 15, "window_open", ::zhc::TuyaDpType::Enum, 1, kEnum__TZE204_eekpf0ft_window_open_dp15_on, 1, ::zhc::tuya::kTuyaDpFlagEnumBool },
     { 21, "holiday_temperature", ::zhc::TuyaDpType::Numeric, 10, nullptr, 0, 0 },
     ::zhc::tuya::dp::schedule_day(28, "schedule_monday", 6, 1),
     ::zhc::tuya::dp::schedule_day(29, "schedule_tuesday", 6, 2),
@@ -92,7 +92,6 @@ constexpr const char* kN__TZE204_eekpf0ft[] = { "_TZE204_eekpf0ft" };
 constexpr const char* kExposeOpts_TZE204_eekpf0ft_preset[] = {"manual", "schedule", "eco", "comfort", "frost_protection", "holiday", "off"};
 constexpr const char* kExposeOpts_TZE204_eekpf0ft_system_mode[] = {"off", "heat"};
 constexpr const char* kExposeOpts_TZE204_eekpf0ft_running_state[] = {"idle", "heat"};
-constexpr const char* kExposeOpts_TZE204_eekpf0ft_window_open[] = {"CLOSE", "OPEN"};
 constexpr Expose kExposes_TZE204_eekpf0ft[] = {
     { "child_lock", ExposeType::Binary, Access::StateSet, nullptr, nullptr, nullptr, 0 },
     { "battery", ExposeType::Numeric, Access::State, "%", nullptr, nullptr, 0, ExposeCategory::Diagnostic, 0, 100, 0 },
@@ -113,7 +112,7 @@ constexpr Expose kExposes_TZE204_eekpf0ft[] = {
     { "comfort_temperature", ExposeType::Numeric, Access::StateSet, "°C", nullptr, nullptr, 0, ExposeCategory::State, 50, 350, 5, 1 },
     { "holiday_temperature", ExposeType::Numeric, Access::StateSet, "°C", nullptr, nullptr, 0, ExposeCategory::State, 50, 350, 5, 1 },
     { "window_detection", ExposeType::Binary, Access::StateSet, nullptr, nullptr, nullptr, 0 },
-    { "window_open", ExposeType::Enum, Access::State, nullptr, nullptr, kExposeOpts_TZE204_eekpf0ft_window_open, 2 },
+    { "window_open", ExposeType::Binary, Access::State, nullptr, nullptr, nullptr, 0 },
     { "scale_protection", ExposeType::Binary, Access::StateSet, nullptr, nullptr, nullptr, 0 },
     { "frost_protection", ExposeType::Binary, Access::StateSet, nullptr, nullptr, nullptr, 0 },
     { "frost_protection_temperature", ExposeType::Numeric, Access::StateSet, "°C", nullptr, nullptr, 0, ExposeCategory::State, 50, 350, 5, 1 },
