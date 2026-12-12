@@ -19,8 +19,7 @@
 // throws. leakage_breaker / leakage_threshold (dp17) stay read-only: z2m
 // exposes them ea.STATE ("the device ignores DP 17 writes").
 //
-// NOT PORTED:
-//   * dp19 `breaker_id` — a string datapoint; no string DP codec here.
+//   dp19  `breaker_id` (z2m `raw` into e.text("breaker_id", STATE), tuya.ts:3352,3367): a string datapoint, dp::text, read only (Task 50).
 //
 // queryOnDeviceAnnounce (z2m tuya.ts:3318): the 2P variant only reports dp17/18
 // when queried, so an Announce sends the dataQuery (on_event_query_on_announce).
@@ -28,6 +27,7 @@
 // z2m-source: tuya.ts #EAYCBM-Z-1P.
 #include "definitions/tuya/_shared.hpp"
 #include "definitions/tuya/dp.hpp"
+#include "definitions/tuya/dp_extra.hpp"
 #include "definitions/tuya/extend.hpp"
 #include "definitions/tuya/factories.hpp"
 #include "definitions/tuya/raw_write.hpp"
@@ -55,6 +55,7 @@ struct cfg_eaycbm {
         ::zhc::tuya::dp::binary(16, "state"),
         ::zhc::tuya::dp::thresholds(17, &kLeakage),
         ::zhc::tuya::dp::threshold_blocks(18, &kEaycbm),
+        ::zhc::tuya::dp::text(19, "breaker_id"),
     };
     static constexpr ::zhc::tuya::TuyaDatapointMap dp_map{ e, sizeof(e) / sizeof(e[0]) };
 };
@@ -83,6 +84,7 @@ constexpr Expose kExposes[] = {
       "Residual current protection enabled (EAYCBM-Z-2P with RCD only)", nullptr, 0 },
     { "leakage_threshold", ExposeType::Numeric, ::zhc::Access::State, "mA",
       "Residual current trip threshold (EAYCBM-Z-2P with RCD only)", nullptr, 0 },
+    { "breaker_id", ExposeType::String, ::zhc::Access::State, nullptr, "Breaker identifier", nullptr, 0 },
 };
 
 constexpr const char* kModels[] = { "TS0601" };

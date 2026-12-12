@@ -3,12 +3,13 @@
 // Auto-generated from z2m devices/tuya.ts (fingerprint TS0601 / _TZE200_lsanae15).
 #include "definitions/tuya/_shared.hpp"
 #include "definitions/tuya/extend.hpp"
+#include "definitions/tuya/din_meter.hpp"
 #include "definitions/_shared_tables/tables.hpp"
 #include "definitions/_shared_tables/tables_tuya.hpp"
 namespace zhc::devices::tuya {
 namespace {
 
-static constexpr const auto& kEntries__TZE200_lsanae15 = ::zhc::shared_tables::kTbl_TuyaDpMapEntry_607a86aad407;
+static constexpr const auto& kEntries__TZE200_lsanae15 = ::zhc::tuya::kDin2Rows;   // Task 50: own rows (DP10 fault, DP18 meter_id as text)
 constexpr ::zhc::tuya::TuyaDatapointMap kMap__TZE200_lsanae15{ kEntries__TZE200_lsanae15, sizeof(kEntries__TZE200_lsanae15)/sizeof(kEntries__TZE200_lsanae15[0]) };
 constexpr FzConverter kFzDp__TZE200_lsanae15{
     .family            = FrameFamily::TuyaDp,

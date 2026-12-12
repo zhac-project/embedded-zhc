@@ -1298,8 +1298,9 @@ void w2_d2_eaycbm() {
 
     check(is_dp(encode(d, "state", boolean(true)), 16, 0x01, 1), "EAYCBM state ON -> DP16 bool true");
     check(!encode(d, "over_current_threshold", num(32)).ok, "EAYCBM thresholds read-only (thresholdBlocks RMW deferred)");
-    check(has_expose(d, "leakage_threshold") && !has_expose(d, "breaker_id"),
-          "EAYCBM exposes leakage_threshold, no breaker_id (string DP19 deferred)");
+    // Task 50: z2m lists breaker_id (e.text("breaker_id", ea.STATE), tuya.ts:3352, DP19 `raw`, tuya.ts:3367); the string datapoint is decoded now.
+    check(has_expose(d, "leakage_threshold") && has_expose(d, "breaker_id"),
+          "EAYCBM exposes leakage_threshold and breaker_id (string DP19, z2m tuya.ts:3352)");
 }
 
 void w2_d2_07p4() {

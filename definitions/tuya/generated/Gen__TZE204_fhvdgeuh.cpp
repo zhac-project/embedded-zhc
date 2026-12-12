@@ -3,12 +3,13 @@
 // Auto-generated from z2m devices/tuya.ts (fingerprint TS0601 / _TZE204_fhvdgeuh).
 #include "definitions/tuya/_shared.hpp"
 #include "definitions/tuya/extend.hpp"
+#include "definitions/tuya/din_meter.hpp"
 #include "definitions/_shared_tables/tables.hpp"
 #include "definitions/_shared_tables/tables_tuya.hpp"
 namespace zhc::devices::tuya {
 namespace {
 
-static constexpr const auto& kEntries__TZE204_fhvdgeuh = ::zhc::shared_tables::kTbl_TuyaDpMapEntry_3e9368cca323;
+static constexpr const auto& kEntries__TZE204_fhvdgeuh = ::zhc::tuya::kDin4Rows;   // Task 50: own rows (DP102 / 104 / 105 / 127 / 134 added)
 constexpr ::zhc::tuya::TuyaDatapointMap kMap__TZE204_fhvdgeuh{ kEntries__TZE204_fhvdgeuh, sizeof(kEntries__TZE204_fhvdgeuh)/sizeof(kEntries__TZE204_fhvdgeuh[0]) };
 constexpr FzConverter kFzDp__TZE204_fhvdgeuh{
     .family            = FrameFamily::TuyaDp,

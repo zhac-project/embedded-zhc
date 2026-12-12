@@ -8,11 +8,13 @@
 //   rmsCurrent {5, 1 h, 50} / activePower {5, 1 h, 10} / currentSummDelivered {5, 1 h, 257}; acCurrentDivisor 1000
 //   + metering divisor 100 (pinned here).
 //   + electricityMeasurementPoll() default: rmsVoltage / rmsCurrent / activePower read every 60 s (meter_poll);
-//   fz.ignore_temperature_report: nothing to decode.
+//   fz.ignore_temperature_report (z2m tuya.ts:16363-16370, z2m#32125 "Device reports weird temperature value"): the relay's msTemperatureMeasurement
+//   reports are taken and nothing is published; a converter on that cluster also keeps the hub from adding its own temperature supplement (Task 50).
 #include "definitions/_generic/_shared.hpp"
 #include "definitions/tuya/_shared.hpp"
 #include "definitions/_generic/metering.hpp"
 #include "definitions/tuya/onoff_extras.hpp"
+#include "definitions/sinope/_shared.hpp"
 #include "definitions/_shared_tables/tables.hpp"
 namespace zhc::devices::tuya {
 namespace {
@@ -27,6 +29,7 @@ const FzConverter* const kFz[] = {
     &kFzMetering,
     &::zhc::tuya::kFzTuyaPowerOutageMemory,
     &::zhc::tuya::kFzTuyaRelayDinIndicator,
+    &::zhc::sinope::kFzSinopeIgnoreTemperature,   // the same converter as z2m's fz.ignore_temperature_report (Sinope relies on it too)
 };
 static constexpr const auto& kTz = ::zhc::shared_tables::kTbl_TzPtr_6eb790530ffc;
 constexpr const char* kEnum0[] = { "on", "off", "restore" };

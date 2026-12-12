@@ -14963,6 +14963,139 @@ void t49_all() {
     t49_thermosphere();
 }
 
+
+// ── Task 50: energy (1) — breakers, DIN meters, relays ──────────────────────────────────────────────────────────────────────────────────────────
+// z2m tuya.ts:14517 (din_2) / :14583 (din_3) (DP10 fault, DP18 meter_id as text), :3314 (EAYCBM-Z-1P DP19 breaker_id), :24220 (din_4 DP102 / 104 / 105 / 127 / 134),
+// :26408 (ZBN-JT-63 DP6 phaseVariant3, DP10 fault, DP18 meter_id, DP23 power_outage_memory), :16355 (TS011F_din_smart_relay_polling: fz.ignore_temperature_report).
+// Expected values: scripts/t50_z2m_vectors.js (z2m's own converters; task-49-51-z2m-vectors-t50.txt).
+constexpr int kT50String = 0x03;
+void t50_din_meters() {
+    for (const char* m : {"_TZE200_lsanae15", "_TZE204_lsanae15", "_TZE200_rhblgy0z", "_TZE204_rhblgy0z"}) {
+        const char* who = "t50 TS0601_din_2/3";
+        const PreparedDefinition* d = t46_def(m, who);
+        if (!d) continue;
+        t46_rows(*d, who, {
+            {10, kT42Enum, {0}, "fault", 's', 0, "clear"}, {10, kT42Value, t42_i32(0), "fault", 's', 0, "clear"},
+            {10, kT42Enum, {1}, "fault", 's', 0, "over_current_threshold"}, {10, kT42Value, t42_i32(1), "fault", 's', 0, "over_current_threshold"},
+            {10, kT42Enum, {2}, "fault", 's', 0, "over_power_threshold"}, {10, kT42Value, t42_i32(2), "fault", 's', 0, "over_power_threshold"},
+            {10, kT42Enum, {4}, "fault", 's', 0, "over_voltage_threshold"}, {10, kT42Value, t42_i32(4), "fault", 's', 0, "over_voltage_threshold"},
+            {10, kT42Enum, {8}, "fault", 's', 0, "wrong_frequency_threshold"}, {10, kT42Value, t42_i32(8), "fault", 's', 0, "wrong_frequency_threshold"},
+            {10, kT42Enum, {3}, "fault", 'n', 0, nullptr}, {10, kT42Value, t42_i32(3), "fault", 'n', 0, nullptr},
+        });
+        const Bytes id = {'1', '2', '3', '4', '5', '6', '7', '8'};
+        const DispatchResult r = tuya_report(*d, 18, kT50String, id, test_ctx());
+        char what[200];
+        std::snprintf(what, sizeof what, "t50: %s DP18 string -> meter_id \"12345678\" (z2m e.text, tuya.ts:14572)", m);
+        check(s_is(r, "meter_id", "12345678"), what);
+        const Expose* e = find_expose(*d, "meter_id");
+        check(e && e->type == ExposeType::String && e->access == Access::State, "t50: din_2/3 meter_id is a String State expose");
+    }
+}
+
+void t50_eaycbm() {
+    const char* who = "t50 EAYCBM-Z-1P";
+    const PreparedDefinition* d = t46_def("_TZE204_davzgqq0", who);
+    if (!d) return;
+    const Bytes id = {'E', 'A', 'Y', '-', '0', '0', '4', '2'};
+    const DispatchResult r = tuya_report(*d, 19, kT50String, id, test_ctx());
+    check(s_is(r, "breaker_id", "EAY-0042"), "t50: EAYCBM DP19 string -> breaker_id \"EAY-0042\" (z2m e.text, tuya.ts:3352)");
+    t49_expose(*d, who, "breaker_id", ExposeType::String, Access::State);
+}
+
+void t50_din_4() {
+    for (const char* m : {"_TZE204_fhvdgeuh", "_TZE200_abatw3kj", "_TZE204_4bjixefp"}) {
+        const char* who = "t50 TS0601_din_4";
+        const PreparedDefinition* d = t46_def(m, who);
+        if (!d) continue;
+        t46_rows(*d, who, {
+            {127, kT42Enum, {0}, "status", 's', 0, "standby"}, {127, kT42Value, t42_i32(0), "status", 's', 0, "standby"},
+            {127, kT42Enum, {1}, "status", 's', 0, "active"}, {127, kT42Value, t42_i32(1), "status", 's', 0, "active"},
+            {127, kT42Enum, {2}, "status", 'n', 0, nullptr},
+            {134, kT42Enum, {0}, "power_on_behavior", 's', 0, "off"}, {134, kT42Value, t42_i32(0), "power_on_behavior", 's', 0, "off"},
+            {134, kT42Enum, {1}, "power_on_behavior", 's', 0, "on"}, {134, kT42Value, t42_i32(1), "power_on_behavior", 's', 0, "on"},
+            {134, kT42Enum, {2}, "power_on_behavior", 's', 0, "previous"}, {134, kT42Value, t42_i32(2), "power_on_behavior", 's', 0, "previous"},
+            {134, kT42Enum, {3}, "power_on_behavior", 'n', 0, nullptr},
+            {102, kT42Value, t42_i32(5), "reclosing_allowed_times", 'f', 5, nullptr}, {102, kT42Value, t42_i32(30), "reclosing_allowed_times", 'f', 30, nullptr},
+            {104, kT42Bool, {1}, "reclosing_enable", 'b', 1, nullptr}, {104, kT42Bool, {0}, "reclosing_enable", 'b', 0, nullptr},
+            {105, kT42Value, t42_i32(60), "timer", 'f', 60, nullptr}, {105, kT42Value, t42_i32(86400), "timer", 'f', 86400, nullptr},
+        });
+        t45_wr(*d, who, "power_on_behavior", str("off"), 134, 0x04, {0});
+        t45_wr(*d, who, "power_on_behavior", str("on"), 134, 0x04, {1});
+        t45_wr(*d, who, "power_on_behavior", str("previous"), 134, 0x04, {2});
+        t45_no(*d, who, "power_on_behavior", str("foo"), "z2m: Key 'foo' not found");
+        t45_wr(*d, who, "reclosing_allowed_times", uval(5), 102, 0x02, t42_i32(5));
+        t45_wr(*d, who, "reclosing_enable", str("ON"), 104, 0x01, {1});
+        t45_wr(*d, who, "reclosing_enable", bval(false), 104, 0x01, {0});
+        t45_wr(*d, who, "timer", uval(60), 105, 0x02, t42_i32(60));
+        // The rows of the old shared table are still there: faults (DP9), leakage, temperature, energy, state, phases.
+        const DispatchResult r = t49_report(*d, 15, kT42Value, t42_i32(7), test_ctx());
+        check(approx(f_of(r, "leakage"), 7.0), "t50: din_4 keeps DP15 leakage");
+        const DispatchResult p = t49_report(*d, 6, kT42Raw, {0x08, 0xFC, 0x00, 0x03, 0xE8, 0x00, 0x00, 0xC8}, test_ctx());
+        check(has(p, "voltage") && has(p, "current") && has(p, "power"), "t50: din_4 keeps the DP6 phase blob (voltage, current, power)");
+    }
+}
+
+void t50_zbn_jt_63() {
+    const char* who = "t50 ZBN-JT-63";
+    const PreparedDefinition* d = t46_def("_TZE204_jcwbwckh", who);
+    if (!d) return;
+    // DP6 phaseVariant3 (voltage u16 /10, current u24 /1000, power u24; all unsigned).
+    DispatchResult r = t49_report(*d, 6, kT42Raw, {0x08, 0xFC, 0x00, 0x03, 0xE8, 0x00, 0x00, 0xC8}, test_ctx());
+    check(approx(f_of(r, "voltage"), 230.0) && approx(f_of(r, "current"), 1.0) && approx(f_of(r, "power"), 200.0), "t50_zbn: DP6 -> 230 V, 1 A, 200 W (z2m phaseVariant3)");
+    r = t49_report(*d, 6, kT42Raw, {0x08, 0xFC, 0x01, 0x00, 0x00, 0x01, 0x00, 0x00}, test_ctx());
+    check(approx(f_of(r, "current"), 65.536) && approx(f_of(r, "power"), 65536.0), "t50_zbn: DP6 24-bit current 65.536 A, power 65536 W");
+    t46_rows(*d, who, {
+        {10, kT42Enum, {0}, "fault", 's', 0, "clear"}, {10, kT42Value, t42_i32(0), "fault", 's', 0, "clear"},
+        {10, kT42Enum, {1}, "fault", 's', 0, "ov_cr"}, {10, kT42Value, t42_i32(1), "fault", 's', 0, "ov_cr"},
+        {10, kT42Enum, {4}, "fault", 's', 0, "ov_vol"}, {10, kT42Value, t42_i32(4), "fault", 's', 0, "ov_vol"},
+        {10, kT42Value, t42_i32(4096), "fault", 's', 0, "meter_hardware_alarm"}, {10, kT42Value, t42_i32(8192), "fault", 'n', 0, nullptr},
+        {10, kT42Enum, {3}, "fault", 'n', 0, nullptr},
+        {23, kT42Enum, {0}, "power_outage_memory", 's', 0, "on"}, {23, kT42Value, t42_i32(0), "power_outage_memory", 's', 0, "on"},
+        {23, kT42Enum, {1}, "power_outage_memory", 's', 0, "off"}, {23, kT42Value, t42_i32(1), "power_outage_memory", 's', 0, "off"},
+        {23, kT42Enum, {2}, "power_outage_memory", 's', 0, "restore"}, {23, kT42Value, t42_i32(2), "power_outage_memory", 's', 0, "restore"},
+        {23, kT42Enum, {3}, "power_outage_memory", 'n', 0, nullptr},
+        {3, kT42Value, t42_i32(5), "dp_3", 'n', 0, nullptr}, {4, kT42Value, t42_i32(5), "dp_4", 'n', 0, nullptr},
+    });
+    r = t49_report(*d, 18, kT42Raw, {0x00, 0x01, 0xE2, 0x40}, test_ctx());
+    check(approx(f_of(r, "meter_id"), 123456.0), "t50_zbn: DP18 raw 00 01 e2 40 -> meter_id 123456 (z2m readUInt32BE)");
+    r = t49_report(*d, 18, kT42Raw, {0xFF, 0xFF, 0xFF, 0xFF}, test_ctx());
+    check(approx(f_of(r, "meter_id"), 4294967295.0), "t50_zbn: DP18 raw ff ff ff ff -> meter_id 4294967295");
+    r = t49_report(*d, 18, kT42Value, t42_i32(123456), test_ctx());
+    check(approx(f_of(r, "meter_id"), 123456.0), "t50_zbn: DP18 value 123456 -> meter_id 123456 (z2m returns a number as is)");
+    // The memory setting is writable now (z2m writes a value datapoint, here an enum one: Task 39 house rule).
+    t45_wr(*d, who, "power_outage_memory", str("on"), 23, 0x04, {0});
+    t45_wr(*d, who, "power_outage_memory", str("off"), 23, 0x04, {1});
+    t45_wr(*d, who, "power_outage_memory", str("restore"), 23, 0x04, {2});
+    t45_no(*d, who, "power_outage_memory", str("foo"), "z2m: Key 'foo' not found");
+}
+
+// fz.ignore_temperature_report (z2m tuya.ts:16363-16370): the relay's msTemperatureMeasurement reports are taken and publish nothing.
+void t50_polling_relay() {
+    const char* who = "t50 TS011F_din_smart_relay_polling";
+    for (const char* m : {"_TZ3000_qeuvnohg", "_TZ3000_6l1pjfqe", "_TZ3000_2iiimqs9", "_TZ3000_viqwamhn", "_TZ3000_ky0fq4ho"}) {
+        const PreparedDefinition* d = resolve("TS011F", m);
+        char what[200];
+        std::snprintf(what, sizeof what, "t50: %s (%s) resolves to TS011F_din_smart_relay_polling", who, m);
+        check(d != nullptr && std::strcmp(d->model, "TS011F_din_smart_relay_polling") == 0, what);
+        if (!d) continue;
+        RuntimeContext& ctx = test_ctx();
+        DispatchResult r = zcl(*d, 0x0402, t38_report(0x0000, 0x29, {0xC4, 0x09}), ctx);   // 2500 -> 25.00 C
+        std::snprintf(what, sizeof what, "t50: %s %s drops a msTemperatureMeasurement report (handled, no temperature key)", who, m);
+        check(r.any_matched && !has(r, "temperature"), what);
+        r = zcl(*d, 0x0402, {0x18, 0x7F, 0x01, 0x00, 0x00, 0x00, 0x29, 0xC4, 0x09}, ctx);   // a read response (attr 0, status 0, int16 2500)
+        std::snprintf(what, sizeof what, "t50: %s %s drops a msTemperatureMeasurement read response", who, m);
+        check(r.any_matched && !has(r, "temperature"), what);
+    }
+}
+
+void t50_all() {
+    t50_din_meters();
+    t50_eaycbm();
+    t50_din_4();
+    t50_zbn_jt_63();
+    t50_polling_relay();
+}
+
 }  // namespace
 
 int main() {
@@ -15025,6 +15158,7 @@ int main() {
     t47_all();
     t48_all();
     t49_all();
+    t50_all();
     if (g_failures) { std::printf("%d check(s) failed\n", g_failures); return 1; }
     std::printf("zhc_parity_tuya_tests: all checks passed\n");
     return 0;

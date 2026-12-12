@@ -353,6 +353,11 @@ The detail entries below name every key.
   `_TZE284` id lists `frost_protection_temperature` (5 to 15 in steps of 0.5). **ThermoSphere thermostat** reads and sets `open_window_active`, `adaptive_start`, `frost_protection`, `open_window_sensing_time`,
   `holiday_start_stop`, `open_window_off_time`, `power_rating`, `switch_delay` and `display_brightness` (they had controls with nothing behind them). **Breaking:** floor thermostat `_TZE200_edl8pz1k` /
   `_TZE204_edl8pz1k`: `local_temperature_calibration` is the device value (was ÷100) and `preset` words are manual / auto / holiday (was schedule / manual / away).
+- **Tuya circuit breakers and DIN meters follow Zigbee2MQTT.** **TS0601_din_2 / din_3** (`_TZE200_lsanae15`, `_TZE204_lsanae15`, `_TZE200_rhblgy0z`, `_TZE204_rhblgy0z`) show `fault` (clear, over_current_threshold,
+  over_power_threshold, over_voltage_threshold, wrong_frequency_threshold) and `meter_id` as text (it was never published). **EAYCBM-Z-1P** shows `breaker_id`. **TS0601_din_4** (`_TZE200_abatw3kj`, `_TZE204_4bjixefp`,
+  `_TZE204_fhvdgeuh`) shows `status` (standby, active), `power_on_behavior` (off, on, previous; settable), `reclosing_allowed_times`, `reclosing_enable` and `timer` (they had controls with nothing behind them).
+  **ZBN-JT-63** (`_TZE204_jcwbwckh`) shows `voltage`, `current` and `power`, `fault` (z2m's words: clear, ov_cr, unbalance_alarm, ov_vol, ...), `meter_id` (a number) and sets `power_outage_memory`.
+  **The DIN relay with power monitoring by polling** (`TS011F_din_smart_relay_polling`, five ids) ignores the temperature reports it sends (their values are wrong, z2m#32125), as Zigbee2MQTT does.
 
 **Behaviour copied from Zigbee2MQTT that may surprise.** These follow Zigbee2MQTT exactly, quirks included:
 
