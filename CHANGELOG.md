@@ -282,6 +282,22 @@ The detail entries below name every key.
   `position`, `min_temperature`, `max_temperature`, `display_brightness`, `screen_orientation`, `mode`, the schedules ...). Not done: the window detection `temperature` and `minutes` that the
   TS0601_thermostat reports (Zigbee2MQTT keeps them in an object no control shows) and its `window_detect` write; the TV02-Zigbee `preset` words (auto, manual, holiday) and `_TZE200_mudxchsu`'s own holiday
   value are a later task.
+- **Three more Tuya wall thermostats and a radiator valve that sat on placeholder definitions now follow Zigbee2MQTT: ETOP HT-08 (`_TZE200_wv90ladg`) and HT-10 (`_TZE200_2dpplnsn`, both also by their old
+  `_TYST11_` ids), Tuya HY08WE (`_TZE200_znzs7yaw`) and X5H-GB-B (`_TZE200_2ekuz3dz`, Beok TGR85-ZB / AVATTO ZWT-100-16A).** **Breaking per device** (rules and dashboards on the old keys need the new ones; re-interview the
+  device so it gets the new list; the placeholders bound a cluster Zigbee2MQTT does not, the new definitions bind none): **HT-08, HT-10** (model `TS0601__TZE200_wv90ladg` / `TS0601__TZE200_2dpplnsn` by Tuya →
+  `HT-08` / `HT-10` by ETOP) showed a switch `state`, `battery` and `voltage`, none of which the device sends: **all three are gone**; they now have `child_lock`, `away_mode`, `current_heating_setpoint` (5 to 35,
+  step 0.5), `local_temperature`, `system_mode` (off, heat, auto), `running_state` (idle, heat) and, on the HT-10, `battery_low`. Setting `system_mode` to `heat` or `auto`, or `away_mode` on, switches the device on
+  first and half a second later sets the mode; the second message is sent only when the first one went. The device's error flags are published as Zigbee2MQTT publishes them (`high_temperature`, `low_temperature`,
+  `internal_sensor_error`, `external_sensor_error`, `device_offline` as ON / OFF, and `battery_low`, on the HT-08 too although it does not list it); its weekly schedule is not done. **HY08WE** (model
+  `TS0601__TZE200_znzs7yaw` → `HY08WE`) had the same `state`, `battery` and `voltage`: **all three are gone**; it now shows `current_heating_setpoint` (5 to 30, step 0.5), `local_temperature`, `system_mode`
+  (off, auto, heat) and `running_state` (idle, heat), as Zigbee2MQTT lists them, and takes writes of the setpoint and `system_mode` plus 16 settings Zigbee2MQTT accepts without listing them (`state`,
+  `child_lock`, `local_temperature_calibration`, `hysteresis`, `hysteresis_for_protection`, `max_temperature` / `min_temperature`, `max_temperature_for_protection` / `min_temperature_for_protection`,
+  `max_temperature_protection` / `min_temperature_protection`, `sensor_type`, `power_on_behavior`, `week`, `away_preset_days`, `away_preset_temperature`); it publishes the same keys back plus `heating`,
+  `external_temperature` and `alarm`. **X5H-GB-B** (model `TS0601_floor_ctrl` → `X5H-GB-B`) was a stub with a switch `state`, `temperature`, the setpoint and the schedule: **`state` → `system_mode` (off, heat),
+  `temperature` → `local_temperature`**; it now has all 17 of Zigbee2MQTT's keys, listed one by one: `current_heating_setpoint` (5 to 60, step 0.5), `local_temperature`, `local_temperature_calibration` (-9.9 to
+  9.9, step 0.1), `system_mode`, `running_state`, `preset` (manual, program), `sensor` (internal, external, both), `schedule`, `child_lock`, `week`, `brightness_state` (off, low, medium, high), `sound`,
+  `frost_protection`, `factory_reset`, `heating_temp_limit` (5 to 60), `deadzone_temperature` (0.5 to 9.5, step 0.5) and `upper_temp` (35 to 95); `output_reverse` is published too. A value outside these ranges is
+  refused and nothing is sent.
 
 **Behaviour copied from Zigbee2MQTT that may surprise.** These follow Zigbee2MQTT exactly, quirks included:
 
@@ -310,6 +326,11 @@ The detail entries below name every key.
   hub); what the device then does with its stored detection temperature and minutes is not known (no hardware to check). The report of window detection on datapoint 18 (the Siterwell way) is read too. `system_mode`
   and `force` are two views of one datapoint (auto = normal, heat = open, off = close): writing one moves the other. `preset` away sets `away_mode` on, every other preset sets it off, and `away_mode` off writes the
   schedule preset.
+- Tuya HY08WE: `system_mode` lists off, auto and heat but the device reports and takes manual, auto and away; the hub publishes those three words, and a write of `off` or `heat` sends manual, exactly as
+  Zigbee2MQTT does (to switch the unit off, write `state`). `running_state` is listed but nothing ever fills it (Zigbee2MQTT neither; the heating flag is published as `heating`).
+- Tuya X5H-GB-B: `local_temperature` follows Zigbee2MQTT's own sign rule, which is not two's complement (a raw 65535 reads 0.0, not -0.1). `upper_temp` writes the setpoint again half a second later (the last
+  setpoint the hub saw, 20 when it has seen none), as Zigbee2MQTT does. `factory_reset` stays ON after a reset (Zigbee2MQTT turns it back to OFF after a minute; the hub has no timer for that), and a screen
+  `brightness_state` the device reports outside off / low / medium / high is ignored instead of repeating the last value.
 
 **Schneider EER53000 (Wiser radiator valve, EH-ZB-VACT).** The valve listens only for a few seconds after it
 reports, so its settings are kept and sent when it next reports, from the hub's endpoint 11, as Zigbee2MQTT
