@@ -119,7 +119,7 @@ constexpr Expose kExp104[] = {
     { "uv_warning",              ExposeType::Enum,    ::zhc::Access::State,    nullptr, "UV warning",                  kUvWarningOpts,     5 },
     { "temperature_warning",     ExposeType::Enum,    ::zhc::Access::State,    nullptr, "Temperature warning",         kWarnOpts,          3 },
     { "pressure_warn",           ExposeType::Enum,    ::zhc::Access::State,    nullptr, "Pressure warning",            kWarnOpts,          3 },
-    { "sampling_interval",       ExposeType::Numeric, ::zhc::Access::StateSet, "min",   "Sampling interval",           nullptr,            0 },
+    { "sampling_interval", ExposeType::Numeric, ::zhc::Access::StateSet, "s", "Sampling interval", nullptr, 0, ExposeCategory::State, 5, 1200, 5 },   // z2m tuya.ts: 5..1200 step 5 s
     { "illuminance_calibration", ExposeType::Numeric, ::zhc::Access::StateSet, nullptr, "Illuminance calibration",     nullptr,            0 },
     { "illuminance_v0",          ExposeType::Numeric, ::zhc::Access::StateSet, nullptr, "Illuminance low threshold",   nullptr,            0 },
     { "illuminance_v1",          ExposeType::Numeric, ::zhc::Access::StateSet, nullptr, "Illuminance high threshold",  nullptr,            0 },
@@ -145,7 +145,7 @@ constexpr Expose kExp500[] = {
     { "humidity_warning",              ExposeType::Enum,    ::zhc::Access::State,    nullptr, "Humidity warning",             kWarnOpts, 3 },
     { "fertility_warning",             ExposeType::Enum,    ::zhc::Access::State,    nullptr, "Fertility warning",            kWarnOpts, 3 },
     { "moisture_warning",              ExposeType::Enum,    ::zhc::Access::State,    nullptr, "Moisture warning",             kWarnOpts, 3 },
-    { "sampling_interval",             ExposeType::Numeric, ::zhc::Access::StateSet, "min",   "Sampling interval",            nullptr,   0 },
+    { "sampling_interval", ExposeType::Numeric, ::zhc::Access::StateSet, "s", "Sampling interval", nullptr, 0, ExposeCategory::State, 5, 1200, 5 },   // z2m tuya.ts: 5..1200 step 5 s
     { "temperature_calibration",       ExposeType::Numeric, ::zhc::Access::StateSet, "°C",    "Temperature calibration",      nullptr,   0 , ExposeCategory::State, -200, 200, 1, 2},
     { "temperature_v0_set",            ExposeType::Numeric, ::zhc::Access::StateSet, "°C",    "Temperature low threshold",    nullptr,   0 , ExposeCategory::State, -4000, 8500, 1, 2},
     { "temperature_v1_set",            ExposeType::Numeric, ::zhc::Access::StateSet, "°C",    "Temperature high threshold",   nullptr,   0 , ExposeCategory::State, -4000, 8500, 1, 2},

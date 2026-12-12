@@ -15231,6 +15231,101 @@ void t51_meters() {
     t51_pj1203a();
 }
 
+// ── Task 52: sensors (1) — temperature / humidity / soil / environment ──────────────────────────────────────────────────────────────────────
+// z2m tuya.ts:17577 (KCTW1Z: humidity10 :1969-1978, temperature_unit :1979-1992 / :1300-1315), :16535 (LCZ030: :1941-1968 / :1660-1685, ids lib/tuya.ts:5762-5768),
+// :6692 (SGS02Z DP2), :31732 (EZ-104UPT) / EZ-500FL / ZG-109TDS (sampling_interval 5..1200 step 5 s). Expected values: scripts/t51_53_z2m_vectors.js (task-52-z2m-vectors.txt).
+bool t52_attr_is(const DispatchResult& r, const char* key, const char* word) { return s_is(r, key, word); }
+void t52_zcl_write(const PreparedDefinition& d, const char* who, const char* key, const Value& v, std::uint16_t cluster, const Bytes& want) {
+    RuntimeContext& ctx = test_ctx();
+    char msg[220];
+    std::snprintf(msg, sizeof msg, "t52_write: %s %s -> ZCL write attr (z2m)", who, key);
+    const Enc e = encode(d, key, v, ctx);
+    bytes_are(e, want, msg);
+    if (e.ok) check(e.cluster == cluster, "t52_write: the write goes to manuSpecificTuya2 (0xE002)");
+}
+void t52_sampling_interval(const PreparedDefinition* d, const char* who) {
+    if (!d) { check(false, who); return; }
+    const Expose* e = find_expose(*d, "sampling_interval");
+    char what[200];
+    std::snprintf(what, sizeof what, "t52: %s sampling_interval is numeric StateSet, s, 5..1200 step 5 (z2m tuya.ts)", who);
+    check(e && e->type == ExposeType::Numeric && e->access == Access::StateSet && e->unit && std::strcmp(e->unit, "s") == 0 && e->value_min == 5 && e->value_max == 1200 &&
+          e->value_step == 5 && e->value_decimals == 0, what);
+}
+void t52_th_env() {
+    RuntimeContext& ctx = test_ctx();
+    {   // KCTW1Z (_TZ3000_itnrsufe)
+        const PreparedDefinition* d = resolve("TS0201", "_TZ3000_itnrsufe");
+        check(d != nullptr && std::strcmp(d->model, "KCTW1Z") == 0, "t52: KCTW1Z resolves");
+        if (d) {
+            DispatchResult r = zcl(*d, 0x0405, t38_report(0x0000, 0x21, {0x0B, 0x02}), ctx);            // 523
+            check(approx(f_of(r, "humidity"), 52.3) && r.any_matched, "t52: KCTW1Z humidity measuredValue 523 -> 52.3 (z2m humidity10, was /100)");
+            r = zcl(*d, 0x0405, t38_report(0x0000, 0x21, {0xE8, 0x03}), ctx);                           // 1000
+            check(approx(f_of(r, "humidity"), 100.0), "t52: KCTW1Z humidity 1000 -> 100");
+            r = zcl(*d, 0x0405, t38_report(0x0000, 0x21, {0xE9, 0x03}), ctx);                           // 1001
+            check(!has(r, "humidity"), "t52: KCTW1Z humidity 1001 -> nothing (z2m keeps 0..100)");
+            r = zcl(*d, 0x0405, t38_report(0x0000, 0x21, {0xFF, 0xFF}), ctx);
+            check(!has(r, "humidity"), "t52: KCTW1Z humidity 0xFFFF (invalid) -> nothing");
+            r = zcl(*d, 0x0405, t38_report(0x0000, 0x21, {0x00, 0x00}), ctx);
+            check(has(r, "humidity") && approx(f_of(r, "humidity"), 0.0), "t52: KCTW1Z humidity 0 -> 0");
+            check(t52_attr_is(zcl(*d, 0xE002, t38_report(0xE00B, 0x30, {0}), ctx), "temperature_unit", "celsius"), "t52: KCTW1Z attr 57355 = 0 -> temperature_unit celsius");
+            check(t52_attr_is(zcl(*d, 0xE002, t38_report(0xE00B, 0x30, {1}), ctx), "temperature_unit", "fahrenheit"), "t52: KCTW1Z attr 57355 = 1 -> temperature_unit fahrenheit");
+            check(!has(zcl(*d, 0xE002, t38_report(0xE00B, 0x30, {2}), ctx), "temperature_unit"), "t52: KCTW1Z attr 57355 = 2 -> nothing");
+            t52_zcl_write(*d, "KCTW1Z", "temperature_unit", str("celsius"), 0xE002, {0x10, 0x00, 0x02, 0x0B, 0xE0, 0x30, 0x00});
+            t52_zcl_write(*d, "KCTW1Z", "temperature_unit", str("fahrenheit"), 0xE002, {0x10, 0x00, 0x02, 0x0B, 0xE0, 0x30, 0x01});
+            t49_expose(*d, "KCTW1Z", "temperature_unit", ExposeType::Enum, Access::StateSet, "celsius,fahrenheit");
+            t49_expose(*d, "KCTW1Z", "battery", ExposeType::Numeric, Access::State);
+        }
+    }
+    {   // LCZ030 (_TZ3000_qaaysllp)
+        const PreparedDefinition* d = resolve("TS0201", "_TZ3000_qaaysllp");
+        check(d != nullptr && std::strcmp(d->model, "LCZ030") == 0, "t52: LCZ030 resolves");
+        if (d) {
+            DispatchResult r = zcl(*d, 0xE002, {0x18, ++g_t27_tsn, 0x0A, 0x0A, 0xD0, 0x29, 0x50, 0x00, 0x0B, 0xD0, 0x29, 0xEC, 0xFF, 0x0D, 0xD0, 0x29, 0x5A, 0x00, 0x0E, 0xD0, 0x29, 0x0A, 0x00}, ctx);
+            check(i_of(r, "alarm_temperature_max", 80) && i_of(r, "alarm_temperature_min", -20) && i_of(r, "alarm_humidity_max", 90) && i_of(r, "alarm_humidity_min", 10),
+                  "t52: LCZ030 0xE002 attrs 0xD00A/B/D/E (int16) -> alarm_temperature_max 80 / _min -20, alarm_humidity_max 90 / _min 10 (z2m)");
+            check(t52_attr_is(zcl(*d, 0xE002, t38_report(0xD00F, 0x30, {0}), ctx), "alarm_humidity", "below_min_humdity"), "t52: LCZ030 alarm_humidity 0 -> \"below_min_humdity\" (z2m spelling)");
+            check(t52_attr_is(zcl(*d, 0xE002, t38_report(0xD00F, 0x30, {1}), ctx), "alarm_humidity", "over_humidity"), "t52: LCZ030 alarm_humidity 1 -> over_humidity");
+            check(t52_attr_is(zcl(*d, 0xE002, t38_report(0xD00F, 0x30, {2}), ctx), "alarm_humidity", "off"), "t52: LCZ030 alarm_humidity 2 -> off");
+            check(!has(zcl(*d, 0xE002, t38_report(0xD00F, 0x30, {3}), ctx), "alarm_humidity"), "t52: LCZ030 alarm_humidity 3 -> nothing");
+            check(t52_attr_is(zcl(*d, 0xE002, t38_report(0xD006, 0x30, {0}), ctx), "alarm_temperature", "below_min_temperature"), "t52: LCZ030 alarm_temperature 0 -> below_min_temperature");
+            check(t52_attr_is(zcl(*d, 0xE002, t38_report(0xD006, 0x30, {1}), ctx), "alarm_temperature", "over_temperature"), "t52: LCZ030 alarm_temperature 1 -> over_temperature");
+            check(t52_attr_is(zcl(*d, 0xE002, t38_report(0xD006, 0x30, {2}), ctx), "alarm_temperature", "off"), "t52: LCZ030 alarm_temperature 2 -> off");
+            t52_zcl_write(*d, "LCZ030", "alarm_temperature_max", uval(30), 0xE002, {0x10, 0x00, 0x02, 0x0A, 0xD0, 0x29, 0x1E, 0x00});
+            t52_zcl_write(*d, "LCZ030", "alarm_temperature_max", ival(-5), 0xE002, {0x10, 0x00, 0x02, 0x0A, 0xD0, 0x29, 0xFB, 0xFF});
+            t52_zcl_write(*d, "LCZ030", "alarm_temperature_min", ival(-20), 0xE002, {0x10, 0x00, 0x02, 0x0B, 0xD0, 0x29, 0xEC, 0xFF});
+            t52_zcl_write(*d, "LCZ030", "alarm_humidity_max", uval(90), 0xE002, {0x10, 0x00, 0x02, 0x0D, 0xD0, 0x29, 0x5A, 0x00});
+            t52_zcl_write(*d, "LCZ030", "alarm_humidity_min", uval(10), 0xE002, {0x10, 0x00, 0x02, 0x0E, 0xD0, 0x29, 0x0A, 0x00});
+            for (const char* k : {"alarm_temperature_max", "alarm_temperature_min"}) {
+                const Expose* e = find_expose(*d, k);
+                check(e && e->type == ExposeType::Numeric && e->access == Access::StateSet && e->unit && std::strcmp(e->unit, "°C") == 0 && e->value_min == -20 && e->value_max == 80, "t52: LCZ030 alarm temperature limits are numeric StateSet °C -20..80");
+            }
+            for (const char* k : {"alarm_humidity_max", "alarm_humidity_min"}) {
+                const Expose* e = find_expose(*d, k);
+                check(e && e->type == ExposeType::Numeric && e->access == Access::StateSet && e->unit && std::strcmp(e->unit, "%") == 0 && e->value_min == 0 && e->value_max == 100, "t52: LCZ030 alarm humidity limits are numeric StateSet % 0..100");
+            }
+            t49_expose(*d, "LCZ030", "alarm_humidity", ExposeType::Enum, Access::State, "below_min_humdity,over_humidity,off");
+            t49_expose(*d, "LCZ030", "alarm_temperature", ExposeType::Enum, Access::State, "below_min_temperature,over_temperature,off");
+        }
+    }
+    for (const char* m : {"_TZE284_nt4pquef", "_TZE2841000000_nt4pquef"}) {   // SGS02Z DP2
+        const char* who = "t52 SGS02Z";
+        const PreparedDefinition* d = t46_def(m, who);
+        if (!d) continue;
+        t46_rows(*d, who, {
+            {2, kT42Value, t42_i32(0), "illuminance_level", 's', 0, "low-"}, {2, kT42Enum, {0}, "illuminance_level", 's', 0, "low-"},
+            {2, kT42Value, t42_i32(1), "illuminance_level", 's', 0, "low"}, {2, kT42Enum, {1}, "illuminance_level", 's', 0, "low"},
+            {2, kT42Value, t42_i32(2), "illuminance_level", 's', 0, "nor"}, {2, kT42Enum, {2}, "illuminance_level", 's', 0, "nor"},
+            {2, kT42Value, t42_i32(3), "illuminance_level", 's', 0, "high"}, {2, kT42Enum, {3}, "illuminance_level", 's', 0, "high"},
+            {2, kT42Value, t42_i32(4), "illuminance_level", 's', 0, "high+"}, {2, kT42Enum, {4}, "illuminance_level", 's', 0, "high+"},
+            {2, kT42Value, t42_i32(5), "illuminance_level", 'n', 0, nullptr}, {2, kT42Enum, {5}, "illuminance_level", 'n', 0, nullptr},
+        });
+        t49_expose(*d, who, "illuminance_level", ExposeType::Enum, Access::State, "low-,low,nor,high,high+");
+    }
+    t52_sampling_interval(resolve("Excellux", "AIRPRS1"), "EZ-104UPT");
+    t52_sampling_interval(resolve("Excellux", "EZ500FL"), "EZ-500FL");
+    t52_sampling_interval(resolve("Excellux", "DTS1XM9"), "ZG-109TDS");
+}
+
 }  // namespace
 
 int main() {
@@ -15295,6 +15390,7 @@ int main() {
     t49_all();
     t50_all();
     t51_meters();
+    t52_th_env();
     if (g_failures) { std::printf("%d check(s) failed\n", g_failures); return 1; }
     std::printf("zhc_parity_tuya_tests: all checks passed\n");
     return 0;

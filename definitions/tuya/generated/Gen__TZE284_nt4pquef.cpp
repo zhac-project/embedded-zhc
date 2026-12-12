@@ -3,19 +3,24 @@
 // Auto-generated from z2m devices/tuya.ts (fingerprint TS0601 / _TZE284_nt4pquef).
 #include "definitions/tuya/_shared.hpp"
 #include "definitions/tuya/extend.hpp"
+#include "definitions/tuya/dp_extra.hpp"
 #include "definitions/_shared_tables/tables_tuya.hpp"
 namespace zhc::devices::tuya {
 namespace {
 
 static constexpr const auto& kEnum__TZE284_nt4pquef_temperature_unit_dp9 = ::zhc::shared_tables::kTbl_TuyaEnumEntry_43fcd5c47159;
 
+// z2m SGS02Z tuya.ts:6692: DP2 illuminance_level lookup of plain numbers {"low-" 0, low 1, nor 2, high 3, "high+" 4} (a value row, its enum twin).
+constexpr ::zhc::tuya::TuyaEnumEntry kIlluminanceLevel__TZE284_nt4pquef[] = { {0, "low-"}, {1, "low"}, {2, "nor"}, {3, "high"}, {4, "high+"} };
 constexpr ::zhc::tuya::TuyaDpMapEntry kEntries__TZE284_nt4pquef[] = {
+    ::zhc::tuya::dp::numeric_lookup(2, "illuminance_level", kIlluminanceLevel__TZE284_nt4pquef, 5),
+    ::zhc::tuya::dp::lookup_twin(2, "illuminance_level", kIlluminanceLevel__TZE284_nt4pquef, 5, ::zhc::TuyaDpType::Enum),
     { 3, "soil_moisture", ::zhc::TuyaDpType::Numeric, 1, nullptr, 0, 0 },
     { 5, "temperature", ::zhc::TuyaDpType::Numeric, 10, nullptr, 0, 0 },
     { 9, "temperature_unit", ::zhc::TuyaDpType::Enum, 1, kEnum__TZE284_nt4pquef_temperature_unit_dp9, sizeof(kEnum__TZE284_nt4pquef_temperature_unit_dp9)/sizeof(kEnum__TZE284_nt4pquef_temperature_unit_dp9[0]) },
     { 15, "battery", ::zhc::TuyaDpType::Numeric, 1, nullptr, 0, 0 },
 };
-constexpr ::zhc::tuya::TuyaDatapointMap kMap__TZE284_nt4pquef{ kEntries__TZE284_nt4pquef, 4 };
+constexpr ::zhc::tuya::TuyaDatapointMap kMap__TZE284_nt4pquef{ kEntries__TZE284_nt4pquef, sizeof(kEntries__TZE284_nt4pquef)/sizeof(kEntries__TZE284_nt4pquef[0]) };
 constexpr FzConverter kFzDp__TZE284_nt4pquef{
     .family            = FrameFamily::TuyaDp,
     .cluster           = "manuSpecificTuya",

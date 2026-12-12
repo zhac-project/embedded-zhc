@@ -365,6 +365,11 @@ The detail entries below name every key.
   and `energy_flow_a` / `_b` per channel as Zigbee2MQTT assembles them (published together when the set is complete; a power or current of 0 publishes at once as 0 W, 0 A, 100 %, consuming), `power_ab`
   (the signed sum of the two channels), and `energy_a` / `energy_b`, `energy_produced_a` / `_b`; `timestamp_a` / `timestamp_b` and the seven Zigbee2MQTT options stay out. **Breaking:** the raw `dp_101` to `dp_115` / `dp_121` keys this meter published before are gone (use the named keys). **TS0601_3_phase_clamp_meter**
   (`_TZE200_nslr42tt`) lists `ac_frequency_high_precision`.
+- **Tuya climate and soil sensors follow Zigbee2MQTT.** **KCTW1Z** (`_TZ3000_itnrsufe`) reads the humidity in tenths of a percent as Zigbee2MQTT does and shows and sets `temperature_unit` (celsius, fahrenheit). **Breaking:**
+  KCTW1Z `humidity` was 10 times too small (523 showed 5.23, now 52.3); rules and dashboards that corrected for it must drop the factor. **LCZ030** (`_TZ3000_qaaysllp`) shows and sets `alarm_temperature_max` /
+  `_min` (-20 to 80 °C) and `alarm_humidity_max` / `_min` (0 to 100 %) and shows `alarm_temperature` (below_min_temperature, over_temperature, off) and `alarm_humidity` (below_min_humdity, over_humidity, off:
+  Zigbee2MQTT's own spelling). **SGS02Z** (`_TZE284_nt4pquef`) shows `illuminance_level` (low-, low, nor, high, high+). **EZ-104UPT**, **EZ-500FL** and **ZG-109TDS** list `sampling_interval` in seconds (5 to 1200, step 5);
+  EZ-104UPT and EZ-500FL said minutes.
 
 **Behaviour copied from Zigbee2MQTT that may surprise.** These follow Zigbee2MQTT exactly, quirks included:
 

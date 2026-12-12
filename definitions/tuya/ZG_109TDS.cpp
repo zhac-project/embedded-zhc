@@ -66,7 +66,7 @@ constexpr const char* kOpts_ZG_109TDS_mode[] = { "freshwater", "seawater" };
 constexpr Expose kExp_ZG_109TDS[] = {
     {"temperature_probe", ExposeType::Numeric, ::zhc::Access::State, "°C", "Probe temperature", nullptr, 0, ExposeCategory::State, -400, 1200, 1, 1},
     {"battery", ExposeType::Numeric, ::zhc::Access::StateSet, "%", nullptr, nullptr, 0},
-    {"sampling_interval", ExposeType::Numeric, ::zhc::Access::StateSet, nullptr, nullptr, nullptr, 0},
+    { "sampling_interval", ExposeType::Numeric, ::zhc::Access::StateSet, "s", nullptr, nullptr, 0, ExposeCategory::State, 5, 1200, 5 },   // z2m tuya.ts: 5..1200 step 5 s
     {"probe_temperature_calibration", ExposeType::Numeric, ::zhc::Access::StateSet, nullptr, nullptr, nullptr, 0, ExposeCategory::State, -20, 20, 1, 1},
     {"probe_temperature_v0_set", ExposeType::Numeric, ::zhc::Access::StateSet, nullptr, nullptr, nullptr, 0, ExposeCategory::State, -400, 1250, 1, 1},
     {"probe_temperature_v1_set", ExposeType::Numeric, ::zhc::Access::StateSet, nullptr, nullptr, nullptr, 0, ExposeCategory::State, -400, 1250, 1, 1},
