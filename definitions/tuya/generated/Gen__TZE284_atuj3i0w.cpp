@@ -6,6 +6,7 @@
 #include "definitions/tuya/_shared.hpp"
 #include "definitions/tuya/extend.hpp"
 #include "definitions/tuya/dp_extra.hpp"
+#include "definitions/tuya/text_codecs.hpp"
 #include "definitions/_shared_tables/tables_tuya.hpp"
 namespace zhc::devices::tuya {
 namespace {
@@ -24,7 +25,19 @@ constexpr ::zhc::tuya::TuyaEnumEntry kEnum__TZE284_atuj3i0w_indicator_switch_dp3
     { 2, "off" },
 };
 
+// z2m convLocal.name (tuya.ts:547-560): DP103-106 name_lN and DP107-110 scene_name_lN carry the text as 4 hex digits per UTF-8 byte (text_codecs.hpp).
+constexpr ::zhc::tuya::TextRow kNames__TZE284_atuj3i0w[8] = {
+    { 103, "name_l1", ::zhc::tuya::TextCodec::Hex4Utf8 }, { 104, "name_l2", ::zhc::tuya::TextCodec::Hex4Utf8 },
+    { 105, "name_l3", ::zhc::tuya::TextCodec::Hex4Utf8 }, { 106, "name_l4", ::zhc::tuya::TextCodec::Hex4Utf8 },
+    { 107, "scene_name_l1", ::zhc::tuya::TextCodec::Hex4Utf8 }, { 108, "scene_name_l2", ::zhc::tuya::TextCodec::Hex4Utf8 },
+    { 109, "scene_name_l3", ::zhc::tuya::TextCodec::Hex4Utf8 }, { 110, "scene_name_l4", ::zhc::tuya::TextCodec::Hex4Utf8 },
+};
+constexpr ::zhc::tuya::TextTable kNameTable__TZE284_atuj3i0w{ kNames__TZE284_atuj3i0w, 8 };
 constexpr ::zhc::tuya::TuyaDpMapEntry kEntries__TZE284_atuj3i0w[] = {
+    ::zhc::tuya::text_codec_row(&kNames__TZE284_atuj3i0w[0]), ::zhc::tuya::text_codec_row(&kNames__TZE284_atuj3i0w[1]),
+    ::zhc::tuya::text_codec_row(&kNames__TZE284_atuj3i0w[2]), ::zhc::tuya::text_codec_row(&kNames__TZE284_atuj3i0w[3]),
+    ::zhc::tuya::text_codec_row(&kNames__TZE284_atuj3i0w[4]), ::zhc::tuya::text_codec_row(&kNames__TZE284_atuj3i0w[5]),
+    ::zhc::tuya::text_codec_row(&kNames__TZE284_atuj3i0w[6]), ::zhc::tuya::text_codec_row(&kNames__TZE284_atuj3i0w[7]),
     { 24, "state_l1", ::zhc::TuyaDpType::Bool, 1, nullptr, 0, 0 },
     { 25, "state_l2", ::zhc::TuyaDpType::Bool, 1, nullptr, 0, 0 },
     { 26, "state_l3", ::zhc::TuyaDpType::Bool, 1, nullptr, 0, 0 },
@@ -41,7 +54,7 @@ constexpr ::zhc::tuya::TuyaDpMapEntry kEntries__TZE284_atuj3i0w[] = {
     { 36, "backlight_switch", ::zhc::TuyaDpType::Bool, 1, nullptr, 0, 0 },
     { 37, "indicator_switch", ::zhc::TuyaDpType::Enum, 1, kEnum__TZE284_atuj3i0w_indicator_switch_dp37, sizeof(kEnum__TZE284_atuj3i0w_indicator_switch_dp37)/sizeof(kEnum__TZE284_atuj3i0w_indicator_switch_dp37[0]) },
 };
-constexpr ::zhc::tuya::TuyaDatapointMap kMap__TZE284_atuj3i0w{ kEntries__TZE284_atuj3i0w, 15 };
+constexpr ::zhc::tuya::TuyaDatapointMap kMap__TZE284_atuj3i0w{ kEntries__TZE284_atuj3i0w, sizeof(kEntries__TZE284_atuj3i0w)/sizeof(kEntries__TZE284_atuj3i0w[0]) };
 constexpr FzConverter kFzDp__TZE284_atuj3i0w{
     .family            = FrameFamily::TuyaDp,
     .cluster           = "manuSpecificTuya",
@@ -67,7 +80,9 @@ constexpr TzConverter kTzDp__TZE284_atuj3i0w{
     .fn          = &::zhc::tuya::tz_tuya_datapoints,
     .user_config = &kMap__TZE284_atuj3i0w,
 };
-const TzConverter* const kTz__TZE284_atuj3i0w[] = { &kTzDp__TZE284_atuj3i0w };
+constexpr TzConverter kTzNames__TZE284_atuj3i0w{ .key = nullptr, .cluster = "manuSpecificTuya", .cluster_id = 0xEF00, .command_id = 0x00,
+    .fn = &::zhc::tuya::tz_text_codec, .user_config = &kNameTable__TZE284_atuj3i0w };
+const TzConverter* const kTz__TZE284_atuj3i0w[] = { &kTzNames__TZE284_atuj3i0w, &kTzDp__TZE284_atuj3i0w };
 constexpr const char* kM__TZE284_atuj3i0w[] = { "TS0601" };
 constexpr const char* kN__TZE284_atuj3i0w[] = { "_TZE284_atuj3i0w" };
 // --- auto-generated exposes by zhac-tools/emit/emit_exposes.py (26.105.0) ---

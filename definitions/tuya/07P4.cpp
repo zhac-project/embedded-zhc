@@ -12,9 +12,12 @@
 //   dp135-138 cover_position_l1..l4 (raw, not inverted)
 // tuyaBase timeStart "1970" -> tuya_time_start 1.
 //
+// dp103-118 the UTF-8 name datapoints (z2m valueConverter.utf8String, tuya.ts:28110-28128): switch_name_lN (103-106), scene_name_lN (107-110),
+// led_switch_name_lN (111-114), cover_name_lN (115-118); a string datapoint read and written as the text itself (dp::text: the UTF-8 bytes as they
+// are, at most kTuyaTextMax = 55 bytes - a longer name is refused, never cut or overrun).
+//
 // NOT PORTED: the weather-forecast extend (temperature_0 / humidity_0 /
-// condition_0 and its request-sequence replies), the UTF-8 name datapoints
-// 103-118 (string DPs; no string DP codec here) and forceTimeUpdates.
+// condition_0 and its request-sequence replies).
 //
 // z2m-source: tuya.ts #07P4.
 #include "definitions/tuya/_shared.hpp"
@@ -64,6 +67,22 @@ struct cfg_07p4 {
         ::zhc::tuya::dp::numeric(136, "cover_position_l2", 1),
         ::zhc::tuya::dp::numeric(137, "cover_position_l3", 1),
         ::zhc::tuya::dp::numeric(138, "cover_position_l4", 1),
+        ::zhc::tuya::dp::text(103, "switch_name_l1"),
+        ::zhc::tuya::dp::text(104, "switch_name_l2"),
+        ::zhc::tuya::dp::text(105, "switch_name_l3"),
+        ::zhc::tuya::dp::text(106, "switch_name_l4"),
+        ::zhc::tuya::dp::text(107, "scene_name_l1"),
+        ::zhc::tuya::dp::text(108, "scene_name_l2"),
+        ::zhc::tuya::dp::text(109, "scene_name_l3"),
+        ::zhc::tuya::dp::text(110, "scene_name_l4"),
+        ::zhc::tuya::dp::text(111, "led_switch_name_l1"),
+        ::zhc::tuya::dp::text(112, "led_switch_name_l2"),
+        ::zhc::tuya::dp::text(113, "led_switch_name_l3"),
+        ::zhc::tuya::dp::text(114, "led_switch_name_l4"),
+        ::zhc::tuya::dp::text(115, "cover_name_l1"),
+        ::zhc::tuya::dp::text(116, "cover_name_l2"),
+        ::zhc::tuya::dp::text(117, "cover_name_l3"),
+        ::zhc::tuya::dp::text(118, "cover_name_l4"),
     };
     static constexpr ::zhc::tuya::TuyaDatapointMap dp_map{ e, sizeof(e) / sizeof(e[0]) };
 };
@@ -93,6 +112,22 @@ constexpr const char* kActionOpts[] = {
 
 constexpr Expose kExposes[] = {
     ZHC_07P4_GANG(1), ZHC_07P4_GANG(2), ZHC_07P4_GANG(3), ZHC_07P4_GANG(4),
+    { "switch_name_l1", ExposeType::String, ::zhc::Access::StateSet, nullptr, "Name for Switch 1", nullptr, 0 },
+    { "switch_name_l2", ExposeType::String, ::zhc::Access::StateSet, nullptr, "Name for Switch 2", nullptr, 0 },
+    { "switch_name_l3", ExposeType::String, ::zhc::Access::StateSet, nullptr, "Name for Switch 3", nullptr, 0 },
+    { "switch_name_l4", ExposeType::String, ::zhc::Access::StateSet, nullptr, "Name for Switch 4", nullptr, 0 },
+    { "scene_name_l1", ExposeType::String, ::zhc::Access::StateSet, nullptr, "Name for Scene 1", nullptr, 0 },
+    { "scene_name_l2", ExposeType::String, ::zhc::Access::StateSet, nullptr, "Name for Scene 2", nullptr, 0 },
+    { "scene_name_l3", ExposeType::String, ::zhc::Access::StateSet, nullptr, "Name for Scene 3", nullptr, 0 },
+    { "scene_name_l4", ExposeType::String, ::zhc::Access::StateSet, nullptr, "Name for Scene 4", nullptr, 0 },
+    { "led_switch_name_l1", ExposeType::String, ::zhc::Access::StateSet, nullptr, "Name for LED Switch 1", nullptr, 0 },
+    { "led_switch_name_l2", ExposeType::String, ::zhc::Access::StateSet, nullptr, "Name for LED Switch 2", nullptr, 0 },
+    { "led_switch_name_l3", ExposeType::String, ::zhc::Access::StateSet, nullptr, "Name for LED Switch 3", nullptr, 0 },
+    { "led_switch_name_l4", ExposeType::String, ::zhc::Access::StateSet, nullptr, "Name for LED Switch 4", nullptr, 0 },
+    { "cover_name_l1", ExposeType::String, ::zhc::Access::StateSet, nullptr, "Name for Cover 1", nullptr, 0 },
+    { "cover_name_l2", ExposeType::String, ::zhc::Access::StateSet, nullptr, "Name for Cover 2", nullptr, 0 },
+    { "cover_name_l3", ExposeType::String, ::zhc::Access::StateSet, nullptr, "Name for Cover 3", nullptr, 0 },
+    { "cover_name_l4", ExposeType::String, ::zhc::Access::StateSet, nullptr, "Name for Cover 4", nullptr, 0 },
     { "action", ExposeType::Enum, ::zhc::Access::State, nullptr, nullptr,
       kActionOpts, sizeof(kActionOpts)/sizeof(kActionOpts[0]) },
 };

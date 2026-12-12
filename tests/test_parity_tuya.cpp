@@ -16638,6 +16638,102 @@ void t61_knob_groups() {
     }
 }
 
+// ── Task 63 (07P4 part): the UTF-8 name datapoints 103-118 (tuya.ts:28004-28027 text exposes, :28110-28128 rows; lib/tuya.ts:2977-2985 utf8String: the UTF-8 bytes as
+// the string datapoint's bytes). The hex name codecs (M8Pro / M9Pro convLocal.name, F3-Pro utf16BEHexString) and the weather forecast are NOT done.
+void t63_07p4_names() {
+    const char* who = "t63 07P4";
+    const PreparedDefinition* d = t46_def("_TZE284_0or4eirj", who);
+    if (!d) return;
+    check(std::strcmp(d->model, "07P4") == 0, "t63: 07P4 resolves");
+    const char* const kinds[] = {"switch_name", "scene_name", "led_switch_name", "cover_name"};
+    const int firsts[] = {103, 107, 111, 115};
+    for (int k = 0; k < 4; ++k) {
+        for (int g = 0; g < 4; ++g) {
+            char key[40], what[200];
+            std::snprintf(key, sizeof key, "%s_l%d", kinds[k], g + 1);
+            const std::uint8_t dp = static_cast<std::uint8_t>(firsts[k] + g);
+            const DispatchResult r = tuya_report(*d, dp, 0x03, Bytes{'K', 'i', 't', 'c', 'h', 'e', 'n'}, test_ctx());
+            std::snprintf(what, sizeof what, "t63: 07P4 DP%u text -> %s \"Kitchen\" and nothing else", static_cast<unsigned>(dp), key);
+            check(s_is(r, key, "Kitchen") && r.merged.count == 1, what);
+            std::snprintf(what, sizeof what, "t63: 07P4 %s is a String StateSet expose", key);
+            const Expose* e = find_expose(*d, key);
+            check(e && e->type == ExposeType::String && e->access == Access::StateSet, what);
+            t45_wr(*d, who, key, str("Kitchen"), dp, 0x03, Bytes{'K', 'i', 't', 'c', 'h', 'e', 'n'});
+        }
+    }
+    // UTF-8 multi-byte text travels as its bytes (z2m utf8String: latin1 view of the UTF-8 bytes)
+    t46_rows(*d, who, {});
+    const DispatchResult r = tuya_report(*d, 103, 0x03, Bytes{'C', 'a', 'f', 0xC3, 0xA9}, test_ctx());
+    check(s_is(r, "switch_name_l1", "Caf\xC3\xA9"), "t63: 07P4 DP103 bytes 43 61 66 c3 a9 -> \"Café\"");
+    t45_wr(*d, who, "switch_name_l1", str("Caf\xC3\xA9"), 103, 0x03, Bytes{'C', 'a', 'f', 0xC3, 0xA9});
+    // a name longer than the frame holds is refused (55 bytes at most), 55 goes
+    const std::string ok55(55, 'a'), too_long(56, 'a');
+    t45_wr(*d, who, "scene_name_l2", str(ok55.c_str()), 108, 0x03, Bytes(55, 'a'));
+    t45_no(*d, who, "scene_name_l2", str(too_long.c_str()), "longer than one frame carries");
+}
+
+// ── Task 63 (name codecs): M8Pro name_lN / scene_name_lN = convLocal.name (4 hex digits per UTF-8 byte, tuya.ts:547-560); F3-Pro name datapoints =
+// utf16BEHexString (lib/tuya.ts:2987-3002). Vectors: zhac-tools/parity/tuya_2026_12_11/scripts/t63_text_vectors.js (z2m's own code). NOT done: M9Pro names
+// (convLocal.nameTrunc), the weather forecast (cmd 0x61 reply).
+Bytes t63_bytes(const char* s) { return Bytes(s, s + std::strlen(s)); }
+void t63_text_codecs() {
+    struct V { const char* text; const char* hex4; const char* u16; const char* u16_back; };
+    const V vs[] = {
+        {"\x41", "0041", "0041", "\x41"},
+        {"\x4b\x69\x74\x63\x68\x65\x6e", "004b00690074006300680065006e", "004b00690074006300680065006e", "\x4b\x69\x74\x63\x68\x65\x6e"},
+        {"\x43\x61\x66\xc3\xa9", "00430061006600c300a9", "00430061006600e9", "\x43\x61\x66\xc3\xa9"},
+        {"\xd0\xa1\xd0\xb2\xd1\x96\xd1\x82\xd0\xbb\xd0\xbe", "00d000a100d000b200d1009600d1008200d000bb00d000be", "0421043204560442043b043e", "\xd0\xa1\xd0\xb2\xd1\x96\xd1\x82\xd0\xbb\xd0\xbe"},
+        {"\xf0\x9f\x98\x80", "00f0009f00980080", "d83dde00", "\xf0\x9f\x98\x80"},
+        {"\x20\x20\x48\x61\x6c\x6c\x20\x20", "0020002000480061006c006c00200020", "00480061006c006c", "\x48\x61\x6c\x6c"},
+    };
+    {
+        const char* who = "t63 M8Pro";
+        const PreparedDefinition* d = t46_def("_TZE284_atuj3i0w", who);
+        if (d) {
+            for (const V& v : vs) {
+                if (std::strlen(v.hex4) / 4 > 13) continue;
+                char what[240];
+                const DispatchResult r = tuya_report(*d, 103, 0x03, t63_bytes(v.hex4), test_ctx());
+                std::snprintf(what, sizeof what, "t63: M8Pro DP103 \"%s\" -> name_l1 text (convLocal.name from)", v.hex4);
+                check(s_is(r, "name_l1", v.text) && r.merged.count == 1, what);
+                const DispatchResult r4 = tuya_report(*d, 110, 0x03, t63_bytes(v.hex4), test_ctx());
+                check(s_is(r4, "scene_name_l4", v.text), "t63: M8Pro DP110 -> scene_name_l4 text");
+                std::snprintf(what, sizeof what, "t63: M8Pro name_l1 write of the text with hex %s (convLocal.name to)", v.hex4);
+                t45_wr(*d, who, "name_l1", str(v.text), 103, 0x03, t63_bytes(v.hex4));
+                t45_wr(*d, who, "scene_name_l3", str(v.text), 109, 0x03, t63_bytes(v.hex4));
+            }
+            check(!has(tuya_report(*d, 103, 0x03, t63_bytes("004"), test_ctx()), "name_l1"), "t63: M8Pro DP103 with a partial group publishes nothing");
+            check(!has(tuya_report(*d, 103, 0x03, t63_bytes("00zz"), test_ctx()), "name_l1"), "t63: M8Pro DP103 with non-hex digits publishes nothing");
+            t45_wr(*d, who, "name_l2", str("abcdefghijklm"), 104, 0x03, t63_bytes("00610062006300640065006600670068006900" "6a006b006c006d"));   // 13 bytes = 52 hex digits
+            t45_no(*d, who, "name_l2", str("abcdefghijklmn"), "56 hex digits do not fit the 55-byte frame");
+            check(find_expose(*d, "name_l1") != nullptr && find_expose(*d, "scene_name_l4") != nullptr, "t63: M8Pro keeps its eight name exposes");
+        }
+    }
+    for (const char* m : {"_TZE284_7zazvlyn", "_TZE284_idn2htgu"}) {
+        const char* who = "t63 F3-Pro";
+        const PreparedDefinition* d = t46_def(m, who);
+        if (!d) continue;
+        struct K { const char* key; std::uint8_t dp; };
+        for (const K& k : {K{"led_switch_name_l1", 125}, K{"cover_name_l4", 132}, K{"switch_name_l1", 137}, K{"switch_name_l4", 140}, K{"scene_name_l1", 141}, K{"scene_name_l8", 148}}) {
+            for (const V& v : vs) {
+                if (std::strlen(v.u16) / 4 > 13) continue;
+                char what[240];
+                const DispatchResult r = tuya_report(*d, k.dp, 0x03, t63_bytes(v.u16), test_ctx());
+                std::snprintf(what, sizeof what, "t63: F3-Pro DP%u \"%s\" -> %s (utf16BEHexString from)", static_cast<unsigned>(k.dp), v.u16, k.key);
+                check(s_is(r, k.key, v.u16_back) && r.merged.count == 1, what);
+                std::snprintf(what, sizeof what, "t63: F3-Pro %s write -> DP%u \"%s\" (utf16BEHexString to, trimmed)", k.key, static_cast<unsigned>(k.dp), v.u16);
+                t45_wr(*d, who, k.key, str(v.text), k.dp, 0x03, t63_bytes(v.u16));
+            }
+        }
+        const DispatchResult odd = tuya_report(*d, 137, 0x03, t63_bytes("004"), test_ctx());
+        check(s_is(odd, "switch_name_l1", ""), "t63: F3-Pro an odd digit count reads the empty text (z2m)");
+        check(!has(tuya_report(*d, 137, 0x03, t63_bytes("zz41"), test_ctx()), "switch_name_l1"), "t63: F3-Pro non-hex digits publish nothing");
+        t45_wr(*d, who, "switch_name_l2", str("abcdefghijklm"), 138, 0x03, t63_bytes("00610062006300640065006600670068006900" "6a006b006c006d"));
+        t45_no(*d, who, "switch_name_l2", str("abcdefghijklmn"), "56 hex digits do not fit the 55-byte frame");
+        t45_wr(*d, who, "state_l1", bval(true), 121, 0x01, {1});   // the other rows are untouched
+    }
+}
+
 }  // namespace
 
 int main() {
@@ -16717,6 +16813,8 @@ int main() {
     t61_knobs();
     t61_knob_groups();
     t62_other();
+    t63_07p4_names();
+    t63_text_codecs();
     if (g_failures) { std::printf("%d check(s) failed\n", g_failures); return 1; }
     std::printf("zhc_parity_tuya_tests: all checks passed\n");
     return 0;

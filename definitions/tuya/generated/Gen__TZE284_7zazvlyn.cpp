@@ -3,6 +3,7 @@
 // Auto-generated from z2m devices/tuya.ts (fingerprint TS0601 / _TZE284_7zazvlyn).
 #include "definitions/tuya/_shared.hpp"
 #include "definitions/tuya/extend.hpp"
+#include "definitions/tuya/f3pro_names.hpp"
 #include "definitions/_shared_tables/tables_tuya.hpp"
 namespace zhc::devices::tuya {
 namespace {
@@ -42,7 +43,9 @@ constexpr TzConverter kTzDp__TZE284_7zazvlyn{
     .fn          = &::zhc::tuya::tz_tuya_datapoints,
     .user_config = &kMap__TZE284_7zazvlyn,
 };
-const TzConverter* const kTz__TZE284_7zazvlyn[] = { &kTzDp__TZE284_7zazvlyn };
+constexpr TzConverter kTzNames__Gen__TZE284_7zazvlyn{ .key = nullptr, .cluster = "manuSpecificTuya", .cluster_id = 0xEF00, .command_id = 0x00,
+    .fn = &::zhc::tuya::tz_text_codec, .user_config = &::zhc::tuya::kF3ProNameTable };
+const TzConverter* const kTz__TZE284_7zazvlyn[] = { &kTzNames__Gen__TZE284_7zazvlyn, &kTzDp__TZE284_7zazvlyn };
 constexpr const char* kM__TZE284_7zazvlyn[] = { "TS0601" };
 constexpr const char* kN__TZE284_7zazvlyn[] = { "_TZE284_7zazvlyn" };
 // --- auto-generated exposes by zhac-tools/emit/emit_exposes.py (26.105.0) ---

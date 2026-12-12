@@ -1322,8 +1322,8 @@ void w2_d2_07p4() {
     check(is_dp(encode(d, "led_warm_l3", num(55)), 133, 0x02, 55), "07P4 led_warm_l3 55 -> DP133 value 55");
 
     const Expose* x = find_expose(d, "cover_position_l1");
-    check(x && x->unit && std::strcmp(x->unit, "%") == 0 && has_expose(d, "action") && !has_expose(d, "switch_name_l1"),
-          "07P4 exposes cover_position_l1 %, action; no utf8 names (deferred)");
+    check(x && x->unit && std::strcmp(x->unit, "%") == 0 && has_expose(d, "action") && has_expose(d, "switch_name_l1"),
+          "07P4 exposes cover_position_l1 %, action and the utf8 names (z2m tuya.ts:28004-28027; Task 63)");
 }
 
 // Call order: w2_d2_d1z(); w2_d2_eaycbm(); w2_d2_07p4();
