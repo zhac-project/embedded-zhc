@@ -16482,6 +16482,104 @@ void t61_knobs() {
     }
 }
 
+// ── Task 62: fans, water valves and meters, misc ───────────────────────────────────────────────────────────────────────────────────────────
+// TS0601_fan_5_levels_and_light_switch (tuya.ts:18426-18460, e.fan().withSpeed(1, 5), lookup {"1".."5"} fallback "5"); _TZE284_z5jz7wpo (tuya.ts:27271-27309:
+// DP2 countdown_hours seconds/3600 toFixed(2) / min(43200, round(h*3600)), DP3 speed (v+1)*51 / enum round(v/51)-1 clamped 0..4); TS0601_water_valve (:3662-3815),
+// TS0601_water_meter (:3971-4125), TS0601_heat_meter (:3817-3948): DP26 `voltage` = raw * 10 (multiplyBy10), DP16 `meter_id` raw + text; GX03 (:25125-25171) timer_N.
+void t62_other() {
+    {
+        const char* who = "t62 TS0601_fan_5_levels_and_light_switch";
+        for (const char* m : {"_TZE200_lawxy9e2", "_TZE204_lawxy9e2"}) {
+            const PreparedDefinition* d = t46_def(m, who);
+            if (!d) continue;
+            const Expose* sp = find_expose(*d, "speed");
+            check(sp && sp->type == ExposeType::Numeric && sp->value_min == 1 && sp->value_max == 5, "t62: fan_5_levels `speed` is Numeric 1..5 (z2m withSpeed(1, 5))");
+            t46_rows(*d, who, {{3, kT42Enum, {0}, "speed", 's', 0, "1"}, {3, kT42Enum, {2}, "speed", 's', 0, "3"}, {3, kT42Enum, {4}, "speed", 's', 0, "5"},
+                               {3, kT42Enum, {9}, "speed", 's', 0, "5"}});
+            t45_wr(*d, who, "speed", uval(3), 3, 0x04, {2});
+            t45_wr(*d, who, "speed", str("4"), 3, 0x04, {3});
+            t45_wr(*d, who, "speed", uval(1), 3, 0x04, {0});
+        }
+    }
+    for (const char* m : {"_TZE284_z5jz7wpo"}) {
+        const char* who = "t62 _TZE284_z5jz7wpo";
+        const PreparedDefinition* d = t46_def(m, who);
+        if (!d) continue;
+        t46_rows(*d, who, {{2, kT42Value, t42_i32(5400), "countdown_hours", 'f', 1.5, nullptr}, {2, kT42Value, t42_i32(1000), "countdown_hours", 'f', 0.28, nullptr},
+                           {2, kT42Value, t42_i32(900), "countdown_hours", 'f', 0.25, nullptr}, {2, kT42Value, t42_i32(43200), "countdown_hours", 'f', 12, nullptr},
+                           {3, kT42Enum, {0}, "speed", 'f', 51, nullptr}, {3, kT42Enum, {1}, "speed", 'f', 102, nullptr}, {3, kT42Enum, {2}, "speed", 'f', 153, nullptr},
+                           {3, kT42Enum, {3}, "speed", 'f', 204, nullptr}, {3, kT42Enum, {4}, "speed", 'f', 255, nullptr}});
+        t45_wr(*d, who, "countdown_hours", real(1.5f), 2, 0x02, t42_i32(5400));
+        t45_wr(*d, who, "countdown_hours", uval(12), 2, 0x02, t42_i32(43200));
+        t45_wr(*d, who, "countdown_hours", uval(13), 2, 0x02, t42_i32(43200));
+        t45_wr(*d, who, "countdown_hours", real(0.25f), 2, 0x02, t42_i32(900));
+        t45_wr(*d, who, "speed", uval(100), 3, 0x04, {1});
+        t45_wr(*d, who, "speed", uval(255), 3, 0x04, {4});
+        t45_wr(*d, who, "speed", uval(51), 3, 0x04, {0});
+        t45_wr(*d, who, "speed", uval(0), 3, 0x04, {0});
+        t45_wr(*d, who, "speed", uval(204), 3, 0x04, {3});
+        t45_wr(*d, who, "speed", uval(80), 3, 0x04, {1});
+        t45_no(*d, who, "speed", str("fast"), "a word is no percentage");
+        const Expose* h = find_expose(*d, "countdown_hours");
+        check(h && h->value_min == 25 && h->value_max == 1200 && h->value_step == 25 && h->value_decimals == 2, "t62: countdown_hours is 0.25..12 h step 0.25 (z2m)");
+    }
+    {
+        struct M { const char* mfr; const char* what; };
+        for (const M& m : {M{"_TZE284_vuwtqx0t", "water_valve"}, M{"_TZE200_vuwtqx0t", "water_valve"}, M{"_TZE284_ajlu4cud", "water_meter"}, M{"_TZE200_jt50ea5d", "heat_meter"}}) {
+            const char* who = m.what;
+            const PreparedDefinition* d = t46_def(m.mfr, who);
+            if (!d) continue;
+            const int vdp = std::strcmp(m.what, "heat_meter") == 0 ? 24 : 26;
+            const DispatchResult rv = tuya_report(*d, static_cast<std::uint8_t>(vdp), kT42Value, t42_i32(36), test_ctx());
+            char what[200];
+            std::snprintf(what, sizeof what, "t62: %s %s DP%d 36 -> voltage 360 (multiplyBy10), no battery_voltage", who, m.mfr, vdp);
+            check(has(rv, "voltage") && approx(f_of(rv, "voltage"), 360, 1e-6) && !has(rv, "battery_voltage"), what);
+            const DispatchResult rt = tuya_report(*d, 16, 0x03, Bytes{'A', 'B', '1', '2'}, test_ctx());
+            std::snprintf(what, sizeof what, "t62: %s %s DP16 text -> meter_id \"AB12\"", who, m.mfr);
+            check(s_is(rt, "meter_id", "AB12"), what);
+            const DispatchResult rn = tuya_report(*d, 16, kT42Value, t42_i32(1234), test_ctx());
+            std::snprintf(what, sizeof what, "t62: %s %s DP16 as a value datapoint still publishes meter_id 1234", who, m.mfr);
+            check(has(rn, "meter_id") && approx(f_of(rn, "meter_id"), 1234, 1e-6), what);
+            const Expose* me = find_expose(*d, "meter_id");
+            std::snprintf(what, sizeof what, "t62: %s %s meter_id is a text expose (z2m e.text)", who, m.mfr);
+            check(me && me->type == ExposeType::String, what);
+        }
+    }
+    {
+        const char* who = "t62 GX03";
+        const PreparedDefinition* d = t46_def("_TZE284_8zizsafo", who);
+        if (d) {
+            check(std::strcmp(d->model, "GX03") == 0, "t62: GX03 resolves");
+            t45_wr(*d, who, "timer_1", uval(30), 13, 0x02, t42_i32(30));
+            t45_wr(*d, who, "timer_2", uval(1440), 14, 0x02, t42_i32(1440));
+            const Expose* t1 = find_expose(*d, "timer_1");
+            check(t1 && t1->access == Access::Set && t1->value_min == 1 && t1->value_max == 1440, "t62: GX03 timer_1 is Set 1..1440 min");
+            check(find_expose(*d, "timer_2") != nullptr, "t62: GX03 lists timer_2");
+            t45_only(*d, who, 13, kT42Value, t42_i32(5), "countdown_1", "a report is countdown_1, never timer_1");
+            t45_wr(*d, who, "valve_1", bval(true), 1, 0x01, {1});
+        }
+    }
+    {
+        // SP107E-Zigbee DP5 `color` (tuya.ts:32339-32348): HHHHSSSSVVVV hex string, hue 0..360, saturation x10, value 1000.
+        const char* who = "t62 SP107E-Zigbee";
+        const PreparedDefinition* d = t46_def("_TZE204_zajeikkt", who);
+        if (d) {
+            const DispatchResult r = tuya_report(*d, 5, 0x03, Bytes{'0', '0', '7', '8', '0', '1', 'f', '4', '0', '3', 'e', '8'}, test_ctx());
+            check(i_of(r, "hue", 120) && approx(f_of(r, "saturation"), 50.0, 1e-4), "t62: SP107E DP5 007801f403e8 -> hue 120, saturation 50");
+            const DispatchResult r2 = tuya_report(*d, 5, 0x03, Bytes{'0', '1', '6', '8', '0', '3', 'e', '8', '0', '3', 'e', '8'}, test_ctx());
+            check(i_of(r2, "hue", 360) && approx(f_of(r2, "saturation"), 100.0, 1e-4), "t62: SP107E DP5 016803e803e8 -> hue 360, saturation 100");
+            check(!has(tuya_report(*d, 5, 0x03, Bytes{'z', 'z', 'z', 'z', '0', '0', '0', '0', '0', '0', '0', '0'}, test_ctx()), "hue"), "t62: SP107E DP5 not hex publishes nothing (z2m NaN)");
+            const Bytes want = tuya_frame({5, 0x03, 0x00, 0x0C, '0', '0', '7', '8', '0', '1', 'f', '4', '0', '3', 'e', '8'});
+            t60_one(*d, {}, {}, "hue", uval(0), 0);   // (warm the helper's buffer; no assertion)
+            bytes_are(t60_one(*d, {}, {{"hue", uval(120)}, {"saturation", uval(50)}}, "hue", uval(120), 0), want, "t62: SP107E hue 120 + saturation 50 in one message -> DP5 \"007801f403e8\"");
+            bytes_are(t60_one(*d, {{"saturation", "50"}}, {{"hue", uval(120)}}, "hue", uval(120), 0), want, "t62: SP107E hue 120 with the kept saturation 50 -> DP5 \"007801f403e8\"");
+            bytes_are(t60_one(*d, {}, {{"color_hs", str("120,50")}}, "color_hs", str("120,50"), 0), want, "t62: SP107E color_hs \"120,50\" -> DP5 \"007801f403e8\"");
+            check(!t60_one(*d, {}, {{"hue", uval(120)}}, "hue", uval(120), 0).ok, "t62: SP107E hue alone with no saturation known is refused (z2m needs both halves)");
+            check(!t60_one(*d, {}, {{"hue", uval(361)}, {"saturation", uval(50)}}, "hue", uval(361), 0).ok, "t62: SP107E hue 361 is refused");
+            check(find_expose(*d, "hue") != nullptr && find_expose(*d, "saturation") != nullptr, "t62: SP107E lists hue and saturation");
+        }
+    }
+}
 }  // namespace
 
 int main() {
@@ -16559,6 +16657,7 @@ int main() {
     t58_inching();
     t60_lights();
     t61_knobs();
+    t62_other();
     if (g_failures) { std::printf("%d check(s) failed\n", g_failures); return 1; }
     std::printf("zhc_parity_tuya_tests: all checks passed\n");
     return 0;

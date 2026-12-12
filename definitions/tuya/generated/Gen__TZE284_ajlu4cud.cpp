@@ -3,16 +3,19 @@
 // Auto-generated from z2m devices/tuya.ts (fingerprint TS0601 / _TZE284_ajlu4cud).
 #include "definitions/tuya/_shared.hpp"
 #include "definitions/tuya/extend.hpp"
+#include "definitions/tuya/dp.hpp"
+#include "definitions/tuya/dp_extra.hpp"
 namespace zhc::devices::tuya {
 namespace {
 
 constexpr ::zhc::tuya::TuyaDpMapEntry kEntries__TZE284_ajlu4cud[] = {
     { 1, "water_consumed", ::zhc::TuyaDpType::Numeric, 1000, nullptr, 0, 0 },
     { 16, "meter_id", ::zhc::TuyaDpType::Numeric, 1, nullptr, 0, 0 },
+    ::zhc::tuya::dp::text(16, "meter_id"),   // z2m raw + e.text (tuya.ts:3988): a string / raw datapoint reads as text
     { 22, "temperature", ::zhc::TuyaDpType::Numeric, 100, nullptr, 0, 0 },
-    { 26, "battery_voltage", ::zhc::TuyaDpType::Numeric, 100, nullptr, 0, 0 },
+    ::zhc::tuya::dp::numeric(26, "voltage", -10),   // z2m multiplyBy10 (tuya.ts:4120): mV, was battery_voltage / 100
 };
-constexpr ::zhc::tuya::TuyaDatapointMap kMap__TZE284_ajlu4cud{ kEntries__TZE284_ajlu4cud, 4 };
+constexpr ::zhc::tuya::TuyaDatapointMap kMap__TZE284_ajlu4cud{ kEntries__TZE284_ajlu4cud, sizeof(kEntries__TZE284_ajlu4cud)/sizeof(kEntries__TZE284_ajlu4cud[0]) };
 constexpr FzConverter kFzDp__TZE284_ajlu4cud{
     .family            = FrameFamily::TuyaDp,
     .cluster           = "manuSpecificTuya",

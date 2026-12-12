@@ -16,6 +16,7 @@
 // z2m-source: tuya.ts #TS0601_heat_meter.
 #include "definitions/tuya/_shared.hpp"
 #include "definitions/tuya/dp.hpp"
+#include "definitions/tuya/dp_extra.hpp"
 #include "definitions/tuya/extend.hpp"
 #include "definitions/tuya/factories.hpp"
 
@@ -42,6 +43,7 @@ struct cfg {
         ::zhc::tuya::dp::binary(7, "prepayment_switch"),
         ::zhc::tuya::dp::numeric(8, "cumulative_heat", 100),
         ::zhc::tuya::dp::numeric(16, "meter_id", 1),
+        ::zhc::tuya::dp::text(16, "meter_id"),   // z2m raw + e.text (tuya.ts:3840): a string / raw datapoint reads as text
         ::zhc::tuya::dp::raw_u32(19, "instantaneous_flow_rate", &kFlow),
         ::zhc::tuya::dp::numeric(21, "inlet_water_temperature", 100),
         ::zhc::tuya::dp::numeric(22, "outlet_water_temperature", 100),
@@ -60,7 +62,7 @@ constexpr Expose kExp[] = {
     {"fault",                     ExposeType::String,  Access::State,    nullptr, "Alarm event status", nullptr, 0},
     {"prepayment_switch",         ExposeType::Binary,  Access::StateSet, nullptr, "Cumulative metering switch", nullptr, 0},
     {"cumulative_heat",           ExposeType::Numeric, Access::State,    "kWh",  "Cumulative heat", nullptr, 0, ExposeCategory::State, 0, 0, 1, 2},
-    {"meter_id",                  ExposeType::Numeric, Access::State,    nullptr, "Meter identification number", nullptr, 0},
+    {"meter_id",                  ExposeType::String,  Access::State,    nullptr, "Meter identification number", nullptr, 0},
     {"instantaneous_flow_rate",   ExposeType::Numeric, Access::State,    "m³/h", "Instantaneous flow rate", nullptr, 0, ExposeCategory::State, 0, 0, 1, 3},
     {"inlet_water_temperature",   ExposeType::Numeric, Access::State,    "°C",   "Inlet water temperature", nullptr, 0, ExposeCategory::State, 0, 0, 1, 2},
     {"outlet_water_temperature",  ExposeType::Numeric, Access::State,    "°C",   "Outlet water temperature", nullptr, 0, ExposeCategory::State, 0, 0, 1, 2},

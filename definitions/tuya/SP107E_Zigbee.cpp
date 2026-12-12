@@ -3,17 +3,26 @@
 // Tier 3: Tuya SP107E-Zigbee (`_TZE204_zajeikkt`) addressable LED music
 // controller — triaged in R9 (N47), ported in R10 (N51).
 //
-// Not ported: DP5 `color` and DP113 `falling_dot_color` — HHHHSSSSVVVV hex
-// string datapoints (string DP codec gap), so `state` is the only light
-// feature exposed. rgb_order / led_chip values outside the tables abstain
-// where z2m publishes "unknown".
+// DP5 `color` (Task 62): a 12-hex-character string datapoint HHHHSSSSVVVV, hue 0..360, saturation x10 and value fixed 1000 (tuya.ts:32339-32348,
+// `Number.parseInt` of each four characters; the saturation is read / 10). Published as `hue` and `saturation` (z2m: the light_colorhs composite);
+// written from `hue` + `saturation` (the sibling of the same message, else the kept state) or `color_hs` ("hue,saturation"), as the string z2m builds:
+// [hue, saturation * 10, 1000] each Math.round -> 4 hex digits. Not ported: DP113 `falling_dot_color` (a second composite of the same codec; the hub has no
+// second colour key pair). rgb_order / led_chip values outside the tables abstain where z2m publishes "unknown".
 //
 // z2m-source: tuya.ts #SP107E-Zigbee (+ ms032zColorOrder, sp107eLedChips).
 #include "definitions/tuya/_shared.hpp"
 #include "definitions/tuya/dp.hpp"
 #include "definitions/tuya/extend.hpp"
 #include "definitions/tuya/factories.hpp"
+#include "definitions/tuya/dp_extra.hpp"
 #include "definitions/_shared_tables/tables_tuya.hpp"
+
+#include <cmath>
+#include <cstdio>
+#include <cstdlib>
+#include <cstring>
+#include <span>
+#include <string_view>
 
 namespace zhc::devices::tuya {
 namespace {
@@ -27,9 +36,77 @@ constexpr ::zhc::tuya::TuyaEnumEntry kSp107eMode[] = {
     {1, "solid"}, {2, "effects"}, {3, "music_strip"}, {4, "music_screen"},
 };
 
+// DP5 -> hue / saturation (a string datapoint arrives as bytes).
+bool expand_sp107e_color(const ::zhc::tuya::TuyaDpMapEntry&, const Value& raw, RuntimeContext&, FixedPayload<ZHC_FIXED_PAYLOAD_CAP>& out) {
+    if (raw.type != ValueType::BytesRef || raw.bytes.size() < 8) return false;
+    char h[5] = {}, s[5] = {};
+    std::memcpy(h, raw.bytes.data(), 4);
+    std::memcpy(s, raw.bytes.data() + 4, 4);
+    char* eh = nullptr; char* es = nullptr;
+    const long hv = std::strtol(h, &eh, 16), sv = std::strtol(s, &es, 16);
+    if (eh != h + 4 || es != s + 4) return false;   // z2m parseInt would give NaN
+    Value vh{}; vh.type = ValueType::Int; vh.i = hv;
+    Value vs{}; vs.type = ValueType::Float; vs.f = static_cast<float>(sv) / 10.0f;
+    out.put("hue", vh);
+    out.put("saturation", vs);
+    return true;
+}
+constexpr ::zhc::tuya::TuyaDpMapEntry kSpColorRow[1] = { ::zhc::tuya::dp::text(5, "color") };
+constexpr ::zhc::tuya::TuyaDatapointMap kSpColorMap{ kSpColorRow, 1 };
+bool sp_number(const Value& in, double& v) {
+    if      (in.type == ValueType::Int)   v = static_cast<double>(in.i);
+    else if (in.type == ValueType::Uint)  v = static_cast<double>(in.u);
+    else if (in.type == ValueType::Float) v = static_cast<double>(in.f);
+    else return false;
+    return v == v;
+}
+// hue / saturation / color_hs -> DP5 (z2m tuya.ts:32339-32348).
+bool tz_sp107e_color(std::string_view key, const Value& in, const TzConverter& self, const PreparedDefinition& def, RuntimeContext& ctx,
+                     std::span<std::uint8_t> out, std::size_t& out_size) {
+    double h = 0, s = 0;
+    if (key == "color_hs") {
+        if (in.type != ValueType::StringRef || !in.str) return false;
+        char* e1 = nullptr;
+        h = std::strtod(in.str, &e1);
+        if (e1 == in.str || *e1 != ',') return false;
+        char* e2 = nullptr;
+        s = std::strtod(e1 + 1, &e2);
+        if (e2 == e1 + 1) return false;
+    } else {
+        const bool is_hue = key == "hue";
+        double mine = 0, other = 0;
+        if (!sp_number(in, mine)) return false;
+        const char* sib = is_hue ? "saturation" : "hue";
+        const Value* t = tz_take(ctx, sib);
+        if (t) {
+            if (!sp_number(*t, other)) return false;
+        } else {
+            char b[48];
+            if (!ctx.state_text || !ctx.state_text(ctx.device_index, sib, b, sizeof b)) return false;   // z2m needs both halves of the composite
+            b[sizeof b - 1] = '\0';
+            char* e = nullptr;
+            other = std::strtod(b, &e);
+            if (e == b) return false;
+        }
+        h = is_hue ? mine : other;
+        s = is_hue ? other : mine;
+    }
+    if (!(h >= 0 && h <= 360 && s >= 0 && s <= 100)) return false;
+    char hex[13];
+    std::snprintf(hex, sizeof hex, "%04x%04x%04x", static_cast<unsigned>(std::floor(h + 0.5)), static_cast<unsigned>(std::floor(s * 10.0 + 0.5)), 1000u);
+    Value w{}; w.type = ValueType::StringRef; w.str = hex;
+    TzConverter as_text = self;
+    as_text.user_config = &kSpColorMap;
+    return ::zhc::tuya::tz_tuya_datapoints("color", w, as_text, def, ctx, out, out_size);
+}
+constexpr TzConverter kTzSpHue{ .key = "hue", .cluster = "manuSpecificTuya", .cluster_id = 0xEF00, .command_id = 0x00, .fn = &tz_sp107e_color, .user_config = &kSpColorMap };
+constexpr TzConverter kTzSpSat{ .key = "saturation", .cluster = "manuSpecificTuya", .cluster_id = 0xEF00, .command_id = 0x00, .fn = &tz_sp107e_color, .user_config = &kSpColorMap };
+constexpr TzConverter kTzSpHs{ .key = "color_hs", .cluster = "manuSpecificTuya", .cluster_id = 0xEF00, .command_id = 0x00, .fn = &tz_sp107e_color, .user_config = &kSpColorMap };
+
 struct cfg_sp107e {
     static constexpr ::zhc::tuya::TuyaDpMapEntry e[] = {
         ::zhc::tuya::dp::binary(1, "state"),
+        { 5, nullptr, ::zhc::TuyaDpType::String, 1, nullptr, 0, 0, 0.0f, &expand_sp107e_color, nullptr },
         ::zhc::tuya::dp::numeric(101, "segment_count", 1),
         ::zhc::tuya::dp::numeric(102, "segment_pixels", 1),
         ::zhc::tuya::dp::enum_lookup(103, "rgb_order", kSp107eRgbOrder, 6),
@@ -45,6 +122,7 @@ struct cfg_sp107e {
     static constexpr ::zhc::tuya::TuyaDatapointMap dp_map{ e, sizeof(e) / sizeof(e[0]) };
 };
 using FXSp107e = ::zhc::tuya::factory::TuyaRw<cfg_sp107e>;
+const TzConverter* const kTzSp107e[] = { &kTzSpHue, &kTzSpSat, &kTzSpHs, &::zhc::tuya::factory::detail::BoundTz<cfg_sp107e>::converter };
 
 constexpr const char* kSp107eModeOpts[]     = { "solid", "effects", "music_strip", "music_screen" };
 constexpr const char* kSp107eRgbOrderOpts[] = { "RGB", "RBG", "GRB", "GBR", "BRG", "BGR" };
@@ -54,6 +132,8 @@ constexpr const char* kSp107eLedChipOpts[]  = {
 
 constexpr Expose kExposes_Sp107e[] = {
     { "state", ExposeType::Binary, ::zhc::Access::StateSet, nullptr, "On/off state of this light", nullptr, 0 },
+    { "hue", ExposeType::Numeric, ::zhc::Access::StateSet, nullptr, nullptr, nullptr, 0, ExposeCategory::State, 0, 360, 1 },
+    { "saturation", ExposeType::Numeric, ::zhc::Access::StateSet, nullptr, nullptr, nullptr, 0, ExposeCategory::State, 0, 100, 1 },
     { "brightness_percent", ExposeType::Numeric, ::zhc::Access::StateSet, "%", "Brightness",
       nullptr, 0, ExposeCategory::State, 0, 100, 1 },
     { "mode", ExposeType::Enum, ::zhc::Access::StateSet, nullptr, "Mode", kSp107eModeOpts, 4 },
@@ -91,7 +171,7 @@ extern const PreparedDefinition kDef_SP107E_Zigbee{
     .exposes=kExposes_Sp107e, .exposes_count=sizeof(kExposes_Sp107e)/sizeof(kExposes_Sp107e[0]),
     .white_labels=nullptr, .white_labels_count=0,
     .from_zigbee=FXSp107e::fz_list, .from_zigbee_count=FXSp107e::fz_count,
-    .to_zigbee=FXSp107e::tz_list, .to_zigbee_count=FXSp107e::tz_count,
+    .to_zigbee=kTzSp107e, .to_zigbee_count=sizeof(kTzSp107e)/sizeof(kTzSp107e[0]),
     .configure=::zhc::tuya::extend::tuya_base_configure(), .on_event=nullptr,
     .tuya_query_on_configure=true,   // z2m tuyaBase({queryOnConfigure: true})
 };

@@ -23,18 +23,17 @@ static constexpr const auto& kPob = ::zhc::shared_tables::kTbl_TuyaEnumEntry_64c
 struct cfg {
     static constexpr ::zhc::tuya::TuyaDpMapEntry e[] = {
         ::zhc::tuya::dp::binary(1, "state"),
-        ::zhc::tuya::dp::enum_lookup(3, "speed", kSpeed, 5),
+        { 3, "speed", ::zhc::TuyaDpType::Enum, 1, kSpeed, 5, ::zhc::tuya::kTuyaDpFlagLookupFallback },   // z2m lookup(..., "5"): an unmapped value reads "5"
         ::zhc::tuya::dp::binary(5, "status_indication"),
         ::zhc::tuya::dp::enum_lookup(11, "power_on_behavior", kPob, 2),
     };
     static constexpr ::zhc::tuya::TuyaDatapointMap dp_map{ e, sizeof(e)/sizeof(e[0]) };
 };
 using FX = ::zhc::tuya::factory::TuyaRw<cfg>;
-constexpr const char* kSpeedOpts[] = { "1", "2", "3", "4", "5" };
 constexpr const char* kPobOpts[]   = { "OFF", "ON" };
 constexpr Expose kExp[] = {
     {"state",             ExposeType::Binary, Access::StateSet, nullptr, "On/off state of the fan", nullptr, 0},
-    {"speed",             ExposeType::Enum,   Access::StateSet, nullptr, "Fan speed", kSpeedOpts, 5},
+    {"speed",             ExposeType::Numeric, Access::StateSet, nullptr, "Speed of this fan", nullptr, 0, ExposeCategory::State, 1, 5, 1},   // z2m e.fan().withSpeed(1, 5): the value stays the word "1".."5" the lookup returns
     {"status_indication", ExposeType::Binary, Access::StateSet, nullptr, "Light switch", nullptr, 0},
     {"power_on_behavior", ExposeType::Enum,   Access::StateSet, nullptr, "Fan On Off", kPobOpts, 2},
 };
