@@ -16,6 +16,7 @@
 #include "definitions/_generic/_shared.hpp"
 #include "definitions/_shared_tables/tables.hpp"
 #include "zhc/runtime/attr_store.hpp"
+#include "definitions/tuya/white_labels_z2m.hpp"
 namespace zhc::devices::tuya {
 namespace {
 const FzConverter* const kFz[] = {
@@ -86,13 +87,14 @@ extern const PreparedDefinition kDefTS0202{
 };
 
 // The Nedis ZBSM10WT: the same definition without the tamper expose.
+constexpr const auto& kWL_kDefTS0202_noTamper = ::zhc::tuya::z2m_white_labels::kTS0202;
 extern const PreparedDefinition kDefTS0202_noTamper{
     .zigbee_models=kModels,.zigbee_models_count=sizeof(kModels)/sizeof(kModels[0]),
     .manufacturer_name_prefix=nullptr,
     .manufacturer_names=kManusNoTamper,.manufacturer_names_count=sizeof(kManusNoTamper)/sizeof(kManusNoTamper[0]),
     .model="TS0202",.vendor="Tuya",
     .meta=nullptr,.exposes=kExposes,.exposes_count=kExposesNoTamperCount,
-    .white_labels=nullptr,.white_labels_count=0,
+    .white_labels=kWL_kDefTS0202_noTamper, .white_labels_count=sizeof(kWL_kDefTS0202_noTamper)/sizeof(kWL_kDefTS0202_noTamper[0]),
     .from_zigbee=kFz,.from_zigbee_count=sizeof(kFz)/sizeof(kFz[0]),
     .to_zigbee=nullptr,.to_zigbee_count=0,
     .configure=nullptr,.on_event=nullptr,

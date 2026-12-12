@@ -11,6 +11,7 @@
 #include "definitions/tuya/extend.hpp"
 #include "definitions/tuya/ts011f_meter.hpp"
 #include "definitions/_shared_tables/tables.hpp"
+#include "definitions/tuya/white_labels_z2m.hpp"
 namespace zhc::devices::tuya {
 namespace {
 // z2m TS011F_plug_1 configure saves acCurrentDivisor 1000 and seMetering
@@ -102,7 +103,6 @@ static constexpr const auto& kBindings = ::zhc::shared_tables::kTbl_BindingSpec_
 // it wins Pass 1 of find_definition over the bare-model kDefTS011F.
 namespace {
 constexpr const char* kManusOkaz[] = { "_TZ3000_okaz9tjs" };
-constexpr WhiteLabel kWhiteLabelsOkaz[] = { {"Elivco", "LSPA9"} };
 
 // z2m tuya.configureMagicPacket — genBasic read of manufacturerName,
 // zclVersion, appVersion, modelId, powerSource, 0xFFFE (LE attr ids).
@@ -116,13 +116,14 @@ constexpr ConfigStep kConfigSteps[] = {
 };
 }
 
+constexpr const auto& kWL_kDefTS011F_okaz9tjs = ::zhc::tuya::z2m_white_labels::kTS011F_plug_1__TS011F_plug_3_2;
 extern const PreparedDefinition kDefTS011F_okaz9tjs{
     .zigbee_models=kModels,.zigbee_models_count=1,
     .manufacturer_name_prefix=nullptr,
     .manufacturer_names=kManusOkaz,.manufacturer_names_count=1,
     .model="TS011F",.vendor="Tuya",
     .meta=nullptr,.exposes=kExposes,.exposes_count=sizeof(kExposes)/sizeof(kExposes[0]),
-    .white_labels=kWhiteLabelsOkaz,.white_labels_count=1,
+    .white_labels=kWL_kDefTS011F_okaz9tjs, .white_labels_count=sizeof(kWL_kDefTS011F_okaz9tjs)/sizeof(kWL_kDefTS011F_okaz9tjs[0]),
     .from_zigbee=kFz,.from_zigbee_count=sizeof(kFz)/sizeof(kFz[0]),
     .to_zigbee=kTz,.to_zigbee_count=sizeof(kTz)/sizeof(kTz[0]),
     .configure=nullptr,.on_event=nullptr,
@@ -137,12 +138,13 @@ extern const PreparedDefinition kDefTS011F_okaz9tjs{
     .meter_poll=kMeterPollElectrical|kMeterPollMetering,
 };
 
+constexpr const auto& kWL_kDefTS011F = ::zhc::tuya::z2m_white_labels::kTS011F_plug_1__TS011F_plug_3;
 extern const PreparedDefinition kDefTS011F{
     .zigbee_models=kModels,.zigbee_models_count=1,
     .manufacturer_name_prefix=nullptr,.manufacturer_names=nullptr,.manufacturer_names_count=0,
     .model="TS011F",.vendor="Tuya",
     .meta=nullptr,.exposes=kExposes,.exposes_count=sizeof(kExposes)/sizeof(kExposes[0]),
-    .white_labels=nullptr,.white_labels_count=0,
+    .white_labels=kWL_kDefTS011F, .white_labels_count=sizeof(kWL_kDefTS011F)/sizeof(kWL_kDefTS011F[0]),
     .from_zigbee=kFz,.from_zigbee_count=sizeof(kFz)/sizeof(kFz[0]),
     .to_zigbee=kTz,.to_zigbee_count=sizeof(kTz)/sizeof(kTz[0]),
     // z2m configure: tuya.configureMagicPacket (tuya.ts:13594); ZHAC sends it as the last configure step (order accepted in Task 11). The Elivco def above spells the same read as steps.

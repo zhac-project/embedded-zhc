@@ -11,6 +11,7 @@
 #include "definitions/tuya/_shared.hpp"
 #include "definitions/_generic/metering.hpp"
 #include "definitions/tuya/extend.hpp"
+#include "definitions/tuya/white_labels_z2m.hpp"
 
 namespace zhc::devices::tuya {
 namespace {
@@ -62,21 +63,14 @@ constexpr Expose kAutoExposes[] = {
 // --- end auto-generated block ---
 
 
-constexpr WhiteLabel kWhiteLabels_TS011F_plug_3[] = {
-    {"BSEED","TS011F_plug_3_1"},
-    {"Nous","A6Z_polling"},
-    {"VIKEFON","TS011F"},
-    {"BlitzWolf","BW-SHP15"},
-    {"AVATTO","MIUCOT10Z"},
-    {"NEO","PLUG-001SPB2"},
-};
+constexpr const auto& kWL_kDef_TS011F_plug_3 = ::zhc::tuya::z2m_white_labels::kTS011F_plug_3;
 extern const PreparedDefinition kDef_TS011F_plug_3{
     .zigbee_models=kModels_TS011F_plug_3, .zigbee_models_count=sizeof(kModels_TS011F_plug_3)/sizeof(kModels_TS011F_plug_3[0]),
     .manufacturer_name_prefix=nullptr,
     .manufacturer_names=kManus_TS011F_plug_3, .manufacturer_names_count=sizeof(kManus_TS011F_plug_3)/sizeof(kManus_TS011F_plug_3[0]),
     .model="TS011F_plug_3", .vendor="Tuya",
     .meta=nullptr, .exposes=kAutoExposes, .exposes_count=sizeof(kAutoExposes)/sizeof(kAutoExposes[0]),
-    .white_labels=kWhiteLabels_TS011F_plug_3, .white_labels_count=sizeof(kWhiteLabels_TS011F_plug_3)/sizeof(kWhiteLabels_TS011F_plug_3[0]),
+    .white_labels=kWL_kDef_TS011F_plug_3, .white_labels_count=sizeof(kWL_kDef_TS011F_plug_3)/sizeof(kWL_kDef_TS011F_plug_3[0]),
     .from_zigbee=kFz_TS011F_plug_3, .from_zigbee_count=sizeof(kFz_TS011F_plug_3)/sizeof(kFz_TS011F_plug_3[0]),
     .to_zigbee=kTz_TS011F_plug_3, .to_zigbee_count=sizeof(kTz_TS011F_plug_3)/sizeof(kTz_TS011F_plug_3[0]),
     .configure=::zhc::tuya::extend::tuya_base_configure(), .on_event=nullptr,

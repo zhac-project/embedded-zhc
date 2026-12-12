@@ -26,6 +26,7 @@
 #include "definitions/tuya/inching.hpp"
 #include "definitions/tuya/_shared.hpp"
 #include "definitions/_shared_tables/tables.hpp"
+#include "definitions/tuya/white_labels_z2m.hpp"
 
 namespace zhc::devices::tuya {
 namespace {
@@ -90,19 +91,19 @@ constexpr Expose kExposes[] = {
     { "backlight_mode",    ExposeType::Binary, Access::StateSet, nullptr, "Mode of the backlight", nullptr, 0, ExposeCategory::Config },
 };
 static constexpr const auto& kBindings = ::zhc::shared_tables::kTbl_BindingSpec_0d40f059ad9f;
-constexpr WhiteLabel kWhiteLabels[] = { {"Moes", "ZS-US1-LN"} };
 constexpr const char* kModels[] = { "TS0001" };
 constexpr const char* kManus[]  = { "_TZ3000_bzzgvet0" };
 
 }  // namespace
 
+constexpr const auto& kWL_kDef_TS0001_bzzgvet0 = ::zhc::tuya::z2m_white_labels::kTS0001;
 extern const PreparedDefinition kDef_TS0001_bzzgvet0{
     .zigbee_models=kModels, .zigbee_models_count=sizeof(kModels)/sizeof(kModels[0]),
     .manufacturer_name_prefix=nullptr,
     .manufacturer_names=kManus, .manufacturer_names_count=sizeof(kManus)/sizeof(kManus[0]),
     .model="TS0001", .vendor="Tuya",
     .meta=nullptr, .exposes=kExposes, .exposes_count=sizeof(kExposes)/sizeof(kExposes[0]),
-    .white_labels=kWhiteLabels, .white_labels_count=sizeof(kWhiteLabels)/sizeof(kWhiteLabels[0]),
+    .white_labels=kWL_kDef_TS0001_bzzgvet0, .white_labels_count=sizeof(kWL_kDef_TS0001_bzzgvet0)/sizeof(kWL_kDef_TS0001_bzzgvet0[0]),
     .from_zigbee=kFz, .from_zigbee_count=sizeof(kFz)/sizeof(kFz[0]),
     .to_zigbee=kTz, .to_zigbee_count=sizeof(kTz)/sizeof(kTz[0]),
     .configure=nullptr, .on_event=nullptr,
@@ -196,17 +197,17 @@ constexpr Expose kExposesUdl[] = {
     { "indicator_mode", ExposeType::Enum,    Access::StateSet, nullptr, "LED indicator mode", kIndicatorOpts, 4, ExposeCategory::Config },
     ZHC_TUYA_INCHING_EXPOSES_1,
 };
-constexpr WhiteLabel kWhiteLabelsUdl[] = { {"Nova Digital", "SA-1"} };
 constexpr const char* kManusUdl[] = { "_TZ3000_udl7uyd2" };
 }  // namespace
 
+constexpr const auto& kWL_kDef_TS0001_udl7uyd2 = ::zhc::tuya::z2m_white_labels::kTS0001;
 extern const PreparedDefinition kDef_TS0001_udl7uyd2{
     .zigbee_models=kModels, .zigbee_models_count=sizeof(kModels)/sizeof(kModels[0]),
     .manufacturer_name_prefix=nullptr,
     .manufacturer_names=kManusUdl, .manufacturer_names_count=sizeof(kManusUdl)/sizeof(kManusUdl[0]),
     .model="TS0001", .vendor="Tuya",
     .meta=nullptr, .exposes=kExposesUdl, .exposes_count=sizeof(kExposesUdl)/sizeof(kExposesUdl[0]),
-    .white_labels=kWhiteLabelsUdl, .white_labels_count=sizeof(kWhiteLabelsUdl)/sizeof(kWhiteLabelsUdl[0]),
+    .white_labels=kWL_kDef_TS0001_udl7uyd2, .white_labels_count=sizeof(kWL_kDef_TS0001_udl7uyd2)/sizeof(kWL_kDef_TS0001_udl7uyd2[0]),
     .from_zigbee=kFzUdl, .from_zigbee_count=sizeof(kFzUdl)/sizeof(kFzUdl[0]),
     .to_zigbee=kTzUdl, .to_zigbee_count=sizeof(kTzUdl)/sizeof(kTzUdl[0]),
     .configure=nullptr, .on_event=nullptr,

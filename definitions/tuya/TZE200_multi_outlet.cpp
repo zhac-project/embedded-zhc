@@ -6,6 +6,7 @@
 #include "definitions/tuya/extend.hpp"
 #include "definitions/tuya/factories.hpp"
 #include "definitions/_shared_tables/tables.hpp"
+#include "definitions/tuya/white_labels_z2m.hpp"
 namespace zhc::devices::tuya {
 namespace {
 struct cfg { static constexpr ::zhc::tuya::TuyaDpMapEntry e[]={
@@ -25,7 +26,6 @@ static constexpr const auto& kAutoBindings = ::zhc::shared_tables::kTbl_BindingS
 // --- end auto-generated block ---
 
 
-static constexpr const auto& kWhiteLabels_TZE200_multi_outlet = ::zhc::shared_tables::kTbl_WhiteLabel_bb254a9e0425;
 // W6-H5: z2m reads this maker with legacy.fz.tuya_cover and writes it with
 // legacy.tz.tuya_cover_control.
 // Cover exposes (state, position) as z2m's te.coverPosition(); the earlier converters here were not z2m's.
@@ -38,11 +38,12 @@ const FzConverter* const kH5FzList[] = { &::zhc::tuya::kFzTuyaMcuSyncTime, &kH5F
 // + legacy.tz.tuya_cover_options (fix 1).
 const TzConverter* const kH5TzList[] = { &kH5Pos, &kH5State, &::zhc::tuya::kTzLegacyTuyaCoverOptions };
 }  // namespace
+constexpr const auto& kWL_kDefTZE200_multi_outlet = ::zhc::tuya::z2m_white_labels::kTS0601_cover_1;
 extern const PreparedDefinition kDefTZE200_multi_outlet{
     .zigbee_models=kM,.zigbee_models_count=1,.manufacturer_name_prefix=nullptr,
     .manufacturer_names=kN,.manufacturer_names_count=1,.model="TS0601_cover_1",
     .vendor="Tuya",.meta=nullptr,.exposes=::zhc::tuya::kLegacyTuyaCoverOptionsExposes, .exposes_count=sizeof(::zhc::tuya::kLegacyTuyaCoverOptionsExposes)/sizeof(::zhc::tuya::kLegacyTuyaCoverOptionsExposes[0]),
-    .white_labels=kWhiteLabels_TZE200_multi_outlet, .white_labels_count=sizeof(kWhiteLabels_TZE200_multi_outlet)/sizeof(kWhiteLabels_TZE200_multi_outlet[0]),
+    .white_labels=kWL_kDefTZE200_multi_outlet, .white_labels_count=sizeof(kWL_kDefTZE200_multi_outlet)/sizeof(kWL_kDefTZE200_multi_outlet[0]),
     .from_zigbee=kH5FzList, .from_zigbee_count=sizeof(kH5FzList)/sizeof(kH5FzList[0]),
     .to_zigbee=kH5TzList, .to_zigbee_count=sizeof(kH5TzList)/sizeof(kH5TzList[0]),
     .configure=nullptr,.on_event=nullptr,

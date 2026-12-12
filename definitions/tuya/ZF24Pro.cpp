@@ -16,6 +16,7 @@
 #include "definitions/tuya/dp.hpp"
 #include "definitions/tuya/extend.hpp"
 #include "definitions/tuya/factories.hpp"
+#include "definitions/tuya/white_labels_z2m.hpp"
 namespace zhc::devices::tuya {
 namespace {
 
@@ -67,6 +68,7 @@ constexpr const char* kM[] = { "TS0601" };
 constexpr const char* kN[] = { "_TZE28C1000000_vosmoqsg", "_TZE28C1000000_ewn672ef" };
 }  // namespace
 
+constexpr const auto& kWL_kDef_ZF24Pro = ::zhc::tuya::z2m_white_labels::kZF24Pro;
 extern const PreparedDefinition kDef_ZF24Pro{
     .zigbee_models=kM,.zigbee_models_count=1,
     .manufacturer_name_prefix=nullptr,
@@ -74,7 +76,7 @@ extern const PreparedDefinition kDef_ZF24Pro{
     .model="ZF24Pro",.vendor="Tuya",
     .meta=nullptr,
     .exposes=kExp,.exposes_count=sizeof(kExp)/sizeof(kExp[0]),
-    .white_labels=nullptr,.white_labels_count=0,
+    .white_labels=kWL_kDef_ZF24Pro, .white_labels_count=sizeof(kWL_kDef_ZF24Pro)/sizeof(kWL_kDef_ZF24Pro[0]),
     .from_zigbee=FX::fz_list,.from_zigbee_count=FX::fz_count,
     .to_zigbee=FX::tz_list,.to_zigbee_count=FX::tz_count,
     .configure=::zhc::tuya::extend::tuya_base_configure(),.on_event=nullptr };

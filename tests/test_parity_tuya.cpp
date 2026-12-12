@@ -170,6 +170,13 @@
 // (lookup({heat: true, off: false}); thermosphere {off, auto}). Pro Line X10 DP111 reads `Number(v) === 1 ? "heat" : "cool"` (a bool echo too). TV02-Zigbee
 // system_mode "off" / heating_stop ON write DP107 true, anything else DP2 enum 1. GTZ10 DP2 is preset + system_mode. Expected values:
 // scripts/t31_z2m_vectors.js (z2m's own converters; task-31-z2m-vectors.txt).
+// Task 33: white labels. z2m `whiteLabel` of a tuya.ts definition ({vendor, model} entries and tuya.whitelabel(vendor, model, description,
+// [manufacturers]) alike; the manufacturer fingerprint of the second kind only renames the device in z2m's findByDevice (index.ts:507-521) and
+// ZHAC's WhiteLabel is a plain pair, so it is dropped) is the white_labels list of every registered definition those fingerprints reach: z2m's
+// order, no duplicates, minus a pair equal to the definition's own (vendor, model); a z2m entry without a vendor takes the definition's vendor
+// (index.ts:513). A definition that two z2m definitions reach gets the union; a definition split off a white-label manufacturer (SEDEA eTH730
+// `_TZ3000_lqmvrwa2`, Elivco LSPA9 `_TZ3000_okaz9tjs`, ...) gets the list of the z2m definition that names the manufacturer. The table of
+// tests/test_parity_tuya_t33_white_labels.inc (scripts/white_labels.py, from z2m's own whiteLabel lists) pins one fingerprint per definition.
 #include <algorithm>
 #include <cctype>
 #include <cmath>
@@ -9728,6 +9735,170 @@ void t32_all() {
     t32_no_generated_names();
 }
 
+
+// ---- Task 33: white labels ----------------------------------------------------------------------------------------
+// One row per registered definition a z2m definition with white labels reaches (see the header comment): a (model id, manufacturer) that
+// resolves to it and z2m's list for it. Generated from z2m's whiteLabel lists by scripts/white_labels.py.
+#include "test_parity_tuya_t33_white_labels.inc"
+
+bool t33_has(const PreparedDefinition* d, const char* vendor, const char* model) {
+    if (!d) return false;
+    for (std::size_t i = 0; i < d->white_labels_count; ++i)
+        if (std::strcmp(d->white_labels[i].vendor, vendor) == 0 && std::strcmp(d->white_labels[i].model, model) == 0) return true;
+    return false;
+}
+
+// The definition's list is exactly `want`: same pairs in the same order, nothing else.
+bool t33_is(const PreparedDefinition* d, const WhiteLabel* want, std::size_t n) {
+    if (!d || d->white_labels_count != n) return false;
+    for (std::size_t i = 0; i < n; ++i)
+        if (std::strcmp(d->white_labels[i].vendor, want[i].vendor) != 0 || std::strcmp(d->white_labels[i].model, want[i].model) != 0) return false;
+    return true;
+}
+
+template <std::size_t N>
+bool t33_is(const PreparedDefinition* d, const WhiteLabel (&want)[N]) { return t33_is(d, want, N); }
+
+// Same pairs, any order (a definition that already had z2m's set keeps its own order), each once.
+bool t33_same_set(const PreparedDefinition* d, const WhiteLabel* want, std::size_t n) {
+    if (!d || d->white_labels_count != n) return false;
+    for (std::size_t i = 0; i < n; ++i) {
+        bool found = false;
+        for (std::size_t j = 0; j < n && !found; ++j)
+            found = std::strcmp(d->white_labels[j].vendor, want[i].vendor) == 0 && std::strcmp(d->white_labels[j].model, want[i].model) == 0;
+        if (!found) return false;
+    }
+    return true;
+}
+
+void t33_white_labels() {
+    // TS0203 (tuya.ts:3576-3607): zigbeeModel TS0203 / AY-101Z, 20 white labels, the AOYAN one carries a modelID fingerprint.
+    static const WhiteLabel kTs0203[] = {
+        {"CR Smart Home", "TS0203"}, {"Tuya", "iH-F001"}, {"Tesla Smart", "TSL-SEN-DOOR"}, {"Cleverio", "SS100"}, {"AOYAN", "AY-101Z"},
+        {"Niceboy", "ORBIS Windows & Door Sensor"}, {"Tuya", "ZD06"}, {"Tuya", "ZD08"}, {"Tuya", "MC500A"}, {"Tuya", "19DZT"}, {"Tuya", "DS04"},
+        {"Moes", "ZSS-JM-GWM-C-MS"}, {"Moes", "ZSS-S01-GWM-C-MS"}, {"Moes", "ZSS-X-GWM-C"}, {"Luminea", "ZX-5232"}, {"QA", "QASD1"},
+        {"Nous", "E3"}, {"Woox", "R7047"}, {"Wing", "WZDA1"}, {"Mowe", "MW811D"},
+    };
+    const PreparedDefinition* ts0203 = resolve("TS0203", nullptr);
+    check(is(ts0203, "TS0203") && t33_has(ts0203, "AOYAN", "AY-101Z"), "t33_white_labels: TS0203 includes AOYAN / AY-101Z (tuya.ts:3588-3592)");
+    check(t33_is(ts0203, kTs0203), "t33_white_labels: TS0203 has z2m's 20 white labels in z2m's order (tuya.ts:3583-3607)");
+    check(resolve("AY-101Z", nullptr) == ts0203, "t33_white_labels: the AY-101Z model id is the same definition");
+
+    // TS0207_water_leak_detector (tuya.ts:6143-6183): 14 white labels.
+    static const WhiteLabel kTs0207[] = {
+        {"CR Smart Home", "TS0207"}, {"AOYAN", "AY222Z"}, {"HYSYIOT", "HS222Z"}, {"Meian", "SW02"}, {"Aubess", "IH-K665"}, {"HOBEIAN", "ZG-222ZA"},
+        {"Tuya", "_TZ3000_mqiev3jk"}, {"Tuya", "TS0207_water_leak_detector_1"}, {"Tuya", "TS0207_water_leak_detector_3"}, {"Moes", "ZSS-QY-WL-C-MS"},
+        {"Tuya", "899WZ"}, {"Niceboy", "ORBIS Water Sensor"}, {"Nous", "E4"}, {"Mowe", "MW815R"},
+    };
+    const PreparedDefinition* ts0207 = resolve("TS0207", nullptr);
+    check(is(ts0207, "TS0207_water_leak_detector") && t33_is(ts0207, kTs0207), "t33_white_labels: TS0207_water_leak_detector has z2m's 14 (tuya.ts:6150-6182)");
+
+    // TS0601_smoke_co (_TZE284_6ycgarab; JKD-513COM-Z tuya.ts:14039), TS0601_smoke_3 (_TZE200_ux5v4dbd; SMOAL024 :13905), GDC311ZBQ1 (_TZE200_wfxuhoea; :16496).
+    const PreparedDefinition* smoke_co = resolve("TS0601", "_TZE284_6ycgarab");
+    check(is(smoke_co, "TS0601_smoke_co") && t33_has(smoke_co, "Moes", "JKD-513COM-Z"), "t33_white_labels: TS0601_smoke_co includes Moes / JKD-513COM-Z");
+    const PreparedDefinition* smoke_3 = resolve("TS0601", "_TZE200_ux5v4dbd");
+    check(smoke_3 && t33_has(smoke_3, "KnockautX", "SMOAL024"), "t33_white_labels: TS0601_smoke_3 includes KnockautX / SMOAL024");
+    const PreparedDefinition* gdc = resolve("TS0601", "_TZE200_wfxuhoea");
+    check(is(gdc, "GDC311ZBQ1") && t33_has(gdc, "LoraTap", "GDC311ZBQ1"), "t33_white_labels: GDC311ZBQ1 includes LoraTap / GDC311ZBQ1");
+
+    // A z2m whiteLabel without a vendor takes the definition's (index.ts:513): ZS-300Z's `{model: "ZS-304Z"}` is Arteco / ZS-304Z (tuya.ts:27883).
+    const PreparedDefinition* zs = resolve("TS0601", "_TZE284_k7p2q5d9");
+    check(is(zs, "ZS-300Z") && t33_has(zs, "Arteco", "ZS-302Z") && t33_has(zs, "Arteco", "ZS-304Z"), "t33_white_labels: ZS-300Z has Arteco / ZS-302Z and Arteco / ZS-304Z");
+
+    // z2m lists no `Nova Digital / SYZB-6W` on TS0601_switch_6_gang (that is its own definition, nova_digital.ts:114), no `Moes / ZC-LS02` on
+    // TS0601_cover_10 (moes.ts:914) and no `Tuya / 872WZ` on ME201WZ (tuya.ts:24883-24886: ME202WZ); they were ZHAC cross-links.
+    const PreparedDefinition* sw6 = resolve("TS0601", "_TZE200_mwvfvw8g");
+    check(is(sw6, "TS0601_switch_6_gang") && !t33_has(sw6, "Nova Digital", "SYZB-6W") && t33_has(sw6, "Ekaza", "EKGD-T4085P-4Z") &&
+          t33_has(sw6, "JWCOM", "SA-ZB417F-BR"), "t33_white_labels: TS0601_switch_6_gang lists z2m's white labels, not SYZB-6W");
+    const PreparedDefinition* cov10 = resolve("TS0601", "_TZE200_clm4gdw4");
+    check(is(cov10, "TS0601_cover_10") && !t33_has(cov10, "Moes", "ZC-LS02"), "t33_white_labels: TS0601_cover_10 does not list Moes / ZC-LS02");
+    const PreparedDefinition* me201 = resolve("TS0601", "_TZE284_kyyu8rbj");
+    check(is(me201, "ME201WZ") && t33_has(me201, "Tuya", "ME202WZ") && !t33_has(me201, "Tuya", "872WZ"), "t33_white_labels: ME201WZ lists ME202WZ, not 872WZ");
+
+    // No definition lists its own (vendor, model) as a white label.
+    int own = 0;
+    for (std::size_t i = 0; i < devices::tuya::kTuyaRegistryCount; ++i) {
+        const PreparedDefinition* d = devices::tuya::kTuyaRegistry[i];
+        if (d && d->model && d->vendor && t33_has(d, d->vendor, d->model)) {
+            if (++own <= 5) std::printf("  t33: %s / %s lists itself\n", d->vendor, d->model);
+        }
+    }
+    check(own == 0, "t33_white_labels: no Tuya definition lists its own (vendor, model) as a white label");
+}
+
+// Every row: the fingerprint resolves to a definition that has exactly z2m's pairs (a pair z2m does not list is a failure too, as is a repeat).
+void t33_table() {
+    constexpr std::size_t kRows = sizeof(kT33Rows) / sizeof(kT33Rows[0]);
+    check(kRows >= 500, "t33_table: the generated table has its rows");
+    for (const T33Row& r : kT33Rows) {
+        const PreparedDefinition* d = resolve(r.model_id, r.manufacturer);
+        char w[300];
+        std::snprintf(w, sizeof w, "t33_table: %s/%s (z2m %s) has z2m's %zu white labels", r.model_id, r.manufacturer ? r.manufacturer : "-", r.z2m_model, r.count);
+        const bool ok = t33_same_set(d, r.list, r.count);
+        check(ok, w);
+        if (!ok && d) {
+            std::printf("    got %zu:", std::size_t(d->white_labels_count));
+            for (std::size_t i = 0; i < d->white_labels_count && i < 4; ++i) std::printf(" %s/%s;", d->white_labels[i].vendor, d->white_labels[i].model);
+            std::printf("\n");
+        }
+    }
+}
+
+// One table per z2m definition: the definitions one z2m definition reaches share its array (one copy in flash). A table is never shared by
+// content between two z2m definitions' new lists (the arrays the earlier rounds shared by content are untouched: their users have z2m's list).
+void t33_shared_tables() {
+    std::size_t sw6 = 0;
+    const PreparedDefinition* first = nullptr;
+    for (const T33Row& r : kT33Rows) {
+        if (std::strcmp(r.z2m_model, "TS0601_switch_6_gang") != 0) continue;
+        const PreparedDefinition* d = resolve(r.model_id, r.manufacturer);
+        if (!d || !d->white_labels) continue;
+        if (!first) first = d;
+        if (d->white_labels == first->white_labels) ++sw6;
+    }
+    check(sw6 > 5, "t33_shared_tables: the TS0601_switch_6_gang definitions point at one array");
+    const PreparedDefinition* a = resolve("TS0601", "_TZE200_mwvfvw8g");
+    const PreparedDefinition* b = resolve("TS0601", "_TZE200_aqnazj70");
+    check(a && b && a != b && a->white_labels && b->white_labels && a->white_labels != b->white_labels,
+          "t33_shared_tables: a switch_6_gang and a TS0601_switch_4_gang_1 definition do not share an array");
+}
+
+// Task 30 carry: `_TZ3000_lqmvrwa2` (SEDEA eTH730) is its own definition, split off z2m's TS0201 (tuya.ts:1921, :8837); it and the other
+// TS0201 splits get the 13 white labels of z2m's TS0201 (tuya.ts:8829-8845, BlitzWolf BW-IS4 included).
+void t33_split_defs() {
+    static const WhiteLabel kTs0201[] = {
+        {"BlitzWolf", "BW-IS4"}, {"Tuya", "TS0201_1"}, {"Tuya", "ZTH01/ZTH02"}, {"Tuya", "ZY-ZTH02"}, {"SEDEA", "eTH730"}, {"Moes", "ZSS-S01-TH"},
+        {"Danfoss", "014G2480"}, {"Tuya", "HS09"}, {"Nedis", "ZBSC10WT"}, {"Tuya", "TH09Z"}, {"Tuya", "ZTH05_1"}, {"Tuya", "TS0201_2"},
+        {"Shenzhen Forever Young Technology", "UZ-05T"},
+    };
+    const PreparedDefinition* plain = resolve("TS0201", "_TZ3000_other");
+    const PreparedDefinition* lq = resolve("TS0201", "_TZ3000_lqmvrwa2");
+    check(plain && lq && plain != lq, "t33_split_defs: _TZ3000_lqmvrwa2 is not the plain TS0201 definition");
+    check(t33_is(lq, kTs0201), "t33_split_defs: the _TZ3000_lqmvrwa2 definition has all 13 white labels of TS0201 (Task 30 carry, review M3)");
+    check(t33_is(resolve("TS0201", "_TZ3000_isw9u95y"), kTs0201), "t33_split_defs: _TZ3000_isw9u95y (TH09Z) is a TS0201 split with the same 13");
+    // The plain TS0201 keeps what it had: SEDEA eTH730 is the `_TZ3000_lqmvrwa2` definition's label, as Hejhome GKZ-SA141 is the TS0216 split's (Task 9).
+    check(plain && plain->white_labels_count == 12 && !t33_has(plain, "SEDEA", "eTH730") && t33_has(plain, "BlitzWolf", "BW-IS4") &&
+          t33_has(plain, "Shenzhen Forever Young Technology", "UZ-05T"), "t33_split_defs: the plain TS0201 has the other 12, not SEDEA / eTH730");
+    // Elivco LSPA9 / Girier JR-ZPM03 `_TZ3000_okaz9tjs` is named by TS011F_plug_1 and TS011F_plug_3 (tuya.ts:13549, :13730): the union on its own definition.
+    const PreparedDefinition* okaz = resolve("TS011F", "_TZ3000_okaz9tjs");
+    const PreparedDefinition* ts011f = resolve("TS011F", nullptr);
+    check(okaz && ts011f && okaz != ts011f && t33_has(okaz, "Elivco", "LSPA9") && t33_has(okaz, "Girier", "JR-ZPM03"),
+          "t33_split_defs: _TZ3000_okaz9tjs has Elivco / LSPA9 and Girier / JR-ZPM03");
+    check(ts011f && !t33_has(ts011f, "Elivco", "LSPA9") && t33_has(ts011f, "Girier", "JR-ZPM03"), "t33_split_defs: the generic TS011F has the Girier one, not Elivco / LSPA9");
+    // The plain TS0216 carries none (Task 9, tuya.ts:15515): the Hejhome label is _TYZB01_sbpc1zrb's.
+    const PreparedDefinition* sbpc = resolve("TS0216", "_TYZB01_sbpc1zrb");
+    const PreparedDefinition* ts0216 = resolve("TS0216", nullptr);
+    check(sbpc && ts0216 && sbpc != ts0216 && t33_has(sbpc, "Hejhome", "GKZ-SA141") && ts0216->white_labels_count == 0,
+          "t33_split_defs: Hejhome / GKZ-SA141 is on the _TYZB01_sbpc1zrb TS0216 only");
+}
+
+void t33_all() {
+    t33_white_labels();
+    t33_table();
+    t33_shared_tables();
+    t33_split_defs();
+}
+
 }  // namespace
 
 int main() {
@@ -9773,6 +9944,7 @@ int main() {
     t30_battery();
     t31_all();
     t32_all();
+    t33_all();
     if (g_failures) { std::printf("%d check(s) failed\n", g_failures); return 1; }
     std::printf("zhc_parity_tuya_tests: all checks passed\n");
     return 0;

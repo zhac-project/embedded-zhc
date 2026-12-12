@@ -9,6 +9,7 @@
 #include "definitions/tuya/_shared.hpp"   // kReportsPlugVIPE_1ep
 #include "definitions/tuya/extend.hpp"
 #include "definitions/_shared_tables/tables.hpp"
+#include "definitions/tuya/white_labels_z2m.hpp"
 namespace zhc::devices::tuya {
 namespace {
 // z2m TS0121_plug configure saves acVoltage 1/1, acCurrent 1/1000, acPower 1/1 and seMetering 1/100.
@@ -68,12 +69,13 @@ constexpr ConfigStep kSteps[] = {
     {ConfigStepOp::Read, 1, 0x0006, 0, 0, kReadOnOff, sizeof(kReadOnOff), 0},
 };
 
+constexpr const auto& kWL_kDefTS0121 = ::zhc::tuya::z2m_white_labels::kTS0121_plug;
 extern const PreparedDefinition kDefTS0121{
     .zigbee_models=kModels,.zigbee_models_count=1,
     .manufacturer_name_prefix=nullptr,.manufacturer_names=nullptr,.manufacturer_names_count=0,
     .model="TS0121_plug",.vendor="Tuya",
     .meta=nullptr,.exposes=kExposes,.exposes_count=sizeof(kExposes)/sizeof(kExposes[0]),
-    .white_labels=nullptr,.white_labels_count=0,
+    .white_labels=kWL_kDefTS0121, .white_labels_count=sizeof(kWL_kDefTS0121)/sizeof(kWL_kDefTS0121[0]),
     .from_zigbee=kFz,.from_zigbee_count=sizeof(kFz)/sizeof(kFz[0]),
     .to_zigbee=kTz,.to_zigbee_count=sizeof(kTz)/sizeof(kTz[0]),
     // z2m tuyaBase(): the magic packet (tuya.ts:13501).

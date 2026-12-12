@@ -10,6 +10,7 @@
 #include "definitions/tuya/_shared.hpp"
 #include "definitions/tuya/extend.hpp"
 #include "definitions/_shared_tables/tables_tuya.hpp"
+#include "definitions/tuya/white_labels_z2m.hpp"
 namespace zhc::devices::tuya {
 namespace {
 
@@ -71,23 +72,14 @@ constexpr Expose kAutoExposes__TZE284_znkkcauq[] = {
 // --- end auto-generated exposes ---
 }  // namespace
 
-constexpr WhiteLabel kWhiteLabels_Gen_TZE284_znkkcauq[] = {
-    {"Mercator Ikuü","SSW06G"},
-    {"Nova Digital","NTZB-04-W-B"},
-    {"Nova Digital","SYZB-6W"},
-    {"Nova Digital","FZB-6"},
-    {"Nova Digital","SA-6"},
-    {"Ekaza","EKAT-T3074-6WZ"},
-    {"Ekaza","EKGD-T4085P-4Z"},
-    {"JWCOM","SA-ZB417F-BR"},
-};
+constexpr const auto& kWL_kDef_TS0601_switch_6_gang_znkkcauq = ::zhc::tuya::z2m_white_labels::kTS0601_switch_6_gang;
 extern const PreparedDefinition kDef_TS0601_switch_6_gang_znkkcauq{
     .zigbee_models=kM__TZE284_znkkcauq,.zigbee_models_count=sizeof(kM__TZE284_znkkcauq)/sizeof(kM__TZE284_znkkcauq[0]),
     .manufacturer_name_prefix=nullptr,
     .manufacturer_names=kN__TZE284_znkkcauq,.manufacturer_names_count=sizeof(kN__TZE284_znkkcauq)/sizeof(kN__TZE284_znkkcauq[0]),
     .model="TS0601_switch_6_gang",.vendor="Tuya",
     .meta=nullptr,.exposes=kAutoExposes__TZE284_znkkcauq,.exposes_count=sizeof(kAutoExposes__TZE284_znkkcauq)/sizeof(kAutoExposes__TZE284_znkkcauq[0]),
-    .white_labels=kWhiteLabels_Gen_TZE284_znkkcauq, .white_labels_count=sizeof(kWhiteLabels_Gen_TZE284_znkkcauq)/sizeof(kWhiteLabels_Gen_TZE284_znkkcauq[0]),
+    .white_labels=kWL_kDef_TS0601_switch_6_gang_znkkcauq, .white_labels_count=sizeof(kWL_kDef_TS0601_switch_6_gang_znkkcauq)/sizeof(kWL_kDef_TS0601_switch_6_gang_znkkcauq[0]),
     .from_zigbee=kFz__TZE284_znkkcauq,
     .from_zigbee_count=sizeof(kFz__TZE284_znkkcauq)/sizeof(kFz__TZE284_znkkcauq[0]),
     .to_zigbee=kTz__TZE284_znkkcauq,

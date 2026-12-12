@@ -22,6 +22,7 @@
 #include "definitions/tuya/extend.hpp"
 #include "definitions/tuya/factories.hpp"
 #include "definitions/_shared_tables/tables_tuya.hpp"
+#include "definitions/tuya/white_labels_z2m.hpp"
 
 namespace zhc::devices::tuya {
 namespace {
@@ -82,33 +83,34 @@ constexpr const char* kM[]      = { "TS0601" };
 constexpr const char* kN[]      = { "_TZE200_p6vz3wzt", "_TZE204_p6vz3wzt", "_TZE284_b7kbnl6q", "_TZE284_pxwixtky" };
 constexpr const char* kNBseed[] = { "_TZE284_uqfph8ah" };
 constexpr const char* kNRev[]   = { "_TZE284_waa352qv" };
-constexpr WhiteLabel kWL[]      = { {"Homeetec", "37022483"}, {"Moes", "ZRS-USC-WH"} };
-constexpr WhiteLabel kWLBseed[] = { {"BSEED", "_TZE284_uqfph8ah"} };
 }  // namespace
 
+constexpr const auto& kWL_kDef_TS0601_cover_5 = ::zhc::tuya::z2m_white_labels::kTS0601_cover_5;
 extern const PreparedDefinition kDef_TS0601_cover_5{
     .zigbee_models=kM,.zigbee_models_count=sizeof(kM)/sizeof(kM[0]),.manufacturer_name_prefix=nullptr,
     .manufacturer_names=kN,.manufacturer_names_count=sizeof(kN)/sizeof(kN[0]),.model="TS0601_cover_5",
     .vendor="Tuya",.meta=nullptr,.exposes=kExp,.exposes_count=sizeof(kExp)/sizeof(kExp[0]),
-    .white_labels=kWL,.white_labels_count=sizeof(kWL)/sizeof(kWL[0]),
+    .white_labels=kWL_kDef_TS0601_cover_5, .white_labels_count=sizeof(kWL_kDef_TS0601_cover_5)/sizeof(kWL_kDef_TS0601_cover_5[0]),
     .from_zigbee=FX::fz_list,.from_zigbee_count=FX::fz_count,
     .to_zigbee=FX::tz_list,.to_zigbee_count=FX::tz_count,
     .configure=::zhc::tuya::extend::tuya_base_configure(),.on_event=nullptr };
 
+constexpr const auto& kWL_kDef_TS0601_cover_5_uqfph8ah = ::zhc::tuya::z2m_white_labels::kTS0601_cover_5;
 extern const PreparedDefinition kDef_TS0601_cover_5_uqfph8ah{
     .zigbee_models=kM,.zigbee_models_count=sizeof(kM)/sizeof(kM[0]),.manufacturer_name_prefix=nullptr,
     .manufacturer_names=kNBseed,.manufacturer_names_count=sizeof(kNBseed)/sizeof(kNBseed[0]),.model="TS0601_cover_5",
     .vendor="Tuya",.meta=nullptr,.exposes=kExpBseed,.exposes_count=sizeof(kExpBseed)/sizeof(kExpBseed[0]),
-    .white_labels=kWLBseed,.white_labels_count=sizeof(kWLBseed)/sizeof(kWLBseed[0]),
+    .white_labels=kWL_kDef_TS0601_cover_5_uqfph8ah, .white_labels_count=sizeof(kWL_kDef_TS0601_cover_5_uqfph8ah)/sizeof(kWL_kDef_TS0601_cover_5_uqfph8ah[0]),
     .from_zigbee=FX::fz_list,.from_zigbee_count=FX::fz_count,
     .to_zigbee=FX::tz_list,.to_zigbee_count=FX::tz_count,
     .configure=::zhc::tuya::extend::tuya_base_configure(),.on_event=nullptr };
 
+constexpr const auto& kWL_kDef_TS0601_cover_5_waa352qv = ::zhc::tuya::z2m_white_labels::kTS0601_cover_5;
 extern const PreparedDefinition kDef_TS0601_cover_5_waa352qv{
     .zigbee_models=kM,.zigbee_models_count=sizeof(kM)/sizeof(kM[0]),.manufacturer_name_prefix=nullptr,
     .manufacturer_names=kNRev,.manufacturer_names_count=sizeof(kNRev)/sizeof(kNRev[0]),.model="TS0601_cover_5",
     .vendor="Tuya",.meta=nullptr,.exposes=kExp,.exposes_count=sizeof(kExp)/sizeof(kExp[0]),
-    .white_labels=nullptr,.white_labels_count=0,
+    .white_labels=kWL_kDef_TS0601_cover_5_waa352qv, .white_labels_count=sizeof(kWL_kDef_TS0601_cover_5_waa352qv)/sizeof(kWL_kDef_TS0601_cover_5_waa352qv[0]),
     .from_zigbee=FXRev::fz_list,.from_zigbee_count=FXRev::fz_count,
     .to_zigbee=FXRev::tz_list,.to_zigbee_count=FXRev::tz_count,
     .configure=::zhc::tuya::extend::tuya_base_configure(),.on_event=nullptr };

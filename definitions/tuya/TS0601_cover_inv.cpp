@@ -12,6 +12,7 @@
 #include "definitions/tuya/extend.hpp"
 #include "definitions/tuya/factories.hpp"
 #include "definitions/_shared_tables/tables_tuya.hpp"
+#include "definitions/tuya/white_labels_z2m.hpp"
 namespace zhc::devices::tuya {
 namespace {
 static constexpr const auto& kCovStInv = ::zhc::shared_tables::kTbl_TuyaEnumEntry_a2292f6757ab;
@@ -33,11 +34,12 @@ const TzConverter* const kTzInv[] = { &kTzInvPosition, &::zhc::tuya::kTzLegacyTu
 constexpr const char* kM[]={"TS0601"};
 constexpr const char* kN[]={"_TZE200_nogaemzt","_TZE200_xuzcvlku","_TZE200_r0jdjrvi"};
 }
+constexpr const auto& kWL_kDefTS0601_cover_inv = ::zhc::tuya::z2m_white_labels::kTS0601_cover_1;
 extern const PreparedDefinition kDefTS0601_cover_inv{
     .zigbee_models=kM,.zigbee_models_count=1,.manufacturer_name_prefix=nullptr,
     .manufacturer_names=kN,.manufacturer_names_count=3,.model="TS0601_cover_1",
     .vendor="Tuya",.meta=nullptr,.exposes=::zhc::tuya::kLegacyTuyaCoverOptionsExposes,.exposes_count=3,
-    .white_labels=nullptr,.white_labels_count=0,
+    .white_labels=kWL_kDefTS0601_cover_inv, .white_labels_count=sizeof(kWL_kDefTS0601_cover_inv)/sizeof(kWL_kDefTS0601_cover_inv[0]),
     .from_zigbee=kFzInv,.from_zigbee_count=sizeof(kFzInv)/sizeof(kFzInv[0]),
     .to_zigbee=kTzInv,.to_zigbee_count=sizeof(kTzInv)/sizeof(kTzInv[0]),
     .configure=nullptr,.on_event=nullptr,

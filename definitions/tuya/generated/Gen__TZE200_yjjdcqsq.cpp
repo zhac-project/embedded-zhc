@@ -5,6 +5,7 @@
 #include "definitions/tuya/extend.hpp"
 #include "definitions/_shared_tables/tables.hpp"
 #include "definitions/_shared_tables/tables_tuya.hpp"
+#include "definitions/tuya/white_labels_z2m.hpp"
 namespace zhc::devices::tuya {
 namespace {
 
@@ -54,14 +55,14 @@ constexpr Expose kAutoExposes__TZE200_yjjdcqsq[] = {
 // --- end auto-generated exposes ---
 }  // namespace
 
-static constexpr const auto& kWhiteLabels_Gen_TZE200_yjjdcqsq = ::zhc::shared_tables::kTbl_WhiteLabel_dcaee35a83f1;
+constexpr const auto& kWL_kDefGen__TZE200_yjjdcqsq = ::zhc::tuya::z2m_white_labels::kTS0601_temperature_humidity_sensor_2;
 extern const PreparedDefinition kDefGen__TZE200_yjjdcqsq{
     .zigbee_models=kM__TZE200_yjjdcqsq,.zigbee_models_count=1,
     .manufacturer_name_prefix=nullptr,
     .manufacturer_names=kN__TZE200_yjjdcqsq,.manufacturer_names_count=1,
     .model="TS0601_temperature_humidity_sensor_2",.vendor="Tuya",
     .meta=nullptr,.exposes=kAutoExposes__TZE200_yjjdcqsq,.exposes_count=sizeof(kAutoExposes__TZE200_yjjdcqsq)/sizeof(kAutoExposes__TZE200_yjjdcqsq[0]),
-    .white_labels=kWhiteLabels_Gen_TZE200_yjjdcqsq, .white_labels_count=sizeof(kWhiteLabels_Gen_TZE200_yjjdcqsq)/sizeof(kWhiteLabels_Gen_TZE200_yjjdcqsq[0]),
+    .white_labels=kWL_kDefGen__TZE200_yjjdcqsq, .white_labels_count=sizeof(kWL_kDefGen__TZE200_yjjdcqsq)/sizeof(kWL_kDefGen__TZE200_yjjdcqsq[0]),
     .from_zigbee=kFz__TZE200_yjjdcqsq,
     .from_zigbee_count=sizeof(kFz__TZE200_yjjdcqsq)/sizeof(kFz__TZE200_yjjdcqsq[0]),
     .to_zigbee=kTz__TZE200_yjjdcqsq,

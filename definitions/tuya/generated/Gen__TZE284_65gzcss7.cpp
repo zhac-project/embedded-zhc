@@ -5,6 +5,7 @@
 #include "definitions/tuya/extend.hpp"
 #include "definitions/_shared_tables/tables.hpp"
 #include "definitions/_shared_tables/tables_tuya.hpp"
+#include "definitions/tuya/white_labels_z2m.hpp"
 namespace zhc::devices::tuya {
 namespace {
 
@@ -63,14 +64,14 @@ constexpr Expose kAutoExposes__TZE284_65gzcss7[] = {
 // --- end auto-generated exposes ---
 }  // namespace
 
-static constexpr const auto& kWhiteLabels_Gen_TZE284_65gzcss7 = ::zhc::shared_tables::kTbl_WhiteLabel_3fc4407b0ea3;
+constexpr const auto& kWL_kDefGen__TZE284_65gzcss7 = ::zhc::tuya::z2m_white_labels::kZS_300Z;
 extern const PreparedDefinition kDefGen__TZE284_65gzcss7{
     .zigbee_models=kM__TZE284_65gzcss7,.zigbee_models_count=1,
     .manufacturer_name_prefix=nullptr,
     .manufacturer_names=kN__TZE284_65gzcss7,.manufacturer_names_count=1,
     .model="ZS-300Z",.vendor="Arteco",
     .meta=nullptr,.exposes=kAutoExposes__TZE284_65gzcss7,.exposes_count=sizeof(kAutoExposes__TZE284_65gzcss7)/sizeof(kAutoExposes__TZE284_65gzcss7[0]),
-    .white_labels=kWhiteLabels_Gen_TZE284_65gzcss7, .white_labels_count=sizeof(kWhiteLabels_Gen_TZE284_65gzcss7)/sizeof(kWhiteLabels_Gen_TZE284_65gzcss7[0]),
+    .white_labels=kWL_kDefGen__TZE284_65gzcss7, .white_labels_count=sizeof(kWL_kDefGen__TZE284_65gzcss7)/sizeof(kWL_kDefGen__TZE284_65gzcss7[0]),
     .from_zigbee=kFz__TZE284_65gzcss7,
     .from_zigbee_count=sizeof(kFz__TZE284_65gzcss7)/sizeof(kFz__TZE284_65gzcss7[0]),
     .to_zigbee=kTz__TZE284_65gzcss7,

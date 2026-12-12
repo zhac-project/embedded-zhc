@@ -9,6 +9,7 @@
 // ("Required for this version", PR 8004); on other TS0205 it fails (#22421).
 #include "definitions/_generic/_shared.hpp"
 #include "definitions/_shared_tables/tables.hpp"
+#include "definitions/tuya/white_labels_z2m.hpp"
 namespace zhc::devices::tuya {
 namespace {
 const FzConverter* const kFz[] = {
@@ -48,9 +49,6 @@ extern const PreparedDefinition kDefTS0205{
 };
 
 namespace {
-constexpr WhiteLabel kWhiteLabels_up3pngle[] = {
-    {"Tuya","TS0205_smoke_2"},
-};
 constexpr const char* kManus_up3pngle[] = { "_TZ3210_up3pngle" };
 // z2m reporting.batteryPercentageRemaining: min HOUR, max MAX (65000), change 0.
 static constexpr const auto& kReports_up3pngle = ::zhc::shared_tables::kTbl_ReportingSpec_e6bf04130131;
@@ -61,13 +59,14 @@ constexpr ConfigStep kConfigSteps_up3pngle[] = {
 };
 }  // namespace
 
+constexpr const auto& kWL_kDefTS0205_up3pngle = ::zhc::tuya::z2m_white_labels::kTS0205;
 extern const PreparedDefinition kDefTS0205_up3pngle{
     .zigbee_models=kModels,.zigbee_models_count=sizeof(kModels)/sizeof(kModels[0]),
     .manufacturer_name_prefix=nullptr,
     .manufacturer_names=kManus_up3pngle,.manufacturer_names_count=sizeof(kManus_up3pngle)/sizeof(kManus_up3pngle[0]),
     .model="TS0205",.vendor="Tuya",
     .meta=nullptr,.exposes=kExposes,.exposes_count=sizeof(kExposes)/sizeof(kExposes[0]),
-    .white_labels=kWhiteLabels_up3pngle, .white_labels_count=sizeof(kWhiteLabels_up3pngle)/sizeof(kWhiteLabels_up3pngle[0]),
+    .white_labels=kWL_kDefTS0205_up3pngle, .white_labels_count=sizeof(kWL_kDefTS0205_up3pngle)/sizeof(kWL_kDefTS0205_up3pngle[0]),
     .from_zigbee=kFz,.from_zigbee_count=sizeof(kFz)/sizeof(kFz[0]),
     .to_zigbee=nullptr,.to_zigbee_count=0,
     .configure=nullptr,.on_event=nullptr,

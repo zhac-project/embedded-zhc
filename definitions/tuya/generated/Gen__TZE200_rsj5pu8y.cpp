@@ -5,6 +5,7 @@
 #include "definitions/_generic/_shared.hpp"
 #include "definitions/tuya/_shared.hpp"
 #include "definitions/_shared_tables/tables.hpp"
+#include "definitions/tuya/white_labels_z2m.hpp"
 namespace zhc::devices::tuya {
 namespace {
 static constexpr const auto& kFzGen__TZE200_rsj5pu8y = ::zhc::shared_tables::kTbl_FzPtr_d524345cd2fe;
@@ -22,7 +23,6 @@ static constexpr const auto& kExp_min_TS0601__TZE200_rsj5pu8y_Gen__TZE200_rsj5pu
 static constexpr const auto& kBind_min_TS0601__TZE200_rsj5pu8y_Gen__TZE200_rsj5pu8y = ::zhc::shared_tables::kTbl_BindingSpec_9786c9267033;
 }  // namespace
 
-static constexpr const auto& kWhiteLabels_Gen_TZE200_rsj5pu8y = ::zhc::shared_tables::kTbl_WhiteLabel_bb254a9e0425;
 // W6-H5: z2m reads this maker with legacy.fz.tuya_cover and writes it with
 // legacy.tz.tuya_cover_control.
 // Cover exposes (state, position) as z2m's te.coverPosition(); the earlier converters here were not z2m's.
@@ -35,13 +35,14 @@ const FzConverter* const kH5FzList[] = { &::zhc::tuya::kFzTuyaMcuSyncTime, &kH5F
 // + legacy.tz.tuya_cover_options (fix 1).
 const TzConverter* const kH5TzList[] = { &kH5Pos, &kH5State, &::zhc::tuya::kTzLegacyTuyaCoverOptions };
 }  // namespace
+constexpr const auto& kWL_kDefGen__TZE200_rsj5pu8y = ::zhc::tuya::z2m_white_labels::kTS0601_cover_1;
 extern const PreparedDefinition kDefGen__TZE200_rsj5pu8y{
     .zigbee_models=kMGen__TZE200_rsj5pu8y,.zigbee_models_count=1,
     .manufacturer_name_prefix=nullptr,
     .manufacturer_names=kNGen__TZE200_rsj5pu8y,.manufacturer_names_count=1,
     .model="TS0601_cover_1",.vendor="Tuya",
     .meta=nullptr,.exposes=::zhc::tuya::kLegacyTuyaCoverOptionsExposes, .exposes_count=sizeof(::zhc::tuya::kLegacyTuyaCoverOptionsExposes)/sizeof(::zhc::tuya::kLegacyTuyaCoverOptionsExposes[0]),
-    .white_labels=kWhiteLabels_Gen_TZE200_rsj5pu8y, .white_labels_count=sizeof(kWhiteLabels_Gen_TZE200_rsj5pu8y)/sizeof(kWhiteLabels_Gen_TZE200_rsj5pu8y[0]),
+    .white_labels=kWL_kDefGen__TZE200_rsj5pu8y, .white_labels_count=sizeof(kWL_kDefGen__TZE200_rsj5pu8y)/sizeof(kWL_kDefGen__TZE200_rsj5pu8y[0]),
     .from_zigbee=kH5FzList, .from_zigbee_count=sizeof(kH5FzList)/sizeof(kH5FzList[0]),
     .to_zigbee=kH5TzList, .to_zigbee_count=sizeof(kH5TzList)/sizeof(kH5TzList[0]),
     .configure=nullptr,.on_event=nullptr,

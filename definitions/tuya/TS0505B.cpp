@@ -56,6 +56,7 @@
 #include "zhc/runtime/dispatch.hpp"
 #include "zhc/runtime/store.hpp"
 #include "definitions/_shared_tables/tables.hpp"
+#include "definitions/tuya/white_labels_z2m.hpp"
 namespace zhc::devices::tuya {
 namespace {
 static constexpr const auto& kFz = ::zhc::shared_tables::kTbl_FzPtr_9b1ea8054350;
@@ -210,6 +211,7 @@ extern const PreparedDefinition kDefTS0505B{
     .config_steps_count=::zhc::generic::kConfigReadLightColorCount,
 };
 
+constexpr const auto& kWL_kDefTS0505B_moveToLevel = ::zhc::tuya::z2m_white_labels::kTS0505B_1;
 extern const PreparedDefinition kDefTS0505B_moveToLevel{
     .zigbee_models=kModels,.zigbee_models_count=1,
     .manufacturer_name_prefix=nullptr,
@@ -217,7 +219,7 @@ extern const PreparedDefinition kDefTS0505B_moveToLevel{
     .manufacturer_names_count=sizeof(kManusMoveToLevel)/sizeof(kManusMoveToLevel[0]),
     .model="TS0505B_1",.vendor="Tuya",
     .meta=nullptr,.exposes=kExposes,.exposes_count=sizeof(kExposes)/sizeof(kExposes[0]),
-    .white_labels=nullptr,.white_labels_count=0,
+    .white_labels=kWL_kDefTS0505B_moveToLevel, .white_labels_count=sizeof(kWL_kDefTS0505B_moveToLevel)/sizeof(kWL_kDefTS0505B_moveToLevel[0]),
     .from_zigbee=kFz,.from_zigbee_count=sizeof(kFz)/sizeof(kFz[0]),
     .to_zigbee=kTzMoveToLevel,.to_zigbee_count=sizeof(kTzMoveToLevel)/sizeof(kTzMoveToLevel[0]),
     .configure=nullptr,.on_event=nullptr,

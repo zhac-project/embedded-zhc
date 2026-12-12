@@ -15,6 +15,7 @@
 #include "definitions/tuya/extend.hpp"
 #include "definitions/tuya/factories.hpp"
 #include "definitions/_shared_tables/tables_tuya.hpp"
+#include "definitions/tuya/white_labels_z2m.hpp"
 namespace zhc::devices::tuya {
 namespace {
 static constexpr const auto& kSt = ::zhc::shared_tables::kTbl_TuyaEnumEntry_7a3beb063c72;
@@ -49,11 +50,12 @@ constexpr Expose kExp[]={
     {"fault",           ExposeType::Numeric, Access::State,    nullptr, "Fault details", nullptr, 0},
     {"battery",         ExposeType::Numeric, Access::State,    "%",     nullptr, nullptr, 0}};
 }
+constexpr const auto& kWL_kDef_TZE200_mlglxwp3 = ::zhc::tuya::z2m_white_labels::kTS0601_cover_12;
 extern const PreparedDefinition kDef_TZE200_mlglxwp3{
     .zigbee_models=kM,.zigbee_models_count=sizeof(kM)/sizeof(kM[0]),.manufacturer_name_prefix=nullptr,
     .manufacturer_names=kN,.manufacturer_names_count=sizeof(kN)/sizeof(kN[0]),.model="TS0601_cover_12",
     .vendor="Tuya",.meta=nullptr,.exposes=kExp,.exposes_count=sizeof(kExp)/sizeof(kExp[0]),
-    .white_labels=nullptr,.white_labels_count=0,
+    .white_labels=kWL_kDef_TZE200_mlglxwp3, .white_labels_count=sizeof(kWL_kDef_TZE200_mlglxwp3)/sizeof(kWL_kDef_TZE200_mlglxwp3[0]),
     .from_zigbee=FX::fz_list,.from_zigbee_count=FX::fz_count,
     .to_zigbee=FX::tz_list,.to_zigbee_count=FX::tz_count,
     .configure=::zhc::tuya::extend::tuya_base_configure(),.on_event=nullptr };

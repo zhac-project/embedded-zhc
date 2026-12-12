@@ -23,6 +23,7 @@
 #include "definitions/_generic/_shared.hpp"
 #include "definitions/_generic/battery.hpp"
 #include "definitions/_shared_tables/tables.hpp"
+#include "definitions/tuya/white_labels_z2m.hpp"
 namespace zhc::devices::tuya {
 namespace {
 const FzConverter* const kFz[] = {
@@ -45,33 +46,13 @@ static constexpr const auto& kAutoBindings = ::zhc::shared_tables::kTbl_BindingS
 // --- end auto-generated block ---
 
 
-constexpr WhiteLabel kWhiteLabels_TS0203[] = {
-    {"Niceboy","ORBIS Windows & Door Sensor"},
-    {"Tuya","ZD06"},
-    {"Tuya","ZD08"},
-    {"Tuya","MC500A"},
-    {"Tuya","19DZT"},
-    {"Tuya","DS04"},
-    {"Moes","ZSS-JM-GWM-C-MS"},
-    {"Moes","ZSS-S01-GWM-C-MS"},
-    {"Moes","ZSS-X-GWM-C"},
-    {"Luminea","ZX-5232"},
-    {"QA","QASD1"},
-    {"Nous","E3"},
-    {"Woox","R7047"},
-    {"Wing","WZDA1"},
-    {"CR Smart Home","TS0203"},
-    {"Tuya","iH-F001"},
-    {"Tesla Smart","TSL-SEN-DOOR"},
-    {"Cleverio","SS100"},
-    {"Mowe","MW811D"},
-};
+constexpr const auto& kWL_kDefTS0203 = ::zhc::tuya::z2m_white_labels::kTS0203;
 extern const PreparedDefinition kDefTS0203{
     .zigbee_models=kModels,.zigbee_models_count=sizeof(kModels)/sizeof(kModels[0]),
     .manufacturer_name_prefix=nullptr,.manufacturer_names=nullptr,.manufacturer_names_count=0,
     .model="TS0203",.vendor="Tuya",
     .meta=nullptr,.exposes=kAutoExposes,.exposes_count=sizeof(kAutoExposes)/sizeof(kAutoExposes[0]),
-    .white_labels=kWhiteLabels_TS0203, .white_labels_count=sizeof(kWhiteLabels_TS0203)/sizeof(kWhiteLabels_TS0203[0]),
+    .white_labels=kWL_kDefTS0203, .white_labels_count=sizeof(kWL_kDefTS0203)/sizeof(kWL_kDefTS0203[0]),
     .from_zigbee=kFz,.from_zigbee_count=sizeof(kFz)/sizeof(kFz[0]),
     .to_zigbee=nullptr,.to_zigbee_count=0,
     .configure=nullptr,.on_event=nullptr,

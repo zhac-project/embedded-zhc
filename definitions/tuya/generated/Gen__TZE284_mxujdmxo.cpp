@@ -4,6 +4,7 @@
 #include "definitions/tuya/_shared.hpp"
 #include "definitions/tuya/extend.hpp"
 #include "definitions/_shared_tables/tables_tuya.hpp"
+#include "definitions/tuya/white_labels_z2m.hpp"
 namespace zhc::devices::tuya {
 namespace {
 
@@ -73,13 +74,14 @@ constexpr Expose kAutoExposes__TZE284_mxujdmxo[] = {
 };
 // --- end auto-generated exposes ---
 }  // namespace
+constexpr const auto& kWL_kDefGen__TZE284_mxujdmxo = ::zhc::tuya::z2m_white_labels::kME201WZ;
 extern const PreparedDefinition kDefGen__TZE284_mxujdmxo{
     .zigbee_models=kM__TZE284_mxujdmxo,.zigbee_models_count=1,
     .manufacturer_name_prefix=nullptr,
     .manufacturer_names=kN__TZE284_mxujdmxo,.manufacturer_names_count=1,
     .model="ME201WZ",.vendor="Tuya",
     .meta=nullptr,.exposes=kAutoExposes__TZE284_mxujdmxo,.exposes_count=sizeof(kAutoExposes__TZE284_mxujdmxo)/sizeof(kAutoExposes__TZE284_mxujdmxo[0]),
-    .white_labels=nullptr,.white_labels_count=0,
+    .white_labels=kWL_kDefGen__TZE284_mxujdmxo, .white_labels_count=sizeof(kWL_kDefGen__TZE284_mxujdmxo)/sizeof(kWL_kDefGen__TZE284_mxujdmxo[0]),
     .from_zigbee=kFz__TZE284_mxujdmxo,
     .from_zigbee_count=sizeof(kFz__TZE284_mxujdmxo)/sizeof(kFz__TZE284_mxujdmxo[0]),
     .to_zigbee=kTz__TZE284_mxujdmxo,

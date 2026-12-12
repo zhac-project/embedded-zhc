@@ -10,6 +10,7 @@
 #include "definitions/tuya/_shared.hpp"
 #include "definitions/tuya/extend.hpp"
 #include "definitions/_shared_tables/tables_tuya.hpp"
+#include "definitions/tuya/white_labels_z2m.hpp"
 namespace zhc::devices::tuya {
 namespace {
 
@@ -68,16 +69,14 @@ constexpr Expose kAutoExposes__TZE200_nw1r9hp6[] = {
 // --- end auto-generated exposes ---
 }  // namespace
 
-constexpr WhiteLabel kWhiteLabels_TZE200_nw1r9hp6[] = {
-    {"Zemismart","ZM85EL-2Z"},
-};
+constexpr const auto& kWL_kDefTZE200_nw1r9hp6 = ::zhc::tuya::z2m_white_labels::kTS0601_cover_3;
 extern const PreparedDefinition kDefTZE200_nw1r9hp6{
     .zigbee_models=kM__TZE200_nw1r9hp6,.zigbee_models_count=1,
     .manufacturer_name_prefix=nullptr,
     .manufacturer_names=kN__TZE200_nw1r9hp6,.manufacturer_names_count=sizeof(kN__TZE200_nw1r9hp6)/sizeof(kN__TZE200_nw1r9hp6[0]),
     .model="TS0601_cover_3",.vendor="Tuya",
     .meta=nullptr,.exposes=kAutoExposes__TZE200_nw1r9hp6,.exposes_count=sizeof(kAutoExposes__TZE200_nw1r9hp6)/sizeof(kAutoExposes__TZE200_nw1r9hp6[0]),
-    .white_labels=kWhiteLabels_TZE200_nw1r9hp6, .white_labels_count=sizeof(kWhiteLabels_TZE200_nw1r9hp6)/sizeof(kWhiteLabels_TZE200_nw1r9hp6[0]),
+    .white_labels=kWL_kDefTZE200_nw1r9hp6, .white_labels_count=sizeof(kWL_kDefTZE200_nw1r9hp6)/sizeof(kWL_kDefTZE200_nw1r9hp6[0]),
     .from_zigbee=kFz__TZE200_nw1r9hp6,
     .from_zigbee_count=sizeof(kFz__TZE200_nw1r9hp6)/sizeof(kFz__TZE200_nw1r9hp6[0]),
     .to_zigbee=kTz__TZE200_nw1r9hp6,

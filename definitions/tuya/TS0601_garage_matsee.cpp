@@ -13,6 +13,7 @@
 #include "definitions/tuya/dp.hpp"
 #include "definitions/tuya/extend.hpp"
 #include "definitions/tuya/factories.hpp"
+#include "definitions/tuya/white_labels_z2m.hpp"
 namespace zhc::devices::tuya {
 namespace {
 constexpr ::zhc::tuya::TuyaEnumEntry kTrigger[]={{0,"trigger"},{1,"trigger"}};   // either wire value is the same event
@@ -31,11 +32,12 @@ constexpr Expose kExp[]={
     {"action", ExposeType::Enum, Access::State, nullptr, nullptr, kActionOpts, sizeof(kActionOpts)/sizeof(kActionOpts[0])}};
 constexpr BindingSpec kBind[]={{1,0x0000}};   // genBasic
 }
+constexpr const auto& kWL_kDefTS0601_garage_matsee = ::zhc::tuya::z2m_white_labels::kGDC311ZBQ1;
 extern const PreparedDefinition kDefTS0601_garage_matsee{
     .zigbee_models=kM,.zigbee_models_count=1,.manufacturer_name_prefix=nullptr,
     .manufacturer_names=kN,.manufacturer_names_count=2,.model="GDC311ZBQ1",
     .vendor="Tuya",.meta=nullptr,.exposes=kExp,.exposes_count=sizeof(kExp)/sizeof(kExp[0]),
-    .white_labels=nullptr,.white_labels_count=0,
+    .white_labels=kWL_kDefTS0601_garage_matsee, .white_labels_count=sizeof(kWL_kDefTS0601_garage_matsee)/sizeof(kWL_kDefTS0601_garage_matsee[0]),
     .from_zigbee=FX::fz_list,.from_zigbee_count=FX::fz_count,
     .to_zigbee=FX::tz_list,.to_zigbee_count=FX::tz_count,
     .configure=::zhc::tuya::extend::tuya_base_configure(),.on_event=nullptr,

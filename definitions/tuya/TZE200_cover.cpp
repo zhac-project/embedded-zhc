@@ -7,6 +7,7 @@
 #include "definitions/tuya/factories.hpp"
 #include "definitions/_shared_tables/tables.hpp"
 #include "definitions/_shared_tables/tables_tuya.hpp"
+#include "definitions/tuya/white_labels_z2m.hpp"
 namespace zhc::devices::tuya {
 namespace {
 static constexpr const auto& kStates = ::zhc::shared_tables::kTbl_TuyaEnumEntry_a2292f6757ab;
@@ -36,15 +37,15 @@ static constexpr const auto& kAutoBindings = ::zhc::shared_tables::kTbl_BindingS
 // --- end auto-generated block ---
 
 
-static constexpr const auto& kWhiteLabels_TZE200_cover = ::zhc::shared_tables::kTbl_WhiteLabel_bb254a9e0425;
 // z2m TS0601_cover_1 zigbeeModel owvfni3 / "owvfni3\0": old modules reporting _TYST11_cowvfni3, whose
 // coverStateOverride is this maker's {close 0, open 2, stop 1} (W6-H5 fix 1, I2; was on TS0601_cover's defaults).
 constexpr FingerprintPair kFpCow[] = { {"owvfni3", nullptr} };
+constexpr const auto& kWL_kDefTZE200_cover = ::zhc::tuya::z2m_white_labels::kTS0601_cover_1;
 extern const PreparedDefinition kDefTZE200_cover{
     .zigbee_models=kM,.zigbee_models_count=1,.manufacturer_name_prefix=nullptr,
     .manufacturer_names=kN,.manufacturer_names_count=1,.model="TS0601_cover_1",
     .vendor="Tuya",.meta=nullptr,.exposes=::zhc::tuya::kLegacyTuyaCoverOptionsExposes,.exposes_count=3,
-    .white_labels=kWhiteLabels_TZE200_cover, .white_labels_count=sizeof(kWhiteLabels_TZE200_cover)/sizeof(kWhiteLabels_TZE200_cover[0]),
+    .white_labels=kWL_kDefTZE200_cover, .white_labels_count=sizeof(kWL_kDefTZE200_cover)/sizeof(kWL_kDefTZE200_cover[0]),
     .from_zigbee=kFzCow,.from_zigbee_count=sizeof(kFzCow)/sizeof(kFzCow[0]),
     .to_zigbee=kTzCow,.to_zigbee_count=sizeof(kTzCow)/sizeof(kTzCow[0]),
     .configure=nullptr,.on_event=nullptr,

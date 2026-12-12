@@ -8,6 +8,7 @@
 #include "definitions/_generic/_shared.hpp"   // ::zhc::generic::kFzBattery
 #include "definitions/tuya/_shared.hpp"
 #include "definitions/_shared_tables/tables.hpp"
+#include "definitions/tuya/white_labels_z2m.hpp"
 namespace zhc::devices::tuya {
 namespace {
 // Single-button device: cmd 0xFD payload 0/1/2 → bare "single"/"double"/
@@ -29,21 +30,13 @@ constexpr Expose kAutoExposes[] = {
 static constexpr const auto& kAutoBindings = ::zhc::shared_tables::kTbl_BindingSpec_0d40f059ad9f;
 
 
-constexpr WhiteLabel kWhiteLabels_TS0041[] = {
-    {"Tuya","SH-SC07"},
-    {"Tuya","MINI-ZSB"},
-    {"Nous","LZ4"},
-    {"Marmitek","Push_LE"},
-    {"Smart9","S9TSZGB"},
-    {"Lonsonho","TS0041"},
-    {"Benexmart","ZM-sui1"},
-};
+constexpr const auto& kWL_kDefTS0041 = ::zhc::tuya::z2m_white_labels::kTS0041;
 extern const PreparedDefinition kDefTS0041{
     .zigbee_models=kModels,.zigbee_models_count=1,
     .manufacturer_name_prefix=nullptr,.manufacturer_names=nullptr,.manufacturer_names_count=0,
     .model="TS0041",.vendor="Tuya",
     .meta=nullptr,.exposes=kAutoExposes,.exposes_count=sizeof(kAutoExposes)/sizeof(kAutoExposes[0]),
-    .white_labels=kWhiteLabels_TS0041, .white_labels_count=sizeof(kWhiteLabels_TS0041)/sizeof(kWhiteLabels_TS0041[0]),
+    .white_labels=kWL_kDefTS0041, .white_labels_count=sizeof(kWL_kDefTS0041)/sizeof(kWL_kDefTS0041[0]),
     .from_zigbee=kFz,.from_zigbee_count=sizeof(kFz)/sizeof(kFz[0]),
     .to_zigbee=nullptr,.to_zigbee_count=0,
     .configure=nullptr,.on_event=nullptr,

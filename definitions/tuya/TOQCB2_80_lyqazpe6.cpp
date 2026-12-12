@@ -8,6 +8,7 @@
 #include "definitions/tuya/_shared.hpp"
 #include "definitions/tuya/extend.hpp"
 #include "definitions/_shared_tables/tables_tuya.hpp"
+#include "definitions/tuya/white_labels_z2m.hpp"
 namespace zhc::devices::tuya {
 namespace {
 
@@ -93,13 +94,14 @@ constexpr Expose kAutoExposes__TZE204_lyqazpe6[] = {
 };
 // --- end auto-generated exposes ---
 }  // namespace
+constexpr const auto& kWL_kDef_TOQCB2_80_lyqazpe6 = ::zhc::tuya::z2m_white_labels::kTOQCB2_80;
 extern const PreparedDefinition kDef_TOQCB2_80_lyqazpe6{
     .zigbee_models=kM__TZE204_lyqazpe6,.zigbee_models_count=sizeof(kM__TZE204_lyqazpe6)/sizeof(kM__TZE204_lyqazpe6[0]),
     .manufacturer_name_prefix=nullptr,
     .manufacturer_names=kN__TZE204_lyqazpe6,.manufacturer_names_count=sizeof(kN__TZE204_lyqazpe6)/sizeof(kN__TZE204_lyqazpe6[0]),
     .model="TOQCB2-80",.vendor="Chayo",
     .meta=nullptr,.exposes=kAutoExposes__TZE204_lyqazpe6,.exposes_count=sizeof(kAutoExposes__TZE204_lyqazpe6)/sizeof(kAutoExposes__TZE204_lyqazpe6[0]),
-    .white_labels=nullptr,.white_labels_count=0,
+    .white_labels=kWL_kDef_TOQCB2_80_lyqazpe6, .white_labels_count=sizeof(kWL_kDef_TOQCB2_80_lyqazpe6)/sizeof(kWL_kDef_TOQCB2_80_lyqazpe6[0]),
     .from_zigbee=kFz__TZE204_lyqazpe6,
     .from_zigbee_count=sizeof(kFz__TZE204_lyqazpe6)/sizeof(kFz__TZE204_lyqazpe6[0]),
     .to_zigbee=kTz__TZE204_lyqazpe6,

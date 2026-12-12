@@ -5,6 +5,7 @@
 #include "definitions/tuya/extend.hpp"
 #include "definitions/_shared_tables/tables.hpp"
 #include "definitions/_shared_tables/tables_tuya.hpp"
+#include "definitions/tuya/white_labels_z2m.hpp"
 namespace zhc::devices::tuya {
 namespace {
 
@@ -43,14 +44,14 @@ static constexpr const auto& kAutoExposes__TZE204_iik0pquw = ::zhc::shared_table
 // --- end auto-generated exposes ---
 }  // namespace
 
-static constexpr const auto& kWhiteLabels_Gen_TZE204_iik0pquw = ::zhc::shared_tables::kTbl_WhiteLabel_34a9967105a1;
+constexpr const auto& kWL_kDefGen__TZE204_iik0pquw = ::zhc::tuya::z2m_white_labels::kTS0601_switch_4_gang_1;
 extern const PreparedDefinition kDefGen__TZE204_iik0pquw{
     .zigbee_models=kM__TZE204_iik0pquw,.zigbee_models_count=1,
     .manufacturer_name_prefix=nullptr,
     .manufacturer_names=kN__TZE204_iik0pquw,.manufacturer_names_count=1,
     .model="TS0601_switch_4_gang_1",.vendor="Tuya",
     .meta=nullptr,.exposes=kAutoExposes__TZE204_iik0pquw,.exposes_count=sizeof(kAutoExposes__TZE204_iik0pquw)/sizeof(kAutoExposes__TZE204_iik0pquw[0]),
-    .white_labels=kWhiteLabels_Gen_TZE204_iik0pquw, .white_labels_count=sizeof(kWhiteLabels_Gen_TZE204_iik0pquw)/sizeof(kWhiteLabels_Gen_TZE204_iik0pquw[0]),
+    .white_labels=kWL_kDefGen__TZE204_iik0pquw, .white_labels_count=sizeof(kWL_kDefGen__TZE204_iik0pquw)/sizeof(kWL_kDefGen__TZE204_iik0pquw[0]),
     .from_zigbee=kFz__TZE204_iik0pquw,
     .from_zigbee_count=sizeof(kFz__TZE204_iik0pquw)/sizeof(kFz__TZE204_iik0pquw[0]),
     .to_zigbee=kTz__TZE204_iik0pquw,

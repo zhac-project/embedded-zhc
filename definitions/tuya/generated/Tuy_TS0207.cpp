@@ -9,6 +9,7 @@
 //               so both are mandatory).
 #include "definitions/_generic/_shared.hpp"
 #include "definitions/_shared_tables/tables.hpp"
+#include "definitions/tuya/white_labels_z2m.hpp"
 
 namespace zhc::devices::tuya {
 namespace {
@@ -53,6 +54,7 @@ constexpr ConfigStep kConfigSteps_TS0207[] = {
 
 }  // namespace
 
+constexpr const auto& kWL_kDef_TS0207 = ::zhc::tuya::z2m_white_labels::kTS0207_water_leak_detector;
 extern const PreparedDefinition kDef_TS0207{
     .zigbee_models            = kModels_TS0207,
     .zigbee_models_count      = sizeof(kModels_TS0207)/sizeof(kModels_TS0207[0]),
@@ -64,8 +66,7 @@ extern const PreparedDefinition kDef_TS0207{
     .meta                     = nullptr,
     .exposes                  = kExposes_TS0207,
     .exposes_count            = sizeof(kExposes_TS0207)/sizeof(kExposes_TS0207[0]),
-    .white_labels             = nullptr,
-    .white_labels_count       = 0,
+    .white_labels=kWL_kDef_TS0207, .white_labels_count=sizeof(kWL_kDef_TS0207)/sizeof(kWL_kDef_TS0207[0]),
     .from_zigbee              = kFz_TS0207,
     .from_zigbee_count        = sizeof(kFz_TS0207)/sizeof(kFz_TS0207[0]),
     .to_zigbee                = nullptr,

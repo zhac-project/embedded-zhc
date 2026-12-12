@@ -6,6 +6,7 @@
 #include "definitions/tuya/dp.hpp"
 #include "definitions/tuya/extend.hpp"
 #include "definitions/tuya/factories.hpp"
+#include "definitions/tuya/white_labels_z2m.hpp"
 namespace zhc::devices::tuya {
 namespace {
 struct cfg { static constexpr ::zhc::tuya::TuyaDpMapEntry e[]={
@@ -15,11 +16,12 @@ using FX=::zhc::tuya::factory::TuyaOnOff<cfg>;
 constexpr const char* kM[]={"TS0601"};
 constexpr const char* kN[]={"_TZE200_qq9mpfhw"};
 }
+constexpr const auto& kWL_kDefTS0601_water_sensor = ::zhc::tuya::z2m_white_labels::kTS0601_water_sensor;
 extern const PreparedDefinition kDefTS0601_water_sensor{
     .zigbee_models=kM,.zigbee_models_count=1,.manufacturer_name_prefix=nullptr,
     .manufacturer_names=kN,.manufacturer_names_count=1,.model="TS0601_water_sensor",
     .vendor="Tuya",.meta=nullptr,.exposes=nullptr,.exposes_count=0,
-    .white_labels=nullptr,.white_labels_count=0,
+    .white_labels=kWL_kDefTS0601_water_sensor, .white_labels_count=sizeof(kWL_kDefTS0601_water_sensor)/sizeof(kWL_kDefTS0601_water_sensor[0]),
     .from_zigbee=FX::fz_list,.from_zigbee_count=FX::fz_count,
     .to_zigbee=FX::tz_list,.to_zigbee_count=FX::tz_count,
     .configure=nullptr,.on_event=nullptr,

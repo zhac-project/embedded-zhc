@@ -14,6 +14,7 @@
 #include "definitions/_generic/_shared.hpp"
 #include "definitions/tuya/_shared.hpp"
 #include "definitions/_shared_tables/tables.hpp"
+#include "definitions/tuya/white_labels_z2m.hpp"
 namespace zhc::devices::tuya {
 namespace {
 static constexpr const auto& kFz = ::zhc::shared_tables::kTbl_FzPtr_8fb484600d28;
@@ -36,18 +37,13 @@ constexpr Expose kExposes[] = {
 static constexpr const auto& kBindings = ::zhc::shared_tables::kTbl_BindingSpec_226d2c4285c2;
 }  // namespace
 
-constexpr WhiteLabel kWhiteLabels_TS0014[] = {
-    {"TUYATEC","GDKES-04TZXD"},
-    {"Vizo","VZ-222S"},
-    {"MakeGood","MG-ZG04W/B/G"},
-    {"Mercator Ikuü","SSW04"},
-};
+constexpr const auto& kWL_kDefTS0014 = ::zhc::tuya::z2m_white_labels::kTS0014;
 extern const PreparedDefinition kDefTS0014{
     .zigbee_models=kModels,.zigbee_models_count=sizeof(kModels)/sizeof(kModels[0]),
     .manufacturer_name_prefix=nullptr,.manufacturer_names=nullptr,.manufacturer_names_count=0,
     .model="TS0014",.vendor="Tuya",
     .meta=nullptr,.exposes=kExposes,.exposes_count=sizeof(kExposes)/sizeof(kExposes[0]),
-    .white_labels=kWhiteLabels_TS0014, .white_labels_count=sizeof(kWhiteLabels_TS0014)/sizeof(kWhiteLabels_TS0014[0]),
+    .white_labels=kWL_kDefTS0014, .white_labels_count=sizeof(kWL_kDefTS0014)/sizeof(kWL_kDefTS0014[0]),
     .from_zigbee=kFz,.from_zigbee_count=sizeof(kFz)/sizeof(kFz[0]),
     .to_zigbee=kTz,.to_zigbee_count=sizeof(kTz)/sizeof(kTz[0]),
     .configure=nullptr,.on_event=nullptr,

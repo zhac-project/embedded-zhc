@@ -8,6 +8,7 @@
 #include "definitions/_generic/_shared.hpp"
 #include "definitions/_generic/battery.hpp"
 #include "definitions/_shared_tables/tables.hpp"
+#include "definitions/tuya/white_labels_z2m.hpp"
 
 namespace zhc::devices::tuya {
 namespace {
@@ -21,7 +22,6 @@ const FzConverter* const kFz_TS0201[] = {
 static constexpr const auto& kFz_TS0201_sedea = ::zhc::shared_tables::kTbl_FzPtr_b1744f3b84a6;
 constexpr const char* kManus_TS0201_sedea[] = { "_TZ3000_lqmvrwa2" };
 // z2m whiteLabel SEDEA eTH730 is this fingerprint (`_TZ3000_lqmvrwa2`).
-constexpr WhiteLabel kWhiteLabels_TS0201_sedea[] = { {"SEDEA", "eTH730"} };
 
 constexpr const char* kModels_TS0201[] = { "TS0201", "SNTZ003", "TY0201" };
 
@@ -43,12 +43,10 @@ static constexpr const auto& kExposes_TS0201 = ::zhc::shared_tables::kTbl_Expose
 static constexpr const auto& kBindings_TS0201 = ::zhc::shared_tables::kTbl_BindingSpec_3b0ecc408c8a;
 // UZ-05T reports manufacturerName "Wing" (z2m v26.133.0, #13838); the bare zigbeeModel
 // match covers it, the white label only names it.
-constexpr WhiteLabel kWhiteLabels_TS0201[] = {
-    {"Shenzhen Forever Young Technology", "UZ-05T"},
-};
 
 }  // namespace
 
+constexpr const auto& kWL_kDef_TS0201 = ::zhc::tuya::z2m_white_labels::kTS0201;
 extern const PreparedDefinition kDef_TS0201{
     .zigbee_models            = kModels_TS0201,
     .zigbee_models_count      = sizeof(kModels_TS0201)/sizeof(kModels_TS0201[0]),
@@ -60,8 +58,7 @@ extern const PreparedDefinition kDef_TS0201{
     .meta                     = nullptr,
     .exposes                  = kExposes_TS0201,
     .exposes_count            = sizeof(kExposes_TS0201)/sizeof(kExposes_TS0201[0]),
-    .white_labels             = kWhiteLabels_TS0201,
-    .white_labels_count       = sizeof(kWhiteLabels_TS0201)/sizeof(kWhiteLabels_TS0201[0]),
+    .white_labels=kWL_kDef_TS0201, .white_labels_count=sizeof(kWL_kDef_TS0201)/sizeof(kWL_kDef_TS0201[0]),
     .from_zigbee              = kFz_TS0201,
     .from_zigbee_count        = sizeof(kFz_TS0201)/sizeof(kFz_TS0201[0]),
     .to_zigbee                = nullptr,
@@ -73,6 +70,7 @@ extern const PreparedDefinition kDef_TS0201{
 };
 
 // `_TZ3000_lqmvrwa2` (SEDEA eTH730): z2m's TS0201 without the TS0201_battery filter (the manufacturer is exempt, tuya.ts:1921), so plain fz.battery.
+constexpr const auto& kWL_kDef_TS0201_lqmvrwa2 = ::zhc::tuya::z2m_white_labels::kTS0201_2;
 extern const PreparedDefinition kDef_TS0201_lqmvrwa2{
     .zigbee_models            = kModels_TS0201,
     .zigbee_models_count      = sizeof(kModels_TS0201)/sizeof(kModels_TS0201[0]),
@@ -84,8 +82,7 @@ extern const PreparedDefinition kDef_TS0201_lqmvrwa2{
     .meta                     = nullptr,
     .exposes                  = kExposes_TS0201,
     .exposes_count            = sizeof(kExposes_TS0201)/sizeof(kExposes_TS0201[0]),
-    .white_labels             = kWhiteLabels_TS0201_sedea,
-    .white_labels_count       = sizeof(kWhiteLabels_TS0201_sedea)/sizeof(kWhiteLabels_TS0201_sedea[0]),
+    .white_labels=kWL_kDef_TS0201_lqmvrwa2, .white_labels_count=sizeof(kWL_kDef_TS0201_lqmvrwa2)/sizeof(kWL_kDef_TS0201_lqmvrwa2[0]),
     .from_zigbee              = kFz_TS0201_sedea,
     .from_zigbee_count        = sizeof(kFz_TS0201_sedea)/sizeof(kFz_TS0201_sedea[0]),
     .to_zigbee                = nullptr,
@@ -97,6 +94,7 @@ extern const PreparedDefinition kDef_TS0201_lqmvrwa2{
 };
 
 // Same sensor, the five TS0201_humidity manus (z2m v26.133.0 tuya.ts fzLocal.TS0201_humidity).
+constexpr const auto& kWL_kDef_TS0201_humidity10 = ::zhc::tuya::z2m_white_labels::kTS0201_2;
 extern const PreparedDefinition kDef_TS0201_humidity10{
     .zigbee_models            = kModels_TS0201_humidity10,
     .zigbee_models_count      = 1,
@@ -108,8 +106,7 @@ extern const PreparedDefinition kDef_TS0201_humidity10{
     .meta                     = nullptr,
     .exposes                  = kExposes_TS0201,
     .exposes_count            = sizeof(kExposes_TS0201)/sizeof(kExposes_TS0201[0]),
-    .white_labels             = nullptr,
-    .white_labels_count       = 0,
+    .white_labels=kWL_kDef_TS0201_humidity10, .white_labels_count=sizeof(kWL_kDef_TS0201_humidity10)/sizeof(kWL_kDef_TS0201_humidity10[0]),
     .from_zigbee              = kFz_TS0201_humidity10,
     .from_zigbee_count        = sizeof(kFz_TS0201_humidity10)/sizeof(kFz_TS0201_humidity10[0]),
     .to_zigbee                = nullptr,

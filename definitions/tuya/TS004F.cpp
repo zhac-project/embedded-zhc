@@ -10,6 +10,7 @@
 #include "definitions/_generic/_shared.hpp"   // kFzBattery, kFzCommand*
 #include "definitions/tuya/_shared.hpp"
 #include "definitions/_shared_tables/tables.hpp"
+#include "definitions/tuya/white_labels_z2m.hpp"
 namespace zhc::devices::tuya {
 namespace {
 // TS004F is rotary-capable (4 buttons + clockwise/counter-clockwise wheel). In event mode it emits genOnOff cmd 0xFD `tuyaAction`
@@ -62,17 +63,15 @@ constexpr BindingSpec kBindings[] = { {1, 0x0001}, {1, 0x0006}, {2, 0x0006}, {3,
 static constexpr const auto& kReports = ::zhc::shared_tables::kTbl_ReportingSpec_36b2afb441a4;
 }
 
-constexpr WhiteLabel kWhiteLabels_TS004F[] = {
-    {"Zemismart","ZMR4"},
-};
 static constexpr const auto& kTzW6_TS004F = ::zhc::shared_tables::kTbl_TzPtr_f4a64f1dcd88;
 
+constexpr const auto& kWL_kDefTS004F = ::zhc::tuya::z2m_white_labels::kTS004F;
 extern const PreparedDefinition kDefTS004F{
     .zigbee_models=kModels,.zigbee_models_count=1,
     .manufacturer_name_prefix=nullptr,.manufacturer_names=nullptr,.manufacturer_names_count=0,
     .model="TS004F",.vendor="Tuya",
     .meta=nullptr,.exposes=kExposes,.exposes_count=sizeof(kExposes)/sizeof(kExposes[0]),
-    .white_labels=kWhiteLabels_TS004F, .white_labels_count=sizeof(kWhiteLabels_TS004F)/sizeof(kWhiteLabels_TS004F[0]),
+    .white_labels=kWL_kDefTS004F, .white_labels_count=sizeof(kWL_kDefTS004F)/sizeof(kWL_kDefTS004F[0]),
     .from_zigbee=kFz,.from_zigbee_count=sizeof(kFz)/sizeof(kFz[0]),
     .to_zigbee=kTzW6_TS004F,.to_zigbee_count=sizeof(kTzW6_TS004F)/sizeof(kTzW6_TS004F[0]),
     .configure=nullptr,.on_event=nullptr,

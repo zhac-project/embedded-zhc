@@ -17,6 +17,7 @@
 #include "zhc/runtime/dispatch.hpp"
 #include "definitions/_shared_tables/tables.hpp"
 #include "definitions/_shared_tables/tables_tuya.hpp"
+#include "definitions/tuya/white_labels_z2m.hpp"
 namespace zhc::devices::tuya {
 namespace {
 static constexpr const auto& kCovSt = ::zhc::shared_tables::kTbl_TuyaEnumEntry_a2292f6757ab;
@@ -65,22 +66,24 @@ constexpr Expose kExp2[]={
 // zigbeeModel owvfni3 (old _TYST11_cowvfni3 modules) lives on TZE200_cover.cpp, with that maker's state enums
 // (W6-H5 fix 1, I2).
 constexpr FingerprintPair kFp_TS0601_cover[] = { {"zo2pocs", "_TYST11_fzo2pocs"}, {"dank5zs", "_TYST11_udank5zs"}, {"u1rkty3", nullptr}, {"aabybja", nullptr}, {"mcdj3aq", nullptr} };
+constexpr const auto& kWL_kDefTS0601_cover = ::zhc::tuya::z2m_white_labels::kTS0601_cover_1__M3TYW_2_0_13;
 extern const PreparedDefinition kDefTS0601_cover{
     .zigbee_models=kM,.zigbee_models_count=sizeof(kM)/sizeof(kM[0]),.manufacturer_name_prefix=nullptr,
     .manufacturer_names=kN,.manufacturer_names_count=sizeof(kN)/sizeof(kN[0]),.model="TS0601_cover",
     .vendor="Tuya",.meta=nullptr,.exposes=kExp,.exposes_count=sizeof(kExp)/sizeof(kExp[0]),
-    .white_labels=nullptr,.white_labels_count=0,
+    .white_labels=kWL_kDefTS0601_cover, .white_labels_count=sizeof(kWL_kDefTS0601_cover)/sizeof(kWL_kDefTS0601_cover[0]),
     .from_zigbee=kFzCover,.from_zigbee_count=sizeof(kFzCover)/sizeof(kFzCover[0]),
     .to_zigbee=kTzCover,.to_zigbee_count=sizeof(kTzCover)/sizeof(kTzCover[0]),
     .configure=nullptr,.on_event=nullptr,
     .fingerprints=kFp_TS0601_cover, .fingerprints_count=sizeof(kFp_TS0601_cover)/sizeof(kFp_TS0601_cover[0]),
     .tuya_legacy_datapoints = true,   // z2m: legacy Tuya fz, no datapoint retransmit filter (W6-H2)
 };
+constexpr const auto& kWL_kDefTS0601_cover_2 = ::zhc::tuya::z2m_white_labels::kTS0601_cover_2;
 extern const PreparedDefinition kDefTS0601_cover_2{
     .zigbee_models=kM,.zigbee_models_count=sizeof(kM)/sizeof(kM[0]),.manufacturer_name_prefix=nullptr,
     .manufacturer_names=kN2,.manufacturer_names_count=sizeof(kN2)/sizeof(kN2[0]),.model="TS0601_cover_2",
     .vendor="Tuya",.meta=nullptr,.exposes=kExp2,.exposes_count=sizeof(kExp2)/sizeof(kExp2[0]),
-    .white_labels=nullptr,.white_labels_count=0,
+    .white_labels=kWL_kDefTS0601_cover_2, .white_labels_count=sizeof(kWL_kDefTS0601_cover_2)/sizeof(kWL_kDefTS0601_cover_2[0]),
     .from_zigbee=kFzCover,.from_zigbee_count=sizeof(kFzCover)/sizeof(kFzCover[0]),
     .to_zigbee=kTzCover2,.to_zigbee_count=sizeof(kTzCover2)/sizeof(kTzCover2[0]),
     .configure=nullptr,.on_event=nullptr,
@@ -168,11 +171,12 @@ constexpr Expose kTiltExp[]={
     {"flip_angle", ExposeType::Numeric, Access::StateSet, "\xC2\xB0", "Slat angle in degrees, same as tilt on a 0-180 scale",
      nullptr, 0, ExposeCategory::State, 0, 180, 1}};
 }
+constexpr const auto& kWL_kDef_TS0601_cover_1_tilt = ::zhc::tuya::z2m_white_labels::kTS0601_cover_1;
 extern const PreparedDefinition kDef_TS0601_cover_1_tilt{
     .zigbee_models=kM,.zigbee_models_count=sizeof(kM)/sizeof(kM[0]),.manufacturer_name_prefix=nullptr,
     .manufacturer_names=kTiltN,.manufacturer_names_count=sizeof(kTiltN)/sizeof(kTiltN[0]),.model="TS0601_cover_1",
     .vendor="Tuya",.meta=nullptr,.exposes=kTiltExp,.exposes_count=sizeof(kTiltExp)/sizeof(kTiltExp[0]),
-    .white_labels=nullptr,.white_labels_count=0,
+    .white_labels=kWL_kDef_TS0601_cover_1_tilt, .white_labels_count=sizeof(kWL_kDef_TS0601_cover_1_tilt)/sizeof(kWL_kDef_TS0601_cover_1_tilt[0]),
     .from_zigbee=kFzTiltCover,.from_zigbee_count=sizeof(kFzTiltCover)/sizeof(kFzTiltCover[0]),
     .to_zigbee=kTzTiltCover,.to_zigbee_count=sizeof(kTzTiltCover)/sizeof(kTzTiltCover[0]),
     .configure=nullptr,.on_event=nullptr,

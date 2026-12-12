@@ -24,6 +24,7 @@
 #include "definitions/tuya/extend.hpp"
 #include "definitions/tuya/factories.hpp"
 #include "definitions/_shared_tables/tables_tuya.hpp"
+#include "definitions/tuya/white_labels_z2m.hpp"
 
 namespace zhc::devices::tuya {
 namespace {
@@ -99,12 +100,10 @@ constexpr Expose kExposes_Onenuo[] = {
 constexpr const char* kModels_Onenuo[] = { "TS0601" };
 constexpr const char* kManus_Onenuo[]  = { "_TZE284_qf5mzewi", "_TZE2841000000_qf5mzewi" };  // z2m v26.102.0 carries both
 
-constexpr WhiteLabel kWhiteLabels_Onenuo[] = {
-    { "ONENUO", "TH05Z" },
-};
 
 }  // namespace
 
+constexpr const auto& kWL_kDef_ZTH05Z_onenuo = ::zhc::tuya::z2m_white_labels::kZTH05Z;
 extern const PreparedDefinition kDef_ZTH05Z_onenuo{
     .zigbee_models=kModels_Onenuo,
     .zigbee_models_count=sizeof(kModels_Onenuo)/sizeof(kModels_Onenuo[0]),
@@ -115,8 +114,7 @@ extern const PreparedDefinition kDef_ZTH05Z_onenuo{
     .meta=nullptr,
     .exposes=kExposes_Onenuo,
     .exposes_count=sizeof(kExposes_Onenuo)/sizeof(kExposes_Onenuo[0]),
-    .white_labels=kWhiteLabels_Onenuo,
-    .white_labels_count=sizeof(kWhiteLabels_Onenuo)/sizeof(kWhiteLabels_Onenuo[0]),
+    .white_labels=kWL_kDef_ZTH05Z_onenuo, .white_labels_count=sizeof(kWL_kDef_ZTH05Z_onenuo)/sizeof(kWL_kDef_ZTH05Z_onenuo[0]),
     .from_zigbee=FXOnenuo::fz_list, .from_zigbee_count=FXOnenuo::fz_count,
     .to_zigbee=FXOnenuo::tz_list, .to_zigbee_count=FXOnenuo::tz_count,
     .configure=::zhc::tuya::extend::tuya_base_configure(), .on_event=nullptr,

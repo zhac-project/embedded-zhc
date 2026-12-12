@@ -8,6 +8,7 @@
 #include "definitions/tuya/dp.hpp"
 #include "definitions/tuya/extend.hpp"
 #include "definitions/tuya/factories.hpp"
+#include "definitions/tuya/white_labels_z2m.hpp"
 namespace zhc::devices::tuya {
 namespace {
 constexpr ::zhc::tuya::TuyaEnumEntry kArea[]={{0,"all"},{1,"left"},{2,"right"}};
@@ -45,11 +46,12 @@ constexpr Expose kExp[]={
     {"state_reversal",           ExposeType::Binary,  Access::State, nullptr, nullptr, nullptr,   0},
     {"sensitivity",              ExposeType::Enum,    Access::State, nullptr, nullptr, kSensOpts, 4}};
 }
+constexpr const auto& kWL_kDef_ZIS_03 = ::zhc::tuya::z2m_white_labels::kZIS_03;
 extern const PreparedDefinition kDef_ZIS_03{
     .zigbee_models=kM,.zigbee_models_count=1,.manufacturer_name_prefix=nullptr,
     .manufacturer_names=kN,.manufacturer_names_count=2,.model="ZIS-03",
     .vendor="Novato",.meta=nullptr,.exposes=kExp,.exposes_count=sizeof(kExp)/sizeof(kExp[0]),
-    .white_labels=nullptr,.white_labels_count=0,
+    .white_labels=kWL_kDef_ZIS_03, .white_labels_count=sizeof(kWL_kDef_ZIS_03)/sizeof(kWL_kDef_ZIS_03[0]),
     .from_zigbee=FX::fz_list,.from_zigbee_count=FX::fz_count,
     .to_zigbee=FX::tz_list,.to_zigbee_count=FX::tz_count,
     .configure=::zhc::tuya::extend::tuya_base_configure(),.on_event=nullptr };

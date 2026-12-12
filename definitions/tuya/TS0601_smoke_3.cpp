@@ -11,6 +11,7 @@
 #include "definitions/tuya/extend.hpp"
 #include "definitions/tuya/factories.hpp"
 #include "definitions/_shared_tables/tables_tuya.hpp"
+#include "definitions/tuya/white_labels_z2m.hpp"
 namespace zhc::devices::tuya {
 namespace {
 static constexpr const auto& kBatt_ux5v4dbd = ::zhc::shared_tables::kTbl_TuyaEnumEntry_9fac48f0fe21;
@@ -28,11 +29,12 @@ constexpr Expose kExposes[]={
     {"battery_state", ExposeType::Enum, Access::State, nullptr, nullptr, kBattOpts, 3, ExposeCategory::Diagnostic},
 };
 }
+constexpr const auto& kWL_kDefTS0601_smoke_3 = ::zhc::tuya::z2m_white_labels::kTS0601_smoke_3;
 extern const PreparedDefinition kDefTS0601_smoke_3{
     .zigbee_models=kM,.zigbee_models_count=1,.manufacturer_name_prefix=nullptr,
     .manufacturer_names=kN,.manufacturer_names_count=1,.model="TS0601_smoke_3",
     .vendor="Tuya",.meta=nullptr,.exposes=kExposes,.exposes_count=sizeof(kExposes)/sizeof(kExposes[0]),
-    .white_labels=nullptr,.white_labels_count=0,
+    .white_labels=kWL_kDefTS0601_smoke_3, .white_labels_count=sizeof(kWL_kDefTS0601_smoke_3)/sizeof(kWL_kDefTS0601_smoke_3[0]),
     .from_zigbee=FX::fz_list,.from_zigbee_count=FX::fz_count,
     .to_zigbee=FX::tz_list,.to_zigbee_count=FX::tz_count,
     .configure=::zhc::tuya::extend::tuya_base_configure(),.on_event=nullptr };

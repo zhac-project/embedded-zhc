@@ -10,6 +10,7 @@
 #include "definitions/tuya/extend.hpp"
 #include "definitions/tuya/factories.hpp"
 #include "definitions/_shared_tables/tables.hpp"
+#include "definitions/tuya/white_labels_z2m.hpp"
 namespace zhc::devices::tuya {
 namespace {
 struct cfg { static constexpr ::zhc::tuya::TuyaDpMapEntry e[]={
@@ -23,11 +24,12 @@ static constexpr const auto& kExp = ::zhc::shared_tables::kTbl_Expose_f987070a55
 // z2m configure: reporting.bind(device.getEndpoint(1), ["genOnOff"]).
 static constexpr const auto& kZ2mBinds = ::zhc::shared_tables::kTbl_BindingSpec_0d40f059ad9f;
 
+constexpr const auto& kWL_kDefTS0601_switch_1g = ::zhc::tuya::z2m_white_labels::kTS0601_switch_1_gang;
 extern const PreparedDefinition kDefTS0601_switch_1g{
     .zigbee_models=kM,.zigbee_models_count=1,.manufacturer_name_prefix=nullptr,
     .manufacturer_names=kN,.manufacturer_names_count=3,.model="TS0601_switch_1_gang",
     .vendor="Tuya",.meta=nullptr,.exposes=kExp,.exposes_count=1,
-    .white_labels=nullptr,.white_labels_count=0,
+    .white_labels=kWL_kDefTS0601_switch_1g, .white_labels_count=sizeof(kWL_kDefTS0601_switch_1g)/sizeof(kWL_kDefTS0601_switch_1g[0]),
     .from_zigbee=FX::fz_list,.from_zigbee_count=FX::fz_count,
     .to_zigbee=FX::tz_list,.to_zigbee_count=FX::tz_count,
     .configure=::zhc::tuya::extend::tuya_base_configure(),.on_event=nullptr,

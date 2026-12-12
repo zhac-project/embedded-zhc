@@ -20,6 +20,7 @@
 #include "definitions/tuya/extend.hpp"
 #include "definitions/tuya/factories.hpp"
 #include "definitions/_shared_tables/tables_tuya.hpp"
+#include "definitions/tuya/white_labels_z2m.hpp"
 namespace zhc::devices::tuya {
 namespace {
 static constexpr const auto& kSt = ::zhc::shared_tables::kTbl_TuyaEnumEntry_7a3beb063c72;
@@ -74,19 +75,21 @@ constexpr Expose kExp14[]={
      ExposeCategory::State, 0, 100, 0}};
 #undef ZHC_COVER12_EXPOSES
 }
+constexpr const auto& kWL_kDef_TS0601_cover_13 = ::zhc::tuya::z2m_white_labels::kTS0601_cover_12;
 extern const PreparedDefinition kDef_TS0601_cover_13{
     .zigbee_models=kM,.zigbee_models_count=sizeof(kM)/sizeof(kM[0]),.manufacturer_name_prefix=nullptr,
     .manufacturer_names=kN13,.manufacturer_names_count=sizeof(kN13)/sizeof(kN13[0]),.model="TS0601_cover_12",
     .vendor="Tuya",.meta=nullptr,.exposes=kExp13,.exposes_count=sizeof(kExp13)/sizeof(kExp13[0]),
-    .white_labels=nullptr,.white_labels_count=0,
+    .white_labels=kWL_kDef_TS0601_cover_13, .white_labels_count=sizeof(kWL_kDef_TS0601_cover_13)/sizeof(kWL_kDef_TS0601_cover_13[0]),
     .from_zigbee=FX13::fz_list,.from_zigbee_count=FX13::fz_count,
     .to_zigbee=FX13::tz_list,.to_zigbee_count=FX13::tz_count,
     .configure=::zhc::tuya::extend::tuya_base_configure(),.on_event=nullptr };
+constexpr const auto& kWL_kDef_TS0601_cover_14 = ::zhc::tuya::z2m_white_labels::kTS0601_cover_12;
 extern const PreparedDefinition kDef_TS0601_cover_14{
     .zigbee_models=kM,.zigbee_models_count=sizeof(kM)/sizeof(kM[0]),.manufacturer_name_prefix=nullptr,
     .manufacturer_names=kN14,.manufacturer_names_count=sizeof(kN14)/sizeof(kN14[0]),.model="TS0601_cover_12",
     .vendor="Tuya",.meta=nullptr,.exposes=kExp14,.exposes_count=sizeof(kExp14)/sizeof(kExp14[0]),
-    .white_labels=nullptr,.white_labels_count=0,
+    .white_labels=kWL_kDef_TS0601_cover_14, .white_labels_count=sizeof(kWL_kDef_TS0601_cover_14)/sizeof(kWL_kDef_TS0601_cover_14[0]),
     .from_zigbee=FX14::fz_list,.from_zigbee_count=FX14::fz_count,
     .to_zigbee=FX14::tz_list,.to_zigbee_count=FX14::tz_count,
     .configure=::zhc::tuya::extend::tuya_base_configure(),.on_event=nullptr };

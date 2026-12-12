@@ -17,6 +17,7 @@
 #include "definitions/tuya/extend.hpp"
 #include "definitions/tuya/factories.hpp"
 #include "definitions/_shared_tables/tables_tuya.hpp"
+#include "definitions/tuya/white_labels_z2m.hpp"
 
 namespace zhc::devices::tuya {
 namespace {
@@ -67,6 +68,7 @@ constexpr const char* kN_MgAu03[] = { "_TZE284_lq0ffndf" };
 
 }  // namespace
 
+constexpr const auto& kWL_kDef_MG_AU03GPOZLP = ::zhc::tuya::z2m_white_labels::kMG_AU03GPOZLP_XX;
 extern const PreparedDefinition kDef_MG_AU03GPOZLP{
     .zigbee_models=kM_MgAu03, .zigbee_models_count=sizeof(kM_MgAu03)/sizeof(kM_MgAu03[0]),
     .manufacturer_name_prefix=nullptr,
@@ -74,7 +76,7 @@ extern const PreparedDefinition kDef_MG_AU03GPOZLP{
     .model="MG-AU03GPOZLP-XX", .vendor="Tuya",
     .meta=nullptr,
     .exposes=kExposes_MgAu03, .exposes_count=sizeof(kExposes_MgAu03)/sizeof(kExposes_MgAu03[0]),
-    .white_labels=nullptr, .white_labels_count=0,
+    .white_labels=kWL_kDef_MG_AU03GPOZLP, .white_labels_count=sizeof(kWL_kDef_MG_AU03GPOZLP)/sizeof(kWL_kDef_MG_AU03GPOZLP[0]),
     .from_zigbee=FXMgAu03::fz_list, .from_zigbee_count=FXMgAu03::fz_count,
     .to_zigbee=FXMgAu03::tz_list, .to_zigbee_count=FXMgAu03::tz_count,
     .configure=::zhc::tuya::extend::tuya_base_configure(), .on_event=nullptr };
