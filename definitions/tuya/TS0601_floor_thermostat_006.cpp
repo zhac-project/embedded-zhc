@@ -17,8 +17,10 @@
 // The weekly schedule DPs 110 (Monday) .. 105 (Saturday) and 101 (Sunday) are
 // thermostatScheduleDayMultiDP (tuya.ts:23202-23208, day byte 0): four
 // transitions per day, written whole (raw_write.hpp).
-// Not ported: republishing local_temperature from the cached reading the
-// moment DP43 changes (the next sensor report updates it).
+// A DP43 report republishes local_temperature from the active sensor's last
+// reading (z2m tuya.ts:23172-23182 `publish?.({local_temperature})`): the two
+// readings are kept beside the sensor in scratch (kept since boot only; z2m
+// keeps them in meta.state across a restart).
 // Time base 1970.
 // z2m-source: tuya.ts #TS0601_floor_thermostat_006.
 #include "definitions/tuya/_shared.hpp"
@@ -34,6 +36,10 @@ namespace zhc::devices::tuya {
 namespace {
 
 constexpr std::size_t  kSensorSlot = 0;   // DeviceRuntimeState::scratch index
+// Last readings in tenths of a degree: scratch[kSeenSlot] bit 0 = internal kept, bit 1 = external kept;
+// [kIntSlot, +1] and [kExtSlot, +1] hold the int16 (little endian).
+constexpr std::size_t  kSeenSlot = 1, kIntSlot = 2, kExtSlot = 4;
+constexpr std::uint8_t kSeenInternal = 1, kSeenExternal = 2;
 // scratch holds DP43's wire value + 1 (0 = not reported since boot); until
 // then the host's persisted `sensor` decides, as z2m's meta.state does across
 // a restart (security review 2026-11-03 F-04).
@@ -50,6 +56,24 @@ bool sensor_is_ou(RuntimeContext& ctx) {
     return s == kSensorOu;
 }
 
+void keep_reading(RuntimeContext& ctx, std::size_t slot, std::uint8_t seen_bit, std::int32_t tenths) {
+    auto* st = ctx.device_state();
+    if (!st) return;
+    const auto v = static_cast<std::uint16_t>(static_cast<std::int16_t>(tenths));
+    st->scratch[slot] = static_cast<std::uint8_t>(v & 0xFF);
+    st->scratch[slot + 1] = static_cast<std::uint8_t>(v >> 8);
+    st->scratch[kSeenSlot] = static_cast<std::uint8_t>(st->scratch[kSeenSlot] | seen_bit);
+}
+
+// The last reading of the sensor in control; false before the first one since boot.
+bool kept_reading(RuntimeContext& ctx, bool external, float& out) {
+    auto* st = ctx.device_state();
+    if (!st || !(st->scratch[kSeenSlot] & (external ? kSeenExternal : kSeenInternal))) return false;
+    const std::size_t slot = external ? kExtSlot : kIntSlot;
+    out = static_cast<float>(static_cast<std::int16_t>(st->scratch[slot] | (st->scratch[slot + 1] << 8))) / 10.0f;
+    return true;
+}
+
 void put_float(FixedPayload<ZHC_FIXED_PAYLOAD_CAP>& out, const char* key, float f) {
     Value v{}; v.type = ValueType::Float; v.f = f;
     out.put(key, v);
@@ -61,6 +85,7 @@ bool expand_internal(const ::zhc::tuya::TuyaDpMapEntry&, const Value& raw, Runti
                      FixedPayload<ZHC_FIXED_PAYLOAD_CAP>& out) {
     if (raw.type != ValueType::Int) return false;
     const float t = static_cast<float>(raw.i) / 10.0f;
+    keep_reading(ctx, kIntSlot, kSeenInternal, static_cast<std::int32_t>(raw.i));
     put_float(out, "internal_temperature", t);
     if (!sensor_is_ou(ctx)) put_float(out, "local_temperature", t);
     return true;
@@ -72,6 +97,7 @@ bool expand_external(const ::zhc::tuya::TuyaDpMapEntry&, const Value& raw, Runti
                      FixedPayload<ZHC_FIXED_PAYLOAD_CAP>& out) {
     if (raw.type != ValueType::Int) return false;
     const float t = static_cast<float>(raw.i) / 10.0f;
+    keep_reading(ctx, kExtSlot, kSeenExternal, static_cast<std::int32_t>(raw.i));
     put_float(out, "external_temperature_input", t);
     if (sensor_is_ou(ctx)) put_float(out, "local_temperature", t);
     return true;
@@ -86,6 +112,8 @@ bool expand_sensor(const ::zhc::tuya::TuyaDpMapEntry& e, const Value& raw, Runti
     if (auto* st = ctx.device_state()) st->scratch[kSensorSlot] = static_cast<std::uint8_t>(raw.u + 1);
     Value v{}; v.type = ValueType::StringRef; v.str = kSensor[raw.u].label;
     out.put(e.out_key, v);
+    float active = 0.0f;
+    if (kept_reading(ctx, raw.u == kSensorOu, active)) put_float(out, "local_temperature", active);
     return true;
 }
 

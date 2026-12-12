@@ -1667,10 +1667,10 @@ constexpr ::zhc::tuya::TuyaDpMapEntry kTbl_TuyaDpMapEntry_c15c4c2f9348[8] = {
 };
 constexpr ::zhc::tuya::TuyaDpMapEntry kTbl_TuyaDpMapEntry_c216aa6a4131[16] = {
     { 1, "system_mode", ::zhc::TuyaDpType::Bool, 1, ::zhc::shared_tables::kTbl_TuyaEnumEntry_c6300a48af75, 2, ::zhc::tuya::kTuyaDpFlagBoolEnum },
-    { 2, "preset", ::zhc::TuyaDpType::Enum, 1, ::zhc::shared_tables::kTbl_TuyaEnumEntry_194998109966, sizeof(::zhc::shared_tables::kTbl_TuyaEnumEntry_194998109966)/sizeof(::zhc::shared_tables::kTbl_TuyaEnumEntry_194998109966[0]) },
+    { 2, "preset", ::zhc::TuyaDpType::Enum, 1, ::zhc::shared_tables::kTbl_TuyaEnumEntry_TV02_preset, 4, ::zhc::tuya::kTuyaDpFlagLookupFallback },   // z2m tv02Preset() (lib/tuya.ts:2594-2612): 0 auto, 1 manual, 2 / 3 holiday (Task 49)
     { 16, "current_heating_setpoint", ::zhc::TuyaDpType::Numeric, 10, nullptr, 0, 0 },
     { 24, "device_temperature", ::zhc::TuyaDpType::Numeric, 10, nullptr, 0, 0 },
-    { 27, "local_temperature_calibration", ::zhc::TuyaDpType::Numeric, 100, nullptr, 0, 0 },
+    { 27, "local_temperature_calibration", ::zhc::TuyaDpType::Numeric, 1, nullptr, 0, 0 },   // z2m valueConverter.raw (tuya.ts:23087): raw, not /100 (Task 49)
     { 36, "running_state", ::zhc::TuyaDpType::Enum, 1, ::zhc::shared_tables::kTbl_TuyaEnumEntry_0ec3430de470, sizeof(::zhc::shared_tables::kTbl_TuyaEnumEntry_0ec3430de470)/sizeof(::zhc::shared_tables::kTbl_TuyaEnumEntry_0ec3430de470[0]) },
     { 40, "child_lock", ::zhc::TuyaDpType::Bool, 1, nullptr, 0, 0 },
     { 102, "local_temperature", ::zhc::TuyaDpType::Numeric, 10, nullptr, 0, 0 },

@@ -20,6 +20,7 @@
 // Originally auto-generated from z2m devices/tuya.ts (fingerprint TS0601 / _TZE204_vjpaih9f).
 #include "definitions/tuya/_shared.hpp"
 #include "definitions/tuya/extend.hpp"
+#include "definitions/tuya/thermostat_14.hpp"
 #include "definitions/_shared_tables/tables_tuya.hpp"
 namespace zhc::devices::tuya {
 namespace {
@@ -31,7 +32,7 @@ static constexpr const auto& kEnum__TZE204_vjpaih9f_preset_dp2 = ::zhc::shared_t
 // (heat=0, auto=1, off=6), same as upstream's toMap.
 static constexpr const auto& kEnum__TZE204_vjpaih9f_system_mode_dp2 = ::zhc::shared_tables::kTbl_TuyaEnumEntry_820397c66188;
 
-static constexpr const auto& kEntries__TZE204_vjpaih9f = ::zhc::shared_tables::kTbl_TuyaDpMapEntry_a2fc078c2e86;
+static constexpr const auto& kEntries__TZE204_vjpaih9f = ::zhc::tuya::kThermostat14Rows;   // Task 49: own rows (DP3 running_state, DP15 window_open added)
 constexpr ::zhc::tuya::TuyaDatapointMap kMap__TZE204_vjpaih9f{ kEntries__TZE204_vjpaih9f, sizeof(kEntries__TZE204_vjpaih9f)/sizeof(kEntries__TZE204_vjpaih9f[0]) };
 constexpr FzConverter kFzDp__TZE204_vjpaih9f{
     .family            = FrameFamily::TuyaDp,
@@ -64,6 +65,7 @@ constexpr const char* kN__TZE204_vjpaih9f[] = { "_TZE204_vjpaih9f" };
 // Exposes: z2m's own list (tuya.ts #TS0601_thermostat_14), the keys this definition has a converter for (Task 36).
 constexpr const char* kExposeOpts_TZE204_vjpaih9f_preset[] = {"manual", "schedule", "eco", "comfort", "frost_protection", "holiday", "off"};
 constexpr const char* kExposeOpts_TZE204_vjpaih9f_system_mode[] = {"off", "heat", "auto"};
+constexpr const char* kExposeOpts_TZE204_vjpaih9f_running_state[] = {"idle", "heat"};
 constexpr Expose kExposes_TZE204_vjpaih9f[] = {
     { "current_heating_setpoint", ExposeType::Numeric, Access::StateSet, "°C", nullptr, nullptr, 0, ExposeCategory::State, 50, 350, 5, 1 },
     { "local_temperature", ExposeType::Numeric, Access::State, "°C", nullptr, nullptr, 0 },
@@ -73,7 +75,9 @@ constexpr Expose kExposes_TZE204_vjpaih9f[] = {
     { "child_lock", ExposeType::Binary, Access::StateSet, nullptr, nullptr, nullptr, 0 },
     { "battery", ExposeType::Numeric, Access::State, "%", nullptr, nullptr, 0, ExposeCategory::Diagnostic, 0, 100, 0 },
     { "battery_low", ExposeType::Binary, Access::State, nullptr, nullptr, nullptr, 0, ExposeCategory::Diagnostic },
+    { "running_state", ExposeType::Enum, Access::State, nullptr, nullptr, kExposeOpts_TZE204_vjpaih9f_running_state, 2 },
     { "window_detection", ExposeType::Binary, Access::StateSet, nullptr, nullptr, nullptr, 0 },
+    { "window_open", ExposeType::Binary, Access::State, nullptr, nullptr, nullptr, 0 },
     { "schedule_monday", ExposeType::String, Access::StateSet, nullptr, "Schedule for monday, example: \"HH:MM/C HH:MM/C HH:MM/C HH:MM/C\"", nullptr, 0 },
     { "schedule_tuesday", ExposeType::String, Access::StateSet, nullptr, "Schedule for tuesday, example: \"HH:MM/C HH:MM/C HH:MM/C HH:MM/C\"", nullptr, 0 },
     { "schedule_wednesday", ExposeType::String, Access::StateSet, nullptr, "Schedule for wednesday, example: \"HH:MM/C HH:MM/C HH:MM/C HH:MM/C\"", nullptr, 0 },

@@ -345,6 +345,14 @@ The detail entries below name every key.
   `preset` is the words `off` / `on`; **Breaking:** `preset` was `true` / `false`. **AE-720K** (`_TZE284_mul9abs3`) shows the room temperature (the unit reports tenths or whole degrees: above 60 it is divided by 10).
   **U86KWF-ZPSJ** binds and reports on endpoint 9 as Zigbee2MQTT does (it was bound on endpoint 1, where the device has no thermostat) and no longer lists a `fan_mode` switch that never worked. **TYBAC-006**
   shows `valve` (open = `true`) and `system_mode` (off, cool, heat, fan_only: power and mode are two datapoints).
+- **Tuya floor thermostats and other thermostats follow Zigbee2MQTT.** **Floor thermostat `_TZE200_edl8pz1k` / `_TZE204_edl8pz1k`**: `local_temperature_calibration` is the device value (it was divided by 100: an offset of 2 showed as 0.02),
+  shown -9 to 9 in steps of 0.1, and `preset` is manual / auto (the device's `schedule` and `away` words were not in the list, so `auto` could not be set; holiday reads as `holiday`). **Floor thermostat `_TZE204_6a4vxfnv` /
+  `_TZE204_0hhou4yj`**: changing the `sensor` shows the temperature of the sensor now in control as `local_temperature` at once (it waited for the next sensor report; the readings are kept since the hub started). **TE-1Z**
+  shows `running_state` (idle, heat), `preset` (auto, manual, mixed; settable) and `sensor_mode` (IN, OU, AL). **PRO-900Z** shows and sets `child_lock` and `eco_mode` (they had controls with nothing behind them).
+  **SAS936RHB-7-Z03** shows `heating_demand` (on when the valve asks for heat). **AVATTO thermostat_14** (`_TZE204_vjpaih9f`, `_TZE284_vjpaih9f`) shows `running_state` and `window_open` (open = `true`), and the
+  `_TZE284` id lists `frost_protection_temperature` (5 to 15 in steps of 0.5). **ThermoSphere thermostat** reads and sets `open_window_active`, `adaptive_start`, `frost_protection`, `open_window_sensing_time`,
+  `holiday_start_stop`, `open_window_off_time`, `power_rating`, `switch_delay` and `display_brightness` (they had controls with nothing behind them). **Breaking:** floor thermostat `_TZE200_edl8pz1k` /
+  `_TZE204_edl8pz1k`: `local_temperature_calibration` is the device value (was ÷100) and `preset` words are manual / auto / holiday (was schedule / manual / away).
 
 **Behaviour copied from Zigbee2MQTT that may surprise.** These follow Zigbee2MQTT exactly, quirks included:
 

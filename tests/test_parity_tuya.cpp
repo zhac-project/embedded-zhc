@@ -14743,6 +14743,226 @@ void t48_all() {
     t48_tybac();
 }
 
+
+// ── Task 49: thermostats (5) — floor thermostats and the rest ───────────────────────────────────────────────────────────────────────────────────
+// z2m tuya.ts:23060 (TS0601_floor_thermostat: DP2 tv02Preset, DP27 raw), :23110 (_006: DP43 republishes local_temperature, :23172-23182), :23247 (TE-1Z DP102 / 116 / 128),
+// :23359 (PRO-900Z DP39 / 40), :24662 (SAS936RHB-7-Z03 DP3), :28464 (TS0601_thermostat_14 DP3 / DP15), :24537 (thermosphere DP1 / 18 / 37 / 40 / 41 / 47 / 50 / 52 / 54 / 55).
+// Expected values: scripts/t49_z2m_vectors.js (z2m's own converters; task-49-51-z2m-vectors.txt). Binary State exposes publish Bool (W6-T7c2): true = ON / OPEN.
+void t49_expose(const PreparedDefinition& d, const char* who, const char* key, ExposeType type, Access access, const char* words = nullptr) {
+    char what[240];
+    std::snprintf(what, sizeof what, "t49_exposes: %s lists %s (z2m)", who, key);
+    const Expose* e = find_expose(d, key);
+    bool ok = e && e->type == type && e->access == access;
+    if (ok && words) ok = t38_words(*e, words);
+    check(ok, what);
+}
+
+void t49_floor() {
+    const char* who = "t49 TS0601_floor_thermostat";
+    for (const char* m : {"_TZE200_edl8pz1k", "_TZE204_edl8pz1k"}) {
+        const PreparedDefinition* d = t46_def(m, who);
+        if (!d) continue;
+        t46_rows(*d, who, {
+            {2, kT42Enum, {0}, "preset", 's', 0, "auto"}, {2, kT42Enum, {1}, "preset", 's', 0, "manual"},
+            {2, kT42Enum, {2}, "preset", 's', 0, "holiday"}, {2, kT42Enum, {3}, "preset", 's', 0, "holiday"}, {2, kT42Enum, {4}, "preset", 's', 0, "holiday"},
+            {27, kT42Value, t42_i32(2), "local_temperature_calibration", 'f', 2, nullptr}, {27, kT42Value, t42_i32(0), "local_temperature_calibration", 'f', 0, nullptr},
+            {27, kT42Value, t42_i32(5), "local_temperature_calibration", 'f', 5, nullptr}, {27, kT42Value, t42_i32(-3), "local_temperature_calibration", 'f', -3, nullptr},
+            {1, kT42Bool, {0}, "system_mode", 's', 0, "off"}, {1, kT42Bool, {1}, "system_mode", 's', 0, "heat"},
+        });
+        t45_wr(*d, who, "preset", str("auto"), 2, 0x04, {0});
+        t45_wr(*d, who, "preset", str("manual"), 2, 0x04, {1});
+        t45_wr(*d, who, "preset", str("holiday"), 2, 0x04, {3});
+        t45_no(*d, who, "preset", str("foo"), "z2m: Unsupported preset 'foo'");
+        t45_wr(*d, who, "local_temperature_calibration", real(2.0f), 27, 0x02, t42_i32(2));
+        t45_wr(*d, who, "local_temperature_calibration", real(-3.0f), 27, 0x02, t42_i32(-3));
+        const Expose* c = find_expose(*d, "local_temperature_calibration");
+        check(c && approx(expose_min(*c), -9.0, 1e-9) && approx(expose_max(*c), 9.0, 1e-9) && approx(expose_step(*c), 0.1, 1e-9),
+              "t49: floor_thermostat calibration expose is -9..9 step 0.1 (tuya.ts:23075)");
+    }
+}
+
+// A report with a fresh transaction number each time (tuya_report always sends 1: the hub drops a repeat within 10 s on a device that keeps state).
+DispatchResult t49_report(const PreparedDefinition& d, std::uint8_t dp, std::uint8_t type, const Bytes& data, RuntimeContext& ctx) {
+    const TuyaDpRecord rec{dp, type, std::span<const std::uint8_t>(data.data(), data.size())};
+    DecodedMessage msg{};
+    msg.family = FrameFamily::TuyaDp; msg.cluster = "manuSpecificTuya"; msg.type = MessageType::Command;
+    msg.direction = Direction::ServerToClient; msg.command_id = 0x02; msg.src_endpoint = 1; msg.transaction_sequence = ++g_t26_tsn;
+    InboundApsFrame raw{};
+    raw.cluster_id = 0xEF00; raw.src_endpoint = 1;
+    return dispatch_from_zigbee(msg, std::span<const TuyaDpRecord>(&rec, 1), d, raw, ctx);
+}
+
+// _006: DP43 republishes local_temperature from the sensor now in control (z2m publish?.({local_temperature: active}) when the reading was kept).
+void t49_floor_006() {
+    const char* who = "t49 floor_thermostat_006";
+    const PreparedDefinition* d = t46_def("_TZE204_6a4vxfnv", who);
+    if (!d) return;
+    RuntimeStore<1> st{};
+    auto rep = [&](std::uint8_t dp, std::uint8_t type, const Bytes& data) { return t49_report(*d, dp, type, data, t26_ctx(st)); };
+    char what[240];
+    DispatchResult r = rep(24, kT42Value, t42_i32(220));
+    check(approx(f_of(r, "internal_temperature"), 22.0) && approx(f_of(r, "local_temperature"), 22.0), "t49_006: DP24 220 -> internal 22 + local 22 (sensor not OU)");
+    r = rep(102, kT42Value, t42_i32(255));
+    check(approx(f_of(r, "external_temperature_input"), 25.5) && !has(r, "local_temperature"), "t49_006: DP102 255 -> external 25.5 only (sensor not OU)");
+    r = rep(43, kT42Enum, {0});
+    check(s_is(r, "sensor", "IN") && approx(f_of(r, "local_temperature"), 22.0), "t49_006: DP43 IN -> sensor IN + local_temperature 22 (z2m 23172-23182)");
+    r = rep(43, kT42Enum, {2});
+    check(s_is(r, "sensor", "OU") && approx(f_of(r, "local_temperature"), 25.5), "t49_006: DP43 OU -> sensor OU + local_temperature 25.5 (the external reading)");
+    r = rep(24, kT42Value, t42_i32(230));
+    check(approx(f_of(r, "internal_temperature"), 23.0) && !has(r, "local_temperature"), "t49_006: DP24 230 under OU -> internal only");
+    r = rep(102, kT42Value, t42_i32(260));
+    check(approx(f_of(r, "external_temperature_input"), 26.0) && approx(f_of(r, "local_temperature"), 26.0), "t49_006: DP102 260 under OU -> external + local 26");
+    r = rep(43, kT42Enum, {1});
+    check(s_is(r, "sensor", "AL") && approx(f_of(r, "local_temperature"), 23.0), "t49_006: DP43 AL -> sensor AL + local_temperature 23 (the internal reading)");
+    r = rep(43, kT42Enum, {3});
+    check(!has(r, "sensor") && !has(r, "local_temperature"), "t49_006: DP43 3 publishes nothing (z2m: no sensor)");
+    // A device with no kept reading yet publishes the sensor only (z2m: typeof activeTemperature === "number" is false).
+    RuntimeStore<1> fresh{};
+    r = t49_report(*d, 43, kT42Enum, {2}, t26_ctx(fresh));
+    std::snprintf(what, sizeof what, "t49_006: DP43 OU before any external reading publishes the sensor only");
+    check(s_is(r, "sensor", "OU") && !has(r, "local_temperature"), what);
+    r = t49_report(*d, 43, kT42Enum, {0}, t26_ctx(fresh));
+    check(s_is(r, "sensor", "IN") && !has(r, "local_temperature"), "t49_006: DP43 IN before any internal reading publishes the sensor only");
+    // The readings are per device.
+    RuntimeStore<1> other{};
+    r = t49_report(*d, 43, kT42Enum, {0}, t26_ctx(other));
+    check(!has(r, "local_temperature"), "t49_006: another device does not see the first device's reading");
+    // A negative reading survives the int16 keep.
+    RuntimeStore<1> neg{};
+    t49_report(*d, 24, kT42Value, t42_i32(-35), t26_ctx(neg));
+    r = t49_report(*d, 43, kT42Enum, {0}, t26_ctx(neg));
+    check(approx(f_of(r, "local_temperature"), -3.5), "t49_006: DP43 after DP24 -35 -> local_temperature -3.5");
+}
+
+void t49_te1z() {
+    const char* who = "t49 TE-1Z";
+    const PreparedDefinition* d = t46_def("_TZE284_khah2lkr", who);
+    if (!d) return;
+    t46_rows(*d, who, {
+        {102, kT42Bool, {0}, "running_state", 's', 0, "idle"}, {102, kT42Bool, {1}, "running_state", 's', 0, "heat"},
+        {116, kT42Enum, {0}, "sensor_mode", 's', 0, "IN"}, {116, kT42Value, t42_i32(0), "sensor_mode", 's', 0, "IN"},
+        {116, kT42Enum, {1}, "sensor_mode", 's', 0, "OU"}, {116, kT42Value, t42_i32(1), "sensor_mode", 's', 0, "OU"},
+        {116, kT42Enum, {2}, "sensor_mode", 's', 0, "AL"}, {116, kT42Value, t42_i32(2), "sensor_mode", 's', 0, "AL"},
+        {116, kT42Enum, {3}, "sensor_mode", 'n', 0, nullptr}, {116, kT42Value, t42_i32(3), "sensor_mode", 'n', 0, nullptr},
+        {128, kT42Enum, {0}, "preset", 's', 0, "manual"}, {128, kT42Value, t42_i32(0), "preset", 's', 0, "manual"},
+        {128, kT42Enum, {1}, "preset", 's', 0, "auto"}, {128, kT42Value, t42_i32(1), "preset", 's', 0, "auto"},
+        {128, kT42Enum, {3}, "preset", 's', 0, "mixed"}, {128, kT42Value, t42_i32(3), "preset", 's', 0, "mixed"},
+        {128, kT42Enum, {2}, "preset", 'n', 0, nullptr}, {128, kT42Value, t42_i32(2), "preset", 'n', 0, nullptr},
+    });
+    // z2m writes the plain-number lookup as a value datapoint; ZHAC writes an enum one (Task 39 house rule, listed in the report).
+    t45_wr(*d, who, "preset", str("auto"), 128, 0x04, {1});
+    t45_wr(*d, who, "preset", str("manual"), 128, 0x04, {0});
+    t45_wr(*d, who, "preset", str("mixed"), 128, 0x04, {3});
+    t45_no(*d, who, "preset", str("foo"), "z2m: Key 'foo' not found");
+    t45_no(*d, who, "sensor_mode", str("IN"), "read only here: the expose is State");
+    t49_expose(*d, who, "running_state", ExposeType::Enum, Access::State, "idle,heat");
+    t49_expose(*d, who, "preset", ExposeType::Enum, Access::StateSet, "auto,manual,mixed");
+    t49_expose(*d, who, "sensor_mode", ExposeType::Enum, Access::State, "IN,OU,AL");
+}
+
+void t49_pro900z() {
+    const char* who = "t49 PRO-900Z";
+    const PreparedDefinition* d = t46_def("_TZE204_tagezcph", who);
+    if (!d) return;
+    t46_rows(*d, who, {
+        {39, kT42Bool, {1}, "child_lock", 'b', 1, nullptr}, {39, kT42Bool, {0}, "child_lock", 'b', 0, nullptr},
+        {40, kT42Bool, {1}, "eco_mode", 'b', 1, nullptr}, {40, kT42Bool, {0}, "eco_mode", 'b', 0, nullptr},
+        {1, kT42Bool, {1}, "system_mode", 's', 0, "heat"}, {1, kT42Bool, {0}, "system_mode", 's', 0, "off"},
+    });
+    t45_wr(*d, who, "child_lock", bval(true), 39, 0x01, {1});
+    t45_wr(*d, who, "child_lock", str("OFF"), 39, 0x01, {0});
+    t45_wr(*d, who, "eco_mode", str("ON"), 40, 0x01, {1});
+    t45_wr(*d, who, "eco_mode", bval(false), 40, 0x01, {0});
+    t45_wr(*d, who, "system_mode", str("heat"), 1, 0x01, {1});
+    t45_wr(*d, who, "system_mode", str("off"), 1, 0x01, {0});
+}
+
+void t49_sas936() {
+    const char* who = "t49 SAS936RHB-7-Z03";
+    const PreparedDefinition* d = t46_def("_TZE284_madl8ejv", who);
+    if (!d) return;
+    // heating_demand: "ON" when the value is 1 (a value or an enum datapoint), "OFF" otherwise; the Binary State expose is a Bool (true = ON).
+    t46_rows(*d, who, {
+        {3, kT42Value, t42_i32(1), "heating_demand", 'b', 1, nullptr}, {3, kT42Value, t42_i32(0), "heating_demand", 'b', 0, nullptr},
+        {3, kT42Value, t42_i32(2), "heating_demand", 'b', 0, nullptr},
+        {3, kT42Enum, {1}, "heating_demand", 'b', 1, nullptr}, {3, kT42Enum, {0}, "heating_demand", 'b', 0, nullptr},
+        {101, kT42Bool, {1}, "system_mode", 's', 0, "heat"}, {101, kT42Bool, {0}, "system_mode", 's', 0, "off"},
+    });
+    t45_wr(*d, who, "system_mode", str("heat"), 101, 0x01, {1});
+    t45_wr(*d, who, "system_mode", str("off"), 101, 0x01, {0});
+    t45_no(*d, who, "heating_demand", bval(true), "z2m: State only");
+    const Expose* e = find_expose(*d, "heating_demand");
+    check(e && e->type == ExposeType::Binary && e->access == Access::State, "t49: SAS936 heating_demand is a Binary State expose (tuya.ts:24673)");
+}
+
+void t49_thermostat_14() {
+    for (const char* m : {"_TZE204_vjpaih9f", "_TZE284_vjpaih9f"}) {
+        const char* who = "t49 TS0601_thermostat_14";
+        const PreparedDefinition* d = t46_def(m, who);
+        if (!d) continue;
+        t46_rows(*d, who, {
+            {3, kT42Enum, {0}, "running_state", 's', 0, "idle"}, {3, kT42Value, t42_i32(0), "running_state", 's', 0, "idle"},
+            {3, kT42Enum, {1}, "running_state", 's', 0, "heat"}, {3, kT42Value, t42_i32(1), "running_state", 's', 0, "heat"},
+            {15, kT42Enum, {0}, "window_open", 'b', 0, nullptr}, {15, kT42Value, t42_i32(0), "window_open", 'b', 0, nullptr},
+            {15, kT42Enum, {1}, "window_open", 'b', 1, nullptr}, {15, kT42Value, t42_i32(1), "window_open", 'b', 1, nullptr},
+            {35, kT42Enum, {0}, "battery_low", 'b', 0, nullptr}, {35, kT42Enum, {1}, "battery_low", 'b', 1, nullptr}, {35, kT42Enum, {2}, "battery_low", 'b', 0, nullptr},
+            {35, kT42Enum, {2}, "error", 'f', 2, nullptr},
+        });
+        t49_expose(*d, who, "running_state", ExposeType::Enum, Access::State, "idle,heat");
+        t49_expose(*d, who, "window_open", ExposeType::Binary, Access::State);
+        const Expose* f = find_expose(*d, "frost_protection_temperature");
+        check(f && f->access == Access::StateSet && approx(expose_min(*f), 5.0, 1e-9) && approx(expose_max(*f), 15.0, 1e-9) && approx(expose_step(*f), 0.5, 1e-9),
+              "t49: thermostat_14 frost_protection_temperature 5..15 step 0.5 (tuya.ts:28488)");
+    }
+}
+
+void t49_thermosphere() {
+    const char* who = "t49 thermosphere";
+    const PreparedDefinition* d = t46_def("_TZE200_ha0vwoew", who);
+    if (!d) return;
+    t46_rows(*d, who, {
+        {1, kT42Bool, {0}, "system_mode", 's', 0, "off"}, {1, kT42Bool, {1}, "system_mode", 's', 0, "auto"},
+        {18, kT42Bool, {0}, "open_window_active", 'b', 0, nullptr}, {18, kT42Bool, {1}, "open_window_active", 'b', 1, nullptr},
+        {37, kT42Bool, {0}, "adaptive_start", 'b', 0, nullptr}, {37, kT42Bool, {1}, "adaptive_start", 'b', 1, nullptr},
+        {52, kT42Bool, {0}, "frost_protection", 'b', 0, nullptr}, {52, kT42Bool, {1}, "frost_protection", 'b', 1, nullptr},
+        {40, kT42Value, t42_i32(5), "open_window_sensing_time", 'f', 5, nullptr}, {41, kT42Value, t42_i32(5), "holiday_start_stop", 'f', 5, nullptr},
+        {47, kT42Value, t42_i32(30), "open_window_off_time", 'f', 30, nullptr}, {50, kT42Value, t42_i32(30), "power_rating", 'f', 30, nullptr},
+        {54, kT42Value, t42_i32(5), "switch_delay", 'f', 5, nullptr}, {55, kT42Value, t42_i32(0), "display_brightness", 'f', 0, nullptr},
+        {55, kT42Value, t42_i32(30), "display_brightness", 'f', 30, nullptr},
+    });
+    t45_wr(*d, who, "system_mode", str("auto"), 1, 0x01, {1});
+    t45_wr(*d, who, "system_mode", str("off"), 1, 0x01, {0});
+    t45_wr(*d, who, "open_window_active", str("ON"), 18, 0x01, {1});
+    t45_wr(*d, who, "open_window_active", bval(false), 18, 0x01, {0});
+    t45_wr(*d, who, "adaptive_start", str("ON"), 37, 0x01, {1});
+    t45_wr(*d, who, "adaptive_start", str("OFF"), 37, 0x01, {0});
+    t45_wr(*d, who, "frost_protection", bval(true), 52, 0x01, {1});
+    t45_wr(*d, who, "frost_protection", str("OFF"), 52, 0x01, {0});
+    t45_wr(*d, who, "open_window_sensing_time", uval(10), 40, 0x02, t42_i32(10));
+    t45_wr(*d, who, "holiday_start_stop", uval(3), 41, 0x02, t42_i32(3));
+    t45_wr(*d, who, "open_window_off_time", uval(20), 47, 0x02, t42_i32(20));
+    t45_wr(*d, who, "power_rating", uval(1500), 50, 0x02, t42_i32(1500));
+    t45_wr(*d, who, "switch_delay", uval(30), 54, 0x02, t42_i32(30));
+    t45_wr(*d, who, "display_brightness", uval(60), 55, 0x02, t42_i32(60));
+    // The unknown DPs of the schedule (DP16) are earlier work; the same eight keys all have a row now, none surfaces as dp_N.
+    for (std::uint8_t dp : {18, 37, 40, 41, 47, 50, 52, 54, 55}) {
+        char key[16]; std::snprintf(key, sizeof key, "dp_%u", dp);
+        const DispatchResult r = tuya_report(*d, dp, dp == 18 || dp == 37 || dp == 52 ? kT42Bool : kT42Value, dp == 18 || dp == 37 || dp == 52 ? Bytes{1} : t42_i32(1), test_ctx());
+        char what[160]; std::snprintf(what, sizeof what, "t49_thermosphere: DP%u does not surface as %s", dp, key);
+        check(!has(r, key), what);
+    }
+}
+
+void t49_all() {
+    t49_floor();
+    t49_floor_006();
+    t49_te1z();
+    t49_pro900z();
+    t49_sas936();
+    t49_thermostat_14();
+    t49_thermosphere();
+}
+
 }  // namespace
 
 int main() {
@@ -14804,6 +15024,7 @@ int main() {
     t46_all();
     t47_all();
     t48_all();
+    t49_all();
     if (g_failures) { std::printf("%d check(s) failed\n", g_failures); return 1; }
     std::printf("zhc_parity_tuya_tests: all checks passed\n");
     return 0;

@@ -19,13 +19,23 @@
 // change is that one divisor.
 // Originally auto-generated from z2m devices/tuya.ts (fingerprint TS0601 / _TZE284_khah2lkr).
 #include "definitions/tuya/_shared.hpp"
+#include "definitions/tuya/dp.hpp"
+#include "definitions/tuya/dp_extra.hpp"
 #include "definitions/tuya/extend.hpp"
 namespace zhc::devices::tuya {
 namespace {
 
+// z2m TE-1Z (tuya.ts:23253-23358), Task 49: DP102 running_state (a bool datapoint, "data type 1"), DP116 sensor_mode (read only: z2m lets the
+// hub read it but not set it back) and DP128 preset (plain-number lookups: read from a value or an enum datapoint, written as an enum
+// datapoint by the Task 39 house rule). DP130 error_status stays as before (its wire type needs a hardware capture).
+constexpr ::zhc::tuya::TuyaEnumEntry kRunning_TZE284_khah2lkr[] = { { 0, "idle" }, { 1, "heat" } };
+constexpr ::zhc::tuya::TuyaEnumEntry kSensorMode_TZE284_khah2lkr[] = { { 0, "IN" }, { 1, "OU" }, { 2, "AL" } };
+constexpr ::zhc::tuya::TuyaEnumEntry kPreset_TZE284_khah2lkr[] = { { 1, "auto" }, { 0, "manual" }, { 3, "mixed" } };
+
 constexpr ::zhc::tuya::TuyaDpMapEntry kEntries__TZE284_khah2lkr[] = {
     { 16, "local_temperature", ::zhc::TuyaDpType::Numeric, 10, nullptr, 0, 0 },
     { 50, "current_heating_setpoint", ::zhc::TuyaDpType::Numeric, 10, nullptr, 0, 0 },
+    { 102, "running_state", ::zhc::TuyaDpType::Bool, 1, kRunning_TZE284_khah2lkr, 2, ::zhc::tuya::kTuyaDpFlagBoolEnum | ::zhc::tuya::kTuyaDpFlagDecodeOnly },
     { 103, "temperature_sensor", ::zhc::TuyaDpType::Numeric, 10, nullptr, 0, 0 },
     { 106, "high_temperature_protection_state", ::zhc::TuyaDpType::Bool, 1, nullptr, 0, 0 },
     { 107, "low_temperature_protection_state", ::zhc::TuyaDpType::Bool, 1, nullptr, 0, 0 },
@@ -35,12 +45,16 @@ constexpr ::zhc::tuya::TuyaDpMapEntry kEntries__TZE284_khah2lkr[] = {
     { 112, "high_temperature_protection_setting", ::zhc::TuyaDpType::Numeric, 1, nullptr, 0, 0 },
     { 113, "low_temperature_protection_setting", ::zhc::TuyaDpType::Numeric, 1, nullptr, 0, 0 },
     { 114, "max_temperature", ::zhc::TuyaDpType::Numeric, 1, nullptr, 0, 0 },
+    { 116, "sensor_mode", ::zhc::TuyaDpType::Enum, 1, kSensorMode_TZE284_khah2lkr, 3, ::zhc::tuya::kTuyaDpFlagDecodeOnly },
+    { 116, "sensor_mode", ::zhc::TuyaDpType::Numeric, 1, kSensorMode_TZE284_khah2lkr, 3, ::zhc::tuya::kTuyaDpFlagNumericLookup | ::zhc::tuya::kTuyaDpFlagDecodeOnly },
     { 125, "system_mode", ::zhc::TuyaDpType::Bool, 1, nullptr, 0, 0 },
     { 125, "state", ::zhc::TuyaDpType::Bool, 1, nullptr, 0, 0 },
+    ::zhc::tuya::dp::enum_lookup(128, "preset", kPreset_TZE284_khah2lkr, 3),
+    ::zhc::tuya::dp::lookup_twin(128, "preset", kPreset_TZE284_khah2lkr, 3, ::zhc::TuyaDpType::Numeric),
     { 129, "child_lock", ::zhc::TuyaDpType::Bool, 1, nullptr, 0, 0 },
     { 130, "error_status", ::zhc::TuyaDpType::Numeric, 1, nullptr, 0, 0 },
 };
-constexpr ::zhc::tuya::TuyaDatapointMap kMap__TZE284_khah2lkr{ kEntries__TZE284_khah2lkr, 15 };
+constexpr ::zhc::tuya::TuyaDatapointMap kMap__TZE284_khah2lkr{ kEntries__TZE284_khah2lkr, sizeof(kEntries__TZE284_khah2lkr)/sizeof(kEntries__TZE284_khah2lkr[0]) };
 constexpr FzConverter kFzDp__TZE284_khah2lkr{
     .family            = FrameFamily::TuyaDp,
     .cluster           = "manuSpecificTuya",
@@ -69,13 +83,19 @@ constexpr TzConverter kTzDp__TZE284_khah2lkr{
 const TzConverter* const kTz__TZE284_khah2lkr[] = { &kTzDp__TZE284_khah2lkr };
 constexpr const char* kM__TZE284_khah2lkr[] = { "TS0601" };
 constexpr const char* kN__TZE284_khah2lkr[] = { "_TZE284_khah2lkr" };
-// Exposes: z2m's own list (tuya.ts #TE-1Z), the keys this definition has a converter for (Task 36).
+// Exposes: z2m's own list (tuya.ts #TE-1Z), the keys this definition has a converter for (Task 36; Task 49 adds running_state, preset, sensor_mode).
+constexpr const char* kRunningOpts_TZE284_khah2lkr[] = {"idle", "heat"};
+constexpr const char* kPresetOpts_TZE284_khah2lkr[] = {"auto", "manual", "mixed"};
+constexpr const char* kSensorModeOpts_TZE284_khah2lkr[] = {"IN", "OU", "AL"};
 constexpr Expose kExposes_TZE284_khah2lkr[] = {
     { "state", ExposeType::Binary, Access::StateSet, nullptr, nullptr, nullptr, 0 },
     { "current_heating_setpoint", ExposeType::Numeric, Access::StateSet, "°C", nullptr, nullptr, 0, ExposeCategory::State, 50, 350, 5, 1 },
+    { "running_state", ExposeType::Enum, Access::State, nullptr, nullptr, kRunningOpts_TZE284_khah2lkr, 2 },
+    { "preset", ExposeType::Enum, Access::StateSet, nullptr, nullptr, kPresetOpts_TZE284_khah2lkr, 3 },
     { "local_temperature_calibration", ExposeType::Numeric, Access::StateSet, "°C", nullptr, nullptr, 0, ExposeCategory::State, -9, 9, 1 },
     { "local_temperature", ExposeType::Numeric, Access::State, "°C", nullptr, nullptr, 0 },
     { "child_lock", ExposeType::Binary, Access::StateSet, nullptr, nullptr, nullptr, 0 },
+    { "sensor_mode", ExposeType::Enum, Access::State, nullptr, nullptr, kSensorModeOpts_TZE284_khah2lkr, 3 },
     { "high_temperature_protection_state", ExposeType::Binary, Access::StateSet, nullptr, nullptr, nullptr, 0 },
     { "low_temperature_protection_state", ExposeType::Binary, Access::StateSet, nullptr, nullptr, nullptr, 0 },
     { "high_temperature_protection_setting", ExposeType::Numeric, Access::StateSet, "°C", nullptr, nullptr, 0, ExposeCategory::State, 20, 70, 0 },

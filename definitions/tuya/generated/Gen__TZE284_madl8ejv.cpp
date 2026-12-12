@@ -2,12 +2,19 @@
 // SPDX-License-Identifier: Apache-2.0
 // Auto-generated from z2m devices/tuya.ts (fingerprint TS0601 / _TZE284_madl8ejv).
 #include "definitions/tuya/_shared.hpp"
+#include "definitions/tuya/dp_extra.hpp"
 #include "definitions/tuya/extend.hpp"
 #include "definitions/_shared_tables/tables_tuya.hpp"
 namespace zhc::devices::tuya {
 namespace {
 
+// DP3 heating_demand (tuya.ts:24693-24701): "ON" when the value is 1, else "OFF"; a Binary State expose, so Bool true = ON. Read from a value
+// datapoint (value_is) or an enum one (the EnumBool row), either wire type.
+constexpr ::zhc::tuya::TuyaEnumEntry kHeatingDemand_TZE284_madl8ejv[] = { { 1, "true" } };
+
 constexpr ::zhc::tuya::TuyaDpMapEntry kEntries__TZE284_madl8ejv[] = {
+    { 3, "heating_demand", ::zhc::TuyaDpType::Enum, 1, kHeatingDemand_TZE284_madl8ejv, 1, ::zhc::tuya::kTuyaDpFlagEnumBool | ::zhc::tuya::kTuyaDpFlagDecodeOnly },
+    ::zhc::tuya::dp::value_is(3, "heating_demand", kHeatingDemand_TZE284_madl8ejv, 1),
     { 101, "system_mode", ::zhc::TuyaDpType::Bool, 1, ::zhc::shared_tables::kTbl_TuyaEnumEntry_c6300a48af75, 2, ::zhc::tuya::kTuyaDpFlagBoolEnum },
     { 102, "local_temperature", ::zhc::TuyaDpType::Numeric, 10, nullptr, 0, 0 },
     { 103, "current_heating_setpoint", ::zhc::TuyaDpType::Numeric, 10, nullptr, 0, 0 },

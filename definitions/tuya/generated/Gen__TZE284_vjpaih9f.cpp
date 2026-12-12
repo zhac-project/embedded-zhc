@@ -3,6 +3,7 @@
 // Auto-generated from z2m devices/tuya.ts (fingerprint TS0601 / _TZE284_vjpaih9f).
 #include "definitions/tuya/_shared.hpp"
 #include "definitions/tuya/extend.hpp"
+#include "definitions/tuya/thermostat_14.hpp"
 #include "definitions/_shared_tables/tables_tuya.hpp"
 namespace zhc::devices::tuya {
 namespace {
@@ -14,7 +15,7 @@ static constexpr const auto& kEnum__TZE284_vjpaih9f_preset_dp2 = ::zhc::shared_t
 // (heat=0, auto=1, off=6), same as upstream's toMap.
 static constexpr const auto& kEnum__TZE284_vjpaih9f_system_mode_dp2 = ::zhc::shared_tables::kTbl_TuyaEnumEntry_820397c66188;
 
-static constexpr const auto& kEntries__TZE284_vjpaih9f = ::zhc::shared_tables::kTbl_TuyaDpMapEntry_a2fc078c2e86;
+static constexpr const auto& kEntries__TZE284_vjpaih9f = ::zhc::tuya::kThermostat14Rows;   // Task 49: own rows (DP3 running_state, DP15 window_open added)
 constexpr ::zhc::tuya::TuyaDatapointMap kMap__TZE284_vjpaih9f{ kEntries__TZE284_vjpaih9f, sizeof(kEntries__TZE284_vjpaih9f)/sizeof(kEntries__TZE284_vjpaih9f[0]) };
 constexpr FzConverter kFzDp__TZE284_vjpaih9f{
     .family            = FrameFamily::TuyaDp,
@@ -71,6 +72,7 @@ constexpr Expose kAutoExposes__TZE284_vjpaih9f[] = {
     {"holiday_temperature", ExposeType::Numeric, Access::StateSet, "°C", nullptr, nullptr, 0, ExposeCategory::State, 50, 350, 5, 1},
     {"window_open", ExposeType::Binary, Access::State, nullptr, nullptr, nullptr, 0},
     {"frost_protection", ExposeType::Binary, Access::StateSet, nullptr, nullptr, nullptr, 0},
+    {"frost_protection_temperature", ExposeType::Numeric, Access::StateSet, "°C", nullptr, nullptr, 0, ExposeCategory::State, 50, 150, 5, 1},
     {"scale_protection", ExposeType::Binary, Access::StateSet, nullptr, nullptr, nullptr, 0},
     {"error", ExposeType::Numeric, Access::State, nullptr, nullptr, nullptr, 0},
     {"boost_heating", ExposeType::Binary, Access::StateSet, nullptr, nullptr, nullptr, 0},

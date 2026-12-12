@@ -35,6 +35,8 @@ constexpr ::zhc::tuya::TuyaDpMapEntry kEntries__TZE204_tagezcph[] = {
     { 27, "local_temperature_calibration", ::zhc::TuyaDpType::Numeric, 1, nullptr, 0, 0 },
     { 28, "factory_reset", ::zhc::TuyaDpType::Bool, 1, kEnum__TZE204_tagezcph_factory_reset_dp28, sizeof(kEnum__TZE204_tagezcph_factory_reset_dp28)/sizeof(kEnum__TZE204_tagezcph_factory_reset_dp28[0]), ::zhc::tuya::kTuyaDpFlagBoolEnum },
     { 36, "running_state", ::zhc::TuyaDpType::Enum, 1, kEnum__TZE204_tagezcph_running_state_dp36, sizeof(kEnum__TZE204_tagezcph_running_state_dp36)/sizeof(kEnum__TZE204_tagezcph_running_state_dp36[0]) },
+    { 39, "child_lock", ::zhc::TuyaDpType::Bool, 1, nullptr, 0, 0 },   // z2m lookup({ON: true, OFF: false}) (tuya.ts:23490), Task 49
+    { 40, "eco_mode", ::zhc::TuyaDpType::Bool, 1, nullptr, 0, 0 },      // tuya.ts:23491
     { 43, "sensor", ::zhc::TuyaDpType::Enum, 1, kEnum__TZE204_tagezcph_sensor_dp43, sizeof(kEnum__TZE204_tagezcph_sensor_dp43)/sizeof(kEnum__TZE204_tagezcph_sensor_dp43[0]) },
     { 102, "external_temperature_input", ::zhc::TuyaDpType::Numeric, 10, nullptr, 0, 0 },
     { 103, "deadzone_temperature", ::zhc::TuyaDpType::Numeric, 1, nullptr, 0, 0 },
