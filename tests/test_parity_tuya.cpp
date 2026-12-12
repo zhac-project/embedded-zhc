@@ -2930,7 +2930,7 @@ void t14_plain_covers() {
     t14_cover("TS0601_cover_10", "TS0601", {"_TZE200_clm4gdw4", "_TZE200_2vfxweng", "_TZE200_gnw1rril", "_TZE204_ycke4deo", "_TZE284_clm4gdw4"},
               {{2, "position", false, true}, {3, "position", false, false}});
     t14_cover("BX82-TYZ1", "TS0601", {"_TZE204_2rvvqjoa"}, {{2, "position", false, true}, {3, "position", false, false}});
-    // _TZE200_68nvbio9 / _TZE200_cf1sl3tj are on-off stubs (Task 41 repoints them to this definition): not touched here.
+    // _TZE200_68nvbio9 / _TZE200_cf1sl3tj were on-off stubs; Task 41 repointed them to this definition (their decode and writes are pinned in t41_cover_3_stubs).
     t14_cover("TS0601_cover_3", "TS0601",
               {"_TZE200_pw7mji0l", "_TZE200_nw1r9hp6", "_TZE200_9p5xmj5r", "_TZE200_eevqq1uv",
                "_TZE204_ejh6owwz", "_TZE200_ba69l9ol", "_TZE200_68nvbi09", "_TZE200_vexa5o82", "_TZE200_sfqyhvpv", "_TZE284_n73badib"},
@@ -9736,7 +9736,7 @@ void t32_no_generated_names() {
     static const char* const kLeft[] = {
         "TS004F__TZ3000_402vrq2i", "TS004F__TZ3000_gwkzibhs",
         "TS0601__TZE200_2dpplnsn", "TS0601__TZE200_npj9bug3",
-        "TS0601__TZE200_wrmhp6b3", "TS0601__TZE200_wv90ladg", "TS0601__TZE200_xby0s3ta", "TS0601__TZE200_znzs7yaw", "TS0601__TZE200_zyrdrmno",
+        "TS0601__TZE200_wrmhp6b3", "TS0601__TZE200_wv90ladg", "TS0601__TZE200_xby0s3ta", "TS0601__TZE200_znzs7yaw",
         "TS0601__TZE204_bvfld3xc", "TS0601__TZE204_wbhaespm", "TS0601__TZE284_aaeaifez", "TS0601__TZE284_awepdiwi",
         "TS0601__TZE284_koxaopnk",
     };
@@ -9753,7 +9753,7 @@ void t32_no_generated_names() {
         }
     }
     check(unexpected == 0, "t32_no_generated_names: no Tuya definition keeps a generated TSxxxx__<manufacturer> model but the listed ones");
-    check(generated <= static_cast<int>(sizeof(kLeft) / sizeof(kLeft[0])), "t32_no_generated_names: the listed ones are at most 14 (later tasks only shrink the list)");
+    check(generated <= static_cast<int>(sizeof(kLeft) / sizeof(kLeft[0])), "t32_no_generated_names: the listed ones are at most 13 (later tasks only shrink the list)");
 }
 
 void t32_all() {
@@ -12189,6 +12189,544 @@ void t40_scene_remotes() {
     t40_zs06_codec();
 }
 
+// ── Task 41: covers that were stubs ─────────────────────────────────────────────────────────────────────────────────────────────────────────────
+// TS130F (tuya.ts:7295; fzLocal.TS130F_cover_position_tilt :2478, tuya.fz.cover_options / indicator_mode / backlight_mode_off_on / switch_type_curtain,
+// meta.coverInverted, tuyaBase + tuyaCoverSwitchType), TS0301 (:7471; m.battery + m.windowCovering lift), TS0601_cover_3 (:11817; `_TZE200_68nvbio9` /
+// `_TZE200_cf1sl3tj` were stubs), ZB-Sm (:17516; legacy zb_sm_cover lib/legacy.ts:1474 / :4141, meta.state is {} so `invert` is true), TS030F (:18925;
+// fz.cover_position_tilt, tuya.fz.cover_options_2 /100, tzLocal.TS030F_border :1106), M515EGBZTN (:26583; `_TZE200_gubdgai2` was a dual curtain stub,
+// coverPositionInverted, coverLimit). Expected values: scripts/t41_z2m_vectors.js (z2m's own converters; task-41-z2m-vectors.txt); the exposes are z2m's
+// (tests/test_parity_tuya_t41_exposes.inc, the same script). Every fingerprint is resolved, never named; a cover moves a motor, so every direction of
+// every state / position write is pinned (and the one inversion each def has).
+#include "test_parity_tuya_t41_exposes.inc"
+
+// The definition lists z2m's exposes for `model` (key, type, access, unit, bounds, words, description, category), except `widened` keys, whose access the
+// hub widens (z2m's exposes are a function of the manufacturer: the superset is kept), and `extra` more that z2m lists for other manufacturers or the hub adds.
+void t41_exposes_of(const PreparedDefinition& d, const char* who, const char* model, std::initializer_list<const char*> widened = {}, std::size_t extra = 0) {
+    std::size_t rows = 0;
+    for (const T38Expose& x : kT41Exposes) {
+        if (std::strcmp(x.model, model) != 0) continue;
+        ++rows;
+        bool wide = false;
+        for (const char* k : widened) wide = wide || std::strcmp(k, x.key) == 0;
+        char what[260];
+        std::snprintf(what, sizeof what, "t41_exposes: %s lists %s (%s, access %u%s)", who, x.key, x.type, x.access, wide ? ", widened" : "");
+        const Expose* e = find_expose(d, x.key);
+        if (!e) { check(false, what); continue; }
+        const ExposeType want_t = std::strcmp(x.type, "numeric") == 0 ? ExposeType::Numeric : std::strcmp(x.type, "enum") == 0 ? ExposeType::Enum
+                                : std::strcmp(x.type, "text") == 0 ? ExposeType::String : ExposeType::Binary;
+        const unsigned acc = e->access == Access::State ? 1u : e->access == Access::Set ? 2u : 3u;
+        bool ok = e->type == want_t && (wide ? acc == 3u : acc == x.access) && ((x.unit == nullptr) == (e->unit == nullptr)) && (!x.unit || std::strcmp(x.unit, e->unit) == 0);
+        if (x.min != kT38None) ok = ok && approx(expose_min(*e), x.min, 1e-9);
+        if (x.max != kT38None) ok = ok && approx(expose_max(*e), x.max, 1e-9);
+        if (x.step != kT38None) ok = ok && approx(expose_step(*e), x.step, 1e-9);
+        else ok = ok && e->value_step == 0;
+        if (x.min == kT38None && x.max == kT38None) ok = ok && e->value_min == 0 && e->value_max == 0;
+        if (want_t == ExposeType::Enum) ok = ok && t38_words(*e, x.values);
+        if (!ok) std::printf("  t41_exposes: %s %s: type %d access %u unit %s min %g max %g step %g\n", who, x.key, static_cast<int>(e->type), acc,
+                             e->unit ? e->unit : "-", expose_min(*e), expose_max(*e), expose_step(*e));
+        check(ok, what);
+        for (const T41Desc& t : kT41Descs) {
+            if (std::strcmp(t.model, model) != 0 || std::strcmp(t.key, x.key) != 0) continue;
+            std::snprintf(what, sizeof what, "t41_exposes: %s %s reads \"%.60s\" (z2m)", who, x.key, t.desc);
+            check(e->description && std::strcmp(e->description, t.desc) == 0, what);
+        }
+        bool diagnostic = false, config = false;
+        for (const T41Cat& t : kT41Cats) {
+            if (std::strcmp(t.model, model) != 0 || std::strcmp(t.key, x.key) != 0) continue;
+            diagnostic = diagnostic || std::strcmp(t.cat, "diagnostic") == 0;
+            config = config || std::strcmp(t.cat, "config") == 0;
+        }
+        std::snprintf(what, sizeof what, "t41_exposes: %s %s is %s (z2m)", who, x.key, diagnostic ? "diagnostic" : config ? "config" : "not categorised");
+        check((e->category == ExposeCategory::Diagnostic) == diagnostic && (e->category == ExposeCategory::Config) == config, what);
+    }
+    char what[200];
+    std::snprintf(what, sizeof what, "t41_exposes: %s lists exactly z2m's %zu exposes + %zu more (found %zu)", who, rows, extra, static_cast<std::size_t>(d.exposes_count));
+    check(rows > 0 && d.exposes_count == rows + extra, what);
+}
+
+struct T41A { std::uint16_t attr; std::uint8_t type; std::uint32_t v; };
+// An attribute report (0x0A) on `cluster`, endpoint 1.
+DispatchResult t41_attrs(const PreparedDefinition& d, std::uint16_t cluster, std::initializer_list<T41A> attrs, RuntimeContext& ctx) {
+    Bytes f = {0x18, ++g_t27_tsn, 0x0A};
+    for (const T41A& a : attrs) {
+        f.push_back(static_cast<std::uint8_t>(a.attr & 0xFF)); f.push_back(static_cast<std::uint8_t>(a.attr >> 8)); f.push_back(a.type);
+        const int n = (a.type == 0x21 || a.type == 0x29) ? 2 : (a.type == 0x23 || a.type == 0x2B) ? 4 : 1;
+        for (int i = 0; i < n; ++i) f.push_back(static_cast<std::uint8_t>((a.v >> (8 * i)) & 0xFF));
+    }
+    return t19_send(d, cluster, 1, f, ctx);
+}
+// writeAttributes [fc tsn 0x02 attr lo hi type value...] on `cluster`.
+bool t41_is_write(const Enc& e, std::uint16_t cluster, std::uint16_t attr, std::uint8_t type, std::uint32_t v) {
+    if (!e.ok || e.cluster != cluster || e.frame.size() < 7 || e.frame[2] != 0x02) return false;
+    std::uint32_t got = 0;
+    for (std::size_t i = 6; i < e.frame.size(); ++i) got |= static_cast<std::uint32_t>(e.frame[i]) << (8 * (i - 6));
+    return e.frame[3] == (attr & 0xFF) && e.frame[4] == (attr >> 8) && e.frame[5] == type && got == v && e.frame.size() == 6u + (type == 0x21 ? 2u : 1u);
+}
+// A cluster-specific command [fc tsn cmd payload...].
+bool t41_is_cmd(const Enc& e, std::uint16_t cluster, std::uint8_t cmd, std::initializer_list<std::uint8_t> payload) {
+    if (!e.ok || e.cluster != cluster || e.frame.size() != 3 + payload.size() || e.frame[2] != cmd) return false;
+    return std::equal(payload.begin(), payload.end(), e.frame.begin() + 3);
+}
+void t41_cmd_check(const PreparedDefinition& d, const char* who, const char* key, const Value& v, std::uint16_t cluster, std::uint8_t cmd,
+                   std::initializer_list<std::uint8_t> payload, const char* what_for) {
+    const Enc e = encode(d, key, v, test_ctx());
+    char what[260];
+    std::snprintf(what, sizeof what, "t41: %s write %s %s -> cluster 0x%04X command 0x%02X", who, key, what_for, cluster, cmd);
+    if (!t41_is_cmd(e, cluster, cmd, payload)) { std::printf("  got %s cluster 0x%04X:", e.ok ? "" : "(refused)", e.cluster); print_frame(e.frame); }
+    check(t41_is_cmd(e, cluster, cmd, payload), what);
+}
+void t41_attr_check(const PreparedDefinition& d, const char* who, const char* key, const Value& v, std::uint16_t cluster, std::uint16_t attr,
+                    std::uint8_t type, std::uint32_t raw, const char* what_for) {
+    const Enc e = encode(d, key, v, test_ctx());
+    char what[260];
+    std::snprintf(what, sizeof what, "t41: %s write %s %s -> cluster 0x%04X attribute 0x%04X = %u", who, key, what_for, cluster, attr, raw);
+    if (!t41_is_write(e, cluster, attr, type, raw)) { std::printf("  got %s cluster 0x%04X:", e.ok ? "" : "(refused)", e.cluster); print_frame(e.frame); }
+    check(t41_is_write(e, cluster, attr, type, raw), what);
+}
+// The cover state z2m's fz.cover_position_tilt publishes with a position.
+bool t41_pos(const DispatchResult& r, std::int64_t position, const char* state) { return i_of(r, "position", position) && s_is(r, "state", state); }
+bool t41_has_wl(const PreparedDefinition& d, const char* vendor, const char* model) {
+    for (std::size_t i = 0; i < d.white_labels_count; ++i)
+        if (d.white_labels[i].vendor && d.white_labels[i].model && std::strcmp(d.white_labels[i].vendor, vendor) == 0 && std::strcmp(d.white_labels[i].model, model) == 0) return true;
+    return false;
+}
+// What configure sends, in order: b<cluster> bind, r<cluster>:<attr> report, R<cluster>:<first attribute> read.
+std::vector<std::string>* g_t41_seq = nullptr;
+bool t41_bind(std::uint16_t, std::uint8_t, std::uint16_t cl) { char b[24]; std::snprintf(b, sizeof b, "b%04X", cl); g_t41_seq->push_back(b); return true; }
+bool t41_report(std::uint16_t, std::uint8_t, std::uint16_t cl, std::uint16_t attr, std::uint8_t, std::uint16_t mn, std::uint16_t mx, std::uint32_t ch, std::uint16_t) {
+    char b[48]; std::snprintf(b, sizeof b, "r%04X:%04X:%u/%u/%u", cl, attr, mn, mx, ch); g_t41_seq->push_back(b); return true;
+}
+bool t41_read(std::uint16_t, std::uint8_t, std::uint16_t cl, const std::uint8_t* ids, std::uint8_t n, std::uint16_t) {
+    char b[32]; std::snprintf(b, sizeof b, "R%04X:%02X%02X", cl, n ? ids[0] : 0, n ? ids[1] : 0); g_t41_seq->push_back(b); return true;
+}
+std::vector<std::string> t41_configure(const PreparedDefinition& d) {
+    std::vector<std::string> seq;
+    RuntimeContext& ctx = test_ctx();
+    const auto b = ctx.configure_bind; const auto r = ctx.configure_report; const auto rd = ctx.configure_read;
+    ctx.configure_bind = t41_bind; ctx.configure_report = t41_report; ctx.configure_read = t41_read;
+    g_t41_seq = &seq;
+    run_configure(d, ctx);
+    g_t41_seq = nullptr;
+    ctx.configure_bind = b; ctx.configure_report = r; ctx.configure_read = rd;
+    return seq;
+}
+void t41_seq_is(const PreparedDefinition& d, const char* who, std::initializer_list<const char*> want) {
+    const std::vector<std::string> got = t41_configure(d);
+    bool same = got.size() == want.size();
+    std::size_t i = 0;
+    for (const char* w : want) { if (same && got[i] != w) same = false; ++i; }
+    if (!same) { std::printf("  t41 configure %s sent:", who); for (const std::string& s : got) std::printf(" %s", s.c_str()); std::printf("\n"); }
+    char what[200];
+    std::snprintf(what, sizeof what, "t41_configure: %s sends exactly z2m's %zu step(s), in z2m's order", who, want.size());
+    check(same, what);
+}
+// The genBasic magic read: R0000:0400 (manufacturerName 0x0004 first).
+constexpr const char* kT41Magic = "R0000:0400";
+
+// ── TS130F: curtain / blind switch (any manufacturer no other definition names) ─────────────────────────────────────────────────────────────────
+// z2m: fromZigbee [TS130F_cover_position_tilt (meta.coverInverted: position as reported, CLOSE at lift 0), cover_options (moving, calibration,
+// motor_reversal, calibration_time / 10), indicator_mode, backlight_mode_off_on, switch_type_curtain] + tuyaCoverSwitchType (0x8000), toZigbee [cover_state,
+// cover_position_tilt (as given), cover_calibration, cover_reversal, backlight_indicator_mode_2 / _1, switch_type_curtain]; configure: magic packet, read of
+// switch_type. ZHAC keeps the superset of the per-manufacturer expose lists (switch_type_curtain, calibration_time writable) and defers the
+// calibration_to_open / _to_close family (two endpoints) and the stale-position fix of `_TZ3000_yruungrl` (tuya.ts:2478-2520).
+void t41_ts130f() {
+    const char* who = "TS130F";
+    const PreparedDefinition* d = resolve("TS130F", "_TZ3000_bs93npae");
+    if (!d) { check(false, "t41_ts130f: _TZ3000_bs93npae resolves"); return; }
+    check(is(d, "TS130F") && d->vendor && std::strcmp(d->vendor, "Tuya") == 0, "t41_ts130f: the BSEED fingerprint is Tuya / TS130F");
+    check(resolve("TS130F", "_TZ3210_mldzab8w") == d && resolve("TS130F", "_TZ3000_8h7wgocw") == d, "t41_ts130f: Moes ZM-108-M and Danor ids are the same definition");
+    check(is(resolve("TS130F", "_TZ3000_1dd0d5yi"), "MS-108ZR") && is(resolve("TS130F", "_TZ3000_j1xl73iw"), "TS130F_dual") && is(resolve("TS130F", "_TZE20C_xbexmf8h"), "TS130F_xbexmf8h"),
+          "t41_ts130f: MS-108ZR, TS130F_dual and TS130F_xbexmf8h keep their own definitions");
+    check(!find_expose(*d, "state") || find_expose(*d, "state")->type == ExposeType::Enum, "t41_ts130f: `state` is OPEN / CLOSE / STOP, not an on / off switch");
+    t41_exposes_of(*d, who, "TS130F", {"calibration_time"}, 1);
+    const Expose* sw = find_expose(*d, "switch_type_curtain");
+    check(sw && sw->type == ExposeType::Enum && sw->access == Access::StateSet && t38_words(*sw, "flip-switch,sync-switch,button-switch,button2-switch"),
+          "t41_ts130f: switch_type_curtain (the superset of z2m's per-manufacturer lists) is a writable enum of the four words");
+    const Expose* ct = find_expose(*d, "calibration_time");
+    check(ct && ct->access == Access::StateSet && ct->unit && std::strcmp(ct->unit, "s") == 0 && ct->value_min == 0 && ct->value_max == 0,
+          "t41_ts130f: calibration_time is writable, unit s, no bounds (z2m's tz writes it for every manufacturer)");
+    check(d->white_labels_count == 13 && t41_has_wl(*d, "Moes", "ZM-108-M") && t41_has_wl(*d, "BSEED", "EC-GL86ZPCRS31") && t41_has_wl(*d, "QA", "QACZ1"),
+          "t41_ts130f: the 13 white labels of z2m (tuya.ts:7339-7351), Moes ZM-108-M included");
+    check(d->bindings_count == 0 && d->reports_count == 0 && d->power_source_when_unknown == 0 && d->power_source_override == 0,
+          "t41_ts130f: no bind, no report, no power source (z2m: configure = magic packet + switch_type read)");
+
+    // decode (the vectors): coverInverted = position as reported, CLOSE at lift 0
+    RuntimeContext& ctx = test_ctx();
+    check(t41_pos(t41_attrs(*d, 0x0102, {{0x0008, 0x20, 0}}, ctx), 0, "CLOSE"), "t41_ts130f: lift 0 -> position 0, CLOSE (coverInverted)");
+    check(t41_pos(t41_attrs(*d, 0x0102, {{0x0008, 0x20, 1}}, ctx), 1, "OPEN"), "t41_ts130f: lift 1 -> position 1, OPEN");
+    check(t41_pos(t41_attrs(*d, 0x0102, {{0x0008, 0x20, 100}}, ctx), 100, "OPEN"), "t41_ts130f: lift 100 -> position 100, OPEN (not CLOSE: coverInverted)");
+    check(t41_pos(t41_attrs(*d, 0x0102, {{0x0008, 0x20, 50}}, ctx), 50, "OPEN"), "t41_ts130f: lift 50 -> position 50, OPEN");
+    {
+        const DispatchResult r = t41_attrs(*d, 0x0102, {{0x0008, 0x20, 101}}, ctx);
+        check(!has(r, "position") && !has(r, "state"), "t41_ts130f: lift 101 (unknown position) publishes nothing");
+    }
+    for (int v = 0; v < 3; ++v) {
+        const DispatchResult r = t41_attrs(*d, 0x0102, {{0xF000, 0x30, static_cast<std::uint32_t>(v)}}, ctx);
+        check(s_is(r, "moving", v == 0 ? "UP" : v == 1 ? "STOP" : "DOWN"), "t41_ts130f: tuyaMovingState 0 / 1 / 2 -> moving UP / STOP / DOWN");
+    }
+    check(b_is(t41_attrs(*d, 0x0102, {{0xF001, 0x30, 0}}, ctx), "calibration", true) && b_is(t41_attrs(*d, 0x0102, {{0xF001, 0x30, 1}}, ctx), "calibration", false),
+          "t41_ts130f: tuyaCalibration 0 -> ON, 1 -> OFF");
+    check(b_is(t41_attrs(*d, 0x0102, {{0xF002, 0x30, 1}}, ctx), "motor_reversal", true) && b_is(t41_attrs(*d, 0x0102, {{0xF002, 0x30, 0}}, ctx), "motor_reversal", false),
+          "t41_ts130f: tuyaMotorReversal 1 -> ON, 0 -> OFF");
+    check(approx(f_of(t41_attrs(*d, 0x0102, {{0xF003, 0x21, 125}}, ctx), "calibration_time"), 12.5, 1e-6) &&
+          approx(f_of(t41_attrs(*d, 0x0102, {{0xF003, 0x21, 5000}}, ctx), "calibration_time"), 500, 1e-6), "t41_ts130f: moesCalibrationTime 125 -> 12.5 s, 5000 -> 500 s (/ 10)");
+    check(s_is(t41_attrs(*d, 0x0102, {{0x8000, 0x30, 0}}, ctx), "switch_type", "momentary") && s_is(t41_attrs(*d, 0x0102, {{0x8000, 0x30, 1}}, ctx), "switch_type", "toggle"),
+          "t41_ts130f: switch_type 0 -> momentary, 1 -> toggle");
+    {
+        const char* const lut[] = {"off", "off/on", "on/off", "on"};
+        bool ok = true;
+        for (std::uint32_t v = 0; v < 4; ++v) ok = ok && s_is(t41_attrs(*d, 0x0006, {{0x8001, 0x30, v}}, ctx), "indicator_mode", lut[v]);
+        check(ok, "t41_ts130f: genOnOff tuyaBacklightMode 0..3 -> indicator_mode off / off/on / on/off / on");
+    }
+    check(b_is(t41_attrs(*d, 0x0006, {{0x5000, 0x30, 1}}, ctx), "backlight_mode", true) && b_is(t41_attrs(*d, 0x0006, {{0x5000, 0x30, 0}}, ctx), "backlight_mode", false),
+          "t41_ts130f: genOnOff tuyaBacklightSwitch 1 -> backlight_mode ON, 0 -> OFF");
+    {
+        const char* const lut[] = {"flip-switch", "sync-switch", "button-switch", "button2-switch"};
+        bool ok = true;
+        for (std::uint32_t v = 0; v < 4; ++v) ok = ok && s_is(t41_attrs(*d, 0xE001, {{0xD030, 0x30, v}}, ctx), "switch_type_curtain", lut[v]);
+        check(ok, "t41_ts130f: manuSpecificTuya3 switchType 0..3 -> switch_type_curtain flip-switch / sync-switch / button-switch / button2-switch");
+        check(!has(t41_attrs(*d, 0xE001, {{0xD030, 0x30, 4}}, ctx), "switch_type_curtain"), "t41_ts130f: switchType 4 publishes nothing");
+    }
+    {
+        const DispatchResult r = t41_attrs(*d, 0x0102, {{0x0008, 0x20, 40}, {0xF002, 0x30, 1}, {0xF003, 0x21, 125}}, ctx);
+        check(t41_pos(r, 40, "OPEN") && b_is(r, "motor_reversal", true) && approx(f_of(r, "calibration_time"), 12.5, 1e-6), "t41_ts130f: one report with three attributes publishes all three");
+    }
+
+    // writes: one per direction
+    t41_cmd_check(*d, who, "state", str("OPEN"), 0x0102, 0x00, {}, "OPEN (upOpen)");
+    t41_cmd_check(*d, who, "state", str("CLOSE"), 0x0102, 0x01, {}, "CLOSE (downClose)");
+    t41_cmd_check(*d, who, "state", str("STOP"), 0x0102, 0x02, {}, "STOP");
+    t41_cmd_check(*d, who, "position", uval(0), 0x0102, 0x05, {0}, "0 (goToLiftPercentage 0: coverInverted sends the value as given)");
+    t41_cmd_check(*d, who, "position", uval(40), 0x0102, 0x05, {40}, "40 (goToLiftPercentage 40)");
+    t41_cmd_check(*d, who, "position", uval(100), 0x0102, 0x05, {100}, "100 (goToLiftPercentage 100)");
+    t41_attr_check(*d, who, "calibration", str("ON"), 0x0102, 0xF001, 0x30, 0, "ON (tuyaCalibration 0)");
+    t41_attr_check(*d, who, "calibration", str("OFF"), 0x0102, 0xF001, 0x30, 1, "OFF (tuyaCalibration 1)");
+    t41_attr_check(*d, who, "calibration_time", real(12.5f), 0x0102, 0xF003, 0x21, 125, "12.5 (moesCalibrationTime x 10)");
+    t41_attr_check(*d, who, "motor_reversal", str("ON"), 0x0102, 0xF002, 0x30, 1, "ON (tuyaMotorReversal 1)");
+    t41_attr_check(*d, who, "motor_reversal", str("OFF"), 0x0102, 0xF002, 0x30, 0, "OFF (tuyaMotorReversal 0)");
+    // the web UI and Home Assistant send a Binary expose as true / false
+    t41_attr_check(*d, who, "motor_reversal", bval(true), 0x0102, 0xF002, 0x30, 1, "true (UI Bool, tuyaMotorReversal 1)");
+    t41_attr_check(*d, who, "motor_reversal", bval(false), 0x0102, 0xF002, 0x30, 0, "false (UI Bool, tuyaMotorReversal 0)");
+    t41_attr_check(*d, who, "calibration", bval(true), 0x0102, 0xF001, 0x30, 0, "true (UI Bool, ON = tuyaCalibration 0)");
+    t41_attr_check(*d, who, "calibration", bval(false), 0x0102, 0xF001, 0x30, 1, "false (UI Bool, OFF = tuyaCalibration 1)");
+    t41_attr_check(*d, who, "backlight_mode", bval(true), 0x0006, 0x5000, 0x30, 1, "true (UI Bool, tuyaBacklightSwitch 1)");
+    t41_attr_check(*d, who, "backlight_mode", bval(false), 0x0006, 0x5000, 0x30, 0, "false (UI Bool, tuyaBacklightSwitch 0)");
+    t41_attr_check(*d, who, "backlight_mode", str("OFF"), 0x0006, 0x5000, 0x30, 0, "OFF (tuyaBacklightSwitch 0)");
+    t41_attr_check(*d, who, "indicator_mode", str("on/off"), 0x0006, 0x8001, 0x30, 2, "on/off (tuyaBacklightMode 2)");
+    t41_attr_check(*d, who, "indicator_mode", str("off"), 0x0006, 0x8001, 0x30, 0, "off (tuyaBacklightMode 0)");
+    t41_attr_check(*d, who, "switch_type", str("toggle"), 0x0102, 0x8000, 0x30, 1, "toggle (tuyaSwitchType 1)");
+    t41_attr_check(*d, who, "switch_type", str("momentary"), 0x0102, 0x8000, 0x30, 0, "momentary (tuyaSwitchType 0)");
+    t41_attr_check(*d, who, "switch_type_curtain", str("button-switch"), 0xE001, 0xD030, 0x30, 2, "button-switch (switchType 2)");
+    t41_attr_check(*d, who, "switch_type_curtain", str("flip-switch"), 0xE001, 0xD030, 0x30, 0, "flip-switch (switchType 0)");
+    check(!encode(*d, "state", str("foo"), ctx).ok, "t41_ts130f: a state word z2m does not know ('foo') sends nothing");
+
+    // configure: tuyaBase's magic packet, then tuyaCoverSwitchType's read of switch_type (closuresWindowCovering 0x8000); no bind, no report
+    t41_seq_is(*d, who, {kT41Magic, "R0102:0080"});
+}
+
+// ── TS0301: cover with battery ───────────────────────────────────────────────────────────────────────────────────────────────────────────────
+// z2m: m.battery() + m.windowCovering({controls: ["lift"]}): fz.cover_position_tilt (NOT coverInverted: position = 100 - lift, CLOSE at lift 100), fz.battery
+// (percentage / 2), tz cover_state + cover_position_tilt (sends 100 - position); configure: battery bind + report {1 h, MAX, 10} + read, lift bind +
+// report {1 s, MAX, 1} + read.
+void t41_ts0301() {
+    const char* who = "TS0301";
+    const PreparedDefinition* d = resolve("TS0301", "_TZE200_9caxna4s");
+    if (!d) { check(false, "t41_ts0301: _TZE200_9caxna4s resolves"); return; }
+    check(is(d, "TS0301") && d->vendor && std::strcmp(d->vendor, "Tuya") == 0 && t41_has_wl(*d, "Yookee", "D10110_1"), "t41_ts0301: Tuya / TS0301 with the Yookee D10110_1 white label");
+    check(is(resolve("TS0301", "_TZE210_m6lwazh9"), "TS0301_cover_1") && is(resolve("TS0301", "_TZE200_eatmkx5j"), "TS0301_dual_rail_2") && is(resolve("TS0301", "_TZE210_inpjmc0h"), "TS0301_dual_rail"),
+          "t41_ts0301: the cover_1 / dual_rail / dual_rail_2 manufacturers keep their definitions");
+    t41_exposes_of(*d, who, "TS0301");
+    check(!find_expose(*d, "action"), "t41_ts0301: no `action` (the old stub's only expose)");
+    check(d->power_source_when_unknown == 0x03, "t41_ts0301: power source Battery when unknown (m.battery)");
+    RuntimeContext& ctx = test_ctx();
+    // fz.cover_position_tilt without coverInverted
+    check(t41_pos(t41_attrs(*d, 0x0102, {{0x0008, 0x20, 0}}, ctx), 100, "OPEN"), "t41_ts0301: lift 0 -> position 100, OPEN");
+    check(t41_pos(t41_attrs(*d, 0x0102, {{0x0008, 0x20, 1}}, ctx), 99, "OPEN"), "t41_ts0301: lift 1 -> position 99, OPEN");
+    check(t41_pos(t41_attrs(*d, 0x0102, {{0x0008, 0x20, 50}}, ctx), 50, "OPEN"), "t41_ts0301: lift 50 -> position 50, OPEN");
+    check(t41_pos(t41_attrs(*d, 0x0102, {{0x0008, 0x20, 99}}, ctx), 1, "OPEN"), "t41_ts0301: lift 99 -> position 1, OPEN");
+    check(t41_pos(t41_attrs(*d, 0x0102, {{0x0008, 0x20, 100}}, ctx), 0, "CLOSE"), "t41_ts0301: lift 100 -> position 0, CLOSE");
+    {
+        const DispatchResult r = t41_attrs(*d, 0x0102, {{0x0008, 0x20, 101}}, ctx);
+        check(!has(r, "position") && !has(r, "state"), "t41_ts0301: lift 101 (unknown) publishes nothing");
+    }
+    check(approx(f_of(t41_attrs(*d, 0x0001, {{0x0021, 0x20, 100}}, ctx), "battery"), 50, 1e-6) && approx(f_of(t41_attrs(*d, 0x0001, {{0x0021, 0x20, 200}}, ctx), "battery"), 100, 1e-6),
+          "t41_ts0301: batteryPercentageRemaining 100 -> 50 %, 200 -> 100 % (fz.battery)");
+    // z2m sends 100 - position for goToLiftPercentage
+    t41_cmd_check(*d, who, "state", str("OPEN"), 0x0102, 0x00, {}, "OPEN (upOpen)");
+    t41_cmd_check(*d, who, "state", str("CLOSE"), 0x0102, 0x01, {}, "CLOSE (downClose)");
+    t41_cmd_check(*d, who, "state", str("STOP"), 0x0102, 0x02, {}, "STOP");
+    t41_cmd_check(*d, who, "position", uval(0), 0x0102, 0x05, {100}, "0 (goToLiftPercentage 100: closed)");
+    t41_cmd_check(*d, who, "position", uval(40), 0x0102, 0x05, {60}, "40 (goToLiftPercentage 60)");
+    t41_cmd_check(*d, who, "position", uval(100), 0x0102, 0x05, {0}, "100 (goToLiftPercentage 0: open)");
+    // configure: m.battery (bind, report, read), then windowCovering (bind, report, read)
+    t41_seq_is(*d, who, {"b0102", "b0001", "r0102:0008:1/65000/1", "r0001:0021:3600/65000/10", "R0001:2100", "R0102:0800"});
+}
+
+// ── TS030F: smart blind controller ───────────────────────────────────────────────────────────────────────────────────────────────────────────
+// z2m: tuyaBase + fz [cover_position_tilt (not coverInverted), cover_options_2 (moesCalibrationTime / 100, tuyaMotorReversal)] + tz [cover_position_tilt, cover_state,
+// TS030F_border (0xE001 attribute 0xE001, enum8 {up 0, down 1, up_delete 2, down_delete 3}), moes_cover_calibration (x 10), cover_reversal]; configure: bind
+// genPowerCfg + closuresWindowCovering, battery report {1 h, MAX, 0} + read, lift report {1 s, MAX, 1}, then the magic packet (the extend's configure runs last).
+// z2m has no battery converter here; the hub decodes the battery it now binds and reports (a bound genPowerCfg takes the hub supplement's own decode away).
+void t41_ts030f() {
+    const char* who = "TS030F";
+    const PreparedDefinition* d = resolve("TS030F", "_TZB000_42ha4rsc");
+    if (!d) { check(false, "t41_ts030f: _TZB000_42ha4rsc resolves"); return; }
+    check(is(d, "TS030F") && d->vendor && std::strcmp(d->vendor, "Tuya") == 0 && t41_has_wl(*d, "Lidl", "HG09648"), "t41_ts030f: Tuya / TS030F with the Lidl HG09648 white label");
+    check(resolve("TS030F", "_TZ3210_zzzzzzzz") == d && !is(resolve("TS030F", "_TZ3210_hs01bacp"), "TS030F"), "t41_ts030f: any other manufacturer is this definition; Moes ZC301 keeps its own");
+    t41_exposes_of(*d, who, "TS030F", {}, 1);
+    const Expose* bat = find_expose(*d, "battery");
+    check(bat && bat->access == Access::State && bat->category == ExposeCategory::Diagnostic && bat->unit && std::strcmp(bat->unit, "%") == 0,
+          "t41_ts030f: battery % (diagnostic), the one expose z2m does not list (it binds and reports it, but decodes none)");
+    RuntimeContext& ctx = test_ctx();
+    // fz.cover_position_tilt, not coverInverted
+    check(t41_pos(t41_attrs(*d, 0x0102, {{0x0008, 0x20, 0}}, ctx), 100, "OPEN"), "t41_ts030f: lift 0 -> position 100, OPEN");
+    check(t41_pos(t41_attrs(*d, 0x0102, {{0x0008, 0x20, 50}}, ctx), 50, "OPEN"), "t41_ts030f: lift 50 -> position 50, OPEN");
+    check(t41_pos(t41_attrs(*d, 0x0102, {{0x0008, 0x20, 100}}, ctx), 0, "CLOSE"), "t41_ts030f: lift 100 -> position 0, CLOSE");
+    {
+        const DispatchResult r = t41_attrs(*d, 0x0102, {{0x0008, 0x20, 101}}, ctx);
+        check(!has(r, "position") && !has(r, "state"), "t41_ts030f: lift 101 (unknown) publishes nothing");
+    }
+    // cover_options_2: calibration_time / 100 (not / 10), motor_reversal, nothing else
+    check(approx(f_of(t41_attrs(*d, 0x0102, {{0xF003, 0x21, 5000}}, ctx), "calibration_time"), 50, 1e-6) && approx(f_of(t41_attrs(*d, 0x0102, {{0xF003, 0x21, 125}}, ctx), "calibration_time"), 1.25, 1e-6) &&
+          approx(f_of(t41_attrs(*d, 0x0102, {{0xF003, 0x21, 10000}}, ctx), "calibration_time"), 100, 1e-6), "t41_ts030f: moesCalibrationTime 5000 -> 50, 125 -> 1.25, 10000 -> 100 (/ 100)");
+    check(b_is(t41_attrs(*d, 0x0102, {{0xF002, 0x30, 1}}, ctx), "motor_reversal", true) && b_is(t41_attrs(*d, 0x0102, {{0xF002, 0x30, 0}}, ctx), "motor_reversal", false),
+          "t41_ts030f: tuyaMotorReversal 1 -> ON, 0 -> OFF");
+    {
+        const DispatchResult r = t41_attrs(*d, 0x0102, {{0xF000, 0x30, 0}, {0xF001, 0x30, 0}}, ctx);
+        check(!has(r, "moving") && !has(r, "calibration"), "t41_ts030f: cover_options_2 ignores tuyaMovingState and tuyaCalibration (no `moving`, no `calibration`)");
+    }
+    check(approx(f_of(t41_attrs(*d, 0x0001, {{0x0021, 0x20, 160}}, ctx), "battery"), 80, 1e-6), "t41_ts030f: batteryPercentageRemaining 160 -> 80 %");
+    // writes
+    t41_cmd_check(*d, who, "state", str("OPEN"), 0x0102, 0x00, {}, "OPEN (upOpen)");
+    t41_cmd_check(*d, who, "state", str("CLOSE"), 0x0102, 0x01, {}, "CLOSE (downClose)");
+    t41_cmd_check(*d, who, "state", str("STOP"), 0x0102, 0x02, {}, "STOP");
+    t41_cmd_check(*d, who, "position", uval(0), 0x0102, 0x05, {100}, "0 (goToLiftPercentage 100: closed)");
+    t41_cmd_check(*d, who, "position", uval(40), 0x0102, 0x05, {60}, "40 (goToLiftPercentage 60)");
+    t41_cmd_check(*d, who, "position", uval(100), 0x0102, 0x05, {0}, "100 (goToLiftPercentage 0: open)");
+    t41_attr_check(*d, who, "border", str("up"), 0xE001, 0xE001, 0x30, 0, "up");
+    t41_attr_check(*d, who, "border", str("down"), 0xE001, 0xE001, 0x30, 1, "down");
+    t41_attr_check(*d, who, "border", str("up_delete"), 0xE001, 0xE001, 0x30, 2, "up_delete");
+    t41_attr_check(*d, who, "border", str("down_delete"), 0xE001, 0xE001, 0x30, 3, "down_delete");
+    check(!encode(*d, "border", str("foo"), ctx).ok, "t41_ts030f: a border word z2m does not know ('foo') sends nothing");
+    t41_attr_check(*d, who, "calibration_time", real(12.5f), 0x0102, 0xF003, 0x21, 125, "12.5 (moesCalibrationTime x 10)");
+    t41_attr_check(*d, who, "calibration_time", uval(100), 0x0102, 0xF003, 0x21, 1000, "100 (moesCalibrationTime 1000)");
+    t41_attr_check(*d, who, "motor_reversal", str("ON"), 0x0102, 0xF002, 0x30, 1, "ON (tuyaMotorReversal 1)");
+    t41_attr_check(*d, who, "motor_reversal", str("OFF"), 0x0102, 0xF002, 0x30, 0, "OFF (tuyaMotorReversal 0)");
+    t41_attr_check(*d, who, "motor_reversal", bval(true), 0x0102, 0xF002, 0x30, 1, "true (UI Bool, tuyaMotorReversal 1)");
+    t41_attr_check(*d, who, "motor_reversal", bval(false), 0x0102, 0xF002, 0x30, 0, "false (UI Bool, tuyaMotorReversal 0)");
+    // configure: binds, reports, the battery read, then the magic packet last
+    t41_seq_is(*d, who, {"b0001", "b0102", "r0001:0021:3600/65000/0", "r0102:0008:1/65000/1", "R0001:2100", kT41Magic});
+}
+
+// ── Tuya datapoint covers: TS0601_cover_3 stubs and M515EGBZTN ──────────────────────────────────────────────────────────────────────────────────
+// TS0601_cover_3 (tuyaBase({dp: true}); DP1 coverAction {OPEN 0, STOP 1, CLOSE 2, CONTINUE 3}, DP2 / DP3 coverPosition (plain, state CLOSE at 0), DP5 reverse_direction
+// {forward, back}, DP12 motor_fault, DP13 battery, DP16 coverLimit, DP20 clickControl): `_TZE200_68nvbio9` and `_TZE200_cf1sl3tj` decoded DP2 and DP5 only and wrote nothing.
+// M515EGBZTN (`_TZE200_gubdgai2`, `_TZE200_vdiuwbkq`; DP1 coverAction, DP2 coverPositionInverted (100 - raw, state CLOSE when that is 0), DP5 tubularMotorDirection
+// {normal, reversed}, DP16 coverLimit {set_up 0, set_down 1, delete_up 2, delete_down 3, delete_both 4}): `_TZE200_gubdgai2` was a dual curtain stub (DP2 `position_left`, DP3
+// `position_right`, DP7 `moving`, no write).
+Bytes t41_u32(std::uint32_t v) { return {static_cast<std::uint8_t>(v >> 24), static_cast<std::uint8_t>(v >> 16), static_cast<std::uint8_t>(v >> 8), static_cast<std::uint8_t>(v)}; }
+Bytes t41_value_frame(std::uint8_t dp, std::uint32_t v) { return tuya_frame({dp, 0x02, 0x00, 0x04, static_cast<std::uint8_t>(v >> 24), static_cast<std::uint8_t>(v >> 16), static_cast<std::uint8_t>(v >> 8), static_cast<std::uint8_t>(v)}); }
+Bytes t41_enum_frame(std::uint8_t dp, std::uint8_t v) { return tuya_frame({dp, 0x04, 0x00, 0x01, v}); }
+void t41_dp_write(const PreparedDefinition& d, const char* who, const char* key, const Value& v, const Bytes& want, const char* what_for) {
+    char what[260];
+    std::snprintf(what, sizeof what, "t41: %s write %s %s", who, key, what_for);
+    bytes_are(encode(d, key, v, test_ctx()), want, what);
+}
+
+void t41_cover_3_stubs() {
+    const PreparedDefinition* ref = resolve("TS0601", "_TZE200_nw1r9hp6");
+    RuntimeContext& ctx = test_ctx();
+    for (const char* mfr : {"_TZE200_68nvbio9", "_TZE200_cf1sl3tj"}) {
+        const PreparedDefinition* d = resolve("TS0601", mfr);
+        char who[64];
+        std::snprintf(who, sizeof who, "TS0601_cover_3 (%s)", mfr);
+        char what[260];
+        std::snprintf(what, sizeof what, "t41_cover_3: %s is the TS0601_cover_3 definition of _TZE200_nw1r9hp6 (Tuya)", mfr);
+        check(d && d == ref && is(d, "TS0601_cover_3") && d->vendor && std::strcmp(d->vendor, "Tuya") == 0, what);
+        if (!d) continue;
+        std::snprintf(what, sizeof what, "t41_cover_3: %s has z2m's white labels (ZM16EL-03/33, ZM85EL-2Z, ZBCMR-02)", mfr);
+        check(t41_has_wl(*d, "Zemismart", "ZM16EL-03/33") && t41_has_wl(*d, "Zemismart", "ZM85EL-2Z") && t41_has_wl(*d, "Nova Digital", "ZBCMR-02"), what);
+        // one position decode per definition: DP2 and DP3 are coverPosition (plain), the position as reported and the state CLOSE at 0
+        for (std::uint8_t dp : {2, 3}) {
+            std::snprintf(what, sizeof what, "t41_cover_3: %s DP%u 0 -> position 0, CLOSE", mfr, dp);
+            check(t41_pos(tuya_report(*d, dp, 0x02, t41_u32(0), ctx), 0, "CLOSE"), what);
+            std::snprintf(what, sizeof what, "t41_cover_3: %s DP%u 30 -> position 30, OPEN", mfr, dp);
+            check(t41_pos(tuya_report(*d, dp, 0x02, t41_u32(30), ctx), 30, "OPEN"), what);
+            std::snprintf(what, sizeof what, "t41_cover_3: %s DP%u 100 -> position 100, OPEN (z2m publishes the value as it is)", mfr, dp);
+            check(t41_pos(tuya_report(*d, dp, 0x02, t41_u32(100), ctx), 100, "OPEN"), what);
+        }
+        std::snprintf(what, sizeof what, "t41_cover_3: %s DP1 enum 0 / 1 / 2 -> state OPEN / STOP / CLOSE", mfr);
+        check(s_is(tuya_report(*d, 1, 0x04, {0}, ctx), "state", "OPEN") && s_is(tuya_report(*d, 1, 0x04, {1}, ctx), "state", "STOP") && s_is(tuya_report(*d, 1, 0x04, {2}, ctx), "state", "CLOSE"), what);
+        std::snprintf(what, sizeof what, "t41_cover_3: %s DP13 -> battery, DP12 -> motor_fault, DP5 -> reverse_direction, DP20 -> click_control", mfr);
+        check(i_of(tuya_report(*d, 13, 0x02, t41_u32(77), ctx), "battery", 77) && b_is(tuya_report(*d, 12, 0x04, {1}, ctx), "motor_fault", true) &&
+              s_is(tuya_report(*d, 5, 0x04, {1}, ctx), "reverse_direction", "back") && s_is(tuya_report(*d, 5, 0x04, {0}, ctx), "reverse_direction", "forward") &&
+              s_is(tuya_report(*d, 20, 0x04, {1}, ctx), "click_control", "down"), what);
+        t41_dp_write(*d, who, "state", str("OPEN"), t41_enum_frame(1, 0), "OPEN -> DP1 enum 0");
+        t41_dp_write(*d, who, "state", str("CLOSE"), t41_enum_frame(1, 2), "CLOSE -> DP1 enum 2");
+        t41_dp_write(*d, who, "state", str("STOP"), t41_enum_frame(1, 1), "STOP -> DP1 enum 1");
+        t41_dp_write(*d, who, "position", uval(0), t41_value_frame(2, 0), "0 -> DP2 value 0 (plain, not inverted)");
+        t41_dp_write(*d, who, "position", uval(25), t41_value_frame(2, 25), "25 -> DP2 value 25");
+        t41_dp_write(*d, who, "position", uval(100), t41_value_frame(2, 100), "100 -> DP2 value 100");
+        t41_dp_write(*d, who, "reverse_direction", str("back"), t41_enum_frame(5, 1), "back -> DP5 enum 1");
+        t41_dp_write(*d, who, "click_control", str("down"), t41_enum_frame(20, 1), "down -> DP20 enum 1");
+        std::snprintf(what, sizeof what, "t41_cover_3: %s sends the magic packet once and binds nothing (tuyaBase({dp: true}))", mfr);
+        t41_seq_is(*d, who, {kT41Magic});
+    }
+    check(named("TS0601_68nvbio9") == nullptr && named("TS0601_cf1sl3tj") == nullptr, "t41_cover_3: the two stub definitions are gone");
+}
+
+void t41_m515egbztn() {
+    RuntimeContext& ctx = test_ctx();
+    const PreparedDefinition* a = resolve("TS0601", "_TZE200_gubdgai2");
+    const PreparedDefinition* b = resolve("TS0601", "_TZE200_vdiuwbkq");
+    check(a && a == b && is(a, "M515EGBZTN") && a->vendor && std::strcmp(a->vendor, "Quoya") == 0, "t41_m515egbztn: _TZE200_gubdgai2 is the Quoya M515EGBZTN of _TZE200_vdiuwbkq (tuya.ts:26584)");
+    check(named("TS0601_dual_curtain") == nullptr, "t41_m515egbztn: the dual curtain stub is gone");
+    if (!a) return;
+    t41_exposes_of(*a, "M515EGBZTN", "M515EGBZTN");
+    check(!find_expose(*a, "border"), "t41_m515egbztn: DP16 is `cover_limit`, not `border`");
+    for (const char* mfr : {"_TZE200_gubdgai2", "_TZE200_vdiuwbkq"}) {
+        const PreparedDefinition* d = resolve("TS0601", mfr);
+        char what[260];
+        // coverPositionInverted: raw 100 = closed
+        std::snprintf(what, sizeof what, "t41_m515egbztn: %s DP2 0 -> position 100, OPEN", mfr);
+        check(t41_pos(tuya_report(*d, 2, 0x02, t41_u32(0), ctx), 100, "OPEN"), what);
+        std::snprintf(what, sizeof what, "t41_m515egbztn: %s DP2 30 -> position 70, OPEN", mfr);
+        check(t41_pos(tuya_report(*d, 2, 0x02, t41_u32(30), ctx), 70, "OPEN"), what);
+        std::snprintf(what, sizeof what, "t41_m515egbztn: %s DP2 100 -> position 0, CLOSE", mfr);
+        check(t41_pos(tuya_report(*d, 2, 0x02, t41_u32(100), ctx), 0, "CLOSE"), what);
+        std::snprintf(what, sizeof what, "t41_m515egbztn: %s DP1 enum 0 / 1 / 2 -> OPEN / STOP / CLOSE", mfr);
+        check(s_is(tuya_report(*d, 1, 0x04, {0}, ctx), "state", "OPEN") && s_is(tuya_report(*d, 1, 0x04, {1}, ctx), "state", "STOP") && s_is(tuya_report(*d, 1, 0x04, {2}, ctx), "state", "CLOSE"), what);
+        std::snprintf(what, sizeof what, "t41_m515egbztn: %s DP5 -> motor_direction normal / reversed", mfr);
+        check(s_is(tuya_report(*d, 5, 0x04, {0}, ctx), "motor_direction", "normal") && s_is(tuya_report(*d, 5, 0x04, {1}, ctx), "motor_direction", "reversed"), what);
+        const char* const lim[] = {"set_up", "set_down", "delete_up", "delete_down", "delete_both"};
+        bool ok = true;
+        for (std::uint8_t i = 0; i < 5; ++i) ok = ok && s_is(tuya_report(*d, 16, 0x04, {i}, ctx), "cover_limit", lim[i]);
+        std::snprintf(what, sizeof what, "t41_m515egbztn: %s DP16 0..4 -> cover_limit set_up / set_down / delete_up / delete_down / delete_both", mfr);
+        check(ok && !has(tuya_report(*d, 16, 0x04, {1}, ctx), "border"), what);
+    }
+    // writes: the same on both fingerprints (z2m: one definition)
+    for (const char* mfr : {"_TZE200_gubdgai2", "_TZE200_vdiuwbkq"}) {
+        const PreparedDefinition* d = resolve("TS0601", mfr);
+        char who[64];
+        std::snprintf(who, sizeof who, "M515EGBZTN (%s)", mfr);
+        t41_dp_write(*d, who, "state", str("OPEN"), t41_enum_frame(1, 0), "OPEN -> DP1 enum 0");
+        t41_dp_write(*d, who, "state", str("CLOSE"), t41_enum_frame(1, 2), "CLOSE -> DP1 enum 2");
+        t41_dp_write(*d, who, "state", str("STOP"), t41_enum_frame(1, 1), "STOP -> DP1 enum 1");
+        t41_dp_write(*d, who, "position", uval(0), t41_value_frame(2, 100), "0 (closed) -> DP2 value 100 (coverPositionInverted)");
+        t41_dp_write(*d, who, "position", uval(25), t41_value_frame(2, 75), "25 -> DP2 value 75");
+        t41_dp_write(*d, who, "position", uval(100), t41_value_frame(2, 0), "100 (open) -> DP2 value 0");
+        t41_dp_write(*d, who, "motor_direction", str("reversed"), t41_enum_frame(5, 1), "reversed -> DP5 enum 1");
+        t41_dp_write(*d, who, "motor_direction", str("normal"), t41_enum_frame(5, 0), "normal -> DP5 enum 0");
+        t41_dp_write(*d, who, "cover_limit", str("set_up"), t41_enum_frame(16, 0), "set_up -> DP16 enum 0");
+        t41_dp_write(*d, who, "cover_limit", str("set_down"), t41_enum_frame(16, 1), "set_down -> DP16 enum 1");
+        t41_dp_write(*d, who, "cover_limit", str("delete_up"), t41_enum_frame(16, 2), "delete_up -> DP16 enum 2");
+        t41_dp_write(*d, who, "cover_limit", str("delete_down"), t41_enum_frame(16, 3), "delete_down -> DP16 enum 3");
+        t41_dp_write(*d, who, "cover_limit", str("delete_both"), t41_enum_frame(16, 4), "delete_both -> DP16 enum 4");
+        check(!encode(*d, "border", str("up"), ctx).ok, "t41_m515egbztn: a write of the old key `border` finds no converter");
+        t41_seq_is(*d, who, {kT41Magic});
+    }
+}
+
+// ── ZB-Sm tubular motor (legacy zb_sm_cover) ──────────────────────────────────────────────────────────────────────────────────────────────────
+// lib/legacy.ts:1474-1559 (fz): `invert = meta.state ? !meta.state.invert_cover : false` and z2m always passes a state object, so `invert` is TRUE: DP2 / DP3 give
+// position = 100 - (value & 0xff) (only 0..100 are published, with state OPEN above 0 and CLOSE at 0), and the tz `position` (:4141) sends 100 - position. DP1 -> state
+// {0 OPEN, 1 STOP, 2 CLOSE}. `goto_positon` goes through tuya_cover_control, whose own invert is the `invert_cover` OPTION (false here, `_TZE200_zyrdrmno` is not in
+// coverPositionInvert): 25 / 50 / 75 are sent as they are, and FAVORITE sends the kept favorite_position as it is.
+bool t41_kept_text(std::uint16_t, const char* key, char* out, std::size_t cap) {
+    if (std::strcmp(key, "favorite_position") != 0 || cap < 3) return false;
+    std::memcpy(out, "40", 3);
+    return true;
+}
+void t41_zb_sm() {
+    RuntimeContext& ctx = test_ctx();
+    const PreparedDefinition* d = resolve("TS0601", "_TZE200_zyrdrmno");
+    if (!d) { check(false, "t41_zb_sm: _TZE200_zyrdrmno resolves"); return; }
+    check(is(d, "ZB-Sm") && d->vendor && std::strcmp(d->vendor, "Tuya") == 0 && resolve("TS0601", "_TZE200_osmxri8y") == d, "t41_zb_sm: both fingerprints are Tuya / ZB-Sm (tuya.ts:17516-17518)");
+    check(named("TS0601__TZE200_zyrdrmno") == nullptr, "t41_zb_sm: the generated model name is gone");
+    t41_exposes_of(*d, "ZB-Sm", "ZB-Sm");
+    check(!find_expose(*d, "voltage") && !find_expose(*d, "battery"), "t41_zb_sm: no `battery` / `voltage` (the stub's extras)");
+    check(d->tuya_legacy_datapoints && d->bindings_count == 0 && d->power_source_when_unknown == 0, "t41_zb_sm: legacy datapoint handler (no retransmit filter), no bind, no power source");
+    // decode
+    check(s_is(tuya_report(*d, 1, 0x04, {0}, ctx), "state", "OPEN") && s_is(tuya_report(*d, 1, 0x04, {1}, ctx), "state", "STOP") && s_is(tuya_report(*d, 1, 0x04, {2}, ctx), "state", "CLOSE"),
+          "t41_zb_sm: DP1 0 / 1 / 2 -> state OPEN / STOP / CLOSE");
+    check(!has(tuya_report(*d, 1, 0x04, {3}, ctx), "state"), "t41_zb_sm: DP1 3 publishes no state");
+    for (std::uint8_t dp : {2, 3}) {
+        char what[200];
+        std::snprintf(what, sizeof what, "t41_zb_sm: DP%u 0 -> position 100, OPEN (inverted)", dp);
+        check(t41_pos(tuya_report(*d, dp, 0x02, t41_u32(0), ctx), 100, "OPEN"), what);
+        std::snprintf(what, sizeof what, "t41_zb_sm: DP%u 30 -> position 70, OPEN", dp);
+        check(t41_pos(tuya_report(*d, dp, 0x02, t41_u32(30), ctx), 70, "OPEN"), what);
+        std::snprintf(what, sizeof what, "t41_zb_sm: DP%u 100 -> position 0, CLOSE", dp);
+        check(t41_pos(tuya_report(*d, dp, 0x02, t41_u32(100), ctx), 0, "CLOSE"), what);
+        std::snprintf(what, sizeof what, "t41_zb_sm: DP%u 296 -> position 60 (value & 0xff = 40), OPEN", dp);
+        check(t41_pos(tuya_report(*d, dp, 0x02, t41_u32(296), ctx), 60, "OPEN"), what);
+        std::snprintf(what, sizeof what, "t41_zb_sm: DP%u 101 (not a percentage) publishes nothing", dp);
+        const DispatchResult r = tuya_report(*d, dp, 0x02, t41_u32(101), ctx);
+        check(!has(r, "position") && !has(r, "state"), what);
+    }
+    check(b_is(tuya_report(*d, 5, 0x04, {1}, ctx), "reverse_direction", true) && b_is(tuya_report(*d, 5, 0x04, {0}, ctx), "reverse_direction", false) && b_is(tuya_report(*d, 5, 0x04, {2}, ctx), "reverse_direction", false),
+          "t41_zb_sm: DP5 1 -> reverse_direction true, 0 and 2 -> false (value === 1)");
+    check(i_of(tuya_report(*d, 10, 0x02, t41_u32(30), ctx), "cycle_time", 30) && i_of(tuya_report(*d, 102, 0x02, t41_u32(30), ctx), "cycle_count", 30) && i_of(tuya_report(*d, 109, 0x02, t41_u32(30), ctx), "active_power", 30),
+          "t41_zb_sm: DP10 -> cycle_time, DP102 -> cycle_count, DP109 -> active_power");
+    {
+        const char* const mt[] = {"", "AM0/6-28R-Sm", "AM0/10-19R-Sm", "AM1/10-13R-Sm", "AM1/20-13R-Sm", "AM1/30-13R-Sm"};
+        bool ok = true;
+        for (std::uint8_t i = 0; i < 6; ++i) ok = ok && s_is(tuya_report(*d, 101, 0x04, {i}, ctx), "motor_type", mt[i]);
+        check(ok && !has(tuya_report(*d, 101, 0x04, {6}, ctx), "motor_type"), "t41_zb_sm: DP101 0..5 -> motor_type (the six motor names), 6 publishes nothing");
+    }
+    check(s_is(tuya_report(*d, 103, 0x04, {0}, ctx), "bottom_limit", "SET") && s_is(tuya_report(*d, 103, 0x04, {1}, ctx), "bottom_limit", "CLEAR") && !has(tuya_report(*d, 103, 0x04, {2}, ctx), "bottom_limit") &&
+          s_is(tuya_report(*d, 104, 0x04, {0}, ctx), "top_limit", "SET") && s_is(tuya_report(*d, 104, 0x04, {1}, ctx), "top_limit", "CLEAR") && !has(tuya_report(*d, 104, 0x04, {2}, ctx), "top_limit"),
+          "t41_zb_sm: DP103 -> bottom_limit, DP104 -> top_limit (SET 0, CLEAR 1)");
+    check(i_of(tuya_report(*d, 115, 0x02, t41_u32(40), ctx), "favorite_position", 40) && !has(tuya_report(*d, 115, 0x02, t41_u32(101), ctx), "favorite_position"),
+          "t41_zb_sm: DP115 40 -> favorite_position 40; 101 (z2m: null) publishes no value");
+    check(s_is(tuya_report(*d, 121, 0x04, {0}, ctx), "motor_state", "opening") && s_is(tuya_report(*d, 121, 0x04, {1}, ctx), "motor_state", "stopped") && s_is(tuya_report(*d, 121, 0x04, {2}, ctx), "motor_state", "closing") &&
+          !has(tuya_report(*d, 121, 0x04, {3}, ctx), "motor_state"), "t41_zb_sm: DP121 0 / 1 / 2 -> motor_state opening / stopped / closing");
+    {
+        const DispatchResult r = tuya_report(*d, 116, 0x01, {0}, ctx);
+        check(!has(r, "report") && r.merged.count == 0, "t41_zb_sm: DP116 (report confirmation) publishes nothing");
+        const DispatchResult u = tuya_report(*d, 7, 0x04, {1}, ctx);
+        check(!has(u, "state") && !has(u, "position") && !has(u, "motor_state") && !has(u, "reverse_direction"),
+              "t41_zb_sm: an unknown datapoint (DP7) publishes none of the cover's keys");
+    }
+    // writes: every direction
+    t41_dp_write(*d, "ZB-Sm", "state", str("OPEN"), t41_enum_frame(1, 0), "OPEN -> DP1 enum 0");
+    t41_dp_write(*d, "ZB-Sm", "state", str("CLOSE"), t41_enum_frame(1, 2), "CLOSE -> DP1 enum 2");
+    t41_dp_write(*d, "ZB-Sm", "state", str("STOP"), t41_enum_frame(1, 1), "STOP -> DP1 enum 1");
+    t41_dp_write(*d, "ZB-Sm", "position", uval(0), t41_value_frame(2, 100), "0 (closed) -> DP2 value 100 (100 - position, meta.state.invert_cover is unset)");
+    t41_dp_write(*d, "ZB-Sm", "position", uval(25), t41_value_frame(2, 75), "25 -> DP2 value 75");
+    t41_dp_write(*d, "ZB-Sm", "position", uval(100), t41_value_frame(2, 0), "100 (open) -> DP2 value 0");
+    check(!encode(*d, "position", uval(101), ctx).ok && !encode(*d, "position", ival(-1), ctx).ok, "t41_zb_sm: a position outside 0..100 is refused (z2m throws)");
+    check(!encode(*d, "state", str("foo"), ctx).ok, "t41_zb_sm: a state word z2m does not know is refused");
+    t41_dp_write(*d, "ZB-Sm", "reverse_direction", bval(true), t41_enum_frame(5, 1), "true -> DP5 enum 1");
+    t41_dp_write(*d, "ZB-Sm", "reverse_direction", bval(false), t41_enum_frame(5, 0), "false -> DP5 enum 0");
+    t41_dp_write(*d, "ZB-Sm", "top_limit", str("SET"), t41_enum_frame(104, 0), "SET -> DP104 enum 0");
+    t41_dp_write(*d, "ZB-Sm", "top_limit", str("CLEAR"), t41_enum_frame(104, 1), "CLEAR -> DP104 enum 1");
+    t41_dp_write(*d, "ZB-Sm", "bottom_limit", str("SET"), t41_enum_frame(103, 0), "SET -> DP103 enum 0");
+    t41_dp_write(*d, "ZB-Sm", "bottom_limit", str("CLEAR"), t41_enum_frame(103, 1), "CLEAR -> DP103 enum 1");
+    t41_dp_write(*d, "ZB-Sm", "favorite_position", uval(40), t41_value_frame(115, 40), "40 -> DP115 value 40");
+    t41_dp_write(*d, "ZB-Sm", "goto_positon", str("25"), t41_value_frame(2, 25), "25 -> DP2 value 25 (z2m: NOT inverted, tuya_cover_control's own option)");
+    t41_dp_write(*d, "ZB-Sm", "goto_positon", str("50"), t41_value_frame(2, 50), "50 -> DP2 value 50");
+    t41_dp_write(*d, "ZB-Sm", "goto_positon", str("75"), t41_value_frame(2, 75), "75 -> DP2 value 75");
+    check(!encode(*d, "goto_positon", str("FAVORITE"), ctx).ok, "t41_zb_sm: goto_positon FAVORITE with no kept favorite_position is refused (z2m: out of range)");
+    {
+        RuntimeContext& kept = test_ctx();   // a context that keeps favorite_position = 40 (z2m meta.state)
+        kept.state_text = t41_kept_text;
+        bytes_are(encode(*d, "goto_positon", str("FAVORITE"), kept), t41_value_frame(2, 40),
+                  "t41: ZB-Sm write goto_positon FAVORITE with a kept favorite_position 40 -> DP2 value 40");
+    }
+    t41_dp_write(*d, "ZB-Sm", "report", str(""), tuya_frame({116, 0x01, 0x00, 0x01, 0x00}), "-> DP116 bool false");
+    t41_seq_is(*d, "ZB-Sm", {kT41Magic});
+}
+
+void t41_cover_stubs() {
+    t41_ts130f();
+    t41_ts0301();
+    t41_ts030f();
+    t41_cover_3_stubs();
+    t41_m515egbztn();
+    t41_zb_sm();
+}
+
 }  // namespace
 
 int main() {
@@ -12242,6 +12780,7 @@ int main() {
     t38_sensor_graduations();
     t39_switch_repoints();
     t40_scene_remotes();
+    t41_cover_stubs();
     if (g_failures) { std::printf("%d check(s) failed\n", g_failures); return 1; }
     std::printf("zhc_parity_tuya_tests: all checks passed\n");
     return 0;

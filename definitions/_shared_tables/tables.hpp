@@ -962,7 +962,6 @@ extern const ::zhc::WhiteLabel kTbl_WhiteLabel_bf3f7ec3e6df[10];
 extern const ::zhc::WhiteLabel kTbl_WhiteLabel_c14ab48e0529[2];
 extern const ::zhc::WhiteLabel kTbl_WhiteLabel_c20459d4c1f7[1];
 extern const ::zhc::WhiteLabel kTbl_WhiteLabel_c655cf8b0df6[1];
-extern const ::zhc::WhiteLabel kTbl_WhiteLabel_c6fb42b3a093[6];
 extern const ::zhc::WhiteLabel kTbl_WhiteLabel_caec1a8f67e8[9];
 extern const ::zhc::WhiteLabel kTbl_WhiteLabel_cf2b8078b6d8[1];
 extern const ::zhc::WhiteLabel kTbl_WhiteLabel_d7839b0f6438[1];

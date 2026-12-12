@@ -536,6 +536,8 @@ extern const FzConverter kFzTuyaPlugMetering;
 // kFz/kTzTuyaCoverSwitchType = tuya.modernExtend.tuyaCoverSwitchType — 0x8000
 // tuyaSwitchType `switch_type` {momentary 0, toggle 1}.
 extern const FzConverter kFzTuyaCoverOptions;
+// kFzTuyaCoverOptions2 = tuya.fz.cover_options_2 (TS030F): only `motor_reversal` and `calibration_time`, the time / 100.
+extern const FzConverter kFzTuyaCoverOptions2;
 extern const TzConverter kTzTuyaCoverCalibration;
 extern const TzConverter kTzTuyaCoverCalibrationTime;
 extern const TzConverter kTzTuyaCoverReversal;
@@ -558,6 +560,10 @@ extern const FzConverter kFzTuyaBacklightSwitch;
 extern const TzConverter kTzTuyaBacklightSwitch;
 extern const FzConverter kFzTuyaSwitchTypeButton;
 extern const TzConverter kTzTuyaSwitchTypeButton;
+// kFz/kTzTuyaSwitchTypeCurtain — tuya.fz / tuya.tz switch_type_curtain (TS130F): the same manuSpecificTuya3 0xD030 as
+//   switchTypeButton, `switch_type_curtain` {flip-switch 0, sync-switch 1, button-switch 2, button2-switch 3}.
+extern const FzConverter kFzTuyaSwitchTypeCurtain;
+extern const TzConverter kTzTuyaSwitchTypeCurtain;
 extern const FzConverter kFzTuyaTs110eSwitchType;
 extern const TzConverter kTzTuyaTs110eSwitchType;
 

@@ -546,4 +546,20 @@ inline constexpr ::zhc::WhiteLabel kTS0001_generic[] = {
     {"Nova Digital", "SA-1"},
     {"Mowe", "MW786Z"},
 };
+// z2m TS130F
+inline constexpr ::zhc::WhiteLabel kTS130F[] = {
+    {"BSEED", "EC-GL86ZPCRS31"},
+    {"BSEED", "S-PC86ZPCS11B"},
+    {"Danor", "SK-Z802C-US"},
+    {"LoraTap", "SC400"},
+    {"LoraTap", "SC500ZB"},
+    {"LoraTap", "SC500ZB-v4"},
+    {"Moes", "ZM-108-M"},
+    {"Nous", "B4Z"},
+    {"Nous", "L12Z"},
+    {"Zemismart", "ZN-LC1E"},
+    {"Girier", "TS130F_GIRIER"},
+    {"Zemismart", "TS130F_ZEMISMART"},
+    {"QA", "QACZ1"},
+};
 }  // namespace zhc::tuya::z2m_white_labels

@@ -193,7 +193,6 @@ add_library(zhc_definitions OBJECT
     definitions/tuya/TZE200_fan_speed.cpp
     definitions/tuya/TZE200_roller_shade.cpp
     definitions/tuya/TZE200_tilt_blinds.cpp
-    definitions/tuya/TZE200_dual_curtain.cpp
     definitions/tuya/TZE200_siren.cpp
     definitions/tuya/TZE200_lock.cpp
     definitions/tuya/TS0203.cpp
@@ -377,10 +376,8 @@ add_library(zhc_definitions OBJECT
     definitions/tuya/TZE200_8nyaanzb.cpp
     definitions/tuya/TZE200_rmjr4ufz.cpp
     definitions/tuya/TZE200_ar0slwnd.cpp
-    definitions/tuya/TZE200_cf1sl3tj.cpp
     definitions/tuya/TZE200_nueqqe6k.cpp
     definitions/tuya/TZE200_zpzndjez.cpp
-    definitions/tuya/TZE200_68nvbio9.cpp
     definitions/lumi/ACN002.cpp
     definitions/lumi/FP400.cpp
     definitions/lumi/WXKG01LM.cpp

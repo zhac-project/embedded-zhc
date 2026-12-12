@@ -115,11 +115,11 @@ constexpr WhiteLabel kT33Wl110[] = {{"Moes", "WS-SY-EURD"}, {"Moes", "WS-SY-EURD
 constexpr WhiteLabel kT33Wl111[] = {{"LoraTap", "RR400ZB"}, {"LoraTap", "SP400ZB"}};
 constexpr WhiteLabel kT33Wl112[] = {{"Teekar", "SWP86-01OG"}, {"ClickSmart+", "CMA30035"}, {"BSEED", "Zigbee Socket"}};
 constexpr WhiteLabel kT33Wl113[] = {{"Lonsonho", "QS-Zigbee-D02-TRIAC-L"}};
-constexpr WhiteLabel kT33Wl114[] = {{"Norklmes", "MKS-CM-W5"}, {"Somgoms", "ZSQB-SMB-ZB"}, {"Moes", "WS-EUB1-ZG"}, {"AVATTO", "ZGB-WS-EU"}};
-constexpr WhiteLabel kT33Wl115[] = {{"Yooksmart", "YKV24SAED"}};
-constexpr WhiteLabel kT33Wl116[] = {{"Yoolax", "Day-Night Shade"}};
-constexpr WhiteLabel kT33Wl117[] = {{"ZYXH", "TY-04Z"}, {"Norklmes", "MKS-CM-W5"}, {"Somgoms", "ZSQB-SMB-ZB"}, {"Moes", "WS-EUB1-ZG"}, {"AVATTO", "ZGB-WS-EU"}, {"AVATTO", "WSMD-4"}, {"AVATTO", "ZWSMD-4"}, {"Tuya", "MG-ZG04W"}, {"Tuya", "DIY-DC-04"}};
-constexpr WhiteLabel kT33Wl118[] = {{"ZYXH", "TY-04Z"}, {"Norklmes", "MKS-CM-W5"}, {"Somgoms", "ZSQB-SMB-ZB"}, {"Moes", "WS-EUB1-ZG"}, {"AVATTO", "ZGB-WS-EU"}, {"AVATTO", "WSMD-4"}, {"AVATTO", "ZWSMD-4"}, {"Tuya", "MG-ZG04W"}, {"Tuya", "DIY-DC-04"}};
+constexpr WhiteLabel kT33Wl114[] = {{"BSEED", "EC-GL86ZPCRS31"}, {"BSEED", "S-PC86ZPCS11B"}, {"Danor", "SK-Z802C-US"}, {"LoraTap", "SC400"}, {"LoraTap", "SC500ZB"}, {"LoraTap", "SC500ZB-v4"}, {"Moes", "ZM-108-M"}, {"Nous", "B4Z"}, {"Nous", "L12Z"}, {"Zemismart", "ZN-LC1E"}, {"Girier", "TS130F_GIRIER"}, {"Zemismart", "TS130F_ZEMISMART"}, {"QA", "QACZ1"}};
+constexpr WhiteLabel kT33Wl115[] = {{"Norklmes", "MKS-CM-W5"}, {"Somgoms", "ZSQB-SMB-ZB"}, {"Moes", "WS-EUB1-ZG"}, {"AVATTO", "ZGB-WS-EU"}};
+constexpr WhiteLabel kT33Wl116[] = {{"Yookee", "D10110_1"}};
+constexpr WhiteLabel kT33Wl117[] = {{"Yooksmart", "YKV24SAED"}};
+constexpr WhiteLabel kT33Wl118[] = {{"Yoolax", "Day-Night Shade"}};
 constexpr WhiteLabel kT33Wl119[] = {{"ZYXH", "TY-04Z"}, {"Norklmes", "MKS-CM-W5"}, {"Somgoms", "ZSQB-SMB-ZB"}, {"Moes", "WS-EUB1-ZG"}, {"AVATTO", "ZGB-WS-EU"}, {"AVATTO", "WSMD-4"}, {"AVATTO", "ZWSMD-4"}, {"Tuya", "MG-ZG04W"}, {"Tuya", "DIY-DC-04"}};
 constexpr WhiteLabel kT33Wl120[] = {{"ZYXH", "TY-04Z"}, {"Norklmes", "MKS-CM-W5"}, {"Somgoms", "ZSQB-SMB-ZB"}, {"Moes", "WS-EUB1-ZG"}, {"AVATTO", "ZGB-WS-EU"}, {"AVATTO", "WSMD-4"}, {"AVATTO", "ZWSMD-4"}, {"Tuya", "MG-ZG04W"}, {"Tuya", "DIY-DC-04"}};
 constexpr WhiteLabel kT33Wl121[] = {{"ZYXH", "TY-04Z"}, {"Norklmes", "MKS-CM-W5"}, {"Somgoms", "ZSQB-SMB-ZB"}, {"Moes", "WS-EUB1-ZG"}, {"AVATTO", "ZGB-WS-EU"}, {"AVATTO", "WSMD-4"}, {"AVATTO", "ZWSMD-4"}, {"Tuya", "MG-ZG04W"}, {"Tuya", "DIY-DC-04"}};
@@ -130,9 +130,9 @@ constexpr WhiteLabel kT33Wl125[] = {{"ZYXH", "TY-04Z"}, {"Norklmes", "MKS-CM-W5"
 constexpr WhiteLabel kT33Wl126[] = {{"ZYXH", "TY-04Z"}, {"Norklmes", "MKS-CM-W5"}, {"Somgoms", "ZSQB-SMB-ZB"}, {"Moes", "WS-EUB1-ZG"}, {"AVATTO", "ZGB-WS-EU"}, {"AVATTO", "WSMD-4"}, {"AVATTO", "ZWSMD-4"}, {"Tuya", "MG-ZG04W"}, {"Tuya", "DIY-DC-04"}};
 constexpr WhiteLabel kT33Wl127[] = {{"ZYXH", "TY-04Z"}, {"Norklmes", "MKS-CM-W5"}, {"Somgoms", "ZSQB-SMB-ZB"}, {"Moes", "WS-EUB1-ZG"}, {"AVATTO", "ZGB-WS-EU"}, {"AVATTO", "WSMD-4"}, {"AVATTO", "ZWSMD-4"}, {"Tuya", "MG-ZG04W"}, {"Tuya", "DIY-DC-04"}};
 constexpr WhiteLabel kT33Wl128[] = {{"ZYXH", "TY-04Z"}, {"Norklmes", "MKS-CM-W5"}, {"Somgoms", "ZSQB-SMB-ZB"}, {"Moes", "WS-EUB1-ZG"}, {"AVATTO", "ZGB-WS-EU"}, {"AVATTO", "WSMD-4"}, {"AVATTO", "ZWSMD-4"}, {"Tuya", "MG-ZG04W"}, {"Tuya", "DIY-DC-04"}};
-constexpr WhiteLabel kT33Wl129[] = {{"Tuya", "OXT-4CH-RELAY-DC"}};
-constexpr WhiteLabel kT33Wl130[] = {{"Mercator Ikuü", "SSW06G"}, {"Nova Digital", "NTZB-04-W-B"}, {"Nova Digital", "FZB-6"}, {"Nova Digital", "SA-6"}, {"Ekaza", "EKAT-T3074-6WZ"}, {"Ekaza", "EKGD-T4085P-4Z"}, {"JWCOM", "SA-ZB417F-BR"}};
-constexpr WhiteLabel kT33Wl131[] = {{"Mercator Ikuü", "SSW06G"}, {"Nova Digital", "NTZB-04-W-B"}, {"Nova Digital", "FZB-6"}, {"Nova Digital", "SA-6"}, {"Ekaza", "EKAT-T3074-6WZ"}, {"Ekaza", "EKGD-T4085P-4Z"}, {"JWCOM", "SA-ZB417F-BR"}};
+constexpr WhiteLabel kT33Wl129[] = {{"ZYXH", "TY-04Z"}, {"Norklmes", "MKS-CM-W5"}, {"Somgoms", "ZSQB-SMB-ZB"}, {"Moes", "WS-EUB1-ZG"}, {"AVATTO", "ZGB-WS-EU"}, {"AVATTO", "WSMD-4"}, {"AVATTO", "ZWSMD-4"}, {"Tuya", "MG-ZG04W"}, {"Tuya", "DIY-DC-04"}};
+constexpr WhiteLabel kT33Wl130[] = {{"ZYXH", "TY-04Z"}, {"Norklmes", "MKS-CM-W5"}, {"Somgoms", "ZSQB-SMB-ZB"}, {"Moes", "WS-EUB1-ZG"}, {"AVATTO", "ZGB-WS-EU"}, {"AVATTO", "WSMD-4"}, {"AVATTO", "ZWSMD-4"}, {"Tuya", "MG-ZG04W"}, {"Tuya", "DIY-DC-04"}};
+constexpr WhiteLabel kT33Wl131[] = {{"Tuya", "OXT-4CH-RELAY-DC"}};
 constexpr WhiteLabel kT33Wl132[] = {{"Mercator Ikuü", "SSW06G"}, {"Nova Digital", "NTZB-04-W-B"}, {"Nova Digital", "FZB-6"}, {"Nova Digital", "SA-6"}, {"Ekaza", "EKAT-T3074-6WZ"}, {"Ekaza", "EKGD-T4085P-4Z"}, {"JWCOM", "SA-ZB417F-BR"}};
 constexpr WhiteLabel kT33Wl133[] = {{"Mercator Ikuü", "SSW06G"}, {"Nova Digital", "NTZB-04-W-B"}, {"Nova Digital", "FZB-6"}, {"Nova Digital", "SA-6"}, {"Ekaza", "EKAT-T3074-6WZ"}, {"Ekaza", "EKGD-T4085P-4Z"}, {"JWCOM", "SA-ZB417F-BR"}};
 constexpr WhiteLabel kT33Wl134[] = {{"Mercator Ikuü", "SSW06G"}, {"Nova Digital", "NTZB-04-W-B"}, {"Nova Digital", "FZB-6"}, {"Nova Digital", "SA-6"}, {"Ekaza", "EKAT-T3074-6WZ"}, {"Ekaza", "EKGD-T4085P-4Z"}, {"JWCOM", "SA-ZB417F-BR"}};
@@ -143,60 +143,60 @@ constexpr WhiteLabel kT33Wl138[] = {{"Mercator Ikuü", "SSW06G"}, {"Nova Digital
 constexpr WhiteLabel kT33Wl139[] = {{"Mercator Ikuü", "SSW06G"}, {"Nova Digital", "NTZB-04-W-B"}, {"Nova Digital", "FZB-6"}, {"Nova Digital", "SA-6"}, {"Ekaza", "EKAT-T3074-6WZ"}, {"Ekaza", "EKGD-T4085P-4Z"}, {"JWCOM", "SA-ZB417F-BR"}};
 constexpr WhiteLabel kT33Wl140[] = {{"Mercator Ikuü", "SSW06G"}, {"Nova Digital", "NTZB-04-W-B"}, {"Nova Digital", "FZB-6"}, {"Nova Digital", "SA-6"}, {"Ekaza", "EKAT-T3074-6WZ"}, {"Ekaza", "EKGD-T4085P-4Z"}, {"JWCOM", "SA-ZB417F-BR"}};
 constexpr WhiteLabel kT33Wl141[] = {{"Mercator Ikuü", "SSW06G"}, {"Nova Digital", "NTZB-04-W-B"}, {"Nova Digital", "FZB-6"}, {"Nova Digital", "SA-6"}, {"Ekaza", "EKAT-T3074-6WZ"}, {"Ekaza", "EKGD-T4085P-4Z"}, {"JWCOM", "SA-ZB417F-BR"}};
-constexpr WhiteLabel kT33Wl142[] = {{"Shawader", "SMKG-1KNL-US/TZB-W"}};
-constexpr WhiteLabel kT33Wl143[] = {{"EyZEE", "0403-MG-GPO04ZSLP"}};
-constexpr WhiteLabel kT33Wl144[] = {{"Nova Digital", "WS-US-ZB"}};
-constexpr WhiteLabel kT33Wl145[] = {{"Tuya", "BT400B"}, {"Woox", "R7052"}, {"Nedis", "ZBPB10BK"}};
-constexpr WhiteLabel kT33Wl146[] = {{"Woox", "R7054"}, {"Nedis", "ZBRC10WT"}};
-constexpr WhiteLabel kT33Wl147[] = {{"Lidl", "HG06492B/HG08130B"}, {"Lidl", "HG06492A/HG08130A"}, {"Lidl", "HG06492C/HG08130C/HG09154C"}, {"Lidl", "14147206L"}, {"Lidl", "14153905L"}};
-constexpr WhiteLabel kT33Wl148[] = {{"Mercator Ikuü", "SMI7040"}, {"Mercator Ikuü", "SMD9300"}, {"Aldi", "F122SB62H22A4.5W"}, {"Sibling", "Light-ZSLL"}, {"MiBoxer", "FUT035Z+"}, {"MiBoxer", "E2-ZR"}, {"MiBoxer", "PZ2"}, {"Lidl", "14156408L"}, {"EcoDim", "ED-10032"}, {"ECODO", "ECD-48V-MGT"}, {"Mercator Ikuü", "SMCL01-ZB"}, {"LUUMR", "10024773"}, {"LUUMR", "10010339"}, {"ECODO", "ECD-SS12"}, {"ECODO", "DR-MW-2436"}};
-constexpr WhiteLabel kT33Wl149[] = {{"Mercator Ikuü", "SMI7040"}, {"Mercator Ikuü", "SMD9300"}, {"Aldi", "F122SB62H22A4.5W"}, {"Sibling", "Light-ZSLL"}, {"MiBoxer", "FUT035Z+"}, {"MiBoxer", "E2-ZR"}, {"MiBoxer", "PZ2"}, {"Lidl", "14156408L"}, {"EcoDim", "ED-10032"}, {"ECODO", "ECD-48V-MGT"}, {"Mercator Ikuü", "SMCL01-ZB"}, {"LUUMR", "10024773"}, {"LUUMR", "10010339"}, {"ECODO", "ECD-SS12"}, {"ECODO", "DR-MW-2436"}};
-constexpr WhiteLabel kT33Wl150[] = {{"Lidl", "HG06106B"}, {"Lidl", "HG06106A"}, {"Lidl", "HG06106C"}, {"Lidl", "14148906L"}, {"Lidl", "14149505L/14149506L_1"}, {"Mycket", "MS-SP-LE27WRGB"}, {"Lidl", "HG06104A"}};
-constexpr WhiteLabel kT33Wl151[] = {{"BlitzWolf", "BW-IS4"}, {"Tuya", "TS0201_1"}, {"Tuya", "ZTH01/ZTH02"}, {"Tuya", "ZY-ZTH02"}, {"Moes", "ZSS-S01-TH"}, {"Danfoss", "014G2480"}, {"Tuya", "HS09"}, {"Nedis", "ZBSC10WT"}, {"Tuya", "TH09Z"}, {"Tuya", "ZTH05_1"}, {"Tuya", "TS0201_2"}, {"Shenzhen Forever Young Technology", "UZ-05T"}};
-constexpr WhiteLabel kT33Wl152[] = {{"Tuya", "TH02Z"}};
-constexpr WhiteLabel kT33Wl153[] = {{"Tuya", "RSH-HS06_1"}};
-constexpr WhiteLabel kT33Wl154[] = {{"Nova Digital", "NTS2-W-B"}, {"Nova Digital", "SA-WK"}, {"AVATTO", "ZWOT12"}, {"Coibeu", "ZB414"}};
-constexpr WhiteLabel kT33Wl155[] = {{"Smart9", "S9TSZGB"}, {"Lonsonho", "TS0041"}, {"Benexmart", "ZM-sui1"}, {"Tuya", "SH-SC07"}, {"Tuya", "MINI-ZSB"}, {"Nous", "LZ4"}, {"Marmitek", "Push_LE"}, {"Moes", "ZT-YK01"}};
-constexpr WhiteLabel kT33Wl156[] = {{"Cleverio", "SB100"}, {"Marmitek", "Push_ME"}};
-constexpr WhiteLabel kT33Wl157[] = {{"Smart9", "S9TSZGB"}, {"Lonsonho", "TS0042"}, {"ClickSmart+", "CSPGM2075PW"}, {"Marmitek", "Push_LO"}, {"Moes", "ZT-YK02"}};
-constexpr WhiteLabel kT33Wl158[] = {{"Smart9", "S9TSZGB"}, {"Lonsonho", "TS0043"}, {"LoraTap", "SS600ZB"}, {"Moes", "ZT-YK03"}};
-constexpr WhiteLabel kT33Wl159[] = {{"Lonsonho", "TS0044"}, {"Haozee", "ESW-OZAA-EU"}, {"Moes", "ZT-SY-EU-G-4S-WH-MS"}, {"Nedis", "ZBWS40WT"}, {"Nous", "C1"}, {"Moes", "ZT-SR-EU4"}, {"Tuya", "TS0044_1"}, {"iHseno", "_TZ3000_mh9px7cq"}, {"iHseno", "TS0044_5tqxpine"}, {"Tuya", "TM-YKQ004"}, {"HOBEIAN", "ZG-101ZS"}, {"Moes", "XH-SY-04Z"}, {"LoraTap", "SS6400ZB"}, {"Zemismart", "ZMR4_1"}, {"Tuya", "TS0044_2"}, {"Mowe", "MW794Z"}};
-constexpr WhiteLabel kT33Wl160[] = {{"Zemismart", "ZMR4"}, {"Moes", "TS004F_1"}, {"Nobø", "SWS-IZ"}};
-constexpr WhiteLabel kT33Wl161[] = {{"Tuya", "BAC-003"}};
-constexpr WhiteLabel kT33Wl162[] = {{"Tuya", "BAC-003"}};
-constexpr WhiteLabel kT33Wl163[] = {{"NEO", "NAS-WS02B0"}};
-constexpr WhiteLabel kT33Wl164[] = {{"Nous", "B2Z"}, {"Colorock", "CR-MNZ1"}, {"Nous", "L6Z"}, {"Tuya", "XSH01A"}, {"Moes", "ZM-104-M-16AM"}, {"Nous", "B5Z"}, {"MoveSmart", "MS-M2Z"}};
-constexpr WhiteLabel kT33Wl165[] = {{"Nous", "B2Z"}, {"Colorock", "CR-MNZ1"}, {"Nous", "L6Z"}, {"Tuya", "XSH01A"}, {"Moes", "ZM-104-M-16AM"}, {"Nous", "B5Z"}, {"MoveSmart", "MS-M2Z"}};
+constexpr WhiteLabel kT33Wl142[] = {{"Mercator Ikuü", "SSW06G"}, {"Nova Digital", "NTZB-04-W-B"}, {"Nova Digital", "FZB-6"}, {"Nova Digital", "SA-6"}, {"Ekaza", "EKAT-T3074-6WZ"}, {"Ekaza", "EKGD-T4085P-4Z"}, {"JWCOM", "SA-ZB417F-BR"}};
+constexpr WhiteLabel kT33Wl143[] = {{"Mercator Ikuü", "SSW06G"}, {"Nova Digital", "NTZB-04-W-B"}, {"Nova Digital", "FZB-6"}, {"Nova Digital", "SA-6"}, {"Ekaza", "EKAT-T3074-6WZ"}, {"Ekaza", "EKGD-T4085P-4Z"}, {"JWCOM", "SA-ZB417F-BR"}};
+constexpr WhiteLabel kT33Wl144[] = {{"Shawader", "SMKG-1KNL-US/TZB-W"}};
+constexpr WhiteLabel kT33Wl145[] = {{"EyZEE", "0403-MG-GPO04ZSLP"}};
+constexpr WhiteLabel kT33Wl146[] = {{"Nova Digital", "WS-US-ZB"}};
+constexpr WhiteLabel kT33Wl147[] = {{"Tuya", "BT400B"}, {"Woox", "R7052"}, {"Nedis", "ZBPB10BK"}};
+constexpr WhiteLabel kT33Wl148[] = {{"Woox", "R7054"}, {"Nedis", "ZBRC10WT"}};
+constexpr WhiteLabel kT33Wl149[] = {{"Lidl", "HG06492B/HG08130B"}, {"Lidl", "HG06492A/HG08130A"}, {"Lidl", "HG06492C/HG08130C/HG09154C"}, {"Lidl", "14147206L"}, {"Lidl", "14153905L"}};
+constexpr WhiteLabel kT33Wl150[] = {{"Mercator Ikuü", "SMI7040"}, {"Mercator Ikuü", "SMD9300"}, {"Aldi", "F122SB62H22A4.5W"}, {"Sibling", "Light-ZSLL"}, {"MiBoxer", "FUT035Z+"}, {"MiBoxer", "E2-ZR"}, {"MiBoxer", "PZ2"}, {"Lidl", "14156408L"}, {"EcoDim", "ED-10032"}, {"ECODO", "ECD-48V-MGT"}, {"Mercator Ikuü", "SMCL01-ZB"}, {"LUUMR", "10024773"}, {"LUUMR", "10010339"}, {"ECODO", "ECD-SS12"}, {"ECODO", "DR-MW-2436"}};
+constexpr WhiteLabel kT33Wl151[] = {{"Mercator Ikuü", "SMI7040"}, {"Mercator Ikuü", "SMD9300"}, {"Aldi", "F122SB62H22A4.5W"}, {"Sibling", "Light-ZSLL"}, {"MiBoxer", "FUT035Z+"}, {"MiBoxer", "E2-ZR"}, {"MiBoxer", "PZ2"}, {"Lidl", "14156408L"}, {"EcoDim", "ED-10032"}, {"ECODO", "ECD-48V-MGT"}, {"Mercator Ikuü", "SMCL01-ZB"}, {"LUUMR", "10024773"}, {"LUUMR", "10010339"}, {"ECODO", "ECD-SS12"}, {"ECODO", "DR-MW-2436"}};
+constexpr WhiteLabel kT33Wl152[] = {{"Lidl", "HG06106B"}, {"Lidl", "HG06106A"}, {"Lidl", "HG06106C"}, {"Lidl", "14148906L"}, {"Lidl", "14149505L/14149506L_1"}, {"Mycket", "MS-SP-LE27WRGB"}, {"Lidl", "HG06104A"}};
+constexpr WhiteLabel kT33Wl153[] = {{"BlitzWolf", "BW-IS4"}, {"Tuya", "TS0201_1"}, {"Tuya", "ZTH01/ZTH02"}, {"Tuya", "ZY-ZTH02"}, {"Moes", "ZSS-S01-TH"}, {"Danfoss", "014G2480"}, {"Tuya", "HS09"}, {"Nedis", "ZBSC10WT"}, {"Tuya", "TH09Z"}, {"Tuya", "ZTH05_1"}, {"Tuya", "TS0201_2"}, {"Shenzhen Forever Young Technology", "UZ-05T"}};
+constexpr WhiteLabel kT33Wl154[] = {{"Tuya", "TH02Z"}};
+constexpr WhiteLabel kT33Wl155[] = {{"Tuya", "RSH-HS06_1"}};
+constexpr WhiteLabel kT33Wl156[] = {{"Nova Digital", "NTS2-W-B"}, {"Nova Digital", "SA-WK"}, {"AVATTO", "ZWOT12"}, {"Coibeu", "ZB414"}};
+constexpr WhiteLabel kT33Wl157[] = {{"Smart9", "S9TSZGB"}, {"Lonsonho", "TS0041"}, {"Benexmart", "ZM-sui1"}, {"Tuya", "SH-SC07"}, {"Tuya", "MINI-ZSB"}, {"Nous", "LZ4"}, {"Marmitek", "Push_LE"}, {"Moes", "ZT-YK01"}};
+constexpr WhiteLabel kT33Wl158[] = {{"Cleverio", "SB100"}, {"Marmitek", "Push_ME"}};
+constexpr WhiteLabel kT33Wl159[] = {{"Smart9", "S9TSZGB"}, {"Lonsonho", "TS0042"}, {"ClickSmart+", "CSPGM2075PW"}, {"Marmitek", "Push_LO"}, {"Moes", "ZT-YK02"}};
+constexpr WhiteLabel kT33Wl160[] = {{"Smart9", "S9TSZGB"}, {"Lonsonho", "TS0043"}, {"LoraTap", "SS600ZB"}, {"Moes", "ZT-YK03"}};
+constexpr WhiteLabel kT33Wl161[] = {{"Lonsonho", "TS0044"}, {"Haozee", "ESW-OZAA-EU"}, {"Moes", "ZT-SY-EU-G-4S-WH-MS"}, {"Nedis", "ZBWS40WT"}, {"Nous", "C1"}, {"Moes", "ZT-SR-EU4"}, {"Tuya", "TS0044_1"}, {"iHseno", "_TZ3000_mh9px7cq"}, {"iHseno", "TS0044_5tqxpine"}, {"Tuya", "TM-YKQ004"}, {"HOBEIAN", "ZG-101ZS"}, {"Moes", "XH-SY-04Z"}, {"LoraTap", "SS6400ZB"}, {"Zemismart", "ZMR4_1"}, {"Tuya", "TS0044_2"}, {"Mowe", "MW794Z"}};
+constexpr WhiteLabel kT33Wl162[] = {{"Zemismart", "ZMR4"}, {"Moes", "TS004F_1"}, {"Nobø", "SWS-IZ"}};
+constexpr WhiteLabel kT33Wl163[] = {{"Tuya", "BAC-003"}};
+constexpr WhiteLabel kT33Wl164[] = {{"Tuya", "BAC-003"}};
+constexpr WhiteLabel kT33Wl165[] = {{"NEO", "NAS-WS02B0"}};
 constexpr WhiteLabel kT33Wl166[] = {{"Nous", "B2Z"}, {"Colorock", "CR-MNZ1"}, {"Nous", "L6Z"}, {"Tuya", "XSH01A"}, {"Moes", "ZM-104-M-16AM"}, {"Nous", "B5Z"}, {"MoveSmart", "MS-M2Z"}};
-constexpr WhiteLabel kT33Wl167[] = {{"Tuya", "XSH01B"}, {"Nous", "B3Z"}};
-constexpr WhiteLabel kT33Wl168[] = {{"Aubess", "WHD02"}};
-constexpr WhiteLabel kT33Wl169[] = {{"CR Smart Home", "TS0001"}, {"Lonsonho", "X701"}, {"Bandi", "BDS03G1"}, {"Nous", "B1Z"}, {"Tuya", "XMSJ"}, {"Tuya", "ZG-001"}, {"Nova Digital", "SA-1"}, {"Mowe", "MW786Z"}};
-constexpr WhiteLabel kT33Wl170[] = {{"PSMART", "T441"}, {"PSMART", "T461"}, {"Mercator Ikuü", "SSWM10-ZB"}, {"Nova Digital", "ZTS-1B"}};
-constexpr WhiteLabel kT33Wl171[] = {{"OXT", "SWTZ22"}, {"Moes", "ZM-104B-M"}, {"pcblab.io", "RR620ZB"}, {"Nous", "L13Z"}, {"Mercator Ikuü", "SSW02"}, {"Aubess", "TMZ02"}, {"RSH", "TS0002_basic_2"}, {"EKAZA", "EKAC-T3092Z"}, {"Nova Digital", "NTZB-01"}, {"Nova Digital", "SA-2"}};
-constexpr WhiteLabel kT33Wl172[] = {{"OXT", "SWTZ22"}, {"Moes", "ZM-104B-M"}, {"pcblab.io", "RR620ZB"}, {"Nous", "L13Z"}, {"Mercator Ikuü", "SSW02"}, {"Aubess", "TMZ02"}, {"RSH", "TS0002_basic_2"}, {"EKAZA", "EKAC-T3092Z"}, {"Nova Digital", "NTZB-01"}, {"Nova Digital", "SA-2"}};
+constexpr WhiteLabel kT33Wl167[] = {{"Nous", "B2Z"}, {"Colorock", "CR-MNZ1"}, {"Nous", "L6Z"}, {"Tuya", "XSH01A"}, {"Moes", "ZM-104-M-16AM"}, {"Nous", "B5Z"}, {"MoveSmart", "MS-M2Z"}};
+constexpr WhiteLabel kT33Wl168[] = {{"Nous", "B2Z"}, {"Colorock", "CR-MNZ1"}, {"Nous", "L6Z"}, {"Tuya", "XSH01A"}, {"Moes", "ZM-104-M-16AM"}, {"Nous", "B5Z"}, {"MoveSmart", "MS-M2Z"}};
+constexpr WhiteLabel kT33Wl169[] = {{"Tuya", "XSH01B"}, {"Nous", "B3Z"}};
+constexpr WhiteLabel kT33Wl170[] = {{"Aubess", "WHD02"}};
+constexpr WhiteLabel kT33Wl171[] = {{"CR Smart Home", "TS0001"}, {"Lonsonho", "X701"}, {"Bandi", "BDS03G1"}, {"Nous", "B1Z"}, {"Tuya", "XMSJ"}, {"Tuya", "ZG-001"}, {"Nova Digital", "SA-1"}, {"Mowe", "MW786Z"}};
+constexpr WhiteLabel kT33Wl172[] = {{"PSMART", "T441"}, {"PSMART", "T461"}, {"Mercator Ikuü", "SSWM10-ZB"}, {"Nova Digital", "ZTS-1B"}};
 constexpr WhiteLabel kT33Wl173[] = {{"OXT", "SWTZ22"}, {"Moes", "ZM-104B-M"}, {"pcblab.io", "RR620ZB"}, {"Nous", "L13Z"}, {"Mercator Ikuü", "SSW02"}, {"Aubess", "TMZ02"}, {"RSH", "TS0002_basic_2"}, {"EKAZA", "EKAC-T3092Z"}, {"Nova Digital", "NTZB-01"}, {"Nova Digital", "SA-2"}};
 constexpr WhiteLabel kT33Wl174[] = {{"OXT", "SWTZ22"}, {"Moes", "ZM-104B-M"}, {"pcblab.io", "RR620ZB"}, {"Nous", "L13Z"}, {"Mercator Ikuü", "SSW02"}, {"Aubess", "TMZ02"}, {"RSH", "TS0002_basic_2"}, {"EKAZA", "EKAC-T3092Z"}, {"Nova Digital", "NTZB-01"}, {"Nova Digital", "SA-2"}};
-constexpr WhiteLabel kT33Wl175[] = {{"AVATTO", "ZWSM16-2"}, {"PSMART", "T442"}, {"Lonsonho", "X702A"}, {"Homeetec", "37022463-1"}, {"RoomsAI", "37022463-2"}, {"Rely Electronics", "_TZ3000_dershnvx"}};
-constexpr WhiteLabel kT33Wl176[] = {{"AVATTO", "ZWSM16-2"}, {"PSMART", "T442"}, {"Lonsonho", "X702A"}, {"Homeetec", "37022463-1"}, {"RoomsAI", "37022463-2"}, {"Rely Electronics", "_TZ3000_dershnvx"}};
+constexpr WhiteLabel kT33Wl175[] = {{"OXT", "SWTZ22"}, {"Moes", "ZM-104B-M"}, {"pcblab.io", "RR620ZB"}, {"Nous", "L13Z"}, {"Mercator Ikuü", "SSW02"}, {"Aubess", "TMZ02"}, {"RSH", "TS0002_basic_2"}, {"EKAZA", "EKAC-T3092Z"}, {"Nova Digital", "NTZB-01"}, {"Nova Digital", "SA-2"}};
+constexpr WhiteLabel kT33Wl176[] = {{"OXT", "SWTZ22"}, {"Moes", "ZM-104B-M"}, {"pcblab.io", "RR620ZB"}, {"Nous", "L13Z"}, {"Mercator Ikuü", "SSW02"}, {"Aubess", "TMZ02"}, {"RSH", "TS0002_basic_2"}, {"EKAZA", "EKAC-T3092Z"}, {"Nova Digital", "NTZB-01"}, {"Nova Digital", "SA-2"}};
 constexpr WhiteLabel kT33Wl177[] = {{"AVATTO", "ZWSM16-2"}, {"PSMART", "T442"}, {"Lonsonho", "X702A"}, {"Homeetec", "37022463-1"}, {"RoomsAI", "37022463-2"}, {"Rely Electronics", "_TZ3000_dershnvx"}};
-constexpr WhiteLabel kT33Wl178[] = {{"Zemismart", "TB26-2"}, {"Zemismart", "ZM-CSW002-D_switch"}, {"Lonsonho", "X702"}, {"AVATTO", "ZTS02"}, {"PSMART", "T462"}, {"Nova Digital", "FZB-2"}, {"iHseno", "_TZ3000_zxrfobzw"}, {"Moes", "ZM4LT2"}, {"Tuya", "ZG-2002-RF"}};
-constexpr WhiteLabel kT33Wl179[] = {{"Hej", "BDS03G2"}};
-constexpr WhiteLabel kT33Wl180[] = {{"Moes", "MS-104CZ"}, {"Lonsonho", "X703A"}, {"Zemismart", "ZM-L03E-Z"}, {"Zemismart", "KES-606US-L3"}, {"AVATTO", "ZWOT16-W2"}, {"AVATTO", "ZBTS60-03"}, {"Tuya", "M10Z"}, {"Zemismart", "ZMO-606-S2"}, {"Nova Digital", "NTZB-02"}, {"Nova Digital", "SA-WK-2C"}};
-constexpr WhiteLabel kT33Wl181[] = {{"Moes", "MS-104CZ"}, {"Lonsonho", "X703A"}, {"Zemismart", "ZM-L03E-Z"}, {"Zemismart", "KES-606US-L3"}, {"AVATTO", "ZWOT16-W2"}, {"AVATTO", "ZBTS60-03"}, {"Tuya", "M10Z"}, {"Zemismart", "ZMO-606-S2"}, {"Nova Digital", "NTZB-02"}, {"Nova Digital", "SA-WK-2C"}};
+constexpr WhiteLabel kT33Wl178[] = {{"AVATTO", "ZWSM16-2"}, {"PSMART", "T442"}, {"Lonsonho", "X702A"}, {"Homeetec", "37022463-1"}, {"RoomsAI", "37022463-2"}, {"Rely Electronics", "_TZ3000_dershnvx"}};
+constexpr WhiteLabel kT33Wl179[] = {{"AVATTO", "ZWSM16-2"}, {"PSMART", "T442"}, {"Lonsonho", "X702A"}, {"Homeetec", "37022463-1"}, {"RoomsAI", "37022463-2"}, {"Rely Electronics", "_TZ3000_dershnvx"}};
+constexpr WhiteLabel kT33Wl180[] = {{"Zemismart", "TB26-2"}, {"Zemismart", "ZM-CSW002-D_switch"}, {"Lonsonho", "X702"}, {"AVATTO", "ZTS02"}, {"PSMART", "T462"}, {"Nova Digital", "FZB-2"}, {"iHseno", "_TZ3000_zxrfobzw"}, {"Moes", "ZM4LT2"}, {"Tuya", "ZG-2002-RF"}};
+constexpr WhiteLabel kT33Wl181[] = {{"Hej", "BDS03G2"}};
 constexpr WhiteLabel kT33Wl182[] = {{"Moes", "MS-104CZ"}, {"Lonsonho", "X703A"}, {"Zemismart", "ZM-L03E-Z"}, {"Zemismart", "KES-606US-L3"}, {"AVATTO", "ZWOT16-W2"}, {"AVATTO", "ZBTS60-03"}, {"Tuya", "M10Z"}, {"Zemismart", "ZMO-606-S2"}, {"Nova Digital", "NTZB-02"}, {"Nova Digital", "SA-WK-2C"}};
 constexpr WhiteLabel kT33Wl183[] = {{"Moes", "MS-104CZ"}, {"Lonsonho", "X703A"}, {"Zemismart", "ZM-L03E-Z"}, {"Zemismart", "KES-606US-L3"}, {"AVATTO", "ZWOT16-W2"}, {"AVATTO", "ZBTS60-03"}, {"Tuya", "M10Z"}, {"Zemismart", "ZMO-606-S2"}, {"Nova Digital", "NTZB-02"}, {"Nova Digital", "SA-WK-2C"}};
-constexpr WhiteLabel kT33Wl184[] = {{"Nova Digital", "SA-3"}};
-constexpr WhiteLabel kT33Wl185[] = {{"Nova Digital", "SA-3"}};
-constexpr WhiteLabel kT33Wl186[] = {{"BSEED", "TS0003"}, {"Tuya", "TS0003_1"}, {"Zemismart", "TB26-3"}};
-constexpr WhiteLabel kT33Wl187[] = {{"AVATTO", "ZWSM16-3"}, {"iHseno", "_TZ3000_mhhxxjrs"}, {"Moes", "ZM4LT3"}, {"ARTDNA", "Z20-IK03F"}, {"EKAZA", "EKAC-T3093Z"}};
-constexpr WhiteLabel kT33Wl188[] = {{"RSH", "SB03-Zigbee"}, {"Tuya", "QS-Zigbee-S10-3C"}, {"Auronen", "Zigbee-3C"}};
-constexpr WhiteLabel kT33Wl189[] = {{"RSH", "SB03-Zigbee"}, {"Tuya", "QS-Zigbee-S10-3C"}, {"Auronen", "Zigbee-3C"}};
-constexpr WhiteLabel kT33Wl190[] = {{"OXT", "SWTZ23"}};
-constexpr WhiteLabel kT33Wl191[] = {{"OXT", "SWTZ21"}, {"Moes", "ZM-104-M"}, {"AVATTO", "ZWSM16-1"}, {"AVATTO", "ZWSM16-DC-1"}, {"AVATTO", "ZBTS60-01"}, {"Moes", "ZM4LT1"}, {"Nous", "B6Z"}};
-constexpr WhiteLabel kT33Wl192[] = {{"OXT", "SWTZ21"}, {"Moes", "ZM-104-M"}, {"AVATTO", "ZWSM16-1"}, {"AVATTO", "ZWSM16-DC-1"}, {"AVATTO", "ZBTS60-01"}, {"Moes", "ZM4LT1"}, {"Nous", "B6Z"}};
-constexpr WhiteLabel kT33Wl193[] = {{"OXT", "SWTZ27"}, {"RSH", "SB04-Zigbee"}};
-constexpr WhiteLabel kT33Wl194[] = {{"Yushun", "YS-MT750"}, {"Yushun", "YS-MT750L"}, {"Zemismart", "ZM79E-DT"}, {"Binthen", "BCM100D"}, {"Binthen", "CV01A"}, {"Zemismart", "M515EGB"}, {"Oz Smart Things", "ZM85EL-1Z"}, {"Tuya", "M515EGZT"}, {"Tuya", "DT82LEMA-1.2N"}, {"Tuya", "ZD82TN"}, {"Larkkey", "ZSTY-SM-1SRZG-EU"}, {"Zemismart", "AM43"}, {"Zemismart", "M2805EGBZTN"}, {"Zemismart", "BCM500DS-TYZ"}, {"A-OK", "AM25"}, {"Alutech", "AM/R-Sm"}, {"Shenzhen Golden Security Technology", "GM46"}, {"Roximo", "CRTZ01"}, {"Quoya", "AT8510-TY"}, {"Somgoms", "ZSTY-SM-1DMZG-US-W_1"}, {"HUARUI", "CMD900LE"}, {"Novato", "WPK"}, {"Zemismart", "ZMS1-TYZ"}, {"Trublockout", "TB25-DC-10/25Z"}, {"RINNconnect", "RINN WSCMQ20"}};
-constexpr WhiteLabel kT33Wl195[] = {{"Yushun", "YS-MT750"}, {"Yushun", "YS-MT750L"}, {"Zemismart", "ZM79E-DT"}, {"Binthen", "BCM100D"}, {"Binthen", "CV01A"}, {"Zemismart", "M515EGB"}, {"Oz Smart Things", "ZM85EL-1Z"}, {"Tuya", "M515EGZT"}, {"Tuya", "DT82LEMA-1.2N"}, {"Tuya", "ZD82TN"}, {"Larkkey", "ZSTY-SM-1SRZG-EU"}, {"Zemismart", "AM43"}, {"Zemismart", "M2805EGBZTN"}, {"Zemismart", "BCM500DS-TYZ"}, {"A-OK", "AM25"}, {"Alutech", "AM/R-Sm"}, {"Shenzhen Golden Security Technology", "GM46"}, {"Roximo", "CRTZ01"}, {"Quoya", "AT8510-TY"}, {"Somgoms", "ZSTY-SM-1DMZG-US-W_1"}, {"HUARUI", "CMD900LE"}, {"Novato", "WPK"}, {"Zemismart", "ZMS1-TYZ"}, {"Trublockout", "TB25-DC-10/25Z"}, {"RINNconnect", "RINN WSCMQ20"}};
+constexpr WhiteLabel kT33Wl184[] = {{"Moes", "MS-104CZ"}, {"Lonsonho", "X703A"}, {"Zemismart", "ZM-L03E-Z"}, {"Zemismart", "KES-606US-L3"}, {"AVATTO", "ZWOT16-W2"}, {"AVATTO", "ZBTS60-03"}, {"Tuya", "M10Z"}, {"Zemismart", "ZMO-606-S2"}, {"Nova Digital", "NTZB-02"}, {"Nova Digital", "SA-WK-2C"}};
+constexpr WhiteLabel kT33Wl185[] = {{"Moes", "MS-104CZ"}, {"Lonsonho", "X703A"}, {"Zemismart", "ZM-L03E-Z"}, {"Zemismart", "KES-606US-L3"}, {"AVATTO", "ZWOT16-W2"}, {"AVATTO", "ZBTS60-03"}, {"Tuya", "M10Z"}, {"Zemismart", "ZMO-606-S2"}, {"Nova Digital", "NTZB-02"}, {"Nova Digital", "SA-WK-2C"}};
+constexpr WhiteLabel kT33Wl186[] = {{"Nova Digital", "SA-3"}};
+constexpr WhiteLabel kT33Wl187[] = {{"Nova Digital", "SA-3"}};
+constexpr WhiteLabel kT33Wl188[] = {{"BSEED", "TS0003"}, {"Tuya", "TS0003_1"}, {"Zemismart", "TB26-3"}};
+constexpr WhiteLabel kT33Wl189[] = {{"AVATTO", "ZWSM16-3"}, {"iHseno", "_TZ3000_mhhxxjrs"}, {"Moes", "ZM4LT3"}, {"ARTDNA", "Z20-IK03F"}, {"EKAZA", "EKAC-T3093Z"}};
+constexpr WhiteLabel kT33Wl190[] = {{"RSH", "SB03-Zigbee"}, {"Tuya", "QS-Zigbee-S10-3C"}, {"Auronen", "Zigbee-3C"}};
+constexpr WhiteLabel kT33Wl191[] = {{"RSH", "SB03-Zigbee"}, {"Tuya", "QS-Zigbee-S10-3C"}, {"Auronen", "Zigbee-3C"}};
+constexpr WhiteLabel kT33Wl192[] = {{"OXT", "SWTZ23"}};
+constexpr WhiteLabel kT33Wl193[] = {{"OXT", "SWTZ21"}, {"Moes", "ZM-104-M"}, {"AVATTO", "ZWSM16-1"}, {"AVATTO", "ZWSM16-DC-1"}, {"AVATTO", "ZBTS60-01"}, {"Moes", "ZM4LT1"}, {"Nous", "B6Z"}};
+constexpr WhiteLabel kT33Wl194[] = {{"OXT", "SWTZ21"}, {"Moes", "ZM-104-M"}, {"AVATTO", "ZWSM16-1"}, {"AVATTO", "ZWSM16-DC-1"}, {"AVATTO", "ZBTS60-01"}, {"Moes", "ZM4LT1"}, {"Nous", "B6Z"}};
+constexpr WhiteLabel kT33Wl195[] = {{"OXT", "SWTZ27"}, {"RSH", "SB04-Zigbee"}};
 constexpr WhiteLabel kT33Wl196[] = {{"Yushun", "YS-MT750"}, {"Yushun", "YS-MT750L"}, {"Zemismart", "ZM79E-DT"}, {"Binthen", "BCM100D"}, {"Binthen", "CV01A"}, {"Zemismart", "M515EGB"}, {"Oz Smart Things", "ZM85EL-1Z"}, {"Tuya", "M515EGZT"}, {"Tuya", "DT82LEMA-1.2N"}, {"Tuya", "ZD82TN"}, {"Larkkey", "ZSTY-SM-1SRZG-EU"}, {"Zemismart", "AM43"}, {"Zemismart", "M2805EGBZTN"}, {"Zemismart", "BCM500DS-TYZ"}, {"A-OK", "AM25"}, {"Alutech", "AM/R-Sm"}, {"Shenzhen Golden Security Technology", "GM46"}, {"Roximo", "CRTZ01"}, {"Quoya", "AT8510-TY"}, {"Somgoms", "ZSTY-SM-1DMZG-US-W_1"}, {"HUARUI", "CMD900LE"}, {"Novato", "WPK"}, {"Zemismart", "ZMS1-TYZ"}, {"Trublockout", "TB25-DC-10/25Z"}, {"RINNconnect", "RINN WSCMQ20"}};
 constexpr WhiteLabel kT33Wl197[] = {{"Yushun", "YS-MT750"}, {"Yushun", "YS-MT750L"}, {"Zemismart", "ZM79E-DT"}, {"Binthen", "BCM100D"}, {"Binthen", "CV01A"}, {"Zemismart", "M515EGB"}, {"Oz Smart Things", "ZM85EL-1Z"}, {"Tuya", "M515EGZT"}, {"Tuya", "DT82LEMA-1.2N"}, {"Tuya", "ZD82TN"}, {"Larkkey", "ZSTY-SM-1SRZG-EU"}, {"Zemismart", "AM43"}, {"Zemismart", "M2805EGBZTN"}, {"Zemismart", "BCM500DS-TYZ"}, {"A-OK", "AM25"}, {"Alutech", "AM/R-Sm"}, {"Shenzhen Golden Security Technology", "GM46"}, {"Roximo", "CRTZ01"}, {"Quoya", "AT8510-TY"}, {"Somgoms", "ZSTY-SM-1DMZG-US-W_1"}, {"HUARUI", "CMD900LE"}, {"Novato", "WPK"}, {"Zemismart", "ZMS1-TYZ"}, {"Trublockout", "TB25-DC-10/25Z"}, {"RINNconnect", "RINN WSCMQ20"}};
 constexpr WhiteLabel kT33Wl198[] = {{"Yushun", "YS-MT750"}, {"Yushun", "YS-MT750L"}, {"Zemismart", "ZM79E-DT"}, {"Binthen", "BCM100D"}, {"Binthen", "CV01A"}, {"Zemismart", "M515EGB"}, {"Oz Smart Things", "ZM85EL-1Z"}, {"Tuya", "M515EGZT"}, {"Tuya", "DT82LEMA-1.2N"}, {"Tuya", "ZD82TN"}, {"Larkkey", "ZSTY-SM-1SRZG-EU"}, {"Zemismart", "AM43"}, {"Zemismart", "M2805EGBZTN"}, {"Zemismart", "BCM500DS-TYZ"}, {"A-OK", "AM25"}, {"Alutech", "AM/R-Sm"}, {"Shenzhen Golden Security Technology", "GM46"}, {"Roximo", "CRTZ01"}, {"Quoya", "AT8510-TY"}, {"Somgoms", "ZSTY-SM-1DMZG-US-W_1"}, {"HUARUI", "CMD900LE"}, {"Novato", "WPK"}, {"Zemismart", "ZMS1-TYZ"}, {"Trublockout", "TB25-DC-10/25Z"}, {"RINNconnect", "RINN WSCMQ20"}};
@@ -247,26 +247,26 @@ constexpr WhiteLabel kT33Wl242[] = {{"Yushun", "YS-MT750"}, {"Yushun", "YS-MT750
 constexpr WhiteLabel kT33Wl243[] = {{"Yushun", "YS-MT750"}, {"Yushun", "YS-MT750L"}, {"Zemismart", "ZM79E-DT"}, {"Binthen", "BCM100D"}, {"Binthen", "CV01A"}, {"Zemismart", "M515EGB"}, {"Oz Smart Things", "ZM85EL-1Z"}, {"Tuya", "M515EGZT"}, {"Tuya", "DT82LEMA-1.2N"}, {"Tuya", "ZD82TN"}, {"Larkkey", "ZSTY-SM-1SRZG-EU"}, {"Zemismart", "AM43"}, {"Zemismart", "M2805EGBZTN"}, {"Zemismart", "BCM500DS-TYZ"}, {"A-OK", "AM25"}, {"Alutech", "AM/R-Sm"}, {"Shenzhen Golden Security Technology", "GM46"}, {"Roximo", "CRTZ01"}, {"Quoya", "AT8510-TY"}, {"Somgoms", "ZSTY-SM-1DMZG-US-W_1"}, {"HUARUI", "CMD900LE"}, {"Novato", "WPK"}, {"Zemismart", "ZMS1-TYZ"}, {"Trublockout", "TB25-DC-10/25Z"}, {"RINNconnect", "RINN WSCMQ20"}};
 constexpr WhiteLabel kT33Wl244[] = {{"Yushun", "YS-MT750"}, {"Yushun", "YS-MT750L"}, {"Zemismart", "ZM79E-DT"}, {"Binthen", "BCM100D"}, {"Binthen", "CV01A"}, {"Zemismart", "M515EGB"}, {"Oz Smart Things", "ZM85EL-1Z"}, {"Tuya", "M515EGZT"}, {"Tuya", "DT82LEMA-1.2N"}, {"Tuya", "ZD82TN"}, {"Larkkey", "ZSTY-SM-1SRZG-EU"}, {"Zemismart", "AM43"}, {"Zemismart", "M2805EGBZTN"}, {"Zemismart", "BCM500DS-TYZ"}, {"A-OK", "AM25"}, {"Alutech", "AM/R-Sm"}, {"Shenzhen Golden Security Technology", "GM46"}, {"Roximo", "CRTZ01"}, {"Quoya", "AT8510-TY"}, {"Somgoms", "ZSTY-SM-1DMZG-US-W_1"}, {"HUARUI", "CMD900LE"}, {"Novato", "WPK"}, {"Zemismart", "ZMS1-TYZ"}, {"Trublockout", "TB25-DC-10/25Z"}, {"RINNconnect", "RINN WSCMQ20"}};
 constexpr WhiteLabel kT33Wl245[] = {{"Yushun", "YS-MT750"}, {"Yushun", "YS-MT750L"}, {"Zemismart", "ZM79E-DT"}, {"Binthen", "BCM100D"}, {"Binthen", "CV01A"}, {"Zemismart", "M515EGB"}, {"Oz Smart Things", "ZM85EL-1Z"}, {"Tuya", "M515EGZT"}, {"Tuya", "DT82LEMA-1.2N"}, {"Tuya", "ZD82TN"}, {"Larkkey", "ZSTY-SM-1SRZG-EU"}, {"Zemismart", "AM43"}, {"Zemismart", "M2805EGBZTN"}, {"Zemismart", "BCM500DS-TYZ"}, {"A-OK", "AM25"}, {"Alutech", "AM/R-Sm"}, {"Shenzhen Golden Security Technology", "GM46"}, {"Roximo", "CRTZ01"}, {"Quoya", "AT8510-TY"}, {"Somgoms", "ZSTY-SM-1DMZG-US-W_1"}, {"HUARUI", "CMD900LE"}, {"Novato", "WPK"}, {"Zemismart", "ZMS1-TYZ"}, {"Trublockout", "TB25-DC-10/25Z"}, {"RINNconnect", "RINN WSCMQ20"}};
-constexpr WhiteLabel kT33Wl246[] = {{"Zemismart", "BCM100DB"}, {"Nova Digital", "ZBCMR-01"}};
-constexpr WhiteLabel kT33Wl247[] = {{"Tuya", "LY-108"}};
-constexpr WhiteLabel kT33Wl248[] = {{"Tuya", "LY-108"}};
+constexpr WhiteLabel kT33Wl246[] = {{"Yushun", "YS-MT750"}, {"Yushun", "YS-MT750L"}, {"Zemismart", "ZM79E-DT"}, {"Binthen", "BCM100D"}, {"Binthen", "CV01A"}, {"Zemismart", "M515EGB"}, {"Oz Smart Things", "ZM85EL-1Z"}, {"Tuya", "M515EGZT"}, {"Tuya", "DT82LEMA-1.2N"}, {"Tuya", "ZD82TN"}, {"Larkkey", "ZSTY-SM-1SRZG-EU"}, {"Zemismart", "AM43"}, {"Zemismart", "M2805EGBZTN"}, {"Zemismart", "BCM500DS-TYZ"}, {"A-OK", "AM25"}, {"Alutech", "AM/R-Sm"}, {"Shenzhen Golden Security Technology", "GM46"}, {"Roximo", "CRTZ01"}, {"Quoya", "AT8510-TY"}, {"Somgoms", "ZSTY-SM-1DMZG-US-W_1"}, {"HUARUI", "CMD900LE"}, {"Novato", "WPK"}, {"Zemismart", "ZMS1-TYZ"}, {"Trublockout", "TB25-DC-10/25Z"}, {"RINNconnect", "RINN WSCMQ20"}};
+constexpr WhiteLabel kT33Wl247[] = {{"Yushun", "YS-MT750"}, {"Yushun", "YS-MT750L"}, {"Zemismart", "ZM79E-DT"}, {"Binthen", "BCM100D"}, {"Binthen", "CV01A"}, {"Zemismart", "M515EGB"}, {"Oz Smart Things", "ZM85EL-1Z"}, {"Tuya", "M515EGZT"}, {"Tuya", "DT82LEMA-1.2N"}, {"Tuya", "ZD82TN"}, {"Larkkey", "ZSTY-SM-1SRZG-EU"}, {"Zemismart", "AM43"}, {"Zemismart", "M2805EGBZTN"}, {"Zemismart", "BCM500DS-TYZ"}, {"A-OK", "AM25"}, {"Alutech", "AM/R-Sm"}, {"Shenzhen Golden Security Technology", "GM46"}, {"Roximo", "CRTZ01"}, {"Quoya", "AT8510-TY"}, {"Somgoms", "ZSTY-SM-1DMZG-US-W_1"}, {"HUARUI", "CMD900LE"}, {"Novato", "WPK"}, {"Zemismart", "ZMS1-TYZ"}, {"Trublockout", "TB25-DC-10/25Z"}, {"RINNconnect", "RINN WSCMQ20"}};
+constexpr WhiteLabel kT33Wl248[] = {{"Zemismart", "BCM100DB"}, {"Nova Digital", "ZBCMR-01"}};
 constexpr WhiteLabel kT33Wl249[] = {{"Tuya", "LY-108"}};
-constexpr WhiteLabel kT33Wl250[] = {{"Lilistore", "TS0601_lilistore"}, {"Zemismart", "ZM90E-DT250N/A400"}, {"Nova Digital", "CMR-1"}, {"Tuya", "TS0601_alh14edn"}};
-constexpr WhiteLabel kT33Wl251[] = {{"Lilistore", "TS0601_lilistore"}, {"Zemismart", "ZM90E-DT250N/A400"}, {"Nova Digital", "CMR-1"}, {"Tuya", "TS0601_alh14edn"}};
+constexpr WhiteLabel kT33Wl250[] = {{"Tuya", "LY-108"}};
+constexpr WhiteLabel kT33Wl251[] = {{"Tuya", "LY-108"}};
 constexpr WhiteLabel kT33Wl252[] = {{"Lilistore", "TS0601_lilistore"}, {"Zemismart", "ZM90E-DT250N/A400"}, {"Nova Digital", "CMR-1"}, {"Tuya", "TS0601_alh14edn"}};
 constexpr WhiteLabel kT33Wl253[] = {{"Lilistore", "TS0601_lilistore"}, {"Zemismart", "ZM90E-DT250N/A400"}, {"Nova Digital", "CMR-1"}, {"Tuya", "TS0601_alh14edn"}};
-constexpr WhiteLabel kT33Wl254[] = {{"Tuya", "ZT24"}, {"Tuya", "ZX24"}};
-constexpr WhiteLabel kT33Wl255[] = {{"Tuya", "ZT24"}, {"Tuya", "ZX24"}};
+constexpr WhiteLabel kT33Wl254[] = {{"Lilistore", "TS0601_lilistore"}, {"Zemismart", "ZM90E-DT250N/A400"}, {"Nova Digital", "CMR-1"}, {"Tuya", "TS0601_alh14edn"}};
+constexpr WhiteLabel kT33Wl255[] = {{"Lilistore", "TS0601_lilistore"}, {"Zemismart", "ZM90E-DT250N/A400"}, {"Nova Digital", "CMR-1"}, {"Tuya", "TS0601_alh14edn"}};
 constexpr WhiteLabel kT33Wl256[] = {{"Tuya", "ZT24"}, {"Tuya", "ZX24"}};
-constexpr WhiteLabel kT33Wl257[] = {{"Tuya", "ZT24Pro"}};
-constexpr WhiteLabel kT33Wl258[] = {{"Nova Digital", "ZC-GM42"}};
-constexpr WhiteLabel kT33Wl259[] = {{"Nova Digital", "ZC-GM42"}};
+constexpr WhiteLabel kT33Wl257[] = {{"Tuya", "ZT24"}, {"Tuya", "ZX24"}};
+constexpr WhiteLabel kT33Wl258[] = {{"Tuya", "ZT24"}, {"Tuya", "ZX24"}};
+constexpr WhiteLabel kT33Wl259[] = {{"Tuya", "ZT24Pro"}};
 constexpr WhiteLabel kT33Wl260[] = {{"Nova Digital", "ZC-GM42"}};
 constexpr WhiteLabel kT33Wl261[] = {{"Nova Digital", "ZC-GM42"}};
 constexpr WhiteLabel kT33Wl262[] = {{"Nova Digital", "ZC-GM42"}};
-constexpr WhiteLabel kT33Wl263[] = {{"Moes", "HY368"}, {"Moes", "HY369RT"}, {"SHOJZJ", "378RT"}, {"Silvercrest", "TVR01"}, {"Immax", "07732B"}, {"Immax", "07732L"}, {"Evolveo", "Heat M30"}, {"Emos", "P5630S"}, {"THALEOS", "HY368"}};
-constexpr WhiteLabel kT33Wl264[] = {{"Zemismart", "ZM16EL-03/33"}, {"Zemismart", "ZM25EL"}, {"Zemismart", "ZM85EL-2Z"}, {"Hiladuo", "B09M3R35GC"}, {"Tuya", "MYQ-RM25-1.3/25-BZ"}, {"Shaman", "25EB-1/30-TYZ"}, {"Nova Digital", "ZBCMR-02"}};
-constexpr WhiteLabel kT33Wl265[] = {{"Zemismart", "ZM16EL-03/33"}, {"Zemismart", "ZM25EL"}, {"Zemismart", "ZM85EL-2Z"}, {"Hiladuo", "B09M3R35GC"}, {"Tuya", "MYQ-RM25-1.3/25-BZ"}, {"Shaman", "25EB-1/30-TYZ"}, {"Nova Digital", "ZBCMR-02"}};
+constexpr WhiteLabel kT33Wl263[] = {{"Nova Digital", "ZC-GM42"}};
+constexpr WhiteLabel kT33Wl264[] = {{"Nova Digital", "ZC-GM42"}};
+constexpr WhiteLabel kT33Wl265[] = {{"Moes", "HY368"}, {"Moes", "HY369RT"}, {"SHOJZJ", "378RT"}, {"Silvercrest", "TVR01"}, {"Immax", "07732B"}, {"Immax", "07732L"}, {"Evolveo", "Heat M30"}, {"Emos", "P5630S"}, {"THALEOS", "HY368"}};
 constexpr WhiteLabel kT33Wl266[] = {{"Zemismart", "ZM16EL-03/33"}, {"Zemismart", "ZM25EL"}, {"Zemismart", "ZM85EL-2Z"}, {"Hiladuo", "B09M3R35GC"}, {"Tuya", "MYQ-RM25-1.3/25-BZ"}, {"Shaman", "25EB-1/30-TYZ"}, {"Nova Digital", "ZBCMR-02"}};
 constexpr WhiteLabel kT33Wl267[] = {{"Zemismart", "ZM16EL-03/33"}, {"Zemismart", "ZM25EL"}, {"Zemismart", "ZM85EL-2Z"}, {"Hiladuo", "B09M3R35GC"}, {"Tuya", "MYQ-RM25-1.3/25-BZ"}, {"Shaman", "25EB-1/30-TYZ"}, {"Nova Digital", "ZBCMR-02"}};
 constexpr WhiteLabel kT33Wl268[] = {{"Zemismart", "ZM16EL-03/33"}, {"Zemismart", "ZM25EL"}, {"Zemismart", "ZM85EL-2Z"}, {"Hiladuo", "B09M3R35GC"}, {"Tuya", "MYQ-RM25-1.3/25-BZ"}, {"Shaman", "25EB-1/30-TYZ"}, {"Nova Digital", "ZBCMR-02"}};
@@ -274,9 +274,9 @@ constexpr WhiteLabel kT33Wl269[] = {{"Zemismart", "ZM16EL-03/33"}, {"Zemismart",
 constexpr WhiteLabel kT33Wl270[] = {{"Zemismart", "ZM16EL-03/33"}, {"Zemismart", "ZM25EL"}, {"Zemismart", "ZM85EL-2Z"}, {"Hiladuo", "B09M3R35GC"}, {"Tuya", "MYQ-RM25-1.3/25-BZ"}, {"Shaman", "25EB-1/30-TYZ"}, {"Nova Digital", "ZBCMR-02"}};
 constexpr WhiteLabel kT33Wl271[] = {{"Zemismart", "ZM16EL-03/33"}, {"Zemismart", "ZM25EL"}, {"Zemismart", "ZM85EL-2Z"}, {"Hiladuo", "B09M3R35GC"}, {"Tuya", "MYQ-RM25-1.3/25-BZ"}, {"Shaman", "25EB-1/30-TYZ"}, {"Nova Digital", "ZBCMR-02"}};
 constexpr WhiteLabel kT33Wl272[] = {{"Zemismart", "ZM16EL-03/33"}, {"Zemismart", "ZM25EL"}, {"Zemismart", "ZM85EL-2Z"}, {"Hiladuo", "B09M3R35GC"}, {"Tuya", "MYQ-RM25-1.3/25-BZ"}, {"Shaman", "25EB-1/30-TYZ"}, {"Nova Digital", "ZBCMR-02"}};
-constexpr WhiteLabel kT33Wl273[] = {{"Moes", "AM43-0.45/40-ES-EB"}};
-constexpr WhiteLabel kT33Wl274[] = {{"Moes", "TV01-ZB"}, {"AVATTO", "TRV06-1"}, {"Tesla Smart", "TSL-TRV-TV01ZG"}, {"Tesla Smart", "TSL-TRV-TV05ZG"}, {"Unknown/id3.pl", "GTZ08"}, {"Moes", "ZTRV-ZX-TV01-MS"}, {"AlecoAir", "HA-08_THERMO"}, {"GIEX", "TV06"}, {"Moes", "ZTRV-ZX-TV02"}, {"EKF", "ETT-8"}};
-constexpr WhiteLabel kT33Wl275[] = {{"Moes", "TV01-ZB"}, {"AVATTO", "TRV06-1"}, {"Tesla Smart", "TSL-TRV-TV01ZG"}, {"Tesla Smart", "TSL-TRV-TV05ZG"}, {"Unknown/id3.pl", "GTZ08"}, {"Moes", "ZTRV-ZX-TV01-MS"}, {"AlecoAir", "HA-08_THERMO"}, {"GIEX", "TV06"}, {"Moes", "ZTRV-ZX-TV02"}, {"EKF", "ETT-8"}};
+constexpr WhiteLabel kT33Wl273[] = {{"Zemismart", "ZM16EL-03/33"}, {"Zemismart", "ZM25EL"}, {"Zemismart", "ZM85EL-2Z"}, {"Hiladuo", "B09M3R35GC"}, {"Tuya", "MYQ-RM25-1.3/25-BZ"}, {"Shaman", "25EB-1/30-TYZ"}, {"Nova Digital", "ZBCMR-02"}};
+constexpr WhiteLabel kT33Wl274[] = {{"Zemismart", "ZM16EL-03/33"}, {"Zemismart", "ZM25EL"}, {"Zemismart", "ZM85EL-2Z"}, {"Hiladuo", "B09M3R35GC"}, {"Tuya", "MYQ-RM25-1.3/25-BZ"}, {"Shaman", "25EB-1/30-TYZ"}, {"Nova Digital", "ZBCMR-02"}};
+constexpr WhiteLabel kT33Wl275[] = {{"Moes", "AM43-0.45/40-ES-EB"}};
 constexpr WhiteLabel kT33Wl276[] = {{"Moes", "TV01-ZB"}, {"AVATTO", "TRV06-1"}, {"Tesla Smart", "TSL-TRV-TV01ZG"}, {"Tesla Smart", "TSL-TRV-TV05ZG"}, {"Unknown/id3.pl", "GTZ08"}, {"Moes", "ZTRV-ZX-TV01-MS"}, {"AlecoAir", "HA-08_THERMO"}, {"GIEX", "TV06"}, {"Moes", "ZTRV-ZX-TV02"}, {"EKF", "ETT-8"}};
 constexpr WhiteLabel kT33Wl277[] = {{"Moes", "TV01-ZB"}, {"AVATTO", "TRV06-1"}, {"Tesla Smart", "TSL-TRV-TV01ZG"}, {"Tesla Smart", "TSL-TRV-TV05ZG"}, {"Unknown/id3.pl", "GTZ08"}, {"Moes", "ZTRV-ZX-TV01-MS"}, {"AlecoAir", "HA-08_THERMO"}, {"GIEX", "TV06"}, {"Moes", "ZTRV-ZX-TV02"}, {"EKF", "ETT-8"}};
 constexpr WhiteLabel kT33Wl278[] = {{"Moes", "TV01-ZB"}, {"AVATTO", "TRV06-1"}, {"Tesla Smart", "TSL-TRV-TV01ZG"}, {"Tesla Smart", "TSL-TRV-TV05ZG"}, {"Unknown/id3.pl", "GTZ08"}, {"Moes", "ZTRV-ZX-TV01-MS"}, {"AlecoAir", "HA-08_THERMO"}, {"GIEX", "TV06"}, {"Moes", "ZTRV-ZX-TV02"}, {"EKF", "ETT-8"}};
@@ -288,9 +288,9 @@ constexpr WhiteLabel kT33Wl283[] = {{"Moes", "TV01-ZB"}, {"AVATTO", "TRV06-1"}, 
 constexpr WhiteLabel kT33Wl284[] = {{"Moes", "TV01-ZB"}, {"AVATTO", "TRV06-1"}, {"Tesla Smart", "TSL-TRV-TV01ZG"}, {"Tesla Smart", "TSL-TRV-TV05ZG"}, {"Unknown/id3.pl", "GTZ08"}, {"Moes", "ZTRV-ZX-TV01-MS"}, {"AlecoAir", "HA-08_THERMO"}, {"GIEX", "TV06"}, {"Moes", "ZTRV-ZX-TV02"}, {"EKF", "ETT-8"}};
 constexpr WhiteLabel kT33Wl285[] = {{"Moes", "TV01-ZB"}, {"AVATTO", "TRV06-1"}, {"Tesla Smart", "TSL-TRV-TV01ZG"}, {"Tesla Smart", "TSL-TRV-TV05ZG"}, {"Unknown/id3.pl", "GTZ08"}, {"Moes", "ZTRV-ZX-TV01-MS"}, {"AlecoAir", "HA-08_THERMO"}, {"GIEX", "TV06"}, {"Moes", "ZTRV-ZX-TV02"}, {"EKF", "ETT-8"}};
 constexpr WhiteLabel kT33Wl286[] = {{"Moes", "TV01-ZB"}, {"AVATTO", "TRV06-1"}, {"Tesla Smart", "TSL-TRV-TV01ZG"}, {"Tesla Smart", "TSL-TRV-TV05ZG"}, {"Unknown/id3.pl", "GTZ08"}, {"Moes", "ZTRV-ZX-TV01-MS"}, {"AlecoAir", "HA-08_THERMO"}, {"GIEX", "TV06"}, {"Moes", "ZTRV-ZX-TV02"}, {"EKF", "ETT-8"}};
-constexpr WhiteLabel kT33Wl287[] = {{"S366", "Cloud Even"}};
-constexpr WhiteLabel kT33Wl288[] = {{"AVATTO", "ME167"}, {"AVATTO", "ME168_1"}, {"AVATTO", "TRV06_1"}, {"EARU", "TRV06"}, {"AVATTO", "AVATTO_TRV06"}, {"THALEOS", "TRV06-AT"}, {"Echos", "Eco-4160"}};
-constexpr WhiteLabel kT33Wl289[] = {{"AVATTO", "ME167"}, {"AVATTO", "ME168_1"}, {"AVATTO", "TRV06_1"}, {"EARU", "TRV06"}, {"AVATTO", "AVATTO_TRV06"}, {"THALEOS", "TRV06-AT"}, {"Echos", "Eco-4160"}};
+constexpr WhiteLabel kT33Wl287[] = {{"Moes", "TV01-ZB"}, {"AVATTO", "TRV06-1"}, {"Tesla Smart", "TSL-TRV-TV01ZG"}, {"Tesla Smart", "TSL-TRV-TV05ZG"}, {"Unknown/id3.pl", "GTZ08"}, {"Moes", "ZTRV-ZX-TV01-MS"}, {"AlecoAir", "HA-08_THERMO"}, {"GIEX", "TV06"}, {"Moes", "ZTRV-ZX-TV02"}, {"EKF", "ETT-8"}};
+constexpr WhiteLabel kT33Wl288[] = {{"Moes", "TV01-ZB"}, {"AVATTO", "TRV06-1"}, {"Tesla Smart", "TSL-TRV-TV01ZG"}, {"Tesla Smart", "TSL-TRV-TV05ZG"}, {"Unknown/id3.pl", "GTZ08"}, {"Moes", "ZTRV-ZX-TV01-MS"}, {"AlecoAir", "HA-08_THERMO"}, {"GIEX", "TV06"}, {"Moes", "ZTRV-ZX-TV02"}, {"EKF", "ETT-8"}};
+constexpr WhiteLabel kT33Wl289[] = {{"S366", "Cloud Even"}};
 constexpr WhiteLabel kT33Wl290[] = {{"AVATTO", "ME167"}, {"AVATTO", "ME168_1"}, {"AVATTO", "TRV06_1"}, {"EARU", "TRV06"}, {"AVATTO", "AVATTO_TRV06"}, {"THALEOS", "TRV06-AT"}, {"Echos", "Eco-4160"}};
 constexpr WhiteLabel kT33Wl291[] = {{"AVATTO", "ME167"}, {"AVATTO", "ME168_1"}, {"AVATTO", "TRV06_1"}, {"EARU", "TRV06"}, {"AVATTO", "AVATTO_TRV06"}, {"THALEOS", "TRV06-AT"}, {"Echos", "Eco-4160"}};
 constexpr WhiteLabel kT33Wl292[] = {{"AVATTO", "ME167"}, {"AVATTO", "ME168_1"}, {"AVATTO", "TRV06_1"}, {"EARU", "TRV06"}, {"AVATTO", "AVATTO_TRV06"}, {"THALEOS", "TRV06-AT"}, {"Echos", "Eco-4160"}};
@@ -309,62 +309,62 @@ constexpr WhiteLabel kT33Wl304[] = {{"AVATTO", "ME167"}, {"AVATTO", "ME168_1"}, 
 constexpr WhiteLabel kT33Wl305[] = {{"AVATTO", "ME167"}, {"AVATTO", "ME168_1"}, {"AVATTO", "TRV06_1"}, {"EARU", "TRV06"}, {"AVATTO", "AVATTO_TRV06"}, {"THALEOS", "TRV06-AT"}, {"Echos", "Eco-4160"}};
 constexpr WhiteLabel kT33Wl306[] = {{"AVATTO", "ME167"}, {"AVATTO", "ME168_1"}, {"AVATTO", "TRV06_1"}, {"EARU", "TRV06"}, {"AVATTO", "AVATTO_TRV06"}, {"THALEOS", "TRV06-AT"}, {"Echos", "Eco-4160"}};
 constexpr WhiteLabel kT33Wl307[] = {{"AVATTO", "ME167"}, {"AVATTO", "ME168_1"}, {"AVATTO", "TRV06_1"}, {"EARU", "TRV06"}, {"AVATTO", "AVATTO_TRV06"}, {"THALEOS", "TRV06-AT"}, {"Echos", "Eco-4160"}};
-constexpr WhiteLabel kT33Wl308[] = {{"AVATTO", "ME167_1"}, {"AVATTO", "TRV06_1b"}};
-constexpr WhiteLabel kT33Wl309[] = {{"id3", "GTZ06"}, {"AVATTO", "TRV07"}};
-constexpr WhiteLabel kT33Wl310[] = {{"id3", "GTZ06"}, {"AVATTO", "TRV07"}};
+constexpr WhiteLabel kT33Wl308[] = {{"AVATTO", "ME167"}, {"AVATTO", "ME168_1"}, {"AVATTO", "TRV06_1"}, {"EARU", "TRV06"}, {"AVATTO", "AVATTO_TRV06"}, {"THALEOS", "TRV06-AT"}, {"Echos", "Eco-4160"}};
+constexpr WhiteLabel kT33Wl309[] = {{"AVATTO", "ME167"}, {"AVATTO", "ME168_1"}, {"AVATTO", "TRV06_1"}, {"EARU", "TRV06"}, {"AVATTO", "AVATTO_TRV06"}, {"THALEOS", "TRV06-AT"}, {"Echos", "Eco-4160"}};
+constexpr WhiteLabel kT33Wl310[] = {{"AVATTO", "ME167_1"}, {"AVATTO", "TRV06_1b"}};
 constexpr WhiteLabel kT33Wl311[] = {{"id3", "GTZ06"}, {"AVATTO", "TRV07"}};
 constexpr WhiteLabel kT33Wl312[] = {{"id3", "GTZ06"}, {"AVATTO", "TRV07"}};
-constexpr WhiteLabel kT33Wl313[] = {{"Sber", "SBDV-00185"}, {"Moes", "TRV801_1"}};
-constexpr WhiteLabel kT33Wl314[] = {{"Sber", "SBDV-00185"}, {"Moes", "TRV801_1"}};
-constexpr WhiteLabel kT33Wl315[] = {{"Moes", "TRV801"}};
-constexpr WhiteLabel kT33Wl316[] = {{"Moes", "TRV801"}};
-constexpr WhiteLabel kT33Wl317[] = {{"Moes", "TRV801Z"}};
-constexpr WhiteLabel kT33Wl318[] = {{"Moes", "TRV801Z"}};
+constexpr WhiteLabel kT33Wl313[] = {{"id3", "GTZ06"}, {"AVATTO", "TRV07"}};
+constexpr WhiteLabel kT33Wl314[] = {{"id3", "GTZ06"}, {"AVATTO", "TRV07"}};
+constexpr WhiteLabel kT33Wl315[] = {{"Sber", "SBDV-00185"}, {"Moes", "TRV801_1"}};
+constexpr WhiteLabel kT33Wl316[] = {{"Sber", "SBDV-00185"}, {"Moes", "TRV801_1"}};
+constexpr WhiteLabel kT33Wl317[] = {{"Moes", "TRV801"}};
+constexpr WhiteLabel kT33Wl318[] = {{"Moes", "TRV801"}};
 constexpr WhiteLabel kT33Wl319[] = {{"Moes", "TRV801Z"}};
-constexpr WhiteLabel kT33Wl320[] = {{"BlitzWolf", "BW-SHP13"}, {"Connecte", "4500990"}, {"Connecte", "4500991"}, {"Connecte", "4500992"}, {"Connecte", "4500993"}};
-constexpr WhiteLabel kT33Wl321[] = {{"Tuya", "SM-AW713Z"}};
-constexpr WhiteLabel kT33Wl322[] = {{"LELLKI", "TS011F_plug"}, {"BlitzWolf", "BW-SHP15"}, {"BlitzWolf", "BW-SHP13"}, {"MatSee Plus", "PJ-ZSW01"}, {"MODEMIX", "MOD037"}, {"MODEMIX", "MOD048"}, {"Coswall", "CS-AJ-DE2U-ZG-11"}, {"Aubess", "TS011F_plug_1"}, {"NEO Coolcam", "PLUG-001SPB2"}, {"Haozee", "HT-SP-ZB-01"}, {"BSEED", "TS011F_plug_1_2"}, {"BSEED", "_TZ3210_5ct6e7ye"}, {"Nous", "A1Z"}, {"Moes", "Moes_plug"}, {"Moes", "ZK-EU"}, {"PSMART", "T440"}, {"Nous", "A6Z"}, {"Nedis", "ZBPO130FWT"}, {"Nous", "A9Z"}, {"Girier", "JR-ZPM01"}, {"Nous", "A7Z"}, {"Zbeacon", "TS011F_plug_1_1"}, {"AOYAN", "TS011F_AOYAN"}, {"NEO", "NAS-WR01B"}, {"GreenSun", "HSC-ZW-EU"}, {"Nous", "A10Z"}, {"MatSee Plus", "PJ-MINI-ZSW01"}, {"EIGHTREE", "EIGHTREE Socket"}, {"EMOS", "IP-3010S"}, {"VIKEFON", "TS011F"}, {"AVATTO", "MIUCOT10Z"}, {"NEO", "PLUG-001SPB2"}, {"BSEED", "TS011F_plug_3_1"}, {"Nous", "A6Z_polling"}, {"Girier", "JR-ZPM03"}, {"OURTOP", "ATMS1603AZ"}};
-constexpr WhiteLabel kT33Wl323[] = {{"BSEED", "_TZ3000_o1jzcxou"}, {"BSEED", "S-PC86ZEUSK1B"}};
-constexpr WhiteLabel kT33Wl324[] = {{"VIKEFON", "TS011F"}, {"BlitzWolf", "BW-SHP15"}, {"AVATTO", "MIUCOT10Z"}, {"NEO", "PLUG-001SPB2"}, {"BSEED", "TS011F_plug_3_1"}, {"Nous", "A6Z_polling"}, {"Girier", "JR-ZPM03"}, {"OURTOP", "ATMS1603AZ"}};
-constexpr WhiteLabel kT33Wl325[] = {{"Milfra", "M11Z"}};
-constexpr WhiteLabel kT33Wl326[] = {{"Mifra", "KS-604S"}};
-constexpr WhiteLabel kT33Wl327[] = {{"Nous", "E8"}};
-constexpr WhiteLabel kT33Wl328[] = {{"Nous", "E8"}};
+constexpr WhiteLabel kT33Wl320[] = {{"Moes", "TRV801Z"}};
+constexpr WhiteLabel kT33Wl321[] = {{"Moes", "TRV801Z"}};
+constexpr WhiteLabel kT33Wl322[] = {{"BlitzWolf", "BW-SHP13"}, {"Connecte", "4500990"}, {"Connecte", "4500991"}, {"Connecte", "4500992"}, {"Connecte", "4500993"}};
+constexpr WhiteLabel kT33Wl323[] = {{"Tuya", "SM-AW713Z"}};
+constexpr WhiteLabel kT33Wl324[] = {{"LELLKI", "TS011F_plug"}, {"BlitzWolf", "BW-SHP15"}, {"BlitzWolf", "BW-SHP13"}, {"MatSee Plus", "PJ-ZSW01"}, {"MODEMIX", "MOD037"}, {"MODEMIX", "MOD048"}, {"Coswall", "CS-AJ-DE2U-ZG-11"}, {"Aubess", "TS011F_plug_1"}, {"NEO Coolcam", "PLUG-001SPB2"}, {"Haozee", "HT-SP-ZB-01"}, {"BSEED", "TS011F_plug_1_2"}, {"BSEED", "_TZ3210_5ct6e7ye"}, {"Nous", "A1Z"}, {"Moes", "Moes_plug"}, {"Moes", "ZK-EU"}, {"PSMART", "T440"}, {"Nous", "A6Z"}, {"Nedis", "ZBPO130FWT"}, {"Nous", "A9Z"}, {"Girier", "JR-ZPM01"}, {"Nous", "A7Z"}, {"Zbeacon", "TS011F_plug_1_1"}, {"AOYAN", "TS011F_AOYAN"}, {"NEO", "NAS-WR01B"}, {"GreenSun", "HSC-ZW-EU"}, {"Nous", "A10Z"}, {"MatSee Plus", "PJ-MINI-ZSW01"}, {"EIGHTREE", "EIGHTREE Socket"}, {"EMOS", "IP-3010S"}, {"VIKEFON", "TS011F"}, {"AVATTO", "MIUCOT10Z"}, {"NEO", "PLUG-001SPB2"}, {"BSEED", "TS011F_plug_3_1"}, {"Nous", "A6Z_polling"}, {"Girier", "JR-ZPM03"}, {"OURTOP", "ATMS1603AZ"}};
+constexpr WhiteLabel kT33Wl325[] = {{"BSEED", "_TZ3000_o1jzcxou"}, {"BSEED", "S-PC86ZEUSK1B"}};
+constexpr WhiteLabel kT33Wl326[] = {{"VIKEFON", "TS011F"}, {"BlitzWolf", "BW-SHP15"}, {"AVATTO", "MIUCOT10Z"}, {"NEO", "PLUG-001SPB2"}, {"BSEED", "TS011F_plug_3_1"}, {"Nous", "A6Z_polling"}, {"Girier", "JR-ZPM03"}, {"OURTOP", "ATMS1603AZ"}};
+constexpr WhiteLabel kT33Wl327[] = {{"Milfra", "M11Z"}};
+constexpr WhiteLabel kT33Wl328[] = {{"Mifra", "KS-604S"}};
 constexpr WhiteLabel kT33Wl329[] = {{"Nous", "E8"}};
-constexpr WhiteLabel kT33Wl330[] = {{"KnockautX", "SMOAL024"}};
-constexpr WhiteLabel kT33Wl331[] = {{"Moes", "JKD-513COM-Z"}};
-constexpr WhiteLabel kT33Wl332[] = {{"Tuya", "PJ-1203-W"}};
-constexpr WhiteLabel kT33Wl333[] = {{"Tuya", "PJ-1203-W"}};
-constexpr WhiteLabel kT33Wl334[] = {{"Tuya", "RC-MCB"}, {"Hiking", "DDS238-2"}};
-constexpr WhiteLabel kT33Wl335[] = {{"Tuya", "RC-MCB"}, {"Hiking", "DDS238-2"}};
+constexpr WhiteLabel kT33Wl330[] = {{"Nous", "E8"}};
+constexpr WhiteLabel kT33Wl331[] = {{"Nous", "E8"}};
+constexpr WhiteLabel kT33Wl332[] = {{"KnockautX", "SMOAL024"}};
+constexpr WhiteLabel kT33Wl333[] = {{"Moes", "JKD-513COM-Z"}};
+constexpr WhiteLabel kT33Wl334[] = {{"Tuya", "PJ-1203-W"}};
+constexpr WhiteLabel kT33Wl335[] = {{"Tuya", "PJ-1203-W"}};
 constexpr WhiteLabel kT33Wl336[] = {{"Tuya", "RC-MCB"}, {"Hiking", "DDS238-2"}};
-constexpr WhiteLabel kT33Wl337[] = {{"TNCE", "RMDZB-1PNL63"}};
-constexpr WhiteLabel kT33Wl338[] = {{"SUTON", "STB3L-125/ZJ"}};
-constexpr WhiteLabel kT33Wl339[] = {{"SUTON", "STB3L-125/ZJ"}};
+constexpr WhiteLabel kT33Wl337[] = {{"Tuya", "RC-MCB"}, {"Hiking", "DDS238-2"}};
+constexpr WhiteLabel kT33Wl338[] = {{"Tuya", "RC-MCB"}, {"Hiking", "DDS238-2"}};
+constexpr WhiteLabel kT33Wl339[] = {{"TNCE", "RMDZB-1PNL63"}};
 constexpr WhiteLabel kT33Wl340[] = {{"SUTON", "STB3L-125/ZJ"}};
-constexpr WhiteLabel kT33Wl341[] = {{"MatSee Plus", "DAC2161C"}};
-constexpr WhiteLabel kT33Wl342[] = {{"MatSee Plus", "DAC2161C"}};
-constexpr WhiteLabel kT33Wl343[] = {{"XOCA", "DAC2161C"}};
-constexpr WhiteLabel kT33Wl344[] = {{"XOCA", "DAC2161C"}};
-constexpr WhiteLabel kT33Wl345[] = {{"OXT", "SWTZ25"}};
-constexpr WhiteLabel kT33Wl346[] = {{"BlitzWolf", "BW-IS2"}};
-constexpr WhiteLabel kT33Wl347[] = {{"Samotech", "SM301Z"}, {"Nedis", "ZBSM10WT"}};
-constexpr WhiteLabel kT33Wl348[] = {{"UseeLink", "SM-SO306E/K/M"}};
-constexpr WhiteLabel kT33Wl349[] = {{"Vrey", "VR-X712U-0013"}, {"TUYATEC", "GDKES-01TZXD"}, {"Lonsonho", "QS-Zigbee-S05-L"}, {"Mercator Ikuü", "SSW01"}, {"Nous", "LZ3"}};
-constexpr WhiteLabel kT33Wl350[] = {{"AVATTO", "1gang N-ZLWSM01"}, {"SMATRUL", "TMZ02L-16A-W"}, {"Aubess", "TMZ02L-16A-B"}, {"HOMMYN", "RLZBNN01"}};
-constexpr WhiteLabel kT33Wl351[] = {{"Vrey", "VR-X712U-0013"}, {"TUYATEC", "GDKES-02TZXD"}, {"Earda", "ESW-2ZAA-EU"}, {"Moes", "ZS-US2-BK-MS"}, {"Moes", "ZS-EUB_2gang"}};
-constexpr WhiteLabel kT33Wl352[] = {{"AVATTO", "2gang N-ZLWSM01"}, {"AVATTO", "LZWSM16-2"}};
-constexpr WhiteLabel kT33Wl353[] = {{"TUYATEC", "GDKES-03TZXD"}};
-constexpr WhiteLabel kT33Wl354[] = {{"AVATTO", "3gang N-ZLWSM01"}, {"AVATTO", "LZWSM16-3"}, {"Girier", "ZB08"}};
-constexpr WhiteLabel kT33Wl355[] = {{"AOYAN", "AY-801ZL"}};
-constexpr WhiteLabel kT33Wl356[] = {{"AOYAN", "AY-802ZL"}};
-constexpr WhiteLabel kT33Wl357[] = {{"AOYAN", "AY-803ZL"}};
-constexpr WhiteLabel kT33Wl358[] = {{"TUYATEC", "GDKES-04TZXD"}, {"Vizo", "VZ-221S"}, {"Vizo", "VZ-222S"}, {"Vizo", "VZ-223S"}, {"MakeGood", "MG-ZG04W/B/G"}, {"Mercator Ikuü", "SSW04"}};
-constexpr WhiteLabel kT33Wl359[] = {{"Tuya", "DS-111"}, {"MHCOZY", "TYWB 4ch-RF"}, {"AVATTO", "TS0004_1"}, {"Nova Digital", "SA-4"}, {"AVATTO", "ZBTS60-04"}};
-constexpr WhiteLabel kT33Wl360[] = {{"AVATTO", "TS0006_1"}};
-constexpr WhiteLabel kT33Wl361[] = {{"LELLKI", "WP33-EU"}};
-constexpr WhiteLabel kT33Wl362[] = {{"AVATTO", "WT-100-BH"}};
-constexpr WhiteLabel kT33Wl363[] = {{"AVATTO", "WT-100-BH"}};
+constexpr WhiteLabel kT33Wl341[] = {{"SUTON", "STB3L-125/ZJ"}};
+constexpr WhiteLabel kT33Wl342[] = {{"SUTON", "STB3L-125/ZJ"}};
+constexpr WhiteLabel kT33Wl343[] = {{"MatSee Plus", "DAC2161C"}};
+constexpr WhiteLabel kT33Wl344[] = {{"MatSee Plus", "DAC2161C"}};
+constexpr WhiteLabel kT33Wl345[] = {{"XOCA", "DAC2161C"}};
+constexpr WhiteLabel kT33Wl346[] = {{"XOCA", "DAC2161C"}};
+constexpr WhiteLabel kT33Wl347[] = {{"OXT", "SWTZ25"}};
+constexpr WhiteLabel kT33Wl348[] = {{"BlitzWolf", "BW-IS2"}};
+constexpr WhiteLabel kT33Wl349[] = {{"Samotech", "SM301Z"}, {"Nedis", "ZBSM10WT"}};
+constexpr WhiteLabel kT33Wl350[] = {{"UseeLink", "SM-SO306E/K/M"}};
+constexpr WhiteLabel kT33Wl351[] = {{"Vrey", "VR-X712U-0013"}, {"TUYATEC", "GDKES-01TZXD"}, {"Lonsonho", "QS-Zigbee-S05-L"}, {"Mercator Ikuü", "SSW01"}, {"Nous", "LZ3"}};
+constexpr WhiteLabel kT33Wl352[] = {{"AVATTO", "1gang N-ZLWSM01"}, {"SMATRUL", "TMZ02L-16A-W"}, {"Aubess", "TMZ02L-16A-B"}, {"HOMMYN", "RLZBNN01"}};
+constexpr WhiteLabel kT33Wl353[] = {{"Vrey", "VR-X712U-0013"}, {"TUYATEC", "GDKES-02TZXD"}, {"Earda", "ESW-2ZAA-EU"}, {"Moes", "ZS-US2-BK-MS"}, {"Moes", "ZS-EUB_2gang"}};
+constexpr WhiteLabel kT33Wl354[] = {{"AVATTO", "2gang N-ZLWSM01"}, {"AVATTO", "LZWSM16-2"}};
+constexpr WhiteLabel kT33Wl355[] = {{"TUYATEC", "GDKES-03TZXD"}};
+constexpr WhiteLabel kT33Wl356[] = {{"AVATTO", "3gang N-ZLWSM01"}, {"AVATTO", "LZWSM16-3"}, {"Girier", "ZB08"}};
+constexpr WhiteLabel kT33Wl357[] = {{"AOYAN", "AY-801ZL"}};
+constexpr WhiteLabel kT33Wl358[] = {{"AOYAN", "AY-802ZL"}};
+constexpr WhiteLabel kT33Wl359[] = {{"AOYAN", "AY-803ZL"}};
+constexpr WhiteLabel kT33Wl360[] = {{"TUYATEC", "GDKES-04TZXD"}, {"Vizo", "VZ-221S"}, {"Vizo", "VZ-222S"}, {"Vizo", "VZ-223S"}, {"MakeGood", "MG-ZG04W/B/G"}, {"Mercator Ikuü", "SSW04"}};
+constexpr WhiteLabel kT33Wl361[] = {{"Tuya", "DS-111"}, {"MHCOZY", "TYWB 4ch-RF"}, {"AVATTO", "TS0004_1"}, {"Nova Digital", "SA-4"}, {"AVATTO", "ZBTS60-04"}};
+constexpr WhiteLabel kT33Wl362[] = {{"AVATTO", "TS0006_1"}};
+constexpr WhiteLabel kT33Wl363[] = {{"LELLKI", "WP33-EU"}};
 constexpr WhiteLabel kT33Wl364[] = {{"AVATTO", "WT-100-BH"}};
 constexpr WhiteLabel kT33Wl365[] = {{"AVATTO", "WT-100-BH"}};
 constexpr WhiteLabel kT33Wl366[] = {{"AVATTO", "WT-100-BH"}};
@@ -372,76 +372,76 @@ constexpr WhiteLabel kT33Wl367[] = {{"AVATTO", "WT-100-BH"}};
 constexpr WhiteLabel kT33Wl368[] = {{"AVATTO", "WT-100-BH"}};
 constexpr WhiteLabel kT33Wl369[] = {{"AVATTO", "WT-100-BH"}};
 constexpr WhiteLabel kT33Wl370[] = {{"AVATTO", "WT-100-BH"}};
-constexpr WhiteLabel kT33Wl371[] = {{"Tuya", "QT-07S"}};
-constexpr WhiteLabel kT33Wl372[] = {{"Moes", "ZSS-QT-LS-C"}};
-constexpr WhiteLabel kT33Wl373[] = {{"Niceboy", "ORBIS Vibration Sensor"}, {"iHseno", "_TZ3000_lzdjjfss"}, {"ONENUO", "TS0210_5oy7cysk"}, {"EKAZA", "EKVZ-T1016"}};
-constexpr WhiteLabel kT33Wl374[] = {{"MatSee Plus", "ATMS1602Z"}};
-constexpr WhiteLabel kT33Wl375[] = {{"Chayo", "TO-Q-SY1-JZT"}, {"TOMZN", "TOB9Z-63M"}, {"Nous", "DZ"}};
-constexpr WhiteLabel kT33Wl376[] = {{"Chayo", "TO-Q-SY1-ZT"}};
-constexpr WhiteLabel kT33Wl377[] = {{"Chayo", "TO-Q-SY1-ZT"}};
-constexpr WhiteLabel kT33Wl378[] = {{"MatSee Plus", "PJ-ZGD01"}, {"Moes", "ZM-102-M"}};
-constexpr WhiteLabel kT33Wl379[] = {{"LoraTap", "GDC311ZBQ1"}};
-constexpr WhiteLabel kT33Wl380[] = {{"LoraTap", "SS9600ZB"}};
-constexpr WhiteLabel kT33Wl381[] = {{"HOCH", "ZJSBL7-100Z"}, {"WDYK", "ZJSBL7-100Z"}};
-constexpr WhiteLabel kT33Wl382[] = {{"Moes", "SYT-ZB01"}, {"Immax", "07768L"}};
-constexpr WhiteLabel kT33Wl383[] = {{"Tuya", "FS-05R"}};
-constexpr WhiteLabel kT33Wl384[] = {{"Tuya", "ZY-M100-L"}, {"Moes", "ZSS-QY-HP"}};
-constexpr WhiteLabel kT33Wl385[] = {{"Wenzhi", "WZ-M100-W"}};
-constexpr WhiteLabel kT33Wl386[] = {{"Wenzhi", "WZ-M100-W"}};
-constexpr WhiteLabel kT33Wl387[] = {{"iHseno", "TY_24G_Sensor_V2"}};
-constexpr WhiteLabel kT33Wl388[] = {{"iHseno", "TY_24G_Sensor_V2"}};
+constexpr WhiteLabel kT33Wl371[] = {{"AVATTO", "WT-100-BH"}};
+constexpr WhiteLabel kT33Wl372[] = {{"AVATTO", "WT-100-BH"}};
+constexpr WhiteLabel kT33Wl373[] = {{"Tuya", "QT-07S"}};
+constexpr WhiteLabel kT33Wl374[] = {{"Moes", "ZSS-QT-LS-C"}};
+constexpr WhiteLabel kT33Wl375[] = {{"Niceboy", "ORBIS Vibration Sensor"}, {"iHseno", "_TZ3000_lzdjjfss"}, {"ONENUO", "TS0210_5oy7cysk"}, {"EKAZA", "EKVZ-T1016"}};
+constexpr WhiteLabel kT33Wl376[] = {{"MatSee Plus", "ATMS1602Z"}};
+constexpr WhiteLabel kT33Wl377[] = {{"Chayo", "TO-Q-SY1-JZT"}, {"TOMZN", "TOB9Z-63M"}, {"Nous", "DZ"}};
+constexpr WhiteLabel kT33Wl378[] = {{"Chayo", "TO-Q-SY1-ZT"}};
+constexpr WhiteLabel kT33Wl379[] = {{"Chayo", "TO-Q-SY1-ZT"}};
+constexpr WhiteLabel kT33Wl380[] = {{"MatSee Plus", "PJ-ZGD01"}, {"Moes", "ZM-102-M"}};
+constexpr WhiteLabel kT33Wl381[] = {{"LoraTap", "GDC311ZBQ1"}};
+constexpr WhiteLabel kT33Wl382[] = {{"LoraTap", "SS9600ZB"}};
+constexpr WhiteLabel kT33Wl383[] = {{"HOCH", "ZJSBL7-100Z"}, {"WDYK", "ZJSBL7-100Z"}};
+constexpr WhiteLabel kT33Wl384[] = {{"Moes", "SYT-ZB01"}, {"Immax", "07768L"}};
+constexpr WhiteLabel kT33Wl385[] = {{"Tuya", "FS-05R"}};
+constexpr WhiteLabel kT33Wl386[] = {{"Tuya", "ZY-M100-L"}, {"Moes", "ZSS-QY-HP"}};
+constexpr WhiteLabel kT33Wl387[] = {{"Wenzhi", "WZ-M100-W"}};
+constexpr WhiteLabel kT33Wl388[] = {{"Wenzhi", "WZ-M100-W"}};
 constexpr WhiteLabel kT33Wl389[] = {{"iHseno", "TY_24G_Sensor_V2"}};
 constexpr WhiteLabel kT33Wl390[] = {{"iHseno", "TY_24G_Sensor_V2"}};
 constexpr WhiteLabel kT33Wl391[] = {{"iHseno", "TY_24G_Sensor_V2"}};
-constexpr WhiteLabel kT33Wl392[] = {{"Tuya", "UFO-R4Z"}, {"QA", "QAIRZPRO"}, {"QA", "QAIRZM2"}, {"Zemismart", "ZM-18-USB"}, {"Zemismart", "ZXMIR-02"}, {"Ekaza", "EKAT-T304Z"}, {"Aubess", "ZXZIR-02"}};
-constexpr WhiteLabel kT33Wl393[] = {{"Immax", "07527L"}, {"Conecto", "COZIGPMS"}};
-constexpr WhiteLabel kT33Wl394[] = {{"Immax", "07527L"}, {"Conecto", "COZIGPMS"}};
-constexpr WhiteLabel kT33Wl395[] = {{"Lonsonho", "QS-Zigbee-D02-TRIAC-L_1"}, {"Lonsonho", "QS-Zigbee-D02-TRIAC-LN_1"}};
-constexpr WhiteLabel kT33Wl396[] = {{"Lonsonho", "QS-Zigbee-D02-TRIAC-L_1"}, {"Lonsonho", "QS-Zigbee-D02-TRIAC-LN_1"}};
+constexpr WhiteLabel kT33Wl392[] = {{"iHseno", "TY_24G_Sensor_V2"}};
+constexpr WhiteLabel kT33Wl393[] = {{"iHseno", "TY_24G_Sensor_V2"}};
+constexpr WhiteLabel kT33Wl394[] = {{"Tuya", "UFO-R4Z"}, {"QA", "QAIRZPRO"}, {"QA", "QAIRZM2"}, {"Zemismart", "ZM-18-USB"}, {"Zemismart", "ZXMIR-02"}, {"Ekaza", "EKAT-T304Z"}, {"Aubess", "ZXZIR-02"}};
+constexpr WhiteLabel kT33Wl395[] = {{"Immax", "07527L"}, {"Conecto", "COZIGPMS"}};
+constexpr WhiteLabel kT33Wl396[] = {{"Immax", "07527L"}, {"Conecto", "COZIGPMS"}};
 constexpr WhiteLabel kT33Wl397[] = {{"Lonsonho", "QS-Zigbee-D02-TRIAC-L_1"}, {"Lonsonho", "QS-Zigbee-D02-TRIAC-LN_1"}};
-constexpr WhiteLabel kT33Wl398[] = {{"Nedis", "ZBWD20RD"}};
-constexpr WhiteLabel kT33Wl399[] = {{"MatSee Plus", "PC321-Z-TY"}, {"OWON", "PC321-Z-TY"}};
-constexpr WhiteLabel kT33Wl400[] = {{"Wenzhou Taiye Electric", "TAC7361C BI"}};
-constexpr WhiteLabel kT33Wl401[] = {{"Wenzhou Taiye Electric", "TAC7361C BI"}};
-constexpr WhiteLabel kT33Wl402[] = {{"Lerlink", "T2-Z67/T2-W67"}};
-constexpr WhiteLabel kT33Wl403[] = {{"Lerlink", "T2-Z67/T2-W67"}};
-constexpr WhiteLabel kT33Wl404[] = {{"Liwokit", "Fan+Light-01"}};
-constexpr WhiteLabel kT33Wl405[] = {{"Liwokit", "Fan+Light-01"}};
-constexpr WhiteLabel kT33Wl406[] = {{"Coswall", "X99-G-kbFan-1g-ZG-LN-11"}, {"Zemismart", "ZN2S-RS1E-FL / ZN2S-US1U-FL"}};
-constexpr WhiteLabel kT33Wl407[] = {{"Coswall", "X99-G-kbFan-1g-ZG-LN-11"}, {"Zemismart", "ZN2S-RS1E-FL / ZN2S-US1U-FL"}};
-constexpr WhiteLabel kT33Wl408[] = {{"Liwokit", "Fan+Light-01"}};
-constexpr WhiteLabel kT33Wl409[] = {{"Chayo", "TO-Q-SY2-163JZT"}, {"EARU", "EAKCB-T-M-Z"}, {"EARU", "EAYCB-Z-2P"}, {"UNSH", "SMKG-1KNL-EU-Z"}, {"Tomzn", "TOB9Z-VAP"}, {"Immax", "07573L"}, {"Moes", "A5"}, {"Nova Digital", "MS-63A"}};
-constexpr WhiteLabel kT33Wl410[] = {{"Chayo", "TO-Q-SY2-163JZT"}, {"EARU", "EAKCB-T-M-Z"}, {"EARU", "EAYCB-Z-2P"}, {"UNSH", "SMKG-1KNL-EU-Z"}, {"Tomzn", "TOB9Z-VAP"}, {"Immax", "07573L"}, {"Moes", "A5"}, {"Nova Digital", "MS-63A"}};
-constexpr WhiteLabel kT33Wl411[] = {{"Homeetec", "Homeetec_37022454"}, {"RoomsAI", "RoomsAI_37022454"}, {"Rely Electronics", "_TZ3000_5rpu3r0d"}};
-constexpr WhiteLabel kT33Wl412[] = {{"Homeetec", "Homeetec_37022454"}, {"RoomsAI", "RoomsAI_37022454"}, {"Rely Electronics", "_TZ3000_5rpu3r0d"}};
+constexpr WhiteLabel kT33Wl398[] = {{"Lonsonho", "QS-Zigbee-D02-TRIAC-L_1"}, {"Lonsonho", "QS-Zigbee-D02-TRIAC-LN_1"}};
+constexpr WhiteLabel kT33Wl399[] = {{"Lonsonho", "QS-Zigbee-D02-TRIAC-L_1"}, {"Lonsonho", "QS-Zigbee-D02-TRIAC-LN_1"}};
+constexpr WhiteLabel kT33Wl400[] = {{"Nedis", "ZBWD20RD"}};
+constexpr WhiteLabel kT33Wl401[] = {{"MatSee Plus", "PC321-Z-TY"}, {"OWON", "PC321-Z-TY"}};
+constexpr WhiteLabel kT33Wl402[] = {{"Wenzhou Taiye Electric", "TAC7361C BI"}};
+constexpr WhiteLabel kT33Wl403[] = {{"Wenzhou Taiye Electric", "TAC7361C BI"}};
+constexpr WhiteLabel kT33Wl404[] = {{"Lerlink", "T2-Z67/T2-W67"}};
+constexpr WhiteLabel kT33Wl405[] = {{"Lerlink", "T2-Z67/T2-W67"}};
+constexpr WhiteLabel kT33Wl406[] = {{"Liwokit", "Fan+Light-01"}};
+constexpr WhiteLabel kT33Wl407[] = {{"Liwokit", "Fan+Light-01"}};
+constexpr WhiteLabel kT33Wl408[] = {{"Coswall", "X99-G-kbFan-1g-ZG-LN-11"}, {"Zemismart", "ZN2S-RS1E-FL / ZN2S-US1U-FL"}};
+constexpr WhiteLabel kT33Wl409[] = {{"Coswall", "X99-G-kbFan-1g-ZG-LN-11"}, {"Zemismart", "ZN2S-RS1E-FL / ZN2S-US1U-FL"}};
+constexpr WhiteLabel kT33Wl410[] = {{"Liwokit", "Fan+Light-01"}};
+constexpr WhiteLabel kT33Wl411[] = {{"Chayo", "TO-Q-SY2-163JZT"}, {"EARU", "EAKCB-T-M-Z"}, {"EARU", "EAYCB-Z-2P"}, {"UNSH", "SMKG-1KNL-EU-Z"}, {"Tomzn", "TOB9Z-VAP"}, {"Immax", "07573L"}, {"Moes", "A5"}, {"Nova Digital", "MS-63A"}};
+constexpr WhiteLabel kT33Wl412[] = {{"Chayo", "TO-Q-SY2-163JZT"}, {"EARU", "EAKCB-T-M-Z"}, {"EARU", "EAYCB-Z-2P"}, {"UNSH", "SMKG-1KNL-EU-Z"}, {"Tomzn", "TOB9Z-VAP"}, {"Immax", "07573L"}, {"Moes", "A5"}, {"Nova Digital", "MS-63A"}};
 constexpr WhiteLabel kT33Wl413[] = {{"Homeetec", "Homeetec_37022454"}, {"RoomsAI", "RoomsAI_37022454"}, {"Rely Electronics", "_TZ3000_5rpu3r0d"}};
-constexpr WhiteLabel kT33Wl414[] = {{"iHseno", "_TZ3000_qq9ahj6z"}};
-constexpr WhiteLabel kT33Wl415[] = {{"Homeetec", "37022474_1"}, {"RoomsAI", "37022474_2"}, {"Nova Digital", "WS-US-ZB"}, {"Nova Digital", "FZB-3"}};
-constexpr WhiteLabel kT33Wl416[] = {{"Homeetec", "37022714"}};
-constexpr WhiteLabel kT33Wl417[] = {{"Homeetec", "37022483"}, {"BSEED", "_TZE284_uqfph8ah"}, {"Moes", "ZRS-USC-WH"}};
-constexpr WhiteLabel kT33Wl418[] = {{"Homeetec", "37022483"}, {"BSEED", "_TZE284_uqfph8ah"}, {"Moes", "ZRS-USC-WH"}};
+constexpr WhiteLabel kT33Wl414[] = {{"Homeetec", "Homeetec_37022454"}, {"RoomsAI", "RoomsAI_37022454"}, {"Rely Electronics", "_TZ3000_5rpu3r0d"}};
+constexpr WhiteLabel kT33Wl415[] = {{"Homeetec", "Homeetec_37022454"}, {"RoomsAI", "RoomsAI_37022454"}, {"Rely Electronics", "_TZ3000_5rpu3r0d"}};
+constexpr WhiteLabel kT33Wl416[] = {{"iHseno", "_TZ3000_qq9ahj6z"}};
+constexpr WhiteLabel kT33Wl417[] = {{"Homeetec", "37022474_1"}, {"RoomsAI", "37022474_2"}, {"Nova Digital", "WS-US-ZB"}, {"Nova Digital", "FZB-3"}};
+constexpr WhiteLabel kT33Wl418[] = {{"Homeetec", "37022714"}};
 constexpr WhiteLabel kT33Wl419[] = {{"Homeetec", "37022483"}, {"BSEED", "_TZE284_uqfph8ah"}, {"Moes", "ZRS-USC-WH"}};
-constexpr WhiteLabel kT33Wl420[] = {{"Homeetec", "37022493"}};
-constexpr WhiteLabel kT33Wl421[] = {{"Homeetec", "37022173"}};
-constexpr WhiteLabel kT33Wl422[] = {{"Mumubiz", "ZJSB9-80Z"}, {"KTNNKG", "ZB1248-10A"}, {"UseeLink", "SM-AZ713"}};
-constexpr WhiteLabel kT33Wl423[] = {{"Nous", "A4Z"}};
-constexpr WhiteLabel kT33Wl424[] = {{"UseeLink", "SM-0306E-2W"}, {"UseeLink", "SM-O301-AZ"}, {"Lotus", "Ref 2117"}};
-constexpr WhiteLabel kT33Wl425[] = {{"Cleverio", "SS200"}, {"Marmitek", "SM0202_1"}};
-constexpr WhiteLabel kT33Wl426[] = {{"Adaprox", "TS0001_fingerbot_1"}};
-constexpr WhiteLabel kT33Wl427[] = {{"Adaprox", "TS0001_fingerbot_1"}};
-constexpr WhiteLabel kT33Wl428[] = {{"Adaprox", "TS0001_fingerbot_1"}};
+constexpr WhiteLabel kT33Wl420[] = {{"Homeetec", "37022483"}, {"BSEED", "_TZE284_uqfph8ah"}, {"Moes", "ZRS-USC-WH"}};
+constexpr WhiteLabel kT33Wl421[] = {{"Homeetec", "37022483"}, {"BSEED", "_TZE284_uqfph8ah"}, {"Moes", "ZRS-USC-WH"}};
+constexpr WhiteLabel kT33Wl422[] = {{"Lidl", "HG09648"}};
+constexpr WhiteLabel kT33Wl423[] = {{"Homeetec", "37022493"}};
+constexpr WhiteLabel kT33Wl424[] = {{"Homeetec", "37022173"}};
+constexpr WhiteLabel kT33Wl425[] = {{"Mumubiz", "ZJSB9-80Z"}, {"KTNNKG", "ZB1248-10A"}, {"UseeLink", "SM-AZ713"}};
+constexpr WhiteLabel kT33Wl426[] = {{"Nous", "A4Z"}};
+constexpr WhiteLabel kT33Wl427[] = {{"UseeLink", "SM-0306E-2W"}, {"UseeLink", "SM-O301-AZ"}, {"Lotus", "Ref 2117"}};
+constexpr WhiteLabel kT33Wl428[] = {{"Cleverio", "SS200"}, {"Marmitek", "SM0202_1"}};
 constexpr WhiteLabel kT33Wl429[] = {{"Adaprox", "TS0001_fingerbot_1"}};
 constexpr WhiteLabel kT33Wl430[] = {{"Adaprox", "TS0001_fingerbot_1"}};
-constexpr WhiteLabel kT33Wl431[] = {{"Nova Digital", "FZB-4"}};
-constexpr WhiteLabel kT33Wl432[] = {{"Nova Digital", "FZB-4"}};
-constexpr WhiteLabel kT33Wl433[] = {{"Ltech", "TY-12-100-400-W1Z"}, {"Ltech", "TY-75-24-G2Z2"}, {"Lifud", "LF-AAZ012-0400-42"}, {"Lifud", "LF-GAZ150A6250-24"}, {"Lifud", "LF-GAZ150B6250-24"}};
-constexpr WhiteLabel kT33Wl434[] = {{"Ltech", "TY-12-100-400-W1Z"}, {"Ltech", "TY-75-24-G2Z2"}, {"Lifud", "LF-AAZ012-0400-42"}, {"Lifud", "LF-GAZ150A6250-24"}, {"Lifud", "LF-GAZ150B6250-24"}};
-constexpr WhiteLabel kT33Wl435[] = {{"Ltech", "TY-12-100-400-W1Z"}, {"Ltech", "TY-75-24-G2Z2"}, {"Lifud", "LF-AAZ012-0400-42"}, {"Lifud", "LF-GAZ150A6250-24"}, {"Lifud", "LF-GAZ150B6250-24"}};
+constexpr WhiteLabel kT33Wl431[] = {{"Adaprox", "TS0001_fingerbot_1"}};
+constexpr WhiteLabel kT33Wl432[] = {{"Adaprox", "TS0001_fingerbot_1"}};
+constexpr WhiteLabel kT33Wl433[] = {{"Adaprox", "TS0001_fingerbot_1"}};
+constexpr WhiteLabel kT33Wl434[] = {{"Nova Digital", "FZB-4"}};
+constexpr WhiteLabel kT33Wl435[] = {{"Nova Digital", "FZB-4"}};
 constexpr WhiteLabel kT33Wl436[] = {{"Ltech", "TY-12-100-400-W1Z"}, {"Ltech", "TY-75-24-G2Z2"}, {"Lifud", "LF-AAZ012-0400-42"}, {"Lifud", "LF-GAZ150A6250-24"}, {"Lifud", "LF-GAZ150B6250-24"}};
 constexpr WhiteLabel kT33Wl437[] = {{"Ltech", "TY-12-100-400-W1Z"}, {"Ltech", "TY-75-24-G2Z2"}, {"Lifud", "LF-AAZ012-0400-42"}, {"Lifud", "LF-GAZ150A6250-24"}, {"Lifud", "LF-GAZ150B6250-24"}};
-constexpr WhiteLabel kT33Wl438[] = {{"Tuya", "MTG275-ZB-RL"}, {"Tuya", "MTG035-ZB-RL"}, {"Tuya", "MTG235-ZB-RL"}, {"QA", "QASZ24R"}};
-constexpr WhiteLabel kT33Wl439[] = {{"Tuya", "MTG275-ZB-RL"}, {"Tuya", "MTG035-ZB-RL"}, {"Tuya", "MTG235-ZB-RL"}, {"QA", "QASZ24R"}};
-constexpr WhiteLabel kT33Wl440[] = {{"Tuya", "MTG275-ZB-RL"}, {"Tuya", "MTG035-ZB-RL"}, {"Tuya", "MTG235-ZB-RL"}, {"QA", "QASZ24R"}};
+constexpr WhiteLabel kT33Wl438[] = {{"Ltech", "TY-12-100-400-W1Z"}, {"Ltech", "TY-75-24-G2Z2"}, {"Lifud", "LF-AAZ012-0400-42"}, {"Lifud", "LF-GAZ150A6250-24"}, {"Lifud", "LF-GAZ150B6250-24"}};
+constexpr WhiteLabel kT33Wl439[] = {{"Ltech", "TY-12-100-400-W1Z"}, {"Ltech", "TY-75-24-G2Z2"}, {"Lifud", "LF-AAZ012-0400-42"}, {"Lifud", "LF-GAZ150A6250-24"}, {"Lifud", "LF-GAZ150B6250-24"}};
+constexpr WhiteLabel kT33Wl440[] = {{"Ltech", "TY-12-100-400-W1Z"}, {"Ltech", "TY-75-24-G2Z2"}, {"Lifud", "LF-AAZ012-0400-42"}, {"Lifud", "LF-GAZ150A6250-24"}, {"Lifud", "LF-GAZ150B6250-24"}};
 constexpr WhiteLabel kT33Wl441[] = {{"Tuya", "MTG275-ZB-RL"}, {"Tuya", "MTG035-ZB-RL"}, {"Tuya", "MTG235-ZB-RL"}, {"QA", "QASZ24R"}};
 constexpr WhiteLabel kT33Wl442[] = {{"Tuya", "MTG275-ZB-RL"}, {"Tuya", "MTG035-ZB-RL"}, {"Tuya", "MTG235-ZB-RL"}, {"QA", "QASZ24R"}};
 constexpr WhiteLabel kT33Wl443[] = {{"Tuya", "MTG275-ZB-RL"}, {"Tuya", "MTG035-ZB-RL"}, {"Tuya", "MTG235-ZB-RL"}, {"QA", "QASZ24R"}};
@@ -449,78 +449,81 @@ constexpr WhiteLabel kT33Wl444[] = {{"Tuya", "MTG275-ZB-RL"}, {"Tuya", "MTG035-Z
 constexpr WhiteLabel kT33Wl445[] = {{"Tuya", "MTG275-ZB-RL"}, {"Tuya", "MTG035-ZB-RL"}, {"Tuya", "MTG235-ZB-RL"}, {"QA", "QASZ24R"}};
 constexpr WhiteLabel kT33Wl446[] = {{"Tuya", "MTG275-ZB-RL"}, {"Tuya", "MTG035-ZB-RL"}, {"Tuya", "MTG235-ZB-RL"}, {"QA", "QASZ24R"}};
 constexpr WhiteLabel kT33Wl447[] = {{"Tuya", "MTG275-ZB-RL"}, {"Tuya", "MTG035-ZB-RL"}, {"Tuya", "MTG235-ZB-RL"}, {"QA", "QASZ24R"}};
-constexpr WhiteLabel kT33Wl448[] = {{"Tuya", "YK-S03"}, {"Tuya", "YY-1099L"}};
-constexpr WhiteLabel kT33Wl449[] = {{"Tuya", "YK-S03"}, {"Tuya", "YY-1099L"}};
-constexpr WhiteLabel kT33Wl450[] = {{"OWON", "THS317-ET-EY"}};
-constexpr WhiteLabel kT33Wl451[] = {{"OWON", "THS317-ET-EY"}};
-constexpr WhiteLabel kT33Wl452[] = {{"AVATTO", "ZWSM16-4"}, {"Moes", "ZM4LT4"}, {"iHseno", "_TZ3000_knoj8lpk"}};
-constexpr WhiteLabel kT33Wl453[] = {{"Chayo", "TOWSMR1-40A-AC"}, {"Chayo", "TOWSMR1-40A-A"}, {"Chayo", "TOWSMR1-20A-AC"}};
-constexpr WhiteLabel kT33Wl454[] = {{"Chayo", "TOWSMR1-40A-AC"}, {"Chayo", "TOWSMR1-40A-A"}, {"Chayo", "TOWSMR1-20A-AC"}};
-constexpr WhiteLabel kT33Wl455[] = {{"Chayo", "TOWSMR1-40A-AC"}, {"Chayo", "TOWSMR1-40A-A"}, {"Chayo", "TOWSMR1-20A-AC"}};
+constexpr WhiteLabel kT33Wl448[] = {{"Tuya", "MTG275-ZB-RL"}, {"Tuya", "MTG035-ZB-RL"}, {"Tuya", "MTG235-ZB-RL"}, {"QA", "QASZ24R"}};
+constexpr WhiteLabel kT33Wl449[] = {{"Tuya", "MTG275-ZB-RL"}, {"Tuya", "MTG035-ZB-RL"}, {"Tuya", "MTG235-ZB-RL"}, {"QA", "QASZ24R"}};
+constexpr WhiteLabel kT33Wl450[] = {{"Tuya", "MTG275-ZB-RL"}, {"Tuya", "MTG035-ZB-RL"}, {"Tuya", "MTG235-ZB-RL"}, {"QA", "QASZ24R"}};
+constexpr WhiteLabel kT33Wl451[] = {{"Tuya", "YK-S03"}, {"Tuya", "YY-1099L"}};
+constexpr WhiteLabel kT33Wl452[] = {{"Tuya", "YK-S03"}, {"Tuya", "YY-1099L"}};
+constexpr WhiteLabel kT33Wl453[] = {{"OWON", "THS317-ET-EY"}};
+constexpr WhiteLabel kT33Wl454[] = {{"OWON", "THS317-ET-EY"}};
+constexpr WhiteLabel kT33Wl455[] = {{"AVATTO", "ZWSM16-4"}, {"Moes", "ZM4LT4"}, {"iHseno", "_TZ3000_knoj8lpk"}};
 constexpr WhiteLabel kT33Wl456[] = {{"Chayo", "TOWSMR1-40A-AC"}, {"Chayo", "TOWSMR1-40A-A"}, {"Chayo", "TOWSMR1-20A-AC"}};
 constexpr WhiteLabel kT33Wl457[] = {{"Chayo", "TOWSMR1-40A-AC"}, {"Chayo", "TOWSMR1-40A-A"}, {"Chayo", "TOWSMR1-20A-AC"}};
 constexpr WhiteLabel kT33Wl458[] = {{"Chayo", "TOWSMR1-40A-AC"}, {"Chayo", "TOWSMR1-40A-A"}, {"Chayo", "TOWSMR1-20A-AC"}};
 constexpr WhiteLabel kT33Wl459[] = {{"Chayo", "TOWSMR1-40A-AC"}, {"Chayo", "TOWSMR1-40A-A"}, {"Chayo", "TOWSMR1-20A-AC"}};
 constexpr WhiteLabel kT33Wl460[] = {{"Chayo", "TOWSMR1-40A-AC"}, {"Chayo", "TOWSMR1-40A-A"}, {"Chayo", "TOWSMR1-20A-AC"}};
-constexpr WhiteLabel kT33Wl461[] = {{"Nous", "E10"}};
-constexpr WhiteLabel kT33Wl462[] = {{"Nous", "E10"}};
-constexpr WhiteLabel kT33Wl463[] = {{"Nous", "E10"}};
-constexpr WhiteLabel kT33Wl464[] = {{"Ledron", "QS-Zigbee-D06-DC"}};
-constexpr WhiteLabel kT33Wl465[] = {{"ELECTSMART", "EST-120Z"}};
-constexpr WhiteLabel kT33Wl466[] = {{"ELECTSMART", "EST-120Z"}};
-constexpr WhiteLabel kT33Wl467[] = {{"ELECTSMART", "EST-120Z"}, {"ELECTSMART", "EST-D100Z"}};
-constexpr WhiteLabel kT33Wl468[] = {{"Chayo", "TOQCB2-80-2P"}};
-constexpr WhiteLabel kT33Wl469[] = {{"Chayo", "TOQCB2-80-2P"}};
-constexpr WhiteLabel kT33Wl470[] = {{"Chayo", "TOQCB2-80-2P"}};
+constexpr WhiteLabel kT33Wl461[] = {{"Chayo", "TOWSMR1-40A-AC"}, {"Chayo", "TOWSMR1-40A-A"}, {"Chayo", "TOWSMR1-20A-AC"}};
+constexpr WhiteLabel kT33Wl462[] = {{"Chayo", "TOWSMR1-40A-AC"}, {"Chayo", "TOWSMR1-40A-A"}, {"Chayo", "TOWSMR1-20A-AC"}};
+constexpr WhiteLabel kT33Wl463[] = {{"Chayo", "TOWSMR1-40A-AC"}, {"Chayo", "TOWSMR1-40A-A"}, {"Chayo", "TOWSMR1-20A-AC"}};
+constexpr WhiteLabel kT33Wl464[] = {{"Nous", "E10"}};
+constexpr WhiteLabel kT33Wl465[] = {{"Nous", "E10"}};
+constexpr WhiteLabel kT33Wl466[] = {{"Nous", "E10"}};
+constexpr WhiteLabel kT33Wl467[] = {{"Ledron", "QS-Zigbee-D06-DC"}};
+constexpr WhiteLabel kT33Wl468[] = {{"ELECTSMART", "EST-120Z"}};
+constexpr WhiteLabel kT33Wl469[] = {{"ELECTSMART", "EST-120Z"}};
+constexpr WhiteLabel kT33Wl470[] = {{"ELECTSMART", "EST-120Z"}, {"ELECTSMART", "EST-D100Z"}};
 constexpr WhiteLabel kT33Wl471[] = {{"Chayo", "TOQCB2-80-2P"}};
 constexpr WhiteLabel kT33Wl472[] = {{"Chayo", "TOQCB2-80-2P"}};
 constexpr WhiteLabel kT33Wl473[] = {{"Chayo", "TOQCB2-80-2P"}};
 constexpr WhiteLabel kT33Wl474[] = {{"Chayo", "TOQCB2-80-2P"}};
 constexpr WhiteLabel kT33Wl475[] = {{"Chayo", "TOQCB2-80-2P"}};
-constexpr WhiteLabel kT33Wl476[] = {{"RTX", "TS0601_RTX_DIN"}};
-constexpr WhiteLabel kT33Wl477[] = {{"RTX", "TS0601_RTX_DIN"}};
-constexpr WhiteLabel kT33Wl478[] = {{"RTX", "TS0601_RTX_DIN"}};
-constexpr WhiteLabel kT33Wl479[] = {{"Nova Digital", "ZTS-MM"}};
-constexpr WhiteLabel kT33Wl480[] = {{"Nova Digital", "ZTS-MM"}};
-constexpr WhiteLabel kT33Wl481[] = {{"Tuya", "ME202WZ"}};
-constexpr WhiteLabel kT33Wl482[] = {{"Tuya", "ME202WZ"}};
-constexpr WhiteLabel kT33Wl483[] = {{"Nova Digital", "ZVL-DUAL"}};
-constexpr WhiteLabel kT33Wl484[] = {{"Ourtop", "ATMS100133Z"}};
-constexpr WhiteLabel kT33Wl485[] = {{"BSEED", "EC-GL86ZPCS11"}, {"BSEED", "EC-SL-FK86ZPCS11"}, {"Mowe", "MW781Z"}};
-constexpr WhiteLabel kT33Wl486[] = {{"BSEED", "EC-GL86ZPCS21"}, {"BSEED", "EC-SL-FK86ZPCS21"}, {"Mowe", "MW782Z"}};
-constexpr WhiteLabel kT33Wl487[] = {{"BSEED", "EC-GL86ZPCS31"}, {"BSEED", "EC-SL-FK86ZPCS31"}, {"Zemismart", "KES-606US-L3-EESS"}, {"Mowe", "MW783Z"}};
-constexpr WhiteLabel kT33Wl488[] = {{"BSEED", "EC-GL86ZPCS41"}, {"BSEED", "EC-SL-FK86ZPCS41"}, {"Mowe", "MW784Z"}};
-constexpr WhiteLabel kT33Wl489[] = {{"BSEED", "EC-GL86ZPCS41"}, {"BSEED", "EC-SL-FK86ZPCS41"}, {"Mowe", "MW784Z"}};
-constexpr WhiteLabel kT33Wl490[] = {{"Chayo", "TOSA1-01WXJAT2A"}};
-constexpr WhiteLabel kT33Wl491[] = {{"Chayo", "TOSA1-01WXJAT2A"}};
-constexpr WhiteLabel kT33Wl492[] = {{"THALEOS", "TH-P1Z"}, {"RKHK", "TH-P0Z"}, {"MAZDA", "MZTE1Z"}};
-constexpr WhiteLabel kT33Wl493[] = {{"THALEOS", "TH-P1Z"}, {"RKHK", "TH-P0Z"}, {"MAZDA", "MZTE1Z"}};
-constexpr WhiteLabel kT33Wl494[] = {{"THALEOS", "TH-P1Z"}, {"RKHK", "TH-P0Z"}, {"MAZDA", "MZTE1Z"}};
+constexpr WhiteLabel kT33Wl476[] = {{"Chayo", "TOQCB2-80-2P"}};
+constexpr WhiteLabel kT33Wl477[] = {{"Chayo", "TOQCB2-80-2P"}};
+constexpr WhiteLabel kT33Wl478[] = {{"Chayo", "TOQCB2-80-2P"}};
+constexpr WhiteLabel kT33Wl479[] = {{"RTX", "TS0601_RTX_DIN"}};
+constexpr WhiteLabel kT33Wl480[] = {{"RTX", "TS0601_RTX_DIN"}};
+constexpr WhiteLabel kT33Wl481[] = {{"RTX", "TS0601_RTX_DIN"}};
+constexpr WhiteLabel kT33Wl482[] = {{"Nova Digital", "ZTS-MM"}};
+constexpr WhiteLabel kT33Wl483[] = {{"Nova Digital", "ZTS-MM"}};
+constexpr WhiteLabel kT33Wl484[] = {{"Tuya", "ME202WZ"}};
+constexpr WhiteLabel kT33Wl485[] = {{"Tuya", "ME202WZ"}};
+constexpr WhiteLabel kT33Wl486[] = {{"Nova Digital", "ZVL-DUAL"}};
+constexpr WhiteLabel kT33Wl487[] = {{"Ourtop", "ATMS100133Z"}};
+constexpr WhiteLabel kT33Wl488[] = {{"BSEED", "EC-GL86ZPCS11"}, {"BSEED", "EC-SL-FK86ZPCS11"}, {"Mowe", "MW781Z"}};
+constexpr WhiteLabel kT33Wl489[] = {{"BSEED", "EC-GL86ZPCS21"}, {"BSEED", "EC-SL-FK86ZPCS21"}, {"Mowe", "MW782Z"}};
+constexpr WhiteLabel kT33Wl490[] = {{"BSEED", "EC-GL86ZPCS31"}, {"BSEED", "EC-SL-FK86ZPCS31"}, {"Zemismart", "KES-606US-L3-EESS"}, {"Mowe", "MW783Z"}};
+constexpr WhiteLabel kT33Wl491[] = {{"BSEED", "EC-GL86ZPCS41"}, {"BSEED", "EC-SL-FK86ZPCS41"}, {"Mowe", "MW784Z"}};
+constexpr WhiteLabel kT33Wl492[] = {{"BSEED", "EC-GL86ZPCS41"}, {"BSEED", "EC-SL-FK86ZPCS41"}, {"Mowe", "MW784Z"}};
+constexpr WhiteLabel kT33Wl493[] = {{"Chayo", "TOSA1-01WXJAT2A"}};
+constexpr WhiteLabel kT33Wl494[] = {{"Chayo", "TOSA1-01WXJAT2A"}};
 constexpr WhiteLabel kT33Wl495[] = {{"THALEOS", "TH-P1Z"}, {"RKHK", "TH-P0Z"}, {"MAZDA", "MZTE1Z"}};
 constexpr WhiteLabel kT33Wl496[] = {{"THALEOS", "TH-P1Z"}, {"RKHK", "TH-P0Z"}, {"MAZDA", "MZTE1Z"}};
-constexpr WhiteLabel kT33Wl497[] = {{"Tuya", "TS0601_cover_13"}, {"Tuya", "TS0601_cover_14"}};
-constexpr WhiteLabel kT33Wl498[] = {{"Tuya", "TS0601_cover_13"}, {"Tuya", "TS0601_cover_14"}};
-constexpr WhiteLabel kT33Wl499[] = {{"Tuya", "TS0601_cover_13"}, {"Tuya", "TS0601_cover_14"}};
-constexpr WhiteLabel kT33Wl500[] = {{"Arteco", "ZS-302Z"}, {"Arteco", "ZS-304Z"}};
-constexpr WhiteLabel kT33Wl501[] = {{"Arteco", "ZS-302Z"}, {"Arteco", "ZS-304Z"}};
-constexpr WhiteLabel kT33Wl502[] = {{"Arteco", "ZS-302Z"}, {"Arteco", "ZS-304Z"}};
+constexpr WhiteLabel kT33Wl497[] = {{"THALEOS", "TH-P1Z"}, {"RKHK", "TH-P0Z"}, {"MAZDA", "MZTE1Z"}};
+constexpr WhiteLabel kT33Wl498[] = {{"THALEOS", "TH-P1Z"}, {"RKHK", "TH-P0Z"}, {"MAZDA", "MZTE1Z"}};
+constexpr WhiteLabel kT33Wl499[] = {{"THALEOS", "TH-P1Z"}, {"RKHK", "TH-P0Z"}, {"MAZDA", "MZTE1Z"}};
+constexpr WhiteLabel kT33Wl500[] = {{"Tuya", "TS0601_cover_13"}, {"Tuya", "TS0601_cover_14"}};
+constexpr WhiteLabel kT33Wl501[] = {{"Tuya", "TS0601_cover_13"}, {"Tuya", "TS0601_cover_14"}};
+constexpr WhiteLabel kT33Wl502[] = {{"Tuya", "TS0601_cover_13"}, {"Tuya", "TS0601_cover_14"}};
 constexpr WhiteLabel kT33Wl503[] = {{"Arteco", "ZS-302Z"}, {"Arteco", "ZS-304Z"}};
-constexpr WhiteLabel kT33Wl504[] = {{"Conecto", "COZIGVS"}};
-constexpr WhiteLabel kT33Wl505[] = {{"Conecto", "COZIGVS"}};
-constexpr WhiteLabel kT33Wl506[] = {{"Excellux", "DHTA001"}};
-constexpr WhiteLabel kT33Wl507[] = {{"Excellux", "ZG-106NTH"}, {"Excellux", "EZ-L01NTH"}};
-constexpr WhiteLabel kT33Wl508[] = {{"Zemismart", "ZNS-LRL2E"}};
-constexpr WhiteLabel kT33Wl509[] = {{"Novato", "ZIS-04"}};
-constexpr WhiteLabel kT33Wl510[] = {{"Tesla Smart", "TSL-SEN-SMOKE"}, {"Dongguan Daying Electornics Technology", "YG400A"}, {"Tuya", "TS0205_smoke_2"}, {"Nedis", "ZBDS10WT"}};
-constexpr WhiteLabel kT33Wl511[] = {{"Mercator Ikuü", "SMD4106W-RGB-ZB"}, {"Tuya", "A5C-21F7-01"}, {"Mercator Ikuü", "S9E27LED9W-RGB-Z"}, {"Hatsy", "SDL-312Z"}, {"Aldi", "L122CB63H11A9.0W"}, {"Lidl", "14153706L"}, {"Zemismart", "LXZB-ZB-09A"}, {"Feconn", "FE-GU10-5W"}, {"Nedis", "ZBLC1E14"}, {"Emos", "GoSmart ZQZ516R"}, {"Emos", "GoSmart ZQZ322R"}, {"Aldi", "L122FF63H11A5.0W"}, {"Aldi", "L122AA63H11A6.5W"}, {"Aldi", "C422AC11D41H140.0W"}, {"Aldi", "C422AC14D41H140.0W"}, {"Lidl", "14156506L"}, {"Lidl", "HG08010"}, {"Lidl", "HG08008"}, {"Lidl", "14158704L"}, {"Lidl", "14158804L"}, {"Lidl", "HG07834A/HG09155A/HG08131A"}, {"Lidl", "HG07834B/HG09155B/HG08131B"}, {"Lidl", "HG07834B"}, {"Lidl", "HG08131C"}, {"Lidl", "HG07834C/HG09155C/HG08131C"}, {"Lidl", "HG08383B"}, {"Lidl", "HG08383A"}, {"Garza Smart", "Garza-Standard-A60"}, {"UR Lighting", "TH008L10RGBCCT"}, {"Lidl", "HG08007"}, {"Lidl", "399629_2110"}, {"Nous", "P3Z"}, {"Nous", "P4Z"}, {"Nous", "P8Z"}, {"Moes", "ZLD-RCW_1"}, {"Moes", "ZB-TD5-RCW-GU10"}, {"Moes", "ZB-TDA9-RCW-E27-MS"}, {"Moes", "ZB-TDA14-RCW-E27-MS"}, {"Moes", "ZB-LZD10-RCW"}, {"Moes", "ZB-TDC6-RCW-E14"}, {"Moes", "ZB-TDD6-RCW-4"}, {"Moes", "ZB-TD6-RCW-GX53-MS"}, {"MiBoxer", "E3-ZR"}, {"MiBoxer", "SZ5"}, {"MiBoxer", "FUT037Z+"}, {"MiBoxer", "FUT039Z"}, {"MiBoxer", "FUT066Z"}, {"MiBoxer", "FUT068ZR"}, {"MiBoxer", "FUT103ZR"}, {"MiBoxer", "FUT105ZR"}, {"MiBoxer", "FUT106ZR"}, {"Tuya", "TS0505B_1_1"}, {"MiBoxer", "FUTC11ZR"}, {"TechToy", "_TZ3210_iw0zkcu8"}, {"LUUMR", "10010128"}, {"ECODO", "BU-GU10-Zigbee"}, {"KOJIMA", "GX53-RGB-WW-CW-7W-ZGB"}, {"Ledisons", "LDN22-RGBWW5"}, {"ECODO", "PSL-24V/RGBCW/ECD"}};
-constexpr WhiteLabel kT33Wl512[] = {{"Mercator Ikuü", "SMA02P"}, {"Tuya", "TY-ZPR06"}, {"Tesla Smart", "TS0202"}, {"MiBoxer", "PIR1-ZB"}, {"Tuya", "ZMS01"}, {"Nous", "E2"}, {"Tuya", "809WZT"}, {"Niceboy", "ORBIS Motion Sensor"}, {"Luminea", "ZX-5311"}, {"Tuya", "HW500A"}, {"Nedis", "ZBSM10WT"}};
-constexpr WhiteLabel kT33Wl513[] = {{"Mercator Ikuü", "SMI7040"}, {"Mercator Ikuü", "SMD9300"}, {"Aldi", "F122SB62H22A4.5W"}, {"Sibling", "Light-ZSLL"}, {"MiBoxer", "FUT035Z+"}, {"MiBoxer", "E2-ZR"}, {"MiBoxer", "PZ2"}, {"Lidl", "14156408L"}, {"EcoDim", "ED-10032"}, {"ECODO", "ECD-48V-MGT"}, {"Mercator Ikuü", "SMCL01-ZB"}, {"LUUMR", "10024773"}, {"LUUMR", "10010339"}, {"ECODO", "ECD-SS12"}, {"ECODO", "DR-MW-2436"}};
-constexpr WhiteLabel kT33Wl514[] = {{"BlitzWolf", "BW-IS4"}, {"Tuya", "TS0201_1"}, {"Tuya", "ZTH01/ZTH02"}, {"Tuya", "ZY-ZTH02"}, {"SEDEA", "eTH730"}, {"Moes", "ZSS-S01-TH"}, {"Danfoss", "014G2480"}, {"Tuya", "HS09"}, {"Nedis", "ZBSC10WT"}, {"Tuya", "TH09Z"}, {"Tuya", "ZTH05_1"}, {"Tuya", "TS0201_2"}, {"Shenzhen Forever Young Technology", "UZ-05T"}};
-constexpr WhiteLabel kT33Wl515[] = {{"BlitzWolf", "BW-IS4"}, {"Tuya", "TS0201_1"}, {"Tuya", "ZTH01/ZTH02"}, {"Tuya", "ZY-ZTH02"}, {"SEDEA", "eTH730"}, {"Moes", "ZSS-S01-TH"}, {"Danfoss", "014G2480"}, {"Tuya", "HS09"}, {"Nedis", "ZBSC10WT"}, {"Tuya", "TH09Z"}, {"Tuya", "ZTH05_1"}, {"Tuya", "TS0201_2"}, {"Shenzhen Forever Young Technology", "UZ-05T"}};
-constexpr WhiteLabel kT33Wl516[] = {{"CR Smart Home", "TS0001"}, {"Lonsonho", "X701"}, {"Bandi", "BDS03G1"}, {"Nous", "B1Z"}, {"Tuya", "XMSJ"}, {"Tuya", "ZG-001"}, {"Nova Digital", "SA-1"}, {"Moes", "ZS-US1-LN"}, {"Mowe", "MW786Z"}};
-constexpr WhiteLabel kT33Wl517[] = {{"CR Smart Home", "TS0001"}, {"Lonsonho", "X701"}, {"Bandi", "BDS03G1"}, {"Nous", "B1Z"}, {"Tuya", "XMSJ"}, {"Tuya", "ZG-001"}, {"Nova Digital", "SA-1"}, {"Moes", "ZS-US1-LN"}, {"Mowe", "MW786Z"}};
-constexpr WhiteLabel kT33Wl518[] = {{"LELLKI", "TS011F_plug"}, {"BlitzWolf", "BW-SHP15"}, {"BlitzWolf", "BW-SHP13"}, {"MatSee Plus", "PJ-ZSW01"}, {"MODEMIX", "MOD037"}, {"MODEMIX", "MOD048"}, {"Coswall", "CS-AJ-DE2U-ZG-11"}, {"Aubess", "TS011F_plug_1"}, {"NEO Coolcam", "PLUG-001SPB2"}, {"Haozee", "HT-SP-ZB-01"}, {"BSEED", "TS011F_plug_1_2"}, {"BSEED", "_TZ3210_5ct6e7ye"}, {"Nous", "A1Z"}, {"Moes", "Moes_plug"}, {"Moes", "ZK-EU"}, {"Elivco", "LSPA9"}, {"PSMART", "T440"}, {"Nous", "A6Z"}, {"Nedis", "ZBPO130FWT"}, {"Nous", "A9Z"}, {"Girier", "JR-ZPM01"}, {"Nous", "A7Z"}, {"Zbeacon", "TS011F_plug_1_1"}, {"AOYAN", "TS011F_AOYAN"}, {"NEO", "NAS-WR01B"}, {"GreenSun", "HSC-ZW-EU"}, {"Nous", "A10Z"}, {"MatSee Plus", "PJ-MINI-ZSW01"}, {"EIGHTREE", "EIGHTREE Socket"}, {"EMOS", "IP-3010S"}, {"VIKEFON", "TS011F"}, {"AVATTO", "MIUCOT10Z"}, {"NEO", "PLUG-001SPB2"}, {"BSEED", "TS011F_plug_3_1"}, {"Nous", "A6Z_polling"}, {"Girier", "JR-ZPM03"}, {"OURTOP", "ATMS1603AZ"}};
-constexpr WhiteLabel kT33Wl519[] = {{"Hejhome", "GKZ-SA141"}};
+constexpr WhiteLabel kT33Wl504[] = {{"Arteco", "ZS-302Z"}, {"Arteco", "ZS-304Z"}};
+constexpr WhiteLabel kT33Wl505[] = {{"Arteco", "ZS-302Z"}, {"Arteco", "ZS-304Z"}};
+constexpr WhiteLabel kT33Wl506[] = {{"Arteco", "ZS-302Z"}, {"Arteco", "ZS-304Z"}};
+constexpr WhiteLabel kT33Wl507[] = {{"Conecto", "COZIGVS"}};
+constexpr WhiteLabel kT33Wl508[] = {{"Conecto", "COZIGVS"}};
+constexpr WhiteLabel kT33Wl509[] = {{"Excellux", "DHTA001"}};
+constexpr WhiteLabel kT33Wl510[] = {{"Excellux", "ZG-106NTH"}, {"Excellux", "EZ-L01NTH"}};
+constexpr WhiteLabel kT33Wl511[] = {{"Zemismart", "ZNS-LRL2E"}};
+constexpr WhiteLabel kT33Wl512[] = {{"Novato", "ZIS-04"}};
+constexpr WhiteLabel kT33Wl513[] = {{"Tesla Smart", "TSL-SEN-SMOKE"}, {"Dongguan Daying Electornics Technology", "YG400A"}, {"Tuya", "TS0205_smoke_2"}, {"Nedis", "ZBDS10WT"}};
+constexpr WhiteLabel kT33Wl514[] = {{"Mercator Ikuü", "SMD4106W-RGB-ZB"}, {"Tuya", "A5C-21F7-01"}, {"Mercator Ikuü", "S9E27LED9W-RGB-Z"}, {"Hatsy", "SDL-312Z"}, {"Aldi", "L122CB63H11A9.0W"}, {"Lidl", "14153706L"}, {"Zemismart", "LXZB-ZB-09A"}, {"Feconn", "FE-GU10-5W"}, {"Nedis", "ZBLC1E14"}, {"Emos", "GoSmart ZQZ516R"}, {"Emos", "GoSmart ZQZ322R"}, {"Aldi", "L122FF63H11A5.0W"}, {"Aldi", "L122AA63H11A6.5W"}, {"Aldi", "C422AC11D41H140.0W"}, {"Aldi", "C422AC14D41H140.0W"}, {"Lidl", "14156506L"}, {"Lidl", "HG08010"}, {"Lidl", "HG08008"}, {"Lidl", "14158704L"}, {"Lidl", "14158804L"}, {"Lidl", "HG07834A/HG09155A/HG08131A"}, {"Lidl", "HG07834B/HG09155B/HG08131B"}, {"Lidl", "HG07834B"}, {"Lidl", "HG08131C"}, {"Lidl", "HG07834C/HG09155C/HG08131C"}, {"Lidl", "HG08383B"}, {"Lidl", "HG08383A"}, {"Garza Smart", "Garza-Standard-A60"}, {"UR Lighting", "TH008L10RGBCCT"}, {"Lidl", "HG08007"}, {"Lidl", "399629_2110"}, {"Nous", "P3Z"}, {"Nous", "P4Z"}, {"Nous", "P8Z"}, {"Moes", "ZLD-RCW_1"}, {"Moes", "ZB-TD5-RCW-GU10"}, {"Moes", "ZB-TDA9-RCW-E27-MS"}, {"Moes", "ZB-TDA14-RCW-E27-MS"}, {"Moes", "ZB-LZD10-RCW"}, {"Moes", "ZB-TDC6-RCW-E14"}, {"Moes", "ZB-TDD6-RCW-4"}, {"Moes", "ZB-TD6-RCW-GX53-MS"}, {"MiBoxer", "E3-ZR"}, {"MiBoxer", "SZ5"}, {"MiBoxer", "FUT037Z+"}, {"MiBoxer", "FUT039Z"}, {"MiBoxer", "FUT066Z"}, {"MiBoxer", "FUT068ZR"}, {"MiBoxer", "FUT103ZR"}, {"MiBoxer", "FUT105ZR"}, {"MiBoxer", "FUT106ZR"}, {"Tuya", "TS0505B_1_1"}, {"MiBoxer", "FUTC11ZR"}, {"TechToy", "_TZ3210_iw0zkcu8"}, {"LUUMR", "10010128"}, {"ECODO", "BU-GU10-Zigbee"}, {"KOJIMA", "GX53-RGB-WW-CW-7W-ZGB"}, {"Ledisons", "LDN22-RGBWW5"}, {"ECODO", "PSL-24V/RGBCW/ECD"}};
+constexpr WhiteLabel kT33Wl515[] = {{"Mercator Ikuü", "SMA02P"}, {"Tuya", "TY-ZPR06"}, {"Tesla Smart", "TS0202"}, {"MiBoxer", "PIR1-ZB"}, {"Tuya", "ZMS01"}, {"Nous", "E2"}, {"Tuya", "809WZT"}, {"Niceboy", "ORBIS Motion Sensor"}, {"Luminea", "ZX-5311"}, {"Tuya", "HW500A"}, {"Nedis", "ZBSM10WT"}};
+constexpr WhiteLabel kT33Wl516[] = {{"Mercator Ikuü", "SMI7040"}, {"Mercator Ikuü", "SMD9300"}, {"Aldi", "F122SB62H22A4.5W"}, {"Sibling", "Light-ZSLL"}, {"MiBoxer", "FUT035Z+"}, {"MiBoxer", "E2-ZR"}, {"MiBoxer", "PZ2"}, {"Lidl", "14156408L"}, {"EcoDim", "ED-10032"}, {"ECODO", "ECD-48V-MGT"}, {"Mercator Ikuü", "SMCL01-ZB"}, {"LUUMR", "10024773"}, {"LUUMR", "10010339"}, {"ECODO", "ECD-SS12"}, {"ECODO", "DR-MW-2436"}};
+constexpr WhiteLabel kT33Wl517[] = {{"BlitzWolf", "BW-IS4"}, {"Tuya", "TS0201_1"}, {"Tuya", "ZTH01/ZTH02"}, {"Tuya", "ZY-ZTH02"}, {"SEDEA", "eTH730"}, {"Moes", "ZSS-S01-TH"}, {"Danfoss", "014G2480"}, {"Tuya", "HS09"}, {"Nedis", "ZBSC10WT"}, {"Tuya", "TH09Z"}, {"Tuya", "ZTH05_1"}, {"Tuya", "TS0201_2"}, {"Shenzhen Forever Young Technology", "UZ-05T"}};
+constexpr WhiteLabel kT33Wl518[] = {{"BlitzWolf", "BW-IS4"}, {"Tuya", "TS0201_1"}, {"Tuya", "ZTH01/ZTH02"}, {"Tuya", "ZY-ZTH02"}, {"SEDEA", "eTH730"}, {"Moes", "ZSS-S01-TH"}, {"Danfoss", "014G2480"}, {"Tuya", "HS09"}, {"Nedis", "ZBSC10WT"}, {"Tuya", "TH09Z"}, {"Tuya", "ZTH05_1"}, {"Tuya", "TS0201_2"}, {"Shenzhen Forever Young Technology", "UZ-05T"}};
+constexpr WhiteLabel kT33Wl519[] = {{"CR Smart Home", "TS0001"}, {"Lonsonho", "X701"}, {"Bandi", "BDS03G1"}, {"Nous", "B1Z"}, {"Tuya", "XMSJ"}, {"Tuya", "ZG-001"}, {"Nova Digital", "SA-1"}, {"Moes", "ZS-US1-LN"}, {"Mowe", "MW786Z"}};
+constexpr WhiteLabel kT33Wl520[] = {{"CR Smart Home", "TS0001"}, {"Lonsonho", "X701"}, {"Bandi", "BDS03G1"}, {"Nous", "B1Z"}, {"Tuya", "XMSJ"}, {"Tuya", "ZG-001"}, {"Nova Digital", "SA-1"}, {"Moes", "ZS-US1-LN"}, {"Mowe", "MW786Z"}};
+constexpr WhiteLabel kT33Wl521[] = {{"LELLKI", "TS011F_plug"}, {"BlitzWolf", "BW-SHP15"}, {"BlitzWolf", "BW-SHP13"}, {"MatSee Plus", "PJ-ZSW01"}, {"MODEMIX", "MOD037"}, {"MODEMIX", "MOD048"}, {"Coswall", "CS-AJ-DE2U-ZG-11"}, {"Aubess", "TS011F_plug_1"}, {"NEO Coolcam", "PLUG-001SPB2"}, {"Haozee", "HT-SP-ZB-01"}, {"BSEED", "TS011F_plug_1_2"}, {"BSEED", "_TZ3210_5ct6e7ye"}, {"Nous", "A1Z"}, {"Moes", "Moes_plug"}, {"Moes", "ZK-EU"}, {"Elivco", "LSPA9"}, {"PSMART", "T440"}, {"Nous", "A6Z"}, {"Nedis", "ZBPO130FWT"}, {"Nous", "A9Z"}, {"Girier", "JR-ZPM01"}, {"Nous", "A7Z"}, {"Zbeacon", "TS011F_plug_1_1"}, {"AOYAN", "TS011F_AOYAN"}, {"NEO", "NAS-WR01B"}, {"GreenSun", "HSC-ZW-EU"}, {"Nous", "A10Z"}, {"MatSee Plus", "PJ-MINI-ZSW01"}, {"EIGHTREE", "EIGHTREE Socket"}, {"EMOS", "IP-3010S"}, {"VIKEFON", "TS011F"}, {"AVATTO", "MIUCOT10Z"}, {"NEO", "PLUG-001SPB2"}, {"BSEED", "TS011F_plug_3_1"}, {"Nous", "A6Z_polling"}, {"Girier", "JR-ZPM03"}, {"OURTOP", "ATMS1603AZ"}};
+constexpr WhiteLabel kT33Wl522[] = {{"Hejhome", "GKZ-SA141"}};
 struct T33Row { const char* model_id; const char* manufacturer; const WhiteLabel* list; std::size_t count; const char* z2m_model; };
 constexpr T33Row kT33Rows[] = {
     {"TS0601", "_TZE204_davzgqq0", kT33Wl1, sizeof(kT33Wl1) / sizeof(kT33Wl1[0]), "EAYCBM-Z-1P"},
@@ -636,410 +639,413 @@ constexpr T33Row kT33Rows[] = {
     {"TS011F", "_TZ3000_oiymh3qu", kT33Wl111, sizeof(kT33Wl111) / sizeof(kT33Wl111[0]), "TS011F_socket_module"},
     {"TS011F", "_TZ3000_wxtp7c5y", kT33Wl112, sizeof(kT33Wl112) / sizeof(kT33Wl112[0]), "TS011F_wall_outlet"},
     {"TS110F", "_TZ3000_estfrmup", kT33Wl113, sizeof(kT33Wl113) / sizeof(kT33Wl113[0]), "CSP051"},
-    {"TS0601", "_TZE200_oisqyl4o", kT33Wl114, sizeof(kT33Wl114) / sizeof(kT33Wl114[0]), "TS0601_switch"},
-    {"TS0301", "_TZE210_inpjmc0h", kT33Wl115, sizeof(kT33Wl115) / sizeof(kT33Wl115[0]), "TS0301_dual_rail"},
-    {"TS0301", "_TZE200_eatmkx5j", kT33Wl116, sizeof(kT33Wl116) / sizeof(kT33Wl116[0]), "TS0301_dual_rail_2"},
-    {"TS0601", "_TZE200_aqnazj70", kT33Wl117, sizeof(kT33Wl117) / sizeof(kT33Wl117[0]), "TS0601_switch_4_gang_1"},
-    {"TS0601", "_TZE200_mexisfik", kT33Wl118, sizeof(kT33Wl118) / sizeof(kT33Wl118[0]), "TS0601_switch_4_gang_1"},
-    {"TS0601", "_TZE204_mexisfik", kT33Wl119, sizeof(kT33Wl119) / sizeof(kT33Wl119[0]), "TS0601_switch_4_gang_1"},
-    {"TS0601", "_TZE204_6wi2mope", kT33Wl120, sizeof(kT33Wl120) / sizeof(kT33Wl120[0]), "TS0601_switch_4_gang_1"},
-    {"TS0601", "_TZE200_6wi2mope", kT33Wl121, sizeof(kT33Wl121) / sizeof(kT33Wl121[0]), "TS0601_switch_4_gang_1"},
-    {"TS0601", "_TZE204_iik0pquw", kT33Wl122, sizeof(kT33Wl122) / sizeof(kT33Wl122[0]), "TS0601_switch_4_gang_1"},
-    {"TS0601", "_TZE204_aagrxlbd", kT33Wl123, sizeof(kT33Wl123) / sizeof(kT33Wl123[0]), "TS0601_switch_4_gang_1"},
-    {"TS0601", "_TZE204_f5efvtbv", kT33Wl124, sizeof(kT33Wl124) / sizeof(kT33Wl124[0]), "TS0601_switch_4_gang_1"},
-    {"TS0601", "_TZE284_f5efvtbv", kT33Wl125, sizeof(kT33Wl125) / sizeof(kT33Wl125[0]), "TS0601_switch_4_gang_1"},
-    {"TS0601", "_TZE204_lbhh5o6z", kT33Wl126, sizeof(kT33Wl126) / sizeof(kT33Wl126[0]), "TS0601_switch_4_gang_1"},
-    {"TS0601", "_TZE284_lbhh5o6z", kT33Wl127, sizeof(kT33Wl127) / sizeof(kT33Wl127[0]), "TS0601_switch_4_gang_1"},
-    {"TS0601", "_TZE204_58of2pfn", kT33Wl128, sizeof(kT33Wl128) / sizeof(kT33Wl128[0]), "TS0601_switch_4_gang_1"},
-    {"TS0601", "_TZE28C1000000_f5efvtbv", kT33Wl129, sizeof(kT33Wl129) / sizeof(kT33Wl129[0]), "OXT-4CH-RELAY-AC"},
-    {"TS0601", "_TZE200_mwvfvw8g", kT33Wl130, sizeof(kT33Wl130) / sizeof(kT33Wl130[0]), "TS0601_switch_6_gang"},
-    {"TS0601", "_TZE200_wnp4d4va", kT33Wl131, sizeof(kT33Wl131) / sizeof(kT33Wl131[0]), "TS0601_switch_6_gang"},
-    {"TS0601", "_TZE200_cduqh1l0", kT33Wl132, sizeof(kT33Wl132) / sizeof(kT33Wl132[0]), "TS0601_switch_6_gang"},
-    {"TS0601", "_TZE204_cduqh1l0", kT33Wl133, sizeof(kT33Wl133) / sizeof(kT33Wl133[0]), "TS0601_switch_6_gang"},
-    {"TS0601", "_TZE200_emxxanvi", kT33Wl134, sizeof(kT33Wl134) / sizeof(kT33Wl134[0]), "TS0601_switch_6_gang"},
-    {"TS0601", "_TZE204_g4au0afs", kT33Wl135, sizeof(kT33Wl135) / sizeof(kT33Wl135[0]), "TS0601_switch_6_gang"},
-    {"TS0601", "_TZE204_w1wwxoja", kT33Wl136, sizeof(kT33Wl136) / sizeof(kT33Wl136[0]), "TS0601_switch_6_gang"},
-    {"TS0601", "_TZE204_lmgrbuwf", kT33Wl137, sizeof(kT33Wl137) / sizeof(kT33Wl137[0]), "TS0601_switch_6_gang"},
-    {"TS0601", "_TZE204_wskr3up8", kT33Wl138, sizeof(kT33Wl138) / sizeof(kT33Wl138[0]), "TS0601_switch_6_gang"},
-    {"TS0601", "_TZE204_gxbdnfrh", kT33Wl139, sizeof(kT33Wl139) / sizeof(kT33Wl139[0]), "TS0601_switch_6_gang"},
-    {"TS0601", "_TZE284_g1enhdsi", kT33Wl140, sizeof(kT33Wl140) / sizeof(kT33Wl140[0]), "TS0601_switch_6_gang"},
-    {"TS0601", "_TZE284_r731zlxk", kT33Wl141, sizeof(kT33Wl141) / sizeof(kT33Wl141[0]), "TS0601_switch_6_gang"},
-    {"TS0601", "_TZE204_ojtqawav", kT33Wl142, sizeof(kT33Wl142) / sizeof(kT33Wl142[0]), "TS0601_switch_1_gang"},
-    {"TS0601", "_TZE284_lq0ffndf", kT33Wl143, sizeof(kT33Wl143) / sizeof(kT33Wl143[0]), "MG-AU03GPOZLP-XX"},
-    {"TS0601", "_TZE200_kyfqmmyl", kT33Wl144, sizeof(kT33Wl144) / sizeof(kT33Wl144[0]), "TS0601_switch_3_gang"},
-    {"TS0215A", "_TZ3000_4fsgukof", kT33Wl145, sizeof(kT33Wl145) / sizeof(kT33Wl145[0]), "TS0215A_sos"},
-    {"TS0215A", "_TZ3000_p6ju8myv", kT33Wl146, sizeof(kT33Wl146) / sizeof(kT33Wl146[0]), "TS0215A_remote"},
-    {"TS0502A", nullptr, kT33Wl147, sizeof(kT33Wl147) / sizeof(kT33Wl147[0]), "TS0502A"},
-    {"TS0503B", "_TZB210_lmqquxus", kT33Wl148, sizeof(kT33Wl148) / sizeof(kT33Wl148[0]), "TS0502B"},
-    {"TS0502B", nullptr, kT33Wl149, sizeof(kT33Wl149) / sizeof(kT33Wl149[0]), "TS0502B"},
-    {"TS0505A", nullptr, kT33Wl150, sizeof(kT33Wl150) / sizeof(kT33Wl150[0]), "TS0505A"},
-    {"TS0201", nullptr, kT33Wl151, sizeof(kT33Wl151) / sizeof(kT33Wl151[0]), "TS0201"},
-    {"TS0201", "_TZ3000_bguser20", kT33Wl152, sizeof(kT33Wl152) / sizeof(kT33Wl152[0]), "WSD500A"},
-    {"TS0201", "_TZ3000_dowj6gyi", kT33Wl153, sizeof(kT33Wl153) / sizeof(kT33Wl153[0]), "IH-K009"},
-    {"TS011F", "_TZ3000_3zofvcaa", kT33Wl154, sizeof(kT33Wl154) / sizeof(kT33Wl154[0]), "TS011F_2_gang_2_usb_wall"},
-    {"TS0041", nullptr, kT33Wl155, sizeof(kT33Wl155) / sizeof(kT33Wl155[0]), "TS0041"},
-    {"TS0041A", nullptr, kT33Wl156, sizeof(kT33Wl156) / sizeof(kT33Wl156[0]), "TS0041A"},
-    {"TS0042", nullptr, kT33Wl157, sizeof(kT33Wl157) / sizeof(kT33Wl157[0]), "TS0042"},
-    {"TS0043", nullptr, kT33Wl158, sizeof(kT33Wl158) / sizeof(kT33Wl158[0]), "TS0043"},
-    {"TS0044", nullptr, kT33Wl159, sizeof(kT33Wl159) / sizeof(kT33Wl159[0]), "TS0044"},
-    {"TS004F", "_TZ3000_nuombroo", kT33Wl160, sizeof(kT33Wl160) / sizeof(kT33Wl160[0]), "TS004F"},
-    {"TS0601", "_TZE200_dzuqwsyg", kT33Wl161, sizeof(kT33Wl161) / sizeof(kT33Wl161[0]), "BAC-002-ALZB"},
-    {"TS0601", "_TZE204_dzuqwsyg", kT33Wl162, sizeof(kT33Wl162) / sizeof(kT33Wl162[0]), "BAC-002-ALZB"},
-    {"TS0601", "_TZE200_qq9mpfhw", kT33Wl163, sizeof(kT33Wl163) / sizeof(kT33Wl163[0]), "TS0601_water_sensor"},
-    {"TS0001", "_TZ3000_xkap8wtb", kT33Wl164, sizeof(kT33Wl164) / sizeof(kT33Wl164[0]), "TS0001_power"},
-    {"TS0001", "_TZ3000_qnejhcsu", kT33Wl165, sizeof(kT33Wl165) / sizeof(kT33Wl165[0]), "TS0001_power"},
-    {"TS0001", "_TZ3000_tgddllx4", kT33Wl166, sizeof(kT33Wl166) / sizeof(kT33Wl166[0]), "TS0001_power"},
-    {"TS0002", "_TZ3000_aaifmpuq", kT33Wl167, sizeof(kT33Wl167) / sizeof(kT33Wl167[0]), "TS0002_power"},
-    {"TS000F", "_TZ3000_xkap8wtb", kT33Wl168, sizeof(kT33Wl168) / sizeof(kT33Wl168[0]), "TS000F_power"},
-    {"TS0001", nullptr, kT33Wl169, sizeof(kT33Wl169) / sizeof(kT33Wl169[0]), "TS0001"},
-    {"TS0001", "_TZ3000_myaaknbq", kT33Wl170, sizeof(kT33Wl170) / sizeof(kT33Wl170[0]), "TS0001_switch_module_1"},
-    {"TS0002", "_TZ3000_01gpyda5", kT33Wl171, sizeof(kT33Wl171) / sizeof(kT33Wl171[0]), "TS0002_basic"},
-    {"TS0002", "_TZ3000_hznzbl0x", kT33Wl172, sizeof(kT33Wl172) / sizeof(kT33Wl172[0]), "TS0002_basic"},
-    {"TS0002", "_TZ3210_6smingw0", kT33Wl173, sizeof(kT33Wl173) / sizeof(kT33Wl173[0]), "TS0002_basic"},
-    {"TS0002", "_TZ3210_jqg2a5yn", kT33Wl174, sizeof(kT33Wl174) / sizeof(kT33Wl174[0]), "TS0002_basic"},
-    {"TS0002", "_TZ3000_fisb3ajo", kT33Wl175, sizeof(kT33Wl175) / sizeof(kT33Wl175[0]), "TS0002_limited"},
-    {"TS0002", "_TZ3000_mtnpt6ws", kT33Wl176, sizeof(kT33Wl176) / sizeof(kT33Wl176[0]), "TS0002_limited"},
-    {"TS0002", "_TZ3000_dershnvx", kT33Wl177, sizeof(kT33Wl177) / sizeof(kT33Wl177[0]), "TS0002_limited"},
-    {"TS0002", nullptr, kT33Wl178, sizeof(kT33Wl178) / sizeof(kT33Wl178[0]), "TS0002"},
-    {"TS0002", "_TZ3000_h1ipgkwn", kT33Wl179, sizeof(kT33Wl179) / sizeof(kT33Wl179[0]), "_TZ3000_h1ipgkwn"},
-    {"TS0003", "_TZ3000_rhkfbfcv", kT33Wl180, sizeof(kT33Wl180) / sizeof(kT33Wl180[0]), "TS0003_switch_3_gang_with_backlight"},
-    {"TS0003", "_TZ3210_ok0ggpk7", kT33Wl181, sizeof(kT33Wl181) / sizeof(kT33Wl181[0]), "TS0003_switch_3_gang_with_backlight"},
-    {"TS0003", "_TZ3000_nwidmc4n", kT33Wl182, sizeof(kT33Wl182) / sizeof(kT33Wl182[0]), "TS0003_switch_3_gang_with_backlight"},
-    {"TS0003", "_TZ3000_pfc7i3kt", kT33Wl183, sizeof(kT33Wl183) / sizeof(kT33Wl183[0]), "TS0003_switch_3_gang_with_backlight"},
-    {"TS0003", "_TZ3000_fawk5xjv", kT33Wl184, sizeof(kT33Wl184) / sizeof(kT33Wl184[0]), "NFZB-03"},
-    {"TS0003", "_TZ3210_aracgljk", kT33Wl185, sizeof(kT33Wl185) / sizeof(kT33Wl185[0]), "NFZB-03"},
-    {"TS0003", nullptr, kT33Wl186, sizeof(kT33Wl186) / sizeof(kT33Wl186[0]), "TS0003"},
-    {"TS0003", "_TZ3000_4o16jdca", kT33Wl187, sizeof(kT33Wl187) / sizeof(kT33Wl187[0]), "TS0003_switch_module_2"},
-    {"TS0003", "_TZ3000_pf7swkqp", kT33Wl188, sizeof(kT33Wl188) / sizeof(kT33Wl188[0]), "TS0003_switch_module_3"},
-    {"TS0003", "_TZ3000_ly9apzky", kT33Wl189, sizeof(kT33Wl189) / sizeof(kT33Wl189[0]), "TS0003_switch_module_3"},
-    {"TS0003", "_TZ3000_vsasbzkf", kT33Wl190, sizeof(kT33Wl190) / sizeof(kT33Wl190[0]), "TS0003_switch_module_1"},
-    {"TS0001", "_TZ3000_tqlv4ug4", kT33Wl191, sizeof(kT33Wl191) / sizeof(kT33Wl191[0]), "TS0001_switch_module"},
-    {"TS0001", "_TZ3000_xfxpoxe0", kT33Wl192, sizeof(kT33Wl192) / sizeof(kT33Wl192[0]), "TS0001_switch_module"},
-    {"TS0004", "_TZ3000_ltt60asa", kT33Wl193, sizeof(kT33Wl193) / sizeof(kT33Wl193[0]), "TS0004_switch_module"},
-    {"TS0601", "_TZE200_5zbp6j0u", kT33Wl194, sizeof(kT33Wl194) / sizeof(kT33Wl194[0]), "TS0601_cover_1"},
-    {"TS0601", "_TZE200_xuzcvlku", kT33Wl195, sizeof(kT33Wl195) / sizeof(kT33Wl195[0]), "TS0601_cover_1"},
-    {"TS0601", "_TZE200_fdtjuw7u", kT33Wl196, sizeof(kT33Wl196) / sizeof(kT33Wl196[0]), "TS0601_cover_1"},
-    {"TS0601", "_TZE200_zpzndjez", kT33Wl197, sizeof(kT33Wl197) / sizeof(kT33Wl197[0]), "TS0601_cover_1"},
-    {"TS0601", "_TZE200_wmcdj3aq", kT33Wl198, sizeof(kT33Wl198) / sizeof(kT33Wl198[0]), "TS0601_cover_1"},
-    {"TS0601", "_TZE200_cowvfni3", kT33Wl199, sizeof(kT33Wl199) / sizeof(kT33Wl199[0]), "TS0601_cover_1"},
-    {"TS0601", "_TZE200_rddyvrci", kT33Wl200, sizeof(kT33Wl200) / sizeof(kT33Wl200[0]), "TS0601_cover_1"},
-    {"TS0601", "_TZE200_nueqqe6k", kT33Wl201, sizeof(kT33Wl201) / sizeof(kT33Wl201[0]), "TS0601_cover_1"},
-    {"TS0601", "_TZE200_bqcqqjpb", kT33Wl202, sizeof(kT33Wl202) / sizeof(kT33Wl202[0]), "TS0601_cover_1"},
-    {"TS0601", "_TZE200_xaabybja", kT33Wl203, sizeof(kT33Wl203) / sizeof(kT33Wl203[0]), "TS0601_cover_1"},
-    {"TS0601", "_TZE200_rmymn92d", kT33Wl204, sizeof(kT33Wl204) / sizeof(kT33Wl204[0]), "TS0601_cover_1"},
-    {"TS0601", "_TZE200_feolm6rk", kT33Wl205, sizeof(kT33Wl205) / sizeof(kT33Wl205[0]), "TS0601_cover_1"},
-    {"TS0601", "_TZE200_3i3exuay", kT33Wl206, sizeof(kT33Wl206) / sizeof(kT33Wl206[0]), "TS0601_cover_1"},
-    {"TS0601", "_TZE200_tvrvdj6o", kT33Wl207, sizeof(kT33Wl207) / sizeof(kT33Wl207[0]), "TS0601_cover_1"},
-    {"TS0601", "_TZE200_b2u1drdv", kT33Wl208, sizeof(kT33Wl208) / sizeof(kT33Wl208[0]), "TS0601_cover_1"},
-    {"TS0601", "_TZE200_ol5jlkkr", kT33Wl209, sizeof(kT33Wl209) / sizeof(kT33Wl209[0]), "TS0601_cover_1"},
-    {"TS0601", "_TZE204_guvc7pdy", kT33Wl210, sizeof(kT33Wl210) / sizeof(kT33Wl210[0]), "TS0601_cover_1"},
-    {"TS0601", "_TZE200_zxxfv8wi", kT33Wl211, sizeof(kT33Wl211) / sizeof(kT33Wl211[0]), "TS0601_cover_1"},
-    {"TS0601", "_TZE204_57hjqelq", kT33Wl212, sizeof(kT33Wl212) / sizeof(kT33Wl212[0]), "TS0601_cover_1"},
-    {"TS0601", "_TZE204_vvvtcehj", kT33Wl213, sizeof(kT33Wl213) / sizeof(kT33Wl213[0]), "TS0601_cover_1"},
-    {"TS0601", "_TZE200_hojryzzd", kT33Wl214, sizeof(kT33Wl214) / sizeof(kT33Wl214[0]), "TS0601_cover_1"},
-    {"TS0601", "_TZE204_m1wl5fvq", kT33Wl215, sizeof(kT33Wl215) / sizeof(kT33Wl215[0]), "TS0601_cover_1"},
-    {"TS0601", "_TZE200_en3wvcbx", kT33Wl216, sizeof(kT33Wl216) / sizeof(kT33Wl216[0]), "TS0601_cover_1"},
-    {"TS0601", "_TZE200_fctwhugx", kT33Wl217, sizeof(kT33Wl217) / sizeof(kT33Wl217[0]), "TS0601_cover_1"},
-    {"TS0601", "_TZE200_hsgrhjpf", kT33Wl218, sizeof(kT33Wl218) / sizeof(kT33Wl218[0]), "TS0601_cover_1"},
-    {"TS0601", "_TZE200_g5wdnuow", kT33Wl219, sizeof(kT33Wl219) / sizeof(kT33Wl219[0]), "TS0601_cover_1"},
-    {"TS0601", "_TZE200_5sbebbzs", kT33Wl220, sizeof(kT33Wl220) / sizeof(kT33Wl220[0]), "TS0601_cover_1"},
-    {"TS0601", "_TZE200_udank5zs", kT33Wl221, sizeof(kT33Wl221) / sizeof(kT33Wl221[0]), "TS0601_cover_1"},
-    {"TS0601", "_TZE204_dpqsvdbi", kT33Wl222, sizeof(kT33Wl222) / sizeof(kT33Wl222[0]), "TS0601_cover_1"},
-    {"TS0601", "_TZE200_zuz7f94z", kT33Wl223, sizeof(kT33Wl223) / sizeof(kT33Wl223[0]), "TS0601_cover_1"},
-    {"TS0601", "_TZE200_nv6nxo0c", kT33Wl224, sizeof(kT33Wl224) / sizeof(kT33Wl224[0]), "TS0601_cover_1"},
-    {"TS0601", "_TZE200_3ylew7b4", kT33Wl225, sizeof(kT33Wl225) / sizeof(kT33Wl225[0]), "TS0601_cover_1"},
-    {"TS0601", "_TZE200_llm0epxg", kT33Wl226, sizeof(kT33Wl226) / sizeof(kT33Wl226[0]), "TS0601_cover_1"},
-    {"TS0601", "_TZE200_n1aauwb4", kT33Wl227, sizeof(kT33Wl227) / sizeof(kT33Wl227[0]), "TS0601_cover_1"},
-    {"TS0601", "_TZE200_xu4a5rhj", kT33Wl228, sizeof(kT33Wl228) / sizeof(kT33Wl228[0]), "TS0601_cover_1"},
-    {"TS0601", "_TZE200_axgvo9jh", kT33Wl229, sizeof(kT33Wl229) / sizeof(kT33Wl229[0]), "TS0601_cover_1"},
-    {"TS0601", "_TZE200_gaj531w3", kT33Wl230, sizeof(kT33Wl230) / sizeof(kT33Wl230[0]), "TS0601_cover_1"},
-    {"TS0601", "_TZE284_gaj531w3", kT33Wl231, sizeof(kT33Wl231) / sizeof(kT33Wl231[0]), "TS0601_cover_1"},
-    {"TS0601", "_TZE200_yia0p3tr", kT33Wl232, sizeof(kT33Wl232) / sizeof(kT33Wl232[0]), "TS0601_cover_1"},
-    {"TS0601", "_TZE200_rsj5pu8y", kT33Wl233, sizeof(kT33Wl233) / sizeof(kT33Wl233[0]), "TS0601_cover_1"},
-    {"TS0601", "_TZE200_yrugsphv", kT33Wl234, sizeof(kT33Wl234) / sizeof(kT33Wl234[0]), "TS0601_cover_1"},
-    {"TS0601", "_TZE204_yrugsphv", kT33Wl235, sizeof(kT33Wl235) / sizeof(kT33Wl235[0]), "TS0601_cover_1"},
-    {"TS0601", "_TZE204_nladmfvf", kT33Wl236, sizeof(kT33Wl236) / sizeof(kT33Wl236[0]), "TS0601_cover_1"},
-    {"TS0601", "_TZE200_2odrmqwq", kT33Wl237, sizeof(kT33Wl237) / sizeof(kT33Wl237[0]), "TS0601_cover_1"},
-    {"TS0601", "_TZE204_lh3arisb", kT33Wl238, sizeof(kT33Wl238) / sizeof(kT33Wl238[0]), "TS0601_cover_1"},
-    {"TS0601", "_TZE284_udank5zs", kT33Wl239, sizeof(kT33Wl239) / sizeof(kT33Wl239[0]), "TS0601_cover_1"},
-    {"TS0601", "_TZE200_7shyddj3", kT33Wl240, sizeof(kT33Wl240) / sizeof(kT33Wl240[0]), "TS0601_cover_1"},
-    {"TS0601", "_TZE204_a2jcoyuk", kT33Wl241, sizeof(kT33Wl241) / sizeof(kT33Wl241[0]), "TS0601_cover_1"},
-    {"TS0601", "_TZE204_ic7jtutb", kT33Wl242, sizeof(kT33Wl242) / sizeof(kT33Wl242[0]), "TS0601_cover_1"},
-    {"TS0601", "_TZE204_odlldrxx", kT33Wl243, sizeof(kT33Wl243) / sizeof(kT33Wl243[0]), "TS0601_cover_1"},
-    {"TS0601", "_TZE204_wzre8hu2", kT33Wl244, sizeof(kT33Wl244) / sizeof(kT33Wl244[0]), "TS0601_cover_1"},
-    {"TS0601", "_TZE200_odlldrxx", kT33Wl245, sizeof(kT33Wl245) / sizeof(kT33Wl245[0]), "TS0601_cover_1"},
-    {"TS0601", "_TZE200_eegnwoyw", kT33Wl246, sizeof(kT33Wl246) / sizeof(kT33Wl246[0]), "TS0601_cover_2"},
-    {"TS0601", "_TZE200_cpbo62rn", kT33Wl247, sizeof(kT33Wl247) / sizeof(kT33Wl247[0]), "TS0601_cover_6"},
-    {"TS0601", "_TZE200_libht6ua", kT33Wl248, sizeof(kT33Wl248) / sizeof(kT33Wl248[0]), "TS0601_cover_6"},
-    {"TS0601", "_TZE284_libht6ua", kT33Wl249, sizeof(kT33Wl249) / sizeof(kT33Wl249[0]), "TS0601_cover_6"},
-    {"TS0601", "_TZE204_r0jdjrvi", kT33Wl250, sizeof(kT33Wl250) / sizeof(kT33Wl250[0]), "TS0601_cover_8"},
-    {"TS0601", "_TZE200_g5xqosu7", kT33Wl251, sizeof(kT33Wl251) / sizeof(kT33Wl251[0]), "TS0601_cover_8"},
-    {"TS0601", "_TZE204_g5xqosu7", kT33Wl252, sizeof(kT33Wl252) / sizeof(kT33Wl252[0]), "TS0601_cover_8"},
-    {"TS0601", "_TZE200_9vpe3fl1", kT33Wl253, sizeof(kT33Wl253) / sizeof(kT33Wl253[0]), "TS0601_cover_8"},
-    {"TS0601", "_TZE284_pzm3wab5", kT33Wl254, sizeof(kT33Wl254) / sizeof(kT33Wl254[0]), "ZF24"},
-    {"TS0601", "_TZE284_twybxdzl", kT33Wl255, sizeof(kT33Wl255) / sizeof(kT33Wl255[0]), "ZF24"},
-    {"TS0601", "_TZE284_hgeqeyuv", kT33Wl256, sizeof(kT33Wl256) / sizeof(kT33Wl256[0]), "ZF24"},
-    {"TS0601", "_TZE28C1000000_vosmoqsg", kT33Wl257, sizeof(kT33Wl257) / sizeof(kT33Wl257[0]), "ZF24Pro"},
-    {"TS0601", "_TZE200_clm4gdw4", kT33Wl258, sizeof(kT33Wl258) / sizeof(kT33Wl258[0]), "TS0601_cover_10"},
-    {"TS0601", "_TZE200_2vfxweng", kT33Wl259, sizeof(kT33Wl259) / sizeof(kT33Wl259[0]), "TS0601_cover_10"},
-    {"TS0601", "_TZE200_gnw1rril", kT33Wl260, sizeof(kT33Wl260) / sizeof(kT33Wl260[0]), "TS0601_cover_10"},
-    {"TS0601", "_TZE204_ycke4deo", kT33Wl261, sizeof(kT33Wl261) / sizeof(kT33Wl261[0]), "TS0601_cover_10"},
-    {"TS0601", "_TZE284_clm4gdw4", kT33Wl262, sizeof(kT33Wl262) / sizeof(kT33Wl262[0]), "TS0601_cover_10"},
-    {"TS0601", "_TZE200_ckud7u2l", kT33Wl263, sizeof(kT33Wl263) / sizeof(kT33Wl263[0]), "TS0601_thermostat"},
-    {"TS0601", "_TZE200_pw7mji0l", kT33Wl264, sizeof(kT33Wl264) / sizeof(kT33Wl264[0]), "TS0601_cover_3"},
-    {"TS0601", "_TZE200_nw1r9hp6", kT33Wl265, sizeof(kT33Wl265) / sizeof(kT33Wl265[0]), "TS0601_cover_3"},
-    {"TS0601", "_TZE200_9p5xmj5r", kT33Wl266, sizeof(kT33Wl266) / sizeof(kT33Wl266[0]), "TS0601_cover_3"},
-    {"TS0601", "_TZE200_eevqq1uv", kT33Wl267, sizeof(kT33Wl267) / sizeof(kT33Wl267[0]), "TS0601_cover_3"},
-    {"TS0601", "_TZE204_ejh6owwz", kT33Wl268, sizeof(kT33Wl268) / sizeof(kT33Wl268[0]), "TS0601_cover_3"},
-    {"TS0601", "_TZE200_ba69l9ol", kT33Wl269, sizeof(kT33Wl269) / sizeof(kT33Wl269[0]), "TS0601_cover_3"},
-    {"TS0601", "_TZE200_68nvbi09", kT33Wl270, sizeof(kT33Wl270) / sizeof(kT33Wl270[0]), "TS0601_cover_3"},
-    {"TS0601", "_TZE200_vexa5o82", kT33Wl271, sizeof(kT33Wl271) / sizeof(kT33Wl271[0]), "TS0601_cover_3"},
-    {"TS0601", "_TZE200_sfqyhvpv", kT33Wl272, sizeof(kT33Wl272) / sizeof(kT33Wl272[0]), "TS0601_cover_3"},
-    {"TS0601", "_TZE200_zah67ekd", kT33Wl273, sizeof(kT33Wl273) / sizeof(kT33Wl273[0]), "TS0601_cover_4"},
-    {"TS0601", "_TZE200_sur6q7ko", kT33Wl274, sizeof(kT33Wl274) / sizeof(kT33Wl274[0]), "TV02-Zigbee"},
-    {"TS0601", "_TZE200_hue3yfsn", kT33Wl275, sizeof(kT33Wl275) / sizeof(kT33Wl275[0]), "TV02-Zigbee"},
-    {"TS0601", "_TZE200_e9ba97vf", kT33Wl276, sizeof(kT33Wl276) / sizeof(kT33Wl276[0]), "TV02-Zigbee"},
-    {"TS0601", "_TZE200_lnbfnyxd", kT33Wl277, sizeof(kT33Wl277) / sizeof(kT33Wl277[0]), "TV02-Zigbee"},
-    {"TS0601", "_TZE200_fsow0qsk", kT33Wl278, sizeof(kT33Wl278) / sizeof(kT33Wl278[0]), "TV02-Zigbee"},
-    {"TS0601", "_TZE200_lllliz3p", kT33Wl279, sizeof(kT33Wl279) / sizeof(kT33Wl279[0]), "TV02-Zigbee"},
-    {"TS0601", "_TZE200_7yoranx2", kT33Wl280, sizeof(kT33Wl280) / sizeof(kT33Wl280[0]), "TV02-Zigbee"},
-    {"TS0601", "_TZE200_kds0pmmv", kT33Wl281, sizeof(kT33Wl281) / sizeof(kT33Wl281[0]), "TV02-Zigbee"},
-    {"TS0601", "_TZE200_py4cm3he", kT33Wl282, sizeof(kT33Wl282) / sizeof(kT33Wl282[0]), "TV02-Zigbee"},
-    {"TS0601", "_TZE200_wsbfwodu", kT33Wl283, sizeof(kT33Wl283) / sizeof(kT33Wl283[0]), "TV02-Zigbee"},
-    {"TS0601", "_TZE200_x9axofse", kT33Wl284, sizeof(kT33Wl284) / sizeof(kT33Wl284[0]), "TV02-Zigbee"},
-    {"TS0601", "_TZE200_lhzapfg9", kT33Wl285, sizeof(kT33Wl285) / sizeof(kT33Wl285[0]), "TV02-Zigbee"},
-    {"TS0601", "_TZE200_k1tumq4t", kT33Wl286, sizeof(kT33Wl286) / sizeof(kT33Wl286[0]), "TV02-Zigbee"},
-    {"TS0601", "_TZE200_0hg58wyk", kT33Wl287, sizeof(kT33Wl287) / sizeof(kT33Wl287[0]), "TS0601_thermostat_2"},
-    {"TS0601", "_TZE200_bvu2wnxz", kT33Wl288, sizeof(kT33Wl288) / sizeof(kT33Wl288[0]), "TS0601_thermostat_3"},
-    {"TS0601", "_TZE200_6rdj8dzm", kT33Wl289, sizeof(kT33Wl289) / sizeof(kT33Wl289[0]), "TS0601_thermostat_3"},
-    {"TS0601", "_TZE200_9xfjixap", kT33Wl290, sizeof(kT33Wl290) / sizeof(kT33Wl290[0]), "TS0601_thermostat_3"},
-    {"TS0601", "_TZE200_jkfbph7l", kT33Wl291, sizeof(kT33Wl291) / sizeof(kT33Wl291[0]), "TS0601_thermostat_3"},
-    {"TS0601", "_TZE200_rxntag7i", kT33Wl292, sizeof(kT33Wl292) / sizeof(kT33Wl292[0]), "TS0601_thermostat_3"},
-    {"TS0601", "_TZE200_4utwozi2", kT33Wl293, sizeof(kT33Wl293) / sizeof(kT33Wl293[0]), "TS0601_thermostat_3"},
-    {"TS0601", "_TZE200_yqgbrdyo", kT33Wl294, sizeof(kT33Wl294) / sizeof(kT33Wl294[0]), "TS0601_thermostat_3"},
-    {"TS0601", "_TZE284_p3dbf6qs", kT33Wl295, sizeof(kT33Wl295) / sizeof(kT33Wl295[0]), "TS0601_thermostat_3"},
-    {"TS0601", "_TZE200_rxq4iti9", kT33Wl296, sizeof(kT33Wl296) / sizeof(kT33Wl296[0]), "TS0601_thermostat_3"},
-    {"TS0601", "_TZE204_ogx8u5z6", kT33Wl297, sizeof(kT33Wl297) / sizeof(kT33Wl297[0]), "TS0601_thermostat_3"},
-    {"TS0601", "_TZE200_4utwoz2", kT33Wl298, sizeof(kT33Wl298) / sizeof(kT33Wl298[0]), "TS0601_thermostat_3"},
-    {"TS0601", "_TZE284_ogx8u5z6", kT33Wl299, sizeof(kT33Wl299) / sizeof(kT33Wl299[0]), "TS0601_thermostat_3"},
-    {"TS0601", "_TZE284_o3x45p96", kT33Wl300, sizeof(kT33Wl300) / sizeof(kT33Wl300[0]), "TS0601_thermostat_3"},
-    {"TS0601", "_TZE284_c6wv4xyo", kT33Wl301, sizeof(kT33Wl301) / sizeof(kT33Wl301[0]), "TS0601_thermostat_3"},
-    {"TS0601", "_TZE204_o3x45p96", kT33Wl302, sizeof(kT33Wl302) / sizeof(kT33Wl302[0]), "TS0601_thermostat_3"},
-    {"TS0601", "_TZE200_ow09xlxm", kT33Wl303, sizeof(kT33Wl303) / sizeof(kT33Wl303[0]), "TS0601_thermostat_3"},
-    {"TS0601", "_TZE284_rv6iuyxb", kT33Wl304, sizeof(kT33Wl304) / sizeof(kT33Wl304[0]), "TS0601_thermostat_3"},
-    {"TS0601", "_TZE200_rv6iuyxb", kT33Wl305, sizeof(kT33Wl305) / sizeof(kT33Wl305[0]), "TS0601_thermostat_3"},
-    {"TS0601", "_TZE200_suxywabt", kT33Wl306, sizeof(kT33Wl306) / sizeof(kT33Wl306[0]), "TS0601_thermostat_3"},
-    {"TS0601", "_TZE200_d3z1ukqw", kT33Wl307, sizeof(kT33Wl307) / sizeof(kT33Wl307[0]), "TS0601_thermostat_3"},
-    {"TS0601", "_TZE200_hvaxb2tc", kT33Wl308, sizeof(kT33Wl308) / sizeof(kT33Wl308[0]), "TS0601_thermostat_5"},
-    {"TS0601", "_TZE200_a4bpgplm", kT33Wl309, sizeof(kT33Wl309) / sizeof(kT33Wl309[0]), "TS0601_thermostat_1"},
-    {"TS0601", "_TZE200_dv8abrrz", kT33Wl310, sizeof(kT33Wl310) / sizeof(kT33Wl310[0]), "TS0601_thermostat_1"},
-    {"TS0601", "_TZE200_z1tyspqw", kT33Wl311, sizeof(kT33Wl311) / sizeof(kT33Wl311[0]), "TS0601_thermostat_1"},
-    {"TS0601", "_TZE200_bvrlmajk", kT33Wl312, sizeof(kT33Wl312) / sizeof(kT33Wl312[0]), "TS0601_thermostat_1"},
-    {"TS0601", "_TZE204_rtrmfadk", kT33Wl313, sizeof(kT33Wl313) / sizeof(kT33Wl313[0]), "TRV601"},
-    {"TS0601", "_TZE204_cvcu2p6e", kT33Wl314, sizeof(kT33Wl314) / sizeof(kT33Wl314[0]), "TRV601"},
-    {"TS0601", "_TZE204_9mjy74mp", kT33Wl315, sizeof(kT33Wl315) / sizeof(kT33Wl315[0]), "TRV602"},
-    {"TS0601", "_TZE200_rtrmfadk", kT33Wl316, sizeof(kT33Wl316) / sizeof(kT33Wl316[0]), "TRV602"},
-    {"TS0601", "_TZE204_qyr2m29i", kT33Wl317, sizeof(kT33Wl317) / sizeof(kT33Wl317[0]), "TRV602Z"},
-    {"TS0601", "_TZE204_ltwbm23f", kT33Wl318, sizeof(kT33Wl318) / sizeof(kT33Wl318[0]), "TRV602Z"},
-    {"TS0601", "_TZE284_ltwbm23f", kT33Wl319, sizeof(kT33Wl319) / sizeof(kT33Wl319[0]), "TRV602Z"},
-    {"TS0121", nullptr, kT33Wl320, sizeof(kT33Wl320) / sizeof(kT33Wl320[0]), "TS0121_plug"},
-    {"TS0111", "_TYZB01_ymcdbl3u", kT33Wl321, sizeof(kT33Wl321) / sizeof(kT33Wl321[0]), "TS0111_valve"},
-    {"TS011F", "_TZ3008_tary5dvv", kT33Wl322, sizeof(kT33Wl322) / sizeof(kT33Wl322[0]), "TS011F_plug_1"},
-    {"TS011F", "_TZ3000_hyfvrar3", kT33Wl323, sizeof(kT33Wl323) / sizeof(kT33Wl323[0]), "TS011F_plug_2"},
-    {"TS011F", "_TZ3000_2uollq9d", kT33Wl324, sizeof(kT33Wl324) / sizeof(kT33Wl324[0]), "TS011F_plug_3"},
-    {"TS011F", "_TZ3000_in5s3wn1", kT33Wl325, sizeof(kT33Wl325) / sizeof(kT33Wl325[0]), "TS011F_switch_5_gang"},
-    {"TS011F", "_TZ3000_dlug3kbc", kT33Wl326, sizeof(kT33Wl326) / sizeof(kT33Wl326[0]), "TS011F_3_gang"},
-    {"TS0601", "_TZE200_0zaf1cr8", kT33Wl327, sizeof(kT33Wl327) / sizeof(kT33Wl327[0]), "TS0601_smoke_1"},
-    {"TS0601", "_TZE204_ntcy3xu1", kT33Wl328, sizeof(kT33Wl328) / sizeof(kT33Wl328[0]), "TS0601_smoke_1"},
-    {"TS0601", "_TZE284_0zaf1cr8", kT33Wl329, sizeof(kT33Wl329) / sizeof(kT33Wl329[0]), "TS0601_smoke_1"},
-    {"TS0601", "_TZE200_ux5v4dbd", kT33Wl330, sizeof(kT33Wl330) / sizeof(kT33Wl330[0]), "TS0601_smoke_3"},
-    {"TS0601", "_TZE284_6ycgarab", kT33Wl331, sizeof(kT33Wl331) / sizeof(kT33Wl331[0]), "TS0601_smoke_co"},
-    {"TS0601", "_TZE204_cjbofhxw", kT33Wl332, sizeof(kT33Wl332) / sizeof(kT33Wl332[0]), "PJ-MGW1203"},
-    {"TS0601", "_TZE284_cjbofhxw", kT33Wl333, sizeof(kT33Wl333) / sizeof(kT33Wl333[0]), "PJ-MGW1203"},
-    {"TS0601", "_TZE200_bkkmqmyo", kT33Wl334, sizeof(kT33Wl334) / sizeof(kT33Wl334[0]), "TS0601_din_1"},
-    {"TS0601", "_TZE200_eaac7dkw", kT33Wl335, sizeof(kT33Wl335) / sizeof(kT33Wl335[0]), "TS0601_din_1"},
-    {"TS0601", "_TZE204_bkkmqmyo", kT33Wl336, sizeof(kT33Wl336) / sizeof(kT33Wl336[0]), "TS0601_din_1"},
-    {"TS0601", "_TZE204_m64smti7", kT33Wl337, sizeof(kT33Wl337) / sizeof(kT33Wl337[0]), "RMDZB-1PNL63"},
-    {"TS0601", "_TZE204_wbhaespm", kT33Wl338, sizeof(kT33Wl338) / sizeof(kT33Wl338[0]), "STB3L-125-ZJ"},
-    {"TS0601", "_TZE200_wbhaespm", kT33Wl339, sizeof(kT33Wl339) / sizeof(kT33Wl339[0]), "STB3L-125-ZJ"},
-    {"TS0601", "_TZE284_wbhaespm", kT33Wl340, sizeof(kT33Wl340) / sizeof(kT33Wl340[0]), "STB3L-125-ZJ"},
-    {"TS0601", "_TZE200_lsanae15", kT33Wl341, sizeof(kT33Wl341) / sizeof(kT33Wl341[0]), "TS0601_din_2"},
-    {"TS0601", "_TZE204_lsanae15", kT33Wl342, sizeof(kT33Wl342) / sizeof(kT33Wl342[0]), "TS0601_din_2"},
-    {"TS0601", "_TZE200_rhblgy0z", kT33Wl343, sizeof(kT33Wl343) / sizeof(kT33Wl343[0]), "TS0601_din_3"},
-    {"TS0601", "_TZE204_rhblgy0z", kT33Wl344, sizeof(kT33Wl344) / sizeof(kT33Wl344[0]), "TS0601_din_3"},
-    {"TS1101", "_TZ3000_7ysdnebc", kT33Wl345, sizeof(kT33Wl345) / sizeof(kT33Wl345[0]), "TS1101_dimmer_module_2ch"},
-    {"RH3001", nullptr, kT33Wl346, sizeof(kT33Wl346) / sizeof(kT33Wl346[0]), "SNTZ007"},
-    {"RH3040", nullptr, kT33Wl347, sizeof(kT33Wl347) / sizeof(kT33Wl347[0]), "RH3040"},
-    {"TS0115", nullptr, kT33Wl348, sizeof(kT33Wl348) / sizeof(kT33Wl348[0]), "TS0115"},
-    {"TS0011", "_TZ3000_l8fsgo6p", kT33Wl349, sizeof(kT33Wl349) / sizeof(kT33Wl349[0]), "TS0011"},
-    {"TS0011", "_TZ3000_qmi1cfuq", kT33Wl350, sizeof(kT33Wl350) / sizeof(kT33Wl350[0]), "TS0011_switch_module"},
-    {"TS0012", nullptr, kT33Wl351, sizeof(kT33Wl351) / sizeof(kT33Wl351[0]), "TS0012"},
-    {"TS0012", "_TZ3000_jl7qyupf", kT33Wl352, sizeof(kT33Wl352) / sizeof(kT33Wl352[0]), "TS0012_switch_module"},
-    {"TS0013", nullptr, kT33Wl353, sizeof(kT33Wl353) / sizeof(kT33Wl353[0]), "TS0013"},
-    {"TS0013", "_TZ3000_ypgri8yz", kT33Wl354, sizeof(kT33Wl354) / sizeof(kT33Wl354[0]), "TS0013_switch_module"},
-    {"AY-601ZL", nullptr, kT33Wl355, sizeof(kT33Wl355) / sizeof(kT33Wl355[0]), "AY-601ZL"},
-    {"AY-602ZL", nullptr, kT33Wl356, sizeof(kT33Wl356) / sizeof(kT33Wl356[0]), "AY-602ZL"},
-    {"AY-603ZL", nullptr, kT33Wl357, sizeof(kT33Wl357) / sizeof(kT33Wl357[0]), "AY-603ZL"},
-    {"TS0014", nullptr, kT33Wl358, sizeof(kT33Wl358) / sizeof(kT33Wl358[0]), "TS0014"},
-    {"TS0004", nullptr, kT33Wl359, sizeof(kT33Wl359) / sizeof(kT33Wl359[0]), "TS0004"},
-    {"TS0006", nullptr, kT33Wl360, sizeof(kT33Wl360) / sizeof(kT33Wl360[0]), "TS0006"},
-    {"E220-KR4N0Z0-HA", nullptr, kT33Wl361, sizeof(kT33Wl361) / sizeof(kT33Wl361[0]), "E220-KR4N0Z0-HA"},
-    {"TS0601", "_TZE200_viy9ihs7", kT33Wl362, sizeof(kT33Wl362) / sizeof(kT33Wl362[0]), "ZWT198/ZWT100-BH"},
-    {"TS0601", "_TZE204_lzriup1j", kT33Wl363, sizeof(kT33Wl363) / sizeof(kT33Wl363[0]), "ZWT198/ZWT100-BH"},
-    {"TS0601", "_TZE204_xnbkhhdr", kT33Wl364, sizeof(kT33Wl364) / sizeof(kT33Wl364[0]), "ZWT198/ZWT100-BH"},
-    {"TS0601", "_TZE284_xnbkhhdr", kT33Wl365, sizeof(kT33Wl365) / sizeof(kT33Wl365[0]), "ZWT198/ZWT100-BH"},
-    {"TS0601", "_TZE204_oh8y8pv8", kT33Wl366, sizeof(kT33Wl366) / sizeof(kT33Wl366[0]), "ZWT198/ZWT100-BH"},
-    {"TS0601", "_TZE204_gops3slb", kT33Wl367, sizeof(kT33Wl367) / sizeof(kT33Wl367[0]), "ZWT198/ZWT100-BH"},
-    {"TS0601", "_TZE284_gops3slb", kT33Wl368, sizeof(kT33Wl368) / sizeof(kT33Wl368[0]), "ZWT198/ZWT100-BH"},
-    {"TS0601", "_TZE284_zjhoqbrd", kT33Wl369, sizeof(kT33Wl369) / sizeof(kT33Wl369[0]), "ZWT198/ZWT100-BH"},
-    {"TS0601", "_TZE204_zjhoqbrd", kT33Wl370, sizeof(kT33Wl370) / sizeof(kT33Wl370[0]), "ZWT198/ZWT100-BH"},
-    {"TS0222", "_TZ3000_kky16aay", kT33Wl371, sizeof(kT33Wl371) / sizeof(kT33Wl371[0]), "TS0222_temperature_humidity"},
-    {"TS0222", "_TZ3000_8uxxzz4b", kT33Wl372, sizeof(kT33Wl372) / sizeof(kT33Wl372[0]), "TS0222_light"},
-    {"TS0210", nullptr, kT33Wl373, sizeof(kT33Wl373) / sizeof(kT33Wl373[0]), "TS0210"},
-    {"TS011F", "_TZ3000_8bxrzyxz", kT33Wl374, sizeof(kT33Wl374) / sizeof(kT33Wl374[0]), "TS011F_din_smart_relay"},
-    {"TS011F", "_TZ3000_qeuvnohg", kT33Wl375, sizeof(kT33Wl375) / sizeof(kT33Wl375[0]), "TS011F_din_smart_relay_polling"},
-    {"TS011F", "_TZ3000_7issjl2q", kT33Wl376, sizeof(kT33Wl376) / sizeof(kT33Wl376[0]), "ATMS1601Z"},
-    {"TS0011", "_TZ3000_gzvniqjb", kT33Wl377, sizeof(kT33Wl377) / sizeof(kT33Wl377[0]), "ATMS1601Z"},
-    {"TS0601", "_TZE200_nklqjk62", kT33Wl378, sizeof(kT33Wl378) / sizeof(kT33Wl378[0]), "TS0601_garage_door_opener"},
-    {"TS0601", "_TZE200_wfxuhoea", kT33Wl379, sizeof(kT33Wl379) / sizeof(kT33Wl379[0]), "GDC311ZBQ1"},
-    {"TS0046", nullptr, kT33Wl380, sizeof(kT33Wl380) / sizeof(kT33Wl380[0]), "TS0046"},
-    {"TS0601", "_TZE200_hkdl5fmv", kT33Wl381, sizeof(kT33Wl381) / sizeof(kT33Wl381[0]), "TS0601_rcbo"},
-    {"TS004F", "_TZ3000_4fjiwweb", kT33Wl382, sizeof(kT33Wl382) / sizeof(kT33Wl382[0]), "ERS-10TZBVK-AA"},
-    {"TS0052", nullptr, kT33Wl383, sizeof(kT33Wl383) / sizeof(kT33Wl383[0]), "TS0052"},
-    {"TS0601", "_TZE200_ikvncluo", kT33Wl384, sizeof(kT33Wl384) / sizeof(kT33Wl384[0]), "TS0601_smart_human_presence_sensor_1"},
-    {"TS0601", "_TZE204_sxm7l9xa", kT33Wl385, sizeof(kT33Wl385) / sizeof(kT33Wl385[0]), "ZY-M100-S_1"},
-    {"TS0601", "_TZE204_e5m9c5hl", kT33Wl386, sizeof(kT33Wl386) / sizeof(kT33Wl386[0]), "ZY-M100-S_1"},
-    {"TS0601", "_TZE204_qasjif9e", kT33Wl387, sizeof(kT33Wl387) / sizeof(kT33Wl387[0]), "ZY-M100-S_2"},
-    {"TS0601", "_TZE200_qasjif9e", kT33Wl388, sizeof(kT33Wl388) / sizeof(kT33Wl388[0]), "ZY-M100-S_2"},
-    {"TS0601", "_TZE204_ztqnh5cg", kT33Wl389, sizeof(kT33Wl389) / sizeof(kT33Wl389[0]), "ZY-M100-S_2"},
-    {"TS0601", "_TZE204_iadro9bf", kT33Wl390, sizeof(kT33Wl390) / sizeof(kT33Wl390[0]), "ZY-M100-S_2"},
-    {"TS0601", "_TZE284_iadro9bf", kT33Wl391, sizeof(kT33Wl391) / sizeof(kT33Wl391[0]), "ZY-M100-S_2"},
-    {"TS1201", "_TZ3290_rlkmy85q4pzoxobl", kT33Wl392, sizeof(kT33Wl392) / sizeof(kT33Wl392[0]), "ZS06"},
-    {"TS0601", "_TZE200_f1pvdgoh", kT33Wl393, sizeof(kT33Wl393) / sizeof(kT33Wl393[0]), "TS0601_pir"},
-    {"TS0601", "_TZE200_ghynnvos", kT33Wl394, sizeof(kT33Wl394) / sizeof(kT33Wl394[0]), "TS0601_pir"},
-    {"TS110E", "_TZ3210_ngqk6jia", kT33Wl395, sizeof(kT33Wl395) / sizeof(kT33Wl395[0]), "TS110E_1gang_2"},
-    {"TS110E", "_TZ3210_weaqkhab", kT33Wl396, sizeof(kT33Wl396) / sizeof(kT33Wl396[0]), "TS110E_1gang_2"},
-    {"TS110E", "_TZ3210_k1msuvg6", kT33Wl397, sizeof(kT33Wl397) / sizeof(kT33Wl397[0]), "TS110E_1gang_2"},
-    {"TS110E", "_TZ3210_pagajpog", kT33Wl398, sizeof(kT33Wl398) / sizeof(kT33Wl398[0]), "TS110E_2gang_2"},
-    {"TS0601", "_TZE200_nslr42tt", kT33Wl399, sizeof(kT33Wl399) / sizeof(kT33Wl399[0]), "TS0601_3_phase_clamp_meter"},
-    {"TS0601", "_TZE200_x8fp01wi", kT33Wl400, sizeof(kT33Wl400) / sizeof(kT33Wl400[0]), "TS0601_3_phase_clamp_meter_relay"},
-    {"TS0601", "_TZE204_x8fp01wi", kT33Wl401, sizeof(kT33Wl401) / sizeof(kT33Wl401[0]), "TS0601_3_phase_clamp_meter_relay"},
-    {"TS0601", "_TZE200_r32ctezx", kT33Wl402, sizeof(kT33Wl402) / sizeof(kT33Wl402[0]), "TS0601_fan_switch"},
-    {"TS0601", "_TZE204_r32ctezx", kT33Wl403, sizeof(kT33Wl403) / sizeof(kT33Wl403[0]), "TS0601_fan_switch"},
-    {"TS0601", "_TZE200_hmqzfqml", kT33Wl404, sizeof(kT33Wl404) / sizeof(kT33Wl404[0]), "TS0601_fan_and_light_switch"},
-    {"TS0601", "_TZE200_qanl25yu", kT33Wl405, sizeof(kT33Wl405) / sizeof(kT33Wl405[0]), "TS0601_fan_and_light_switch"},
-    {"TS0601", "_TZE204_bql5khqx", kT33Wl406, sizeof(kT33Wl406) / sizeof(kT33Wl406[0]), "TS0601_fan_dimmer_and_light_switch"},
-    {"TS0601", "_TZE204_2jnoy8dj", kT33Wl407, sizeof(kT33Wl407) / sizeof(kT33Wl407[0]), "TS0601_fan_dimmer_and_light_switch"},
-    {"TS0601", "_TZE200_lawxy9e2", kT33Wl408, sizeof(kT33Wl408) / sizeof(kT33Wl408[0]), "TS0601_fan_5_levels_and_light_switch"},
-    {"TS011F", "_TZ3000_cayepv1a", kT33Wl409, sizeof(kT33Wl409) / sizeof(kT33Wl409[0]), "TS011F_with_threshold"},
-    {"TS011F", "_TZ3000_303avxxt", kT33Wl410, sizeof(kT33Wl410) / sizeof(kT33Wl410[0]), "TS011F_with_threshold"},
-    {"TS0001", "_TZ3000_bmqxalil", kT33Wl411, sizeof(kT33Wl411) / sizeof(kT33Wl411[0]), "TS0001_switch_1_gang"},
-    {"TS0001", "_TZ3000_5rpu3r0d", kT33Wl412, sizeof(kT33Wl412) / sizeof(kT33Wl412[0]), "TS0001_switch_1_gang"},
-    {"TS0001", "_TZ3000_bbebkwjk", kT33Wl413, sizeof(kT33Wl413) / sizeof(kT33Wl413[0]), "TS0001_switch_1_gang"},
-    {"TS0001", "_TZ3000_65ajyxua", kT33Wl414, sizeof(kT33Wl414) / sizeof(kT33Wl414[0]), "FZB-1"},
-    {"TS0003", "_TZ3000_pv4puuxi", kT33Wl415, sizeof(kT33Wl415) / sizeof(kT33Wl415[0]), "TS0003_switch_3_gang"},
-    {"TS0601", "_TZE200_hewlydpz", kT33Wl416, sizeof(kT33Wl416) / sizeof(kT33Wl416[0]), "TS0601_switch_4_gang_2"},
-    {"TS0601", "_TZE200_p6vz3wzt", kT33Wl417, sizeof(kT33Wl417) / sizeof(kT33Wl417[0]), "TS0601_cover_5"},
-    {"TS0601", "_TZE284_uqfph8ah", kT33Wl418, sizeof(kT33Wl418) / sizeof(kT33Wl418[0]), "TS0601_cover_5"},
-    {"TS0601", "_TZE284_waa352qv", kT33Wl419, sizeof(kT33Wl419) / sizeof(kT33Wl419[0]), "TS0601_cover_5"},
-    {"TS0601", "_TZE200_jhkttplm", kT33Wl420, sizeof(kT33Wl420) / sizeof(kT33Wl420[0]), "TS0601_cover_with_1_switch"},
-    {"TS0601", "_TZE200_5nldle7w", kT33Wl421, sizeof(kT33Wl421) / sizeof(kT33Wl421[0]), "TS0601_cover_with_2_switch"},
-    {"TS011F", "_TZ3000_8fdayfch", kT33Wl422, sizeof(kT33Wl422) / sizeof(kT33Wl422[0]), "TS011F_1"},
-    {"TS011F", "_TZ3000_rqbjepe8", kT33Wl423, sizeof(kT33Wl423) / sizeof(kT33Wl423[0]), "TS011F_4"},
-    {"TS011F", "_TZ3000_cfnprab5", kT33Wl424, sizeof(kT33Wl424) / sizeof(kT33Wl424[0]), "TS011F_5"},
-    {"SM0202", nullptr, kT33Wl425, sizeof(kT33Wl425) / sizeof(kT33Wl425[0]), "SM0202"},
-    {"TS0001", "_TZ3210_dse8ogfy", kT33Wl426, sizeof(kT33Wl426) / sizeof(kT33Wl426[0]), "TS0001_fingerbot"},
-    {"TS0001", "_TZ3210_j4pdtz9v", kT33Wl427, sizeof(kT33Wl427) / sizeof(kT33Wl427[0]), "TS0001_fingerbot"},
-    {"TS0001", "_TZ3210_7vgttna6", kT33Wl428, sizeof(kT33Wl428) / sizeof(kT33Wl428[0]), "TS0001_fingerbot"},
-    {"TS0001", "_TZ3210_a04acm9s", kT33Wl429, sizeof(kT33Wl429) / sizeof(kT33Wl429[0]), "TS0001_fingerbot"},
-    {"TS0001", "_TZ3210_cm9mbpr1", kT33Wl430, sizeof(kT33Wl430) / sizeof(kT33Wl430[0]), "TS0001_fingerbot"},
-    {"TS0601", "_TZE200_k6jhsr0q", kT33Wl431, sizeof(kT33Wl431) / sizeof(kT33Wl431[0]), "ZS-TYG3-SM-41Z"},
-    {"TS0601", "_TZE204_unsxl4ir", kT33Wl432, sizeof(kT33Wl432) / sizeof(kT33Wl432[0]), "ZS-TYG3-SM-41Z"},
-    {"TS0601", "_TZE200_86nbew0j", kT33Wl433, sizeof(kT33Wl433) / sizeof(kT33Wl433[0]), "TS0601_light"},
-    {"TS0601", "_TZE200_io0zdqh1", kT33Wl434, sizeof(kT33Wl434) / sizeof(kT33Wl434[0]), "TS0601_light"},
-    {"TS0601", "_TZE200_drs6j6m5", kT33Wl435, sizeof(kT33Wl435) / sizeof(kT33Wl435[0]), "TS0601_light"},
-    {"TS0601", "_TZE200_ywe90lt0", kT33Wl436, sizeof(kT33Wl436) / sizeof(kT33Wl436[0]), "TS0601_light"},
-    {"TS0601", "_TZE200_qyss8gjy", kT33Wl437, sizeof(kT33Wl437) / sizeof(kT33Wl437[0]), "TS0601_light"},
-    {"TS0601", "_TZE204_sbyx0lm6", kT33Wl438, sizeof(kT33Wl438) / sizeof(kT33Wl438[0]), "MTG075-ZB-RL"},
-    {"TS0601", "_TZE204_clrdrnya", kT33Wl439, sizeof(kT33Wl439) / sizeof(kT33Wl439[0]), "MTG075-ZB-RL"},
-    {"TS0601", "_TZE204_dtzziy1e", kT33Wl440, sizeof(kT33Wl440) / sizeof(kT33Wl440[0]), "MTG075-ZB-RL"},
-    {"TS0601", "_TZE204_iaeejhvf", kT33Wl441, sizeof(kT33Wl441) / sizeof(kT33Wl441[0]), "MTG075-ZB-RL"},
-    {"TS0601", "_TZE204_mtoaryre", kT33Wl442, sizeof(kT33Wl442) / sizeof(kT33Wl442[0]), "MTG075-ZB-RL"},
-    {"TS0601", "_TZE200_mp902om5", kT33Wl443, sizeof(kT33Wl443) / sizeof(kT33Wl443[0]), "MTG075-ZB-RL"},
-    {"TS0601", "_TZE204_pfayrzcw", kT33Wl444, sizeof(kT33Wl444) / sizeof(kT33Wl444[0]), "MTG075-ZB-RL"},
-    {"TS0601", "_TZE284_4qznlkbu", kT33Wl445, sizeof(kT33Wl445) / sizeof(kT33Wl445[0]), "MTG075-ZB-RL"},
-    {"TS0601", "_TZE200_clrdrnya", kT33Wl446, sizeof(kT33Wl446) / sizeof(kT33Wl446[0]), "MTG075-ZB-RL"},
-    {"TS0601", "_TZE200_sbyx0lm6", kT33Wl447, sizeof(kT33Wl447) / sizeof(kT33Wl447[0]), "MTG075-ZB-RL"},
-    {"TS0601", "_TZE200_v1jqz5cy", kT33Wl448, sizeof(kT33Wl448) / sizeof(kT33Wl448[0]), "BLE-YL01"},
-    {"TS0601", "_TZE200_d9mzkhoq", kT33Wl449, sizeof(kT33Wl449) / sizeof(kT33Wl449[0]), "BLE-YL01"},
-    {"TS0201", "_TZE200_iq4ygaai", kT33Wl450, sizeof(kT33Wl450) / sizeof(kT33Wl450[0]), "THS317-ET-TY"},
-    {"TS0201", "_TZE200_01fvxamo", kT33Wl451, sizeof(kT33Wl451) / sizeof(kT33Wl451[0]), "THS317-ET-TY"},
-    {"TS0004", "_TZ3000_5ajpkyq6", kT33Wl452, sizeof(kT33Wl452) / sizeof(kT33Wl452[0]), "TS0004_switch_module_2"},
-    {"TS0601", "_TZE204_kobbcyum", kT33Wl453, sizeof(kT33Wl453) / sizeof(kT33Wl453[0]), "TOWSMR1"},
-    {"TS0601", "_TZE284_kobbcyum", kT33Wl454, sizeof(kT33Wl454) / sizeof(kT33Wl454[0]), "TOWSMR1"},
-    {"TS0601", "_TZE284_hecsejsb", kT33Wl455, sizeof(kT33Wl455) / sizeof(kT33Wl455[0]), "TOWSMR1"},
-    {"TS0601", "_TZE284_432zhuwe", kT33Wl456, sizeof(kT33Wl456) / sizeof(kT33Wl456[0]), "TOWSMR1"},
-    {"TS0601", "_TZE204_432zhuwe", kT33Wl457, sizeof(kT33Wl457) / sizeof(kT33Wl457[0]), "TOWSMR1"},
-    {"TS0601", "_TZE284_s5vuaadg", kT33Wl458, sizeof(kT33Wl458) / sizeof(kT33Wl458[0]), "TOWSMR1"},
-    {"TS0601", "_TZE284_tuhfx7tf", kT33Wl459, sizeof(kT33Wl459) / sizeof(kT33Wl459[0]), "TOWSMR1"},
-    {"TS0601", "_TZE204_tuhfx7tf", kT33Wl460, sizeof(kT33Wl460) / sizeof(kT33Wl460[0]), "TOWSMR1"},
-    {"TS0601", "_TZE200_pl31aqf5", kT33Wl461, sizeof(kT33Wl461) / sizeof(kT33Wl461[0]), "ZR360CDB"},
-    {"TS0601", "_TZE200_xpvamyfz", kT33Wl462, sizeof(kT33Wl462) / sizeof(kT33Wl462[0]), "ZR360CDB"},
-    {"TS0601", "_TZE284_xpvamyfz", kT33Wl463, sizeof(kT33Wl463) / sizeof(kT33Wl463[0]), "ZR360CDB"},
-    {"TS110E", "_TZ3210_guijtl8k", kT33Wl464, sizeof(kT33Wl464) / sizeof(kT33Wl464[0]), "QS-Zigbee-D04"},
-    {"TS0601", "_TZE200_edl8pz1k", kT33Wl465, sizeof(kT33Wl465) / sizeof(kT33Wl465[0]), "TS0601_floor_thermostat"},
-    {"TS0601", "_TZE204_edl8pz1k", kT33Wl466, sizeof(kT33Wl466) / sizeof(kT33Wl466[0]), "TS0601_floor_thermostat"},
-    {"TS0601", "_TZE204_6a4vxfnv", kT33Wl467, sizeof(kT33Wl467) / sizeof(kT33Wl467[0]), "TS0601_floor_thermostat_006"},
-    {"TS0601", "_TZE284_q22avxbv", kT33Wl468, sizeof(kT33Wl468) / sizeof(kT33Wl468[0]), "TOQCB2-80"},
-    {"TS0601", "_TZE204_q22avxbv", kT33Wl469, sizeof(kT33Wl469) / sizeof(kT33Wl469[0]), "TOQCB2-80"},
-    {"TS0601", "_TZE204_mrffaamu", kT33Wl470, sizeof(kT33Wl470) / sizeof(kT33Wl470[0]), "TOQCB2-80"},
-    {"TS0601", "_TZE204_tzreobvu", kT33Wl471, sizeof(kT33Wl471) / sizeof(kT33Wl471[0]), "TOQCB2-80"},
-    {"TS0601", "_TZE284_mrffaamu", kT33Wl472, sizeof(kT33Wl472) / sizeof(kT33Wl472[0]), "TOQCB2-80"},
-    {"TS0601", "_TZE284_tzreobvu", kT33Wl473, sizeof(kT33Wl473) / sizeof(kT33Wl473[0]), "TOQCB2-80"},
-    {"TS0601", "_TZE284_9xstqowh", kT33Wl474, sizeof(kT33Wl474) / sizeof(kT33Wl474[0]), "TOQCB2-80"},
-    {"TS0601", "_TZE284_lyqazpe6", kT33Wl475, sizeof(kT33Wl475) / sizeof(kT33Wl475[0]), "TOQCB2-80"},
-    {"TS0601", "_TZE204_fhvdgeuh", kT33Wl476, sizeof(kT33Wl476) / sizeof(kT33Wl476[0]), "TS0601_din_4"},
-    {"TS0601", "_TZE200_abatw3kj", kT33Wl477, sizeof(kT33Wl477) / sizeof(kT33Wl477[0]), "TS0601_din_4"},
-    {"TS0601", "_TZE204_4bjixefp", kT33Wl478, sizeof(kT33Wl478) / sizeof(kT33Wl478[0]), "TS0601_din_4"},
-    {"TS0601", "_TZE204_ex3rcdha", kT33Wl479, sizeof(kT33Wl479) / sizeof(kT33Wl479[0]), "ZY_HPS01"},
-    {"TS0601", "_TZE204_lbbg34rj", kT33Wl480, sizeof(kT33Wl480) / sizeof(kT33Wl480[0]), "ZY_HPS01"},
-    {"TS0601", "_TZE284_kyyu8rbj", kT33Wl481, sizeof(kT33Wl481) / sizeof(kT33Wl481[0]), "ME201WZ"},
-    {"TS0601", "_TZE284_mxujdmxo", kT33Wl482, sizeof(kT33Wl482) / sizeof(kT33Wl482[0]), "ME201WZ"},
-    {"TS0601", "_TZE284_8zizsafo", kT33Wl483, sizeof(kT33Wl483) / sizeof(kT33Wl483[0]), "GX03"},
-    {"TS0601", "_TZE284_a14rjslz", kT33Wl484, sizeof(kT33Wl484) / sizeof(kT33Wl484[0]), "ATMS10013Z3"},
-    {"TS0726", "_TZ3000_5kxl9esg", kT33Wl485, sizeof(kT33Wl485) / sizeof(kT33Wl485[0]), "TS0726_1_gang_scene_switch"},
-    {"TS0726", "_TZ3000_ezqbvrqz", kT33Wl486, sizeof(kT33Wl486) / sizeof(kT33Wl486[0]), "TS0726_2_gang_scene_switch"},
-    {"TS0726", "_TZ3000_noru9tix", kT33Wl487, sizeof(kT33Wl487) / sizeof(kT33Wl487[0]), "TS0726_3_gang_scene_switch"},
-    {"TS0726", "_TZ3000_rsylfthg", kT33Wl488, sizeof(kT33Wl488) / sizeof(kT33Wl488[0]), "TS0726_4_gang_scene_switch"},
-    {"TS0726", "_TZ3002_tdf2m4ch", kT33Wl489, sizeof(kT33Wl489) / sizeof(kT33Wl489[0]), "TS0726_4_gang_scene_switch"},
-    {"TS0601", "_TZE284_pglpvdar", kT33Wl490, sizeof(kT33Wl490) / sizeof(kT33Wl490[0]), "TO-Q-SA1"},
-    {"TS0601", "_TZE284_4hdbt6rn", kT33Wl491, sizeof(kT33Wl491) / sizeof(kT33Wl491[0]), "TO-Q-SA1"},
-    {"TS0601", "_TZE204_3regm3h6", kT33Wl492, sizeof(kT33Wl492) / sizeof(kT33Wl492[0]), "_TZE204_3regm3h6"},
-    {"TS0601", "_TZE204_0hcjew5p", kT33Wl493, sizeof(kT33Wl493) / sizeof(kT33Wl493[0]), "_TZE204_3regm3h6"},
-    {"TS0601", "_TZE204_6vwfjkcj", kT33Wl494, sizeof(kT33Wl494) / sizeof(kT33Wl494[0]), "_TZE204_3regm3h6"},
-    {"TS0601", "_TZE284_3regm3h6", kT33Wl495, sizeof(kT33Wl495) / sizeof(kT33Wl495[0]), "_TZE204_3regm3h6"},
-    {"TS0601", "_TZE204_ouy7vpm1", kT33Wl496, sizeof(kT33Wl496) / sizeof(kT33Wl496[0]), "_TZE204_3regm3h6"},
-    {"TS0601", "_TZE200_mlglxwp3", kT33Wl497, sizeof(kT33Wl497) / sizeof(kT33Wl497[0]), "TS0601_cover_12"},
-    {"TS0601", "_TZE204_tgl8i2np", kT33Wl498, sizeof(kT33Wl498) / sizeof(kT33Wl498[0]), "TS0601_cover_12"},
-    {"TS0601", "_TZE284_a0hirjnh", kT33Wl499, sizeof(kT33Wl499) / sizeof(kT33Wl499[0]), "TS0601_cover_12"},
-    {"TS0601", "_TZE284_k7p2q5d9", kT33Wl500, sizeof(kT33Wl500) / sizeof(kT33Wl500[0]), "ZS-300Z"},
-    {"TS0601", "_TZE284_65gzcss7", kT33Wl501, sizeof(kT33Wl501) / sizeof(kT33Wl501[0]), "ZS-300Z"},
-    {"TS0601", "_TZE284_0ints6wl", kT33Wl502, sizeof(kT33Wl502) / sizeof(kT33Wl502[0]), "ZS-300Z"},
-    {"TS0601", "_TZE284_yzr43ayq", kT33Wl503, sizeof(kT33Wl503) / sizeof(kT33Wl503[0]), "ZS-300Z"},
-    {"TS0601", "_TZE284_4cqhd2ha", kT33Wl504, sizeof(kT33Wl504) / sizeof(kT33Wl504[0]), "TZE284_4cqhd2ha"},
-    {"TS0601", "_TZE200_8ply8mjj", kT33Wl505, sizeof(kT33Wl505) / sizeof(kT33Wl505[0]), "TZE284_4cqhd2ha"},
-    {"Excellux", "DHT0001", kT33Wl506, sizeof(kT33Wl506) / sizeof(kT33Wl506[0]), "DHT0001"},
-    {"Excellux", "NTCHT01", kT33Wl507, sizeof(kT33Wl507) / sizeof(kT33Wl507[0]), "ZG-105NTH"},
-    {"TS0601", "_TZE284_7e6v8u9f", kT33Wl508, sizeof(kT33Wl508) / sizeof(kT33Wl508[0]), "TS0601_multifunction_switch"},
-    {"TS0601", "_TZE204_izy1g1mb", kT33Wl509, sizeof(kT33Wl509) / sizeof(kT33Wl509[0]), "ZIS-03"},
-    {"TS0205", "_TZ3210_up3pngle", kT33Wl510, sizeof(kT33Wl510) / sizeof(kT33Wl510[0]), "TS0205"},
-    {"TS0505B", "_TZB210_wy1pyu1q", kT33Wl511, sizeof(kT33Wl511) / sizeof(kT33Wl511[0]), "TS0505B_1"},
-    {"TS0202", "_TZ3000_nss8amz9", kT33Wl512, sizeof(kT33Wl512) / sizeof(kT33Wl512[0]), "TS0202"},
-    {"TS0502B", "_TZB210_ue01a0s2", kT33Wl513, sizeof(kT33Wl513) / sizeof(kT33Wl513[0]), "TS0502B"},
-    {"TS0201", "_TZ3000_lqmvrwa2", kT33Wl514, sizeof(kT33Wl514) / sizeof(kT33Wl514[0]), "TS0201"},
-    {"TS0201", "_TZ3000_isw9u95y", kT33Wl515, sizeof(kT33Wl515) / sizeof(kT33Wl515[0]), "TS0201"},
-    {"TS0001", "_TZ3000_udl7uyd2", kT33Wl516, sizeof(kT33Wl516) / sizeof(kT33Wl516[0]), "TS0001"},
-    {"TS0001", "_TZ3000_bzzgvet0", kT33Wl517, sizeof(kT33Wl517) / sizeof(kT33Wl517[0]), "TS0001"},
-    {"TS011F", "_TZ3000_okaz9tjs", kT33Wl518, sizeof(kT33Wl518) / sizeof(kT33Wl518[0]), "TS011F_plug_1"},
-    {"TS0216", "_TYZB01_sbpc1zrb", kT33Wl519, sizeof(kT33Wl519) / sizeof(kT33Wl519[0]), "TS0216"},
+    {"TS130F", nullptr, kT33Wl114, sizeof(kT33Wl114) / sizeof(kT33Wl114[0]), "TS130F"},
+    {"TS0601", "_TZE200_oisqyl4o", kT33Wl115, sizeof(kT33Wl115) / sizeof(kT33Wl115[0]), "TS0601_switch"},
+    {"TS0301", nullptr, kT33Wl116, sizeof(kT33Wl116) / sizeof(kT33Wl116[0]), "TS0301"},
+    {"TS0301", "_TZE210_inpjmc0h", kT33Wl117, sizeof(kT33Wl117) / sizeof(kT33Wl117[0]), "TS0301_dual_rail"},
+    {"TS0301", "_TZE200_eatmkx5j", kT33Wl118, sizeof(kT33Wl118) / sizeof(kT33Wl118[0]), "TS0301_dual_rail_2"},
+    {"TS0601", "_TZE200_aqnazj70", kT33Wl119, sizeof(kT33Wl119) / sizeof(kT33Wl119[0]), "TS0601_switch_4_gang_1"},
+    {"TS0601", "_TZE200_mexisfik", kT33Wl120, sizeof(kT33Wl120) / sizeof(kT33Wl120[0]), "TS0601_switch_4_gang_1"},
+    {"TS0601", "_TZE204_mexisfik", kT33Wl121, sizeof(kT33Wl121) / sizeof(kT33Wl121[0]), "TS0601_switch_4_gang_1"},
+    {"TS0601", "_TZE204_6wi2mope", kT33Wl122, sizeof(kT33Wl122) / sizeof(kT33Wl122[0]), "TS0601_switch_4_gang_1"},
+    {"TS0601", "_TZE200_6wi2mope", kT33Wl123, sizeof(kT33Wl123) / sizeof(kT33Wl123[0]), "TS0601_switch_4_gang_1"},
+    {"TS0601", "_TZE204_iik0pquw", kT33Wl124, sizeof(kT33Wl124) / sizeof(kT33Wl124[0]), "TS0601_switch_4_gang_1"},
+    {"TS0601", "_TZE204_aagrxlbd", kT33Wl125, sizeof(kT33Wl125) / sizeof(kT33Wl125[0]), "TS0601_switch_4_gang_1"},
+    {"TS0601", "_TZE204_f5efvtbv", kT33Wl126, sizeof(kT33Wl126) / sizeof(kT33Wl126[0]), "TS0601_switch_4_gang_1"},
+    {"TS0601", "_TZE284_f5efvtbv", kT33Wl127, sizeof(kT33Wl127) / sizeof(kT33Wl127[0]), "TS0601_switch_4_gang_1"},
+    {"TS0601", "_TZE204_lbhh5o6z", kT33Wl128, sizeof(kT33Wl128) / sizeof(kT33Wl128[0]), "TS0601_switch_4_gang_1"},
+    {"TS0601", "_TZE284_lbhh5o6z", kT33Wl129, sizeof(kT33Wl129) / sizeof(kT33Wl129[0]), "TS0601_switch_4_gang_1"},
+    {"TS0601", "_TZE204_58of2pfn", kT33Wl130, sizeof(kT33Wl130) / sizeof(kT33Wl130[0]), "TS0601_switch_4_gang_1"},
+    {"TS0601", "_TZE28C1000000_f5efvtbv", kT33Wl131, sizeof(kT33Wl131) / sizeof(kT33Wl131[0]), "OXT-4CH-RELAY-AC"},
+    {"TS0601", "_TZE200_mwvfvw8g", kT33Wl132, sizeof(kT33Wl132) / sizeof(kT33Wl132[0]), "TS0601_switch_6_gang"},
+    {"TS0601", "_TZE200_wnp4d4va", kT33Wl133, sizeof(kT33Wl133) / sizeof(kT33Wl133[0]), "TS0601_switch_6_gang"},
+    {"TS0601", "_TZE200_cduqh1l0", kT33Wl134, sizeof(kT33Wl134) / sizeof(kT33Wl134[0]), "TS0601_switch_6_gang"},
+    {"TS0601", "_TZE204_cduqh1l0", kT33Wl135, sizeof(kT33Wl135) / sizeof(kT33Wl135[0]), "TS0601_switch_6_gang"},
+    {"TS0601", "_TZE200_emxxanvi", kT33Wl136, sizeof(kT33Wl136) / sizeof(kT33Wl136[0]), "TS0601_switch_6_gang"},
+    {"TS0601", "_TZE204_g4au0afs", kT33Wl137, sizeof(kT33Wl137) / sizeof(kT33Wl137[0]), "TS0601_switch_6_gang"},
+    {"TS0601", "_TZE204_w1wwxoja", kT33Wl138, sizeof(kT33Wl138) / sizeof(kT33Wl138[0]), "TS0601_switch_6_gang"},
+    {"TS0601", "_TZE204_lmgrbuwf", kT33Wl139, sizeof(kT33Wl139) / sizeof(kT33Wl139[0]), "TS0601_switch_6_gang"},
+    {"TS0601", "_TZE204_wskr3up8", kT33Wl140, sizeof(kT33Wl140) / sizeof(kT33Wl140[0]), "TS0601_switch_6_gang"},
+    {"TS0601", "_TZE204_gxbdnfrh", kT33Wl141, sizeof(kT33Wl141) / sizeof(kT33Wl141[0]), "TS0601_switch_6_gang"},
+    {"TS0601", "_TZE284_g1enhdsi", kT33Wl142, sizeof(kT33Wl142) / sizeof(kT33Wl142[0]), "TS0601_switch_6_gang"},
+    {"TS0601", "_TZE284_r731zlxk", kT33Wl143, sizeof(kT33Wl143) / sizeof(kT33Wl143[0]), "TS0601_switch_6_gang"},
+    {"TS0601", "_TZE204_ojtqawav", kT33Wl144, sizeof(kT33Wl144) / sizeof(kT33Wl144[0]), "TS0601_switch_1_gang"},
+    {"TS0601", "_TZE284_lq0ffndf", kT33Wl145, sizeof(kT33Wl145) / sizeof(kT33Wl145[0]), "MG-AU03GPOZLP-XX"},
+    {"TS0601", "_TZE200_kyfqmmyl", kT33Wl146, sizeof(kT33Wl146) / sizeof(kT33Wl146[0]), "TS0601_switch_3_gang"},
+    {"TS0215A", "_TZ3000_4fsgukof", kT33Wl147, sizeof(kT33Wl147) / sizeof(kT33Wl147[0]), "TS0215A_sos"},
+    {"TS0215A", "_TZ3000_p6ju8myv", kT33Wl148, sizeof(kT33Wl148) / sizeof(kT33Wl148[0]), "TS0215A_remote"},
+    {"TS0502A", nullptr, kT33Wl149, sizeof(kT33Wl149) / sizeof(kT33Wl149[0]), "TS0502A"},
+    {"TS0503B", "_TZB210_lmqquxus", kT33Wl150, sizeof(kT33Wl150) / sizeof(kT33Wl150[0]), "TS0502B"},
+    {"TS0502B", nullptr, kT33Wl151, sizeof(kT33Wl151) / sizeof(kT33Wl151[0]), "TS0502B"},
+    {"TS0505A", nullptr, kT33Wl152, sizeof(kT33Wl152) / sizeof(kT33Wl152[0]), "TS0505A"},
+    {"TS0201", nullptr, kT33Wl153, sizeof(kT33Wl153) / sizeof(kT33Wl153[0]), "TS0201"},
+    {"TS0201", "_TZ3000_bguser20", kT33Wl154, sizeof(kT33Wl154) / sizeof(kT33Wl154[0]), "WSD500A"},
+    {"TS0201", "_TZ3000_dowj6gyi", kT33Wl155, sizeof(kT33Wl155) / sizeof(kT33Wl155[0]), "IH-K009"},
+    {"TS011F", "_TZ3000_3zofvcaa", kT33Wl156, sizeof(kT33Wl156) / sizeof(kT33Wl156[0]), "TS011F_2_gang_2_usb_wall"},
+    {"TS0041", nullptr, kT33Wl157, sizeof(kT33Wl157) / sizeof(kT33Wl157[0]), "TS0041"},
+    {"TS0041A", nullptr, kT33Wl158, sizeof(kT33Wl158) / sizeof(kT33Wl158[0]), "TS0041A"},
+    {"TS0042", nullptr, kT33Wl159, sizeof(kT33Wl159) / sizeof(kT33Wl159[0]), "TS0042"},
+    {"TS0043", nullptr, kT33Wl160, sizeof(kT33Wl160) / sizeof(kT33Wl160[0]), "TS0043"},
+    {"TS0044", nullptr, kT33Wl161, sizeof(kT33Wl161) / sizeof(kT33Wl161[0]), "TS0044"},
+    {"TS004F", "_TZ3000_nuombroo", kT33Wl162, sizeof(kT33Wl162) / sizeof(kT33Wl162[0]), "TS004F"},
+    {"TS0601", "_TZE200_dzuqwsyg", kT33Wl163, sizeof(kT33Wl163) / sizeof(kT33Wl163[0]), "BAC-002-ALZB"},
+    {"TS0601", "_TZE204_dzuqwsyg", kT33Wl164, sizeof(kT33Wl164) / sizeof(kT33Wl164[0]), "BAC-002-ALZB"},
+    {"TS0601", "_TZE200_qq9mpfhw", kT33Wl165, sizeof(kT33Wl165) / sizeof(kT33Wl165[0]), "TS0601_water_sensor"},
+    {"TS0001", "_TZ3000_xkap8wtb", kT33Wl166, sizeof(kT33Wl166) / sizeof(kT33Wl166[0]), "TS0001_power"},
+    {"TS0001", "_TZ3000_qnejhcsu", kT33Wl167, sizeof(kT33Wl167) / sizeof(kT33Wl167[0]), "TS0001_power"},
+    {"TS0001", "_TZ3000_tgddllx4", kT33Wl168, sizeof(kT33Wl168) / sizeof(kT33Wl168[0]), "TS0001_power"},
+    {"TS0002", "_TZ3000_aaifmpuq", kT33Wl169, sizeof(kT33Wl169) / sizeof(kT33Wl169[0]), "TS0002_power"},
+    {"TS000F", "_TZ3000_xkap8wtb", kT33Wl170, sizeof(kT33Wl170) / sizeof(kT33Wl170[0]), "TS000F_power"},
+    {"TS0001", nullptr, kT33Wl171, sizeof(kT33Wl171) / sizeof(kT33Wl171[0]), "TS0001"},
+    {"TS0001", "_TZ3000_myaaknbq", kT33Wl172, sizeof(kT33Wl172) / sizeof(kT33Wl172[0]), "TS0001_switch_module_1"},
+    {"TS0002", "_TZ3000_01gpyda5", kT33Wl173, sizeof(kT33Wl173) / sizeof(kT33Wl173[0]), "TS0002_basic"},
+    {"TS0002", "_TZ3000_hznzbl0x", kT33Wl174, sizeof(kT33Wl174) / sizeof(kT33Wl174[0]), "TS0002_basic"},
+    {"TS0002", "_TZ3210_6smingw0", kT33Wl175, sizeof(kT33Wl175) / sizeof(kT33Wl175[0]), "TS0002_basic"},
+    {"TS0002", "_TZ3210_jqg2a5yn", kT33Wl176, sizeof(kT33Wl176) / sizeof(kT33Wl176[0]), "TS0002_basic"},
+    {"TS0002", "_TZ3000_fisb3ajo", kT33Wl177, sizeof(kT33Wl177) / sizeof(kT33Wl177[0]), "TS0002_limited"},
+    {"TS0002", "_TZ3000_mtnpt6ws", kT33Wl178, sizeof(kT33Wl178) / sizeof(kT33Wl178[0]), "TS0002_limited"},
+    {"TS0002", "_TZ3000_dershnvx", kT33Wl179, sizeof(kT33Wl179) / sizeof(kT33Wl179[0]), "TS0002_limited"},
+    {"TS0002", nullptr, kT33Wl180, sizeof(kT33Wl180) / sizeof(kT33Wl180[0]), "TS0002"},
+    {"TS0002", "_TZ3000_h1ipgkwn", kT33Wl181, sizeof(kT33Wl181) / sizeof(kT33Wl181[0]), "_TZ3000_h1ipgkwn"},
+    {"TS0003", "_TZ3000_rhkfbfcv", kT33Wl182, sizeof(kT33Wl182) / sizeof(kT33Wl182[0]), "TS0003_switch_3_gang_with_backlight"},
+    {"TS0003", "_TZ3210_ok0ggpk7", kT33Wl183, sizeof(kT33Wl183) / sizeof(kT33Wl183[0]), "TS0003_switch_3_gang_with_backlight"},
+    {"TS0003", "_TZ3000_nwidmc4n", kT33Wl184, sizeof(kT33Wl184) / sizeof(kT33Wl184[0]), "TS0003_switch_3_gang_with_backlight"},
+    {"TS0003", "_TZ3000_pfc7i3kt", kT33Wl185, sizeof(kT33Wl185) / sizeof(kT33Wl185[0]), "TS0003_switch_3_gang_with_backlight"},
+    {"TS0003", "_TZ3000_fawk5xjv", kT33Wl186, sizeof(kT33Wl186) / sizeof(kT33Wl186[0]), "NFZB-03"},
+    {"TS0003", "_TZ3210_aracgljk", kT33Wl187, sizeof(kT33Wl187) / sizeof(kT33Wl187[0]), "NFZB-03"},
+    {"TS0003", nullptr, kT33Wl188, sizeof(kT33Wl188) / sizeof(kT33Wl188[0]), "TS0003"},
+    {"TS0003", "_TZ3000_4o16jdca", kT33Wl189, sizeof(kT33Wl189) / sizeof(kT33Wl189[0]), "TS0003_switch_module_2"},
+    {"TS0003", "_TZ3000_pf7swkqp", kT33Wl190, sizeof(kT33Wl190) / sizeof(kT33Wl190[0]), "TS0003_switch_module_3"},
+    {"TS0003", "_TZ3000_ly9apzky", kT33Wl191, sizeof(kT33Wl191) / sizeof(kT33Wl191[0]), "TS0003_switch_module_3"},
+    {"TS0003", "_TZ3000_vsasbzkf", kT33Wl192, sizeof(kT33Wl192) / sizeof(kT33Wl192[0]), "TS0003_switch_module_1"},
+    {"TS0001", "_TZ3000_tqlv4ug4", kT33Wl193, sizeof(kT33Wl193) / sizeof(kT33Wl193[0]), "TS0001_switch_module"},
+    {"TS0001", "_TZ3000_xfxpoxe0", kT33Wl194, sizeof(kT33Wl194) / sizeof(kT33Wl194[0]), "TS0001_switch_module"},
+    {"TS0004", "_TZ3000_ltt60asa", kT33Wl195, sizeof(kT33Wl195) / sizeof(kT33Wl195[0]), "TS0004_switch_module"},
+    {"TS0601", "_TZE200_5zbp6j0u", kT33Wl196, sizeof(kT33Wl196) / sizeof(kT33Wl196[0]), "TS0601_cover_1"},
+    {"TS0601", "_TZE200_xuzcvlku", kT33Wl197, sizeof(kT33Wl197) / sizeof(kT33Wl197[0]), "TS0601_cover_1"},
+    {"TS0601", "_TZE200_fdtjuw7u", kT33Wl198, sizeof(kT33Wl198) / sizeof(kT33Wl198[0]), "TS0601_cover_1"},
+    {"TS0601", "_TZE200_zpzndjez", kT33Wl199, sizeof(kT33Wl199) / sizeof(kT33Wl199[0]), "TS0601_cover_1"},
+    {"TS0601", "_TZE200_wmcdj3aq", kT33Wl200, sizeof(kT33Wl200) / sizeof(kT33Wl200[0]), "TS0601_cover_1"},
+    {"TS0601", "_TZE200_cowvfni3", kT33Wl201, sizeof(kT33Wl201) / sizeof(kT33Wl201[0]), "TS0601_cover_1"},
+    {"TS0601", "_TZE200_rddyvrci", kT33Wl202, sizeof(kT33Wl202) / sizeof(kT33Wl202[0]), "TS0601_cover_1"},
+    {"TS0601", "_TZE200_nueqqe6k", kT33Wl203, sizeof(kT33Wl203) / sizeof(kT33Wl203[0]), "TS0601_cover_1"},
+    {"TS0601", "_TZE200_bqcqqjpb", kT33Wl204, sizeof(kT33Wl204) / sizeof(kT33Wl204[0]), "TS0601_cover_1"},
+    {"TS0601", "_TZE200_xaabybja", kT33Wl205, sizeof(kT33Wl205) / sizeof(kT33Wl205[0]), "TS0601_cover_1"},
+    {"TS0601", "_TZE200_rmymn92d", kT33Wl206, sizeof(kT33Wl206) / sizeof(kT33Wl206[0]), "TS0601_cover_1"},
+    {"TS0601", "_TZE200_feolm6rk", kT33Wl207, sizeof(kT33Wl207) / sizeof(kT33Wl207[0]), "TS0601_cover_1"},
+    {"TS0601", "_TZE200_3i3exuay", kT33Wl208, sizeof(kT33Wl208) / sizeof(kT33Wl208[0]), "TS0601_cover_1"},
+    {"TS0601", "_TZE200_tvrvdj6o", kT33Wl209, sizeof(kT33Wl209) / sizeof(kT33Wl209[0]), "TS0601_cover_1"},
+    {"TS0601", "_TZE200_b2u1drdv", kT33Wl210, sizeof(kT33Wl210) / sizeof(kT33Wl210[0]), "TS0601_cover_1"},
+    {"TS0601", "_TZE200_ol5jlkkr", kT33Wl211, sizeof(kT33Wl211) / sizeof(kT33Wl211[0]), "TS0601_cover_1"},
+    {"TS0601", "_TZE204_guvc7pdy", kT33Wl212, sizeof(kT33Wl212) / sizeof(kT33Wl212[0]), "TS0601_cover_1"},
+    {"TS0601", "_TZE200_zxxfv8wi", kT33Wl213, sizeof(kT33Wl213) / sizeof(kT33Wl213[0]), "TS0601_cover_1"},
+    {"TS0601", "_TZE204_57hjqelq", kT33Wl214, sizeof(kT33Wl214) / sizeof(kT33Wl214[0]), "TS0601_cover_1"},
+    {"TS0601", "_TZE204_vvvtcehj", kT33Wl215, sizeof(kT33Wl215) / sizeof(kT33Wl215[0]), "TS0601_cover_1"},
+    {"TS0601", "_TZE200_hojryzzd", kT33Wl216, sizeof(kT33Wl216) / sizeof(kT33Wl216[0]), "TS0601_cover_1"},
+    {"TS0601", "_TZE204_m1wl5fvq", kT33Wl217, sizeof(kT33Wl217) / sizeof(kT33Wl217[0]), "TS0601_cover_1"},
+    {"TS0601", "_TZE200_en3wvcbx", kT33Wl218, sizeof(kT33Wl218) / sizeof(kT33Wl218[0]), "TS0601_cover_1"},
+    {"TS0601", "_TZE200_fctwhugx", kT33Wl219, sizeof(kT33Wl219) / sizeof(kT33Wl219[0]), "TS0601_cover_1"},
+    {"TS0601", "_TZE200_hsgrhjpf", kT33Wl220, sizeof(kT33Wl220) / sizeof(kT33Wl220[0]), "TS0601_cover_1"},
+    {"TS0601", "_TZE200_g5wdnuow", kT33Wl221, sizeof(kT33Wl221) / sizeof(kT33Wl221[0]), "TS0601_cover_1"},
+    {"TS0601", "_TZE200_5sbebbzs", kT33Wl222, sizeof(kT33Wl222) / sizeof(kT33Wl222[0]), "TS0601_cover_1"},
+    {"TS0601", "_TZE200_udank5zs", kT33Wl223, sizeof(kT33Wl223) / sizeof(kT33Wl223[0]), "TS0601_cover_1"},
+    {"TS0601", "_TZE204_dpqsvdbi", kT33Wl224, sizeof(kT33Wl224) / sizeof(kT33Wl224[0]), "TS0601_cover_1"},
+    {"TS0601", "_TZE200_zuz7f94z", kT33Wl225, sizeof(kT33Wl225) / sizeof(kT33Wl225[0]), "TS0601_cover_1"},
+    {"TS0601", "_TZE200_nv6nxo0c", kT33Wl226, sizeof(kT33Wl226) / sizeof(kT33Wl226[0]), "TS0601_cover_1"},
+    {"TS0601", "_TZE200_3ylew7b4", kT33Wl227, sizeof(kT33Wl227) / sizeof(kT33Wl227[0]), "TS0601_cover_1"},
+    {"TS0601", "_TZE200_llm0epxg", kT33Wl228, sizeof(kT33Wl228) / sizeof(kT33Wl228[0]), "TS0601_cover_1"},
+    {"TS0601", "_TZE200_n1aauwb4", kT33Wl229, sizeof(kT33Wl229) / sizeof(kT33Wl229[0]), "TS0601_cover_1"},
+    {"TS0601", "_TZE200_xu4a5rhj", kT33Wl230, sizeof(kT33Wl230) / sizeof(kT33Wl230[0]), "TS0601_cover_1"},
+    {"TS0601", "_TZE200_axgvo9jh", kT33Wl231, sizeof(kT33Wl231) / sizeof(kT33Wl231[0]), "TS0601_cover_1"},
+    {"TS0601", "_TZE200_gaj531w3", kT33Wl232, sizeof(kT33Wl232) / sizeof(kT33Wl232[0]), "TS0601_cover_1"},
+    {"TS0601", "_TZE284_gaj531w3", kT33Wl233, sizeof(kT33Wl233) / sizeof(kT33Wl233[0]), "TS0601_cover_1"},
+    {"TS0601", "_TZE200_yia0p3tr", kT33Wl234, sizeof(kT33Wl234) / sizeof(kT33Wl234[0]), "TS0601_cover_1"},
+    {"TS0601", "_TZE200_rsj5pu8y", kT33Wl235, sizeof(kT33Wl235) / sizeof(kT33Wl235[0]), "TS0601_cover_1"},
+    {"TS0601", "_TZE200_yrugsphv", kT33Wl236, sizeof(kT33Wl236) / sizeof(kT33Wl236[0]), "TS0601_cover_1"},
+    {"TS0601", "_TZE204_yrugsphv", kT33Wl237, sizeof(kT33Wl237) / sizeof(kT33Wl237[0]), "TS0601_cover_1"},
+    {"TS0601", "_TZE204_nladmfvf", kT33Wl238, sizeof(kT33Wl238) / sizeof(kT33Wl238[0]), "TS0601_cover_1"},
+    {"TS0601", "_TZE200_2odrmqwq", kT33Wl239, sizeof(kT33Wl239) / sizeof(kT33Wl239[0]), "TS0601_cover_1"},
+    {"TS0601", "_TZE204_lh3arisb", kT33Wl240, sizeof(kT33Wl240) / sizeof(kT33Wl240[0]), "TS0601_cover_1"},
+    {"TS0601", "_TZE284_udank5zs", kT33Wl241, sizeof(kT33Wl241) / sizeof(kT33Wl241[0]), "TS0601_cover_1"},
+    {"TS0601", "_TZE200_7shyddj3", kT33Wl242, sizeof(kT33Wl242) / sizeof(kT33Wl242[0]), "TS0601_cover_1"},
+    {"TS0601", "_TZE204_a2jcoyuk", kT33Wl243, sizeof(kT33Wl243) / sizeof(kT33Wl243[0]), "TS0601_cover_1"},
+    {"TS0601", "_TZE204_ic7jtutb", kT33Wl244, sizeof(kT33Wl244) / sizeof(kT33Wl244[0]), "TS0601_cover_1"},
+    {"TS0601", "_TZE204_odlldrxx", kT33Wl245, sizeof(kT33Wl245) / sizeof(kT33Wl245[0]), "TS0601_cover_1"},
+    {"TS0601", "_TZE204_wzre8hu2", kT33Wl246, sizeof(kT33Wl246) / sizeof(kT33Wl246[0]), "TS0601_cover_1"},
+    {"TS0601", "_TZE200_odlldrxx", kT33Wl247, sizeof(kT33Wl247) / sizeof(kT33Wl247[0]), "TS0601_cover_1"},
+    {"TS0601", "_TZE200_eegnwoyw", kT33Wl248, sizeof(kT33Wl248) / sizeof(kT33Wl248[0]), "TS0601_cover_2"},
+    {"TS0601", "_TZE200_cpbo62rn", kT33Wl249, sizeof(kT33Wl249) / sizeof(kT33Wl249[0]), "TS0601_cover_6"},
+    {"TS0601", "_TZE200_libht6ua", kT33Wl250, sizeof(kT33Wl250) / sizeof(kT33Wl250[0]), "TS0601_cover_6"},
+    {"TS0601", "_TZE284_libht6ua", kT33Wl251, sizeof(kT33Wl251) / sizeof(kT33Wl251[0]), "TS0601_cover_6"},
+    {"TS0601", "_TZE204_r0jdjrvi", kT33Wl252, sizeof(kT33Wl252) / sizeof(kT33Wl252[0]), "TS0601_cover_8"},
+    {"TS0601", "_TZE200_g5xqosu7", kT33Wl253, sizeof(kT33Wl253) / sizeof(kT33Wl253[0]), "TS0601_cover_8"},
+    {"TS0601", "_TZE204_g5xqosu7", kT33Wl254, sizeof(kT33Wl254) / sizeof(kT33Wl254[0]), "TS0601_cover_8"},
+    {"TS0601", "_TZE200_9vpe3fl1", kT33Wl255, sizeof(kT33Wl255) / sizeof(kT33Wl255[0]), "TS0601_cover_8"},
+    {"TS0601", "_TZE284_pzm3wab5", kT33Wl256, sizeof(kT33Wl256) / sizeof(kT33Wl256[0]), "ZF24"},
+    {"TS0601", "_TZE284_twybxdzl", kT33Wl257, sizeof(kT33Wl257) / sizeof(kT33Wl257[0]), "ZF24"},
+    {"TS0601", "_TZE284_hgeqeyuv", kT33Wl258, sizeof(kT33Wl258) / sizeof(kT33Wl258[0]), "ZF24"},
+    {"TS0601", "_TZE28C1000000_vosmoqsg", kT33Wl259, sizeof(kT33Wl259) / sizeof(kT33Wl259[0]), "ZF24Pro"},
+    {"TS0601", "_TZE200_clm4gdw4", kT33Wl260, sizeof(kT33Wl260) / sizeof(kT33Wl260[0]), "TS0601_cover_10"},
+    {"TS0601", "_TZE200_2vfxweng", kT33Wl261, sizeof(kT33Wl261) / sizeof(kT33Wl261[0]), "TS0601_cover_10"},
+    {"TS0601", "_TZE200_gnw1rril", kT33Wl262, sizeof(kT33Wl262) / sizeof(kT33Wl262[0]), "TS0601_cover_10"},
+    {"TS0601", "_TZE204_ycke4deo", kT33Wl263, sizeof(kT33Wl263) / sizeof(kT33Wl263[0]), "TS0601_cover_10"},
+    {"TS0601", "_TZE284_clm4gdw4", kT33Wl264, sizeof(kT33Wl264) / sizeof(kT33Wl264[0]), "TS0601_cover_10"},
+    {"TS0601", "_TZE200_ckud7u2l", kT33Wl265, sizeof(kT33Wl265) / sizeof(kT33Wl265[0]), "TS0601_thermostat"},
+    {"TS0601", "_TZE200_68nvbio9", kT33Wl266, sizeof(kT33Wl266) / sizeof(kT33Wl266[0]), "TS0601_cover_3"},
+    {"TS0601", "_TZE200_pw7mji0l", kT33Wl267, sizeof(kT33Wl267) / sizeof(kT33Wl267[0]), "TS0601_cover_3"},
+    {"TS0601", "_TZE200_9p5xmj5r", kT33Wl268, sizeof(kT33Wl268) / sizeof(kT33Wl268[0]), "TS0601_cover_3"},
+    {"TS0601", "_TZE200_eevqq1uv", kT33Wl269, sizeof(kT33Wl269) / sizeof(kT33Wl269[0]), "TS0601_cover_3"},
+    {"TS0601", "_TZE204_ejh6owwz", kT33Wl270, sizeof(kT33Wl270) / sizeof(kT33Wl270[0]), "TS0601_cover_3"},
+    {"TS0601", "_TZE200_ba69l9ol", kT33Wl271, sizeof(kT33Wl271) / sizeof(kT33Wl271[0]), "TS0601_cover_3"},
+    {"TS0601", "_TZE200_68nvbi09", kT33Wl272, sizeof(kT33Wl272) / sizeof(kT33Wl272[0]), "TS0601_cover_3"},
+    {"TS0601", "_TZE200_vexa5o82", kT33Wl273, sizeof(kT33Wl273) / sizeof(kT33Wl273[0]), "TS0601_cover_3"},
+    {"TS0601", "_TZE200_sfqyhvpv", kT33Wl274, sizeof(kT33Wl274) / sizeof(kT33Wl274[0]), "TS0601_cover_3"},
+    {"TS0601", "_TZE200_zah67ekd", kT33Wl275, sizeof(kT33Wl275) / sizeof(kT33Wl275[0]), "TS0601_cover_4"},
+    {"TS0601", "_TZE200_sur6q7ko", kT33Wl276, sizeof(kT33Wl276) / sizeof(kT33Wl276[0]), "TV02-Zigbee"},
+    {"TS0601", "_TZE200_hue3yfsn", kT33Wl277, sizeof(kT33Wl277) / sizeof(kT33Wl277[0]), "TV02-Zigbee"},
+    {"TS0601", "_TZE200_e9ba97vf", kT33Wl278, sizeof(kT33Wl278) / sizeof(kT33Wl278[0]), "TV02-Zigbee"},
+    {"TS0601", "_TZE200_lnbfnyxd", kT33Wl279, sizeof(kT33Wl279) / sizeof(kT33Wl279[0]), "TV02-Zigbee"},
+    {"TS0601", "_TZE200_fsow0qsk", kT33Wl280, sizeof(kT33Wl280) / sizeof(kT33Wl280[0]), "TV02-Zigbee"},
+    {"TS0601", "_TZE200_lllliz3p", kT33Wl281, sizeof(kT33Wl281) / sizeof(kT33Wl281[0]), "TV02-Zigbee"},
+    {"TS0601", "_TZE200_7yoranx2", kT33Wl282, sizeof(kT33Wl282) / sizeof(kT33Wl282[0]), "TV02-Zigbee"},
+    {"TS0601", "_TZE200_kds0pmmv", kT33Wl283, sizeof(kT33Wl283) / sizeof(kT33Wl283[0]), "TV02-Zigbee"},
+    {"TS0601", "_TZE200_py4cm3he", kT33Wl284, sizeof(kT33Wl284) / sizeof(kT33Wl284[0]), "TV02-Zigbee"},
+    {"TS0601", "_TZE200_wsbfwodu", kT33Wl285, sizeof(kT33Wl285) / sizeof(kT33Wl285[0]), "TV02-Zigbee"},
+    {"TS0601", "_TZE200_x9axofse", kT33Wl286, sizeof(kT33Wl286) / sizeof(kT33Wl286[0]), "TV02-Zigbee"},
+    {"TS0601", "_TZE200_lhzapfg9", kT33Wl287, sizeof(kT33Wl287) / sizeof(kT33Wl287[0]), "TV02-Zigbee"},
+    {"TS0601", "_TZE200_k1tumq4t", kT33Wl288, sizeof(kT33Wl288) / sizeof(kT33Wl288[0]), "TV02-Zigbee"},
+    {"TS0601", "_TZE200_0hg58wyk", kT33Wl289, sizeof(kT33Wl289) / sizeof(kT33Wl289[0]), "TS0601_thermostat_2"},
+    {"TS0601", "_TZE200_bvu2wnxz", kT33Wl290, sizeof(kT33Wl290) / sizeof(kT33Wl290[0]), "TS0601_thermostat_3"},
+    {"TS0601", "_TZE200_6rdj8dzm", kT33Wl291, sizeof(kT33Wl291) / sizeof(kT33Wl291[0]), "TS0601_thermostat_3"},
+    {"TS0601", "_TZE200_9xfjixap", kT33Wl292, sizeof(kT33Wl292) / sizeof(kT33Wl292[0]), "TS0601_thermostat_3"},
+    {"TS0601", "_TZE200_jkfbph7l", kT33Wl293, sizeof(kT33Wl293) / sizeof(kT33Wl293[0]), "TS0601_thermostat_3"},
+    {"TS0601", "_TZE200_rxntag7i", kT33Wl294, sizeof(kT33Wl294) / sizeof(kT33Wl294[0]), "TS0601_thermostat_3"},
+    {"TS0601", "_TZE200_4utwozi2", kT33Wl295, sizeof(kT33Wl295) / sizeof(kT33Wl295[0]), "TS0601_thermostat_3"},
+    {"TS0601", "_TZE200_yqgbrdyo", kT33Wl296, sizeof(kT33Wl296) / sizeof(kT33Wl296[0]), "TS0601_thermostat_3"},
+    {"TS0601", "_TZE284_p3dbf6qs", kT33Wl297, sizeof(kT33Wl297) / sizeof(kT33Wl297[0]), "TS0601_thermostat_3"},
+    {"TS0601", "_TZE200_rxq4iti9", kT33Wl298, sizeof(kT33Wl298) / sizeof(kT33Wl298[0]), "TS0601_thermostat_3"},
+    {"TS0601", "_TZE204_ogx8u5z6", kT33Wl299, sizeof(kT33Wl299) / sizeof(kT33Wl299[0]), "TS0601_thermostat_3"},
+    {"TS0601", "_TZE200_4utwoz2", kT33Wl300, sizeof(kT33Wl300) / sizeof(kT33Wl300[0]), "TS0601_thermostat_3"},
+    {"TS0601", "_TZE284_ogx8u5z6", kT33Wl301, sizeof(kT33Wl301) / sizeof(kT33Wl301[0]), "TS0601_thermostat_3"},
+    {"TS0601", "_TZE284_o3x45p96", kT33Wl302, sizeof(kT33Wl302) / sizeof(kT33Wl302[0]), "TS0601_thermostat_3"},
+    {"TS0601", "_TZE284_c6wv4xyo", kT33Wl303, sizeof(kT33Wl303) / sizeof(kT33Wl303[0]), "TS0601_thermostat_3"},
+    {"TS0601", "_TZE204_o3x45p96", kT33Wl304, sizeof(kT33Wl304) / sizeof(kT33Wl304[0]), "TS0601_thermostat_3"},
+    {"TS0601", "_TZE200_ow09xlxm", kT33Wl305, sizeof(kT33Wl305) / sizeof(kT33Wl305[0]), "TS0601_thermostat_3"},
+    {"TS0601", "_TZE284_rv6iuyxb", kT33Wl306, sizeof(kT33Wl306) / sizeof(kT33Wl306[0]), "TS0601_thermostat_3"},
+    {"TS0601", "_TZE200_rv6iuyxb", kT33Wl307, sizeof(kT33Wl307) / sizeof(kT33Wl307[0]), "TS0601_thermostat_3"},
+    {"TS0601", "_TZE200_suxywabt", kT33Wl308, sizeof(kT33Wl308) / sizeof(kT33Wl308[0]), "TS0601_thermostat_3"},
+    {"TS0601", "_TZE200_d3z1ukqw", kT33Wl309, sizeof(kT33Wl309) / sizeof(kT33Wl309[0]), "TS0601_thermostat_3"},
+    {"TS0601", "_TZE200_hvaxb2tc", kT33Wl310, sizeof(kT33Wl310) / sizeof(kT33Wl310[0]), "TS0601_thermostat_5"},
+    {"TS0601", "_TZE200_a4bpgplm", kT33Wl311, sizeof(kT33Wl311) / sizeof(kT33Wl311[0]), "TS0601_thermostat_1"},
+    {"TS0601", "_TZE200_dv8abrrz", kT33Wl312, sizeof(kT33Wl312) / sizeof(kT33Wl312[0]), "TS0601_thermostat_1"},
+    {"TS0601", "_TZE200_z1tyspqw", kT33Wl313, sizeof(kT33Wl313) / sizeof(kT33Wl313[0]), "TS0601_thermostat_1"},
+    {"TS0601", "_TZE200_bvrlmajk", kT33Wl314, sizeof(kT33Wl314) / sizeof(kT33Wl314[0]), "TS0601_thermostat_1"},
+    {"TS0601", "_TZE204_rtrmfadk", kT33Wl315, sizeof(kT33Wl315) / sizeof(kT33Wl315[0]), "TRV601"},
+    {"TS0601", "_TZE204_cvcu2p6e", kT33Wl316, sizeof(kT33Wl316) / sizeof(kT33Wl316[0]), "TRV601"},
+    {"TS0601", "_TZE204_9mjy74mp", kT33Wl317, sizeof(kT33Wl317) / sizeof(kT33Wl317[0]), "TRV602"},
+    {"TS0601", "_TZE200_rtrmfadk", kT33Wl318, sizeof(kT33Wl318) / sizeof(kT33Wl318[0]), "TRV602"},
+    {"TS0601", "_TZE204_qyr2m29i", kT33Wl319, sizeof(kT33Wl319) / sizeof(kT33Wl319[0]), "TRV602Z"},
+    {"TS0601", "_TZE204_ltwbm23f", kT33Wl320, sizeof(kT33Wl320) / sizeof(kT33Wl320[0]), "TRV602Z"},
+    {"TS0601", "_TZE284_ltwbm23f", kT33Wl321, sizeof(kT33Wl321) / sizeof(kT33Wl321[0]), "TRV602Z"},
+    {"TS0121", nullptr, kT33Wl322, sizeof(kT33Wl322) / sizeof(kT33Wl322[0]), "TS0121_plug"},
+    {"TS0111", "_TYZB01_ymcdbl3u", kT33Wl323, sizeof(kT33Wl323) / sizeof(kT33Wl323[0]), "TS0111_valve"},
+    {"TS011F", "_TZ3008_tary5dvv", kT33Wl324, sizeof(kT33Wl324) / sizeof(kT33Wl324[0]), "TS011F_plug_1"},
+    {"TS011F", "_TZ3000_hyfvrar3", kT33Wl325, sizeof(kT33Wl325) / sizeof(kT33Wl325[0]), "TS011F_plug_2"},
+    {"TS011F", "_TZ3000_2uollq9d", kT33Wl326, sizeof(kT33Wl326) / sizeof(kT33Wl326[0]), "TS011F_plug_3"},
+    {"TS011F", "_TZ3000_in5s3wn1", kT33Wl327, sizeof(kT33Wl327) / sizeof(kT33Wl327[0]), "TS011F_switch_5_gang"},
+    {"TS011F", "_TZ3000_dlug3kbc", kT33Wl328, sizeof(kT33Wl328) / sizeof(kT33Wl328[0]), "TS011F_3_gang"},
+    {"TS0601", "_TZE200_0zaf1cr8", kT33Wl329, sizeof(kT33Wl329) / sizeof(kT33Wl329[0]), "TS0601_smoke_1"},
+    {"TS0601", "_TZE204_ntcy3xu1", kT33Wl330, sizeof(kT33Wl330) / sizeof(kT33Wl330[0]), "TS0601_smoke_1"},
+    {"TS0601", "_TZE284_0zaf1cr8", kT33Wl331, sizeof(kT33Wl331) / sizeof(kT33Wl331[0]), "TS0601_smoke_1"},
+    {"TS0601", "_TZE200_ux5v4dbd", kT33Wl332, sizeof(kT33Wl332) / sizeof(kT33Wl332[0]), "TS0601_smoke_3"},
+    {"TS0601", "_TZE284_6ycgarab", kT33Wl333, sizeof(kT33Wl333) / sizeof(kT33Wl333[0]), "TS0601_smoke_co"},
+    {"TS0601", "_TZE204_cjbofhxw", kT33Wl334, sizeof(kT33Wl334) / sizeof(kT33Wl334[0]), "PJ-MGW1203"},
+    {"TS0601", "_TZE284_cjbofhxw", kT33Wl335, sizeof(kT33Wl335) / sizeof(kT33Wl335[0]), "PJ-MGW1203"},
+    {"TS0601", "_TZE200_bkkmqmyo", kT33Wl336, sizeof(kT33Wl336) / sizeof(kT33Wl336[0]), "TS0601_din_1"},
+    {"TS0601", "_TZE200_eaac7dkw", kT33Wl337, sizeof(kT33Wl337) / sizeof(kT33Wl337[0]), "TS0601_din_1"},
+    {"TS0601", "_TZE204_bkkmqmyo", kT33Wl338, sizeof(kT33Wl338) / sizeof(kT33Wl338[0]), "TS0601_din_1"},
+    {"TS0601", "_TZE204_m64smti7", kT33Wl339, sizeof(kT33Wl339) / sizeof(kT33Wl339[0]), "RMDZB-1PNL63"},
+    {"TS0601", "_TZE204_wbhaespm", kT33Wl340, sizeof(kT33Wl340) / sizeof(kT33Wl340[0]), "STB3L-125-ZJ"},
+    {"TS0601", "_TZE200_wbhaespm", kT33Wl341, sizeof(kT33Wl341) / sizeof(kT33Wl341[0]), "STB3L-125-ZJ"},
+    {"TS0601", "_TZE284_wbhaespm", kT33Wl342, sizeof(kT33Wl342) / sizeof(kT33Wl342[0]), "STB3L-125-ZJ"},
+    {"TS0601", "_TZE200_lsanae15", kT33Wl343, sizeof(kT33Wl343) / sizeof(kT33Wl343[0]), "TS0601_din_2"},
+    {"TS0601", "_TZE204_lsanae15", kT33Wl344, sizeof(kT33Wl344) / sizeof(kT33Wl344[0]), "TS0601_din_2"},
+    {"TS0601", "_TZE200_rhblgy0z", kT33Wl345, sizeof(kT33Wl345) / sizeof(kT33Wl345[0]), "TS0601_din_3"},
+    {"TS0601", "_TZE204_rhblgy0z", kT33Wl346, sizeof(kT33Wl346) / sizeof(kT33Wl346[0]), "TS0601_din_3"},
+    {"TS1101", "_TZ3000_7ysdnebc", kT33Wl347, sizeof(kT33Wl347) / sizeof(kT33Wl347[0]), "TS1101_dimmer_module_2ch"},
+    {"RH3001", nullptr, kT33Wl348, sizeof(kT33Wl348) / sizeof(kT33Wl348[0]), "SNTZ007"},
+    {"RH3040", nullptr, kT33Wl349, sizeof(kT33Wl349) / sizeof(kT33Wl349[0]), "RH3040"},
+    {"TS0115", nullptr, kT33Wl350, sizeof(kT33Wl350) / sizeof(kT33Wl350[0]), "TS0115"},
+    {"TS0011", "_TZ3000_l8fsgo6p", kT33Wl351, sizeof(kT33Wl351) / sizeof(kT33Wl351[0]), "TS0011"},
+    {"TS0011", "_TZ3000_qmi1cfuq", kT33Wl352, sizeof(kT33Wl352) / sizeof(kT33Wl352[0]), "TS0011_switch_module"},
+    {"TS0012", nullptr, kT33Wl353, sizeof(kT33Wl353) / sizeof(kT33Wl353[0]), "TS0012"},
+    {"TS0012", "_TZ3000_jl7qyupf", kT33Wl354, sizeof(kT33Wl354) / sizeof(kT33Wl354[0]), "TS0012_switch_module"},
+    {"TS0013", nullptr, kT33Wl355, sizeof(kT33Wl355) / sizeof(kT33Wl355[0]), "TS0013"},
+    {"TS0013", "_TZ3000_ypgri8yz", kT33Wl356, sizeof(kT33Wl356) / sizeof(kT33Wl356[0]), "TS0013_switch_module"},
+    {"AY-601ZL", nullptr, kT33Wl357, sizeof(kT33Wl357) / sizeof(kT33Wl357[0]), "AY-601ZL"},
+    {"AY-602ZL", nullptr, kT33Wl358, sizeof(kT33Wl358) / sizeof(kT33Wl358[0]), "AY-602ZL"},
+    {"AY-603ZL", nullptr, kT33Wl359, sizeof(kT33Wl359) / sizeof(kT33Wl359[0]), "AY-603ZL"},
+    {"TS0014", nullptr, kT33Wl360, sizeof(kT33Wl360) / sizeof(kT33Wl360[0]), "TS0014"},
+    {"TS0004", nullptr, kT33Wl361, sizeof(kT33Wl361) / sizeof(kT33Wl361[0]), "TS0004"},
+    {"TS0006", nullptr, kT33Wl362, sizeof(kT33Wl362) / sizeof(kT33Wl362[0]), "TS0006"},
+    {"E220-KR4N0Z0-HA", nullptr, kT33Wl363, sizeof(kT33Wl363) / sizeof(kT33Wl363[0]), "E220-KR4N0Z0-HA"},
+    {"TS0601", "_TZE200_viy9ihs7", kT33Wl364, sizeof(kT33Wl364) / sizeof(kT33Wl364[0]), "ZWT198/ZWT100-BH"},
+    {"TS0601", "_TZE204_lzriup1j", kT33Wl365, sizeof(kT33Wl365) / sizeof(kT33Wl365[0]), "ZWT198/ZWT100-BH"},
+    {"TS0601", "_TZE204_xnbkhhdr", kT33Wl366, sizeof(kT33Wl366) / sizeof(kT33Wl366[0]), "ZWT198/ZWT100-BH"},
+    {"TS0601", "_TZE284_xnbkhhdr", kT33Wl367, sizeof(kT33Wl367) / sizeof(kT33Wl367[0]), "ZWT198/ZWT100-BH"},
+    {"TS0601", "_TZE204_oh8y8pv8", kT33Wl368, sizeof(kT33Wl368) / sizeof(kT33Wl368[0]), "ZWT198/ZWT100-BH"},
+    {"TS0601", "_TZE204_gops3slb", kT33Wl369, sizeof(kT33Wl369) / sizeof(kT33Wl369[0]), "ZWT198/ZWT100-BH"},
+    {"TS0601", "_TZE284_gops3slb", kT33Wl370, sizeof(kT33Wl370) / sizeof(kT33Wl370[0]), "ZWT198/ZWT100-BH"},
+    {"TS0601", "_TZE284_zjhoqbrd", kT33Wl371, sizeof(kT33Wl371) / sizeof(kT33Wl371[0]), "ZWT198/ZWT100-BH"},
+    {"TS0601", "_TZE204_zjhoqbrd", kT33Wl372, sizeof(kT33Wl372) / sizeof(kT33Wl372[0]), "ZWT198/ZWT100-BH"},
+    {"TS0222", "_TZ3000_kky16aay", kT33Wl373, sizeof(kT33Wl373) / sizeof(kT33Wl373[0]), "TS0222_temperature_humidity"},
+    {"TS0222", "_TZ3000_8uxxzz4b", kT33Wl374, sizeof(kT33Wl374) / sizeof(kT33Wl374[0]), "TS0222_light"},
+    {"TS0210", nullptr, kT33Wl375, sizeof(kT33Wl375) / sizeof(kT33Wl375[0]), "TS0210"},
+    {"TS011F", "_TZ3000_8bxrzyxz", kT33Wl376, sizeof(kT33Wl376) / sizeof(kT33Wl376[0]), "TS011F_din_smart_relay"},
+    {"TS011F", "_TZ3000_qeuvnohg", kT33Wl377, sizeof(kT33Wl377) / sizeof(kT33Wl377[0]), "TS011F_din_smart_relay_polling"},
+    {"TS011F", "_TZ3000_7issjl2q", kT33Wl378, sizeof(kT33Wl378) / sizeof(kT33Wl378[0]), "ATMS1601Z"},
+    {"TS0011", "_TZ3000_gzvniqjb", kT33Wl379, sizeof(kT33Wl379) / sizeof(kT33Wl379[0]), "ATMS1601Z"},
+    {"TS0601", "_TZE200_nklqjk62", kT33Wl380, sizeof(kT33Wl380) / sizeof(kT33Wl380[0]), "TS0601_garage_door_opener"},
+    {"TS0601", "_TZE200_wfxuhoea", kT33Wl381, sizeof(kT33Wl381) / sizeof(kT33Wl381[0]), "GDC311ZBQ1"},
+    {"TS0046", nullptr, kT33Wl382, sizeof(kT33Wl382) / sizeof(kT33Wl382[0]), "TS0046"},
+    {"TS0601", "_TZE200_hkdl5fmv", kT33Wl383, sizeof(kT33Wl383) / sizeof(kT33Wl383[0]), "TS0601_rcbo"},
+    {"TS004F", "_TZ3000_4fjiwweb", kT33Wl384, sizeof(kT33Wl384) / sizeof(kT33Wl384[0]), "ERS-10TZBVK-AA"},
+    {"TS0052", nullptr, kT33Wl385, sizeof(kT33Wl385) / sizeof(kT33Wl385[0]), "TS0052"},
+    {"TS0601", "_TZE200_ikvncluo", kT33Wl386, sizeof(kT33Wl386) / sizeof(kT33Wl386[0]), "TS0601_smart_human_presence_sensor_1"},
+    {"TS0601", "_TZE204_sxm7l9xa", kT33Wl387, sizeof(kT33Wl387) / sizeof(kT33Wl387[0]), "ZY-M100-S_1"},
+    {"TS0601", "_TZE204_e5m9c5hl", kT33Wl388, sizeof(kT33Wl388) / sizeof(kT33Wl388[0]), "ZY-M100-S_1"},
+    {"TS0601", "_TZE204_qasjif9e", kT33Wl389, sizeof(kT33Wl389) / sizeof(kT33Wl389[0]), "ZY-M100-S_2"},
+    {"TS0601", "_TZE200_qasjif9e", kT33Wl390, sizeof(kT33Wl390) / sizeof(kT33Wl390[0]), "ZY-M100-S_2"},
+    {"TS0601", "_TZE204_ztqnh5cg", kT33Wl391, sizeof(kT33Wl391) / sizeof(kT33Wl391[0]), "ZY-M100-S_2"},
+    {"TS0601", "_TZE204_iadro9bf", kT33Wl392, sizeof(kT33Wl392) / sizeof(kT33Wl392[0]), "ZY-M100-S_2"},
+    {"TS0601", "_TZE284_iadro9bf", kT33Wl393, sizeof(kT33Wl393) / sizeof(kT33Wl393[0]), "ZY-M100-S_2"},
+    {"TS1201", "_TZ3290_rlkmy85q4pzoxobl", kT33Wl394, sizeof(kT33Wl394) / sizeof(kT33Wl394[0]), "ZS06"},
+    {"TS0601", "_TZE200_f1pvdgoh", kT33Wl395, sizeof(kT33Wl395) / sizeof(kT33Wl395[0]), "TS0601_pir"},
+    {"TS0601", "_TZE200_ghynnvos", kT33Wl396, sizeof(kT33Wl396) / sizeof(kT33Wl396[0]), "TS0601_pir"},
+    {"TS110E", "_TZ3210_ngqk6jia", kT33Wl397, sizeof(kT33Wl397) / sizeof(kT33Wl397[0]), "TS110E_1gang_2"},
+    {"TS110E", "_TZ3210_weaqkhab", kT33Wl398, sizeof(kT33Wl398) / sizeof(kT33Wl398[0]), "TS110E_1gang_2"},
+    {"TS110E", "_TZ3210_k1msuvg6", kT33Wl399, sizeof(kT33Wl399) / sizeof(kT33Wl399[0]), "TS110E_1gang_2"},
+    {"TS110E", "_TZ3210_pagajpog", kT33Wl400, sizeof(kT33Wl400) / sizeof(kT33Wl400[0]), "TS110E_2gang_2"},
+    {"TS0601", "_TZE200_nslr42tt", kT33Wl401, sizeof(kT33Wl401) / sizeof(kT33Wl401[0]), "TS0601_3_phase_clamp_meter"},
+    {"TS0601", "_TZE200_x8fp01wi", kT33Wl402, sizeof(kT33Wl402) / sizeof(kT33Wl402[0]), "TS0601_3_phase_clamp_meter_relay"},
+    {"TS0601", "_TZE204_x8fp01wi", kT33Wl403, sizeof(kT33Wl403) / sizeof(kT33Wl403[0]), "TS0601_3_phase_clamp_meter_relay"},
+    {"TS0601", "_TZE200_r32ctezx", kT33Wl404, sizeof(kT33Wl404) / sizeof(kT33Wl404[0]), "TS0601_fan_switch"},
+    {"TS0601", "_TZE204_r32ctezx", kT33Wl405, sizeof(kT33Wl405) / sizeof(kT33Wl405[0]), "TS0601_fan_switch"},
+    {"TS0601", "_TZE200_hmqzfqml", kT33Wl406, sizeof(kT33Wl406) / sizeof(kT33Wl406[0]), "TS0601_fan_and_light_switch"},
+    {"TS0601", "_TZE200_qanl25yu", kT33Wl407, sizeof(kT33Wl407) / sizeof(kT33Wl407[0]), "TS0601_fan_and_light_switch"},
+    {"TS0601", "_TZE204_bql5khqx", kT33Wl408, sizeof(kT33Wl408) / sizeof(kT33Wl408[0]), "TS0601_fan_dimmer_and_light_switch"},
+    {"TS0601", "_TZE204_2jnoy8dj", kT33Wl409, sizeof(kT33Wl409) / sizeof(kT33Wl409[0]), "TS0601_fan_dimmer_and_light_switch"},
+    {"TS0601", "_TZE200_lawxy9e2", kT33Wl410, sizeof(kT33Wl410) / sizeof(kT33Wl410[0]), "TS0601_fan_5_levels_and_light_switch"},
+    {"TS011F", "_TZ3000_cayepv1a", kT33Wl411, sizeof(kT33Wl411) / sizeof(kT33Wl411[0]), "TS011F_with_threshold"},
+    {"TS011F", "_TZ3000_303avxxt", kT33Wl412, sizeof(kT33Wl412) / sizeof(kT33Wl412[0]), "TS011F_with_threshold"},
+    {"TS0001", "_TZ3000_bmqxalil", kT33Wl413, sizeof(kT33Wl413) / sizeof(kT33Wl413[0]), "TS0001_switch_1_gang"},
+    {"TS0001", "_TZ3000_5rpu3r0d", kT33Wl414, sizeof(kT33Wl414) / sizeof(kT33Wl414[0]), "TS0001_switch_1_gang"},
+    {"TS0001", "_TZ3000_bbebkwjk", kT33Wl415, sizeof(kT33Wl415) / sizeof(kT33Wl415[0]), "TS0001_switch_1_gang"},
+    {"TS0001", "_TZ3000_65ajyxua", kT33Wl416, sizeof(kT33Wl416) / sizeof(kT33Wl416[0]), "FZB-1"},
+    {"TS0003", "_TZ3000_pv4puuxi", kT33Wl417, sizeof(kT33Wl417) / sizeof(kT33Wl417[0]), "TS0003_switch_3_gang"},
+    {"TS0601", "_TZE200_hewlydpz", kT33Wl418, sizeof(kT33Wl418) / sizeof(kT33Wl418[0]), "TS0601_switch_4_gang_2"},
+    {"TS0601", "_TZE200_p6vz3wzt", kT33Wl419, sizeof(kT33Wl419) / sizeof(kT33Wl419[0]), "TS0601_cover_5"},
+    {"TS0601", "_TZE284_uqfph8ah", kT33Wl420, sizeof(kT33Wl420) / sizeof(kT33Wl420[0]), "TS0601_cover_5"},
+    {"TS0601", "_TZE284_waa352qv", kT33Wl421, sizeof(kT33Wl421) / sizeof(kT33Wl421[0]), "TS0601_cover_5"},
+    {"TS030F", nullptr, kT33Wl422, sizeof(kT33Wl422) / sizeof(kT33Wl422[0]), "TS030F"},
+    {"TS0601", "_TZE200_jhkttplm", kT33Wl423, sizeof(kT33Wl423) / sizeof(kT33Wl423[0]), "TS0601_cover_with_1_switch"},
+    {"TS0601", "_TZE200_5nldle7w", kT33Wl424, sizeof(kT33Wl424) / sizeof(kT33Wl424[0]), "TS0601_cover_with_2_switch"},
+    {"TS011F", "_TZ3000_8fdayfch", kT33Wl425, sizeof(kT33Wl425) / sizeof(kT33Wl425[0]), "TS011F_1"},
+    {"TS011F", "_TZ3000_rqbjepe8", kT33Wl426, sizeof(kT33Wl426) / sizeof(kT33Wl426[0]), "TS011F_4"},
+    {"TS011F", "_TZ3000_cfnprab5", kT33Wl427, sizeof(kT33Wl427) / sizeof(kT33Wl427[0]), "TS011F_5"},
+    {"SM0202", nullptr, kT33Wl428, sizeof(kT33Wl428) / sizeof(kT33Wl428[0]), "SM0202"},
+    {"TS0001", "_TZ3210_dse8ogfy", kT33Wl429, sizeof(kT33Wl429) / sizeof(kT33Wl429[0]), "TS0001_fingerbot"},
+    {"TS0001", "_TZ3210_j4pdtz9v", kT33Wl430, sizeof(kT33Wl430) / sizeof(kT33Wl430[0]), "TS0001_fingerbot"},
+    {"TS0001", "_TZ3210_7vgttna6", kT33Wl431, sizeof(kT33Wl431) / sizeof(kT33Wl431[0]), "TS0001_fingerbot"},
+    {"TS0001", "_TZ3210_a04acm9s", kT33Wl432, sizeof(kT33Wl432) / sizeof(kT33Wl432[0]), "TS0001_fingerbot"},
+    {"TS0001", "_TZ3210_cm9mbpr1", kT33Wl433, sizeof(kT33Wl433) / sizeof(kT33Wl433[0]), "TS0001_fingerbot"},
+    {"TS0601", "_TZE200_k6jhsr0q", kT33Wl434, sizeof(kT33Wl434) / sizeof(kT33Wl434[0]), "ZS-TYG3-SM-41Z"},
+    {"TS0601", "_TZE204_unsxl4ir", kT33Wl435, sizeof(kT33Wl435) / sizeof(kT33Wl435[0]), "ZS-TYG3-SM-41Z"},
+    {"TS0601", "_TZE200_86nbew0j", kT33Wl436, sizeof(kT33Wl436) / sizeof(kT33Wl436[0]), "TS0601_light"},
+    {"TS0601", "_TZE200_io0zdqh1", kT33Wl437, sizeof(kT33Wl437) / sizeof(kT33Wl437[0]), "TS0601_light"},
+    {"TS0601", "_TZE200_drs6j6m5", kT33Wl438, sizeof(kT33Wl438) / sizeof(kT33Wl438[0]), "TS0601_light"},
+    {"TS0601", "_TZE200_ywe90lt0", kT33Wl439, sizeof(kT33Wl439) / sizeof(kT33Wl439[0]), "TS0601_light"},
+    {"TS0601", "_TZE200_qyss8gjy", kT33Wl440, sizeof(kT33Wl440) / sizeof(kT33Wl440[0]), "TS0601_light"},
+    {"TS0601", "_TZE204_sbyx0lm6", kT33Wl441, sizeof(kT33Wl441) / sizeof(kT33Wl441[0]), "MTG075-ZB-RL"},
+    {"TS0601", "_TZE204_clrdrnya", kT33Wl442, sizeof(kT33Wl442) / sizeof(kT33Wl442[0]), "MTG075-ZB-RL"},
+    {"TS0601", "_TZE204_dtzziy1e", kT33Wl443, sizeof(kT33Wl443) / sizeof(kT33Wl443[0]), "MTG075-ZB-RL"},
+    {"TS0601", "_TZE204_iaeejhvf", kT33Wl444, sizeof(kT33Wl444) / sizeof(kT33Wl444[0]), "MTG075-ZB-RL"},
+    {"TS0601", "_TZE204_mtoaryre", kT33Wl445, sizeof(kT33Wl445) / sizeof(kT33Wl445[0]), "MTG075-ZB-RL"},
+    {"TS0601", "_TZE200_mp902om5", kT33Wl446, sizeof(kT33Wl446) / sizeof(kT33Wl446[0]), "MTG075-ZB-RL"},
+    {"TS0601", "_TZE204_pfayrzcw", kT33Wl447, sizeof(kT33Wl447) / sizeof(kT33Wl447[0]), "MTG075-ZB-RL"},
+    {"TS0601", "_TZE284_4qznlkbu", kT33Wl448, sizeof(kT33Wl448) / sizeof(kT33Wl448[0]), "MTG075-ZB-RL"},
+    {"TS0601", "_TZE200_clrdrnya", kT33Wl449, sizeof(kT33Wl449) / sizeof(kT33Wl449[0]), "MTG075-ZB-RL"},
+    {"TS0601", "_TZE200_sbyx0lm6", kT33Wl450, sizeof(kT33Wl450) / sizeof(kT33Wl450[0]), "MTG075-ZB-RL"},
+    {"TS0601", "_TZE200_v1jqz5cy", kT33Wl451, sizeof(kT33Wl451) / sizeof(kT33Wl451[0]), "BLE-YL01"},
+    {"TS0601", "_TZE200_d9mzkhoq", kT33Wl452, sizeof(kT33Wl452) / sizeof(kT33Wl452[0]), "BLE-YL01"},
+    {"TS0201", "_TZE200_iq4ygaai", kT33Wl453, sizeof(kT33Wl453) / sizeof(kT33Wl453[0]), "THS317-ET-TY"},
+    {"TS0201", "_TZE200_01fvxamo", kT33Wl454, sizeof(kT33Wl454) / sizeof(kT33Wl454[0]), "THS317-ET-TY"},
+    {"TS0004", "_TZ3000_5ajpkyq6", kT33Wl455, sizeof(kT33Wl455) / sizeof(kT33Wl455[0]), "TS0004_switch_module_2"},
+    {"TS0601", "_TZE204_kobbcyum", kT33Wl456, sizeof(kT33Wl456) / sizeof(kT33Wl456[0]), "TOWSMR1"},
+    {"TS0601", "_TZE284_kobbcyum", kT33Wl457, sizeof(kT33Wl457) / sizeof(kT33Wl457[0]), "TOWSMR1"},
+    {"TS0601", "_TZE284_hecsejsb", kT33Wl458, sizeof(kT33Wl458) / sizeof(kT33Wl458[0]), "TOWSMR1"},
+    {"TS0601", "_TZE284_432zhuwe", kT33Wl459, sizeof(kT33Wl459) / sizeof(kT33Wl459[0]), "TOWSMR1"},
+    {"TS0601", "_TZE204_432zhuwe", kT33Wl460, sizeof(kT33Wl460) / sizeof(kT33Wl460[0]), "TOWSMR1"},
+    {"TS0601", "_TZE284_s5vuaadg", kT33Wl461, sizeof(kT33Wl461) / sizeof(kT33Wl461[0]), "TOWSMR1"},
+    {"TS0601", "_TZE284_tuhfx7tf", kT33Wl462, sizeof(kT33Wl462) / sizeof(kT33Wl462[0]), "TOWSMR1"},
+    {"TS0601", "_TZE204_tuhfx7tf", kT33Wl463, sizeof(kT33Wl463) / sizeof(kT33Wl463[0]), "TOWSMR1"},
+    {"TS0601", "_TZE200_pl31aqf5", kT33Wl464, sizeof(kT33Wl464) / sizeof(kT33Wl464[0]), "ZR360CDB"},
+    {"TS0601", "_TZE200_xpvamyfz", kT33Wl465, sizeof(kT33Wl465) / sizeof(kT33Wl465[0]), "ZR360CDB"},
+    {"TS0601", "_TZE284_xpvamyfz", kT33Wl466, sizeof(kT33Wl466) / sizeof(kT33Wl466[0]), "ZR360CDB"},
+    {"TS110E", "_TZ3210_guijtl8k", kT33Wl467, sizeof(kT33Wl467) / sizeof(kT33Wl467[0]), "QS-Zigbee-D04"},
+    {"TS0601", "_TZE200_edl8pz1k", kT33Wl468, sizeof(kT33Wl468) / sizeof(kT33Wl468[0]), "TS0601_floor_thermostat"},
+    {"TS0601", "_TZE204_edl8pz1k", kT33Wl469, sizeof(kT33Wl469) / sizeof(kT33Wl469[0]), "TS0601_floor_thermostat"},
+    {"TS0601", "_TZE204_6a4vxfnv", kT33Wl470, sizeof(kT33Wl470) / sizeof(kT33Wl470[0]), "TS0601_floor_thermostat_006"},
+    {"TS0601", "_TZE284_q22avxbv", kT33Wl471, sizeof(kT33Wl471) / sizeof(kT33Wl471[0]), "TOQCB2-80"},
+    {"TS0601", "_TZE204_q22avxbv", kT33Wl472, sizeof(kT33Wl472) / sizeof(kT33Wl472[0]), "TOQCB2-80"},
+    {"TS0601", "_TZE204_mrffaamu", kT33Wl473, sizeof(kT33Wl473) / sizeof(kT33Wl473[0]), "TOQCB2-80"},
+    {"TS0601", "_TZE204_tzreobvu", kT33Wl474, sizeof(kT33Wl474) / sizeof(kT33Wl474[0]), "TOQCB2-80"},
+    {"TS0601", "_TZE284_mrffaamu", kT33Wl475, sizeof(kT33Wl475) / sizeof(kT33Wl475[0]), "TOQCB2-80"},
+    {"TS0601", "_TZE284_tzreobvu", kT33Wl476, sizeof(kT33Wl476) / sizeof(kT33Wl476[0]), "TOQCB2-80"},
+    {"TS0601", "_TZE284_9xstqowh", kT33Wl477, sizeof(kT33Wl477) / sizeof(kT33Wl477[0]), "TOQCB2-80"},
+    {"TS0601", "_TZE284_lyqazpe6", kT33Wl478, sizeof(kT33Wl478) / sizeof(kT33Wl478[0]), "TOQCB2-80"},
+    {"TS0601", "_TZE204_fhvdgeuh", kT33Wl479, sizeof(kT33Wl479) / sizeof(kT33Wl479[0]), "TS0601_din_4"},
+    {"TS0601", "_TZE200_abatw3kj", kT33Wl480, sizeof(kT33Wl480) / sizeof(kT33Wl480[0]), "TS0601_din_4"},
+    {"TS0601", "_TZE204_4bjixefp", kT33Wl481, sizeof(kT33Wl481) / sizeof(kT33Wl481[0]), "TS0601_din_4"},
+    {"TS0601", "_TZE204_ex3rcdha", kT33Wl482, sizeof(kT33Wl482) / sizeof(kT33Wl482[0]), "ZY_HPS01"},
+    {"TS0601", "_TZE204_lbbg34rj", kT33Wl483, sizeof(kT33Wl483) / sizeof(kT33Wl483[0]), "ZY_HPS01"},
+    {"TS0601", "_TZE284_kyyu8rbj", kT33Wl484, sizeof(kT33Wl484) / sizeof(kT33Wl484[0]), "ME201WZ"},
+    {"TS0601", "_TZE284_mxujdmxo", kT33Wl485, sizeof(kT33Wl485) / sizeof(kT33Wl485[0]), "ME201WZ"},
+    {"TS0601", "_TZE284_8zizsafo", kT33Wl486, sizeof(kT33Wl486) / sizeof(kT33Wl486[0]), "GX03"},
+    {"TS0601", "_TZE284_a14rjslz", kT33Wl487, sizeof(kT33Wl487) / sizeof(kT33Wl487[0]), "ATMS10013Z3"},
+    {"TS0726", "_TZ3000_5kxl9esg", kT33Wl488, sizeof(kT33Wl488) / sizeof(kT33Wl488[0]), "TS0726_1_gang_scene_switch"},
+    {"TS0726", "_TZ3000_ezqbvrqz", kT33Wl489, sizeof(kT33Wl489) / sizeof(kT33Wl489[0]), "TS0726_2_gang_scene_switch"},
+    {"TS0726", "_TZ3000_noru9tix", kT33Wl490, sizeof(kT33Wl490) / sizeof(kT33Wl490[0]), "TS0726_3_gang_scene_switch"},
+    {"TS0726", "_TZ3000_rsylfthg", kT33Wl491, sizeof(kT33Wl491) / sizeof(kT33Wl491[0]), "TS0726_4_gang_scene_switch"},
+    {"TS0726", "_TZ3002_tdf2m4ch", kT33Wl492, sizeof(kT33Wl492) / sizeof(kT33Wl492[0]), "TS0726_4_gang_scene_switch"},
+    {"TS0601", "_TZE284_pglpvdar", kT33Wl493, sizeof(kT33Wl493) / sizeof(kT33Wl493[0]), "TO-Q-SA1"},
+    {"TS0601", "_TZE284_4hdbt6rn", kT33Wl494, sizeof(kT33Wl494) / sizeof(kT33Wl494[0]), "TO-Q-SA1"},
+    {"TS0601", "_TZE204_3regm3h6", kT33Wl495, sizeof(kT33Wl495) / sizeof(kT33Wl495[0]), "_TZE204_3regm3h6"},
+    {"TS0601", "_TZE204_0hcjew5p", kT33Wl496, sizeof(kT33Wl496) / sizeof(kT33Wl496[0]), "_TZE204_3regm3h6"},
+    {"TS0601", "_TZE204_6vwfjkcj", kT33Wl497, sizeof(kT33Wl497) / sizeof(kT33Wl497[0]), "_TZE204_3regm3h6"},
+    {"TS0601", "_TZE284_3regm3h6", kT33Wl498, sizeof(kT33Wl498) / sizeof(kT33Wl498[0]), "_TZE204_3regm3h6"},
+    {"TS0601", "_TZE204_ouy7vpm1", kT33Wl499, sizeof(kT33Wl499) / sizeof(kT33Wl499[0]), "_TZE204_3regm3h6"},
+    {"TS0601", "_TZE200_mlglxwp3", kT33Wl500, sizeof(kT33Wl500) / sizeof(kT33Wl500[0]), "TS0601_cover_12"},
+    {"TS0601", "_TZE204_tgl8i2np", kT33Wl501, sizeof(kT33Wl501) / sizeof(kT33Wl501[0]), "TS0601_cover_12"},
+    {"TS0601", "_TZE284_a0hirjnh", kT33Wl502, sizeof(kT33Wl502) / sizeof(kT33Wl502[0]), "TS0601_cover_12"},
+    {"TS0601", "_TZE284_k7p2q5d9", kT33Wl503, sizeof(kT33Wl503) / sizeof(kT33Wl503[0]), "ZS-300Z"},
+    {"TS0601", "_TZE284_65gzcss7", kT33Wl504, sizeof(kT33Wl504) / sizeof(kT33Wl504[0]), "ZS-300Z"},
+    {"TS0601", "_TZE284_0ints6wl", kT33Wl505, sizeof(kT33Wl505) / sizeof(kT33Wl505[0]), "ZS-300Z"},
+    {"TS0601", "_TZE284_yzr43ayq", kT33Wl506, sizeof(kT33Wl506) / sizeof(kT33Wl506[0]), "ZS-300Z"},
+    {"TS0601", "_TZE284_4cqhd2ha", kT33Wl507, sizeof(kT33Wl507) / sizeof(kT33Wl507[0]), "TZE284_4cqhd2ha"},
+    {"TS0601", "_TZE200_8ply8mjj", kT33Wl508, sizeof(kT33Wl508) / sizeof(kT33Wl508[0]), "TZE284_4cqhd2ha"},
+    {"Excellux", "DHT0001", kT33Wl509, sizeof(kT33Wl509) / sizeof(kT33Wl509[0]), "DHT0001"},
+    {"Excellux", "NTCHT01", kT33Wl510, sizeof(kT33Wl510) / sizeof(kT33Wl510[0]), "ZG-105NTH"},
+    {"TS0601", "_TZE284_7e6v8u9f", kT33Wl511, sizeof(kT33Wl511) / sizeof(kT33Wl511[0]), "TS0601_multifunction_switch"},
+    {"TS0601", "_TZE204_izy1g1mb", kT33Wl512, sizeof(kT33Wl512) / sizeof(kT33Wl512[0]), "ZIS-03"},
+    {"TS0205", "_TZ3210_up3pngle", kT33Wl513, sizeof(kT33Wl513) / sizeof(kT33Wl513[0]), "TS0205"},
+    {"TS0505B", "_TZB210_wy1pyu1q", kT33Wl514, sizeof(kT33Wl514) / sizeof(kT33Wl514[0]), "TS0505B_1"},
+    {"TS0202", "_TZ3000_nss8amz9", kT33Wl515, sizeof(kT33Wl515) / sizeof(kT33Wl515[0]), "TS0202"},
+    {"TS0502B", "_TZB210_ue01a0s2", kT33Wl516, sizeof(kT33Wl516) / sizeof(kT33Wl516[0]), "TS0502B"},
+    {"TS0201", "_TZ3000_lqmvrwa2", kT33Wl517, sizeof(kT33Wl517) / sizeof(kT33Wl517[0]), "TS0201"},
+    {"TS0201", "_TZ3000_isw9u95y", kT33Wl518, sizeof(kT33Wl518) / sizeof(kT33Wl518[0]), "TS0201"},
+    {"TS0001", "_TZ3000_udl7uyd2", kT33Wl519, sizeof(kT33Wl519) / sizeof(kT33Wl519[0]), "TS0001"},
+    {"TS0001", "_TZ3000_bzzgvet0", kT33Wl520, sizeof(kT33Wl520) / sizeof(kT33Wl520[0]), "TS0001"},
+    {"TS011F", "_TZ3000_okaz9tjs", kT33Wl521, sizeof(kT33Wl521) / sizeof(kT33Wl521[0]), "TS011F_plug_1"},
+    {"TS0216", "_TYZB01_sbpc1zrb", kT33Wl522, sizeof(kT33Wl522) / sizeof(kT33Wl522[0]), "TS0216"},
 };

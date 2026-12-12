@@ -807,7 +807,6 @@ extern const PreparedDefinition kDefTZE200_4hbc6bwa;
 extern const PreparedDefinition kDefTZE200_4key_pad;
 extern const PreparedDefinition kDefTZE200_5d3vhjro;
 extern const PreparedDefinition kDefTZE200_5g_scene;
-extern const PreparedDefinition kDefTZE200_68nvbio9;
 extern const PreparedDefinition kDefTZE200_6g_relay;
 extern const PreparedDefinition kDefTZE200_8nyaanzb;
 extern const PreparedDefinition kDefTZE200_aao6qtcs;
@@ -941,7 +940,6 @@ extern const PreparedDefinition kDefTS0601_garage_matsee;
 extern const PreparedDefinition kDefHochDin;
 extern const PreparedDefinition kDefTZE200_ceiling_fan;
 extern const PreparedDefinition kDefTZE200_ceiling_radar;
-extern const PreparedDefinition kDefTZE200_cf1sl3tj;
 extern const PreparedDefinition kDefTZE200_cjbofhxw;
 extern const PreparedDefinition kDefTZE200_clamp;
 extern const PreparedDefinition kDefTZE200_co2;
@@ -960,7 +958,6 @@ extern const PreparedDefinition kDefTZE200_dishwasher;
 extern const PreparedDefinition kDefTZE200_door2;
 extern const PreparedDefinition kDefTZE200_doorbell;
 extern const PreparedDefinition kDefTZE200_dsjszp0x;
-extern const PreparedDefinition kDefTZE200_dual_curtain;
 extern const PreparedDefinition kDefTZE200_dual_dimmer;
 extern const PreparedDefinition kDefTZE200_dust;
 extern const PreparedDefinition kDefTZE200_e4cfv1l0;
@@ -2057,7 +2054,6 @@ extern const PreparedDefinition* const kTuyaRegistry[] = {
     &kDefTZE200_4key_pad,
     &kDefTZE200_5d3vhjro,
     &kDefTZE200_5g_scene,
-    &kDefTZE200_68nvbio9,
     &kDefTZE200_6g_relay,
     &kDefTZE200_8nyaanzb,
     &kDefTZE200_aao6qtcs,
@@ -2189,7 +2185,6 @@ extern const PreparedDefinition* const kTuyaRegistry[] = {
     &kDefHochDin,
     &kDefTZE200_ceiling_fan,
     &kDefTZE200_ceiling_radar,
-    &kDefTZE200_cf1sl3tj,
     &kDefTZE200_cjbofhxw,
     &kDefTZE200_clamp,
     &kDefTZE200_co2,
@@ -2208,7 +2203,6 @@ extern const PreparedDefinition* const kTuyaRegistry[] = {
     &kDefTZE200_door2,
     &kDefTZE200_doorbell,
     &kDefTZE200_dsjszp0x,
-    &kDefTZE200_dual_curtain,
     &kDefTZE200_dual_dimmer,
     &kDefTZE200_dust,
     &kDefTZE200_e4cfv1l0,

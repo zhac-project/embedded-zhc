@@ -5607,14 +5607,6 @@ constexpr ::zhc::WhiteLabel kTbl_WhiteLabel_c20459d4c1f7[1] = {
 constexpr ::zhc::WhiteLabel kTbl_WhiteLabel_c655cf8b0df6[1] = {
     {"Nous","E10"},
 };
-constexpr ::zhc::WhiteLabel kTbl_WhiteLabel_c6fb42b3a093[6] = {
-    {"Zemismart","ZM16EL-03/33"},
-    {"Zemismart","ZM25EL"},
-    {"Zemismart","ZM85EL-2Z"},
-    {"Hiladuo","B09M3R35GC"},
-    {"Tuya","MYQ-RM25-1.3/25-BZ"},
-    {"Shaman","25EB-1/30-TYZ"},
-};
 constexpr ::zhc::WhiteLabel kTbl_WhiteLabel_caec1a8f67e8[9] = {
     {"Immax","07732L"},
     {"Emos","P5630S"},

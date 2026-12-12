@@ -2574,6 +2574,12 @@ constexpr ZclWriteLookup kReversalLut[] = { {"ON", 1}, {"OFF", 0}, {"on", 1}, {"
 constexpr ZclWriteSpec kReversalSpec{"motor_reversal", 0xF002, 0x30, 0, kReversalLut,
                                      sizeof(kReversalLut) / sizeof(kReversalLut[0])};
 constexpr ZclWriteSpec kCalibrationTimeSpec{"calibration_time", 0xF003, 0x21, 0, nullptr, 0, ::zhc::generic::kZclWriteNumRaw, 10, 0, 65535};
+// tuya.fz.cover_options_2 (TS030F, lib/tuya.ts:4171-4189): only motor_reversal and calibration_time, and the time is / 100 here (cover_options: / 10).
+constexpr ZclAttrRow kCoverOptions2Rows[] = {
+    {0xF002, "motor_reversal", 1, nullptr, 0, ::zhc::generic::kZclAttrFlagBool},
+    {0xF003, "calibration_time", 100},
+};
+constexpr ZclAttrMap kCoverOptions2Map{kCoverOptions2Rows, sizeof(kCoverOptions2Rows) / sizeof(kCoverOptions2Rows[0])};
 constexpr ZclWriteLookup kCoverSwitchTypeLut[] = { {"momentary", 0}, {"toggle", 1} };
 constexpr ZclAttrRow kCoverSwitchTypeRows[] = { {0x8000, "switch_type", 1, kCoverSwitchTypeLut, 2} };
 constexpr ZclAttrMap kCoverSwitchTypeMap{kCoverSwitchTypeRows, 1};
@@ -2594,6 +2600,12 @@ constexpr ZclWriteLookup kSwitchTypeButtonLut[] = { {"release", 0}, {"press", 1}
 constexpr ZclAttrRow kSwitchTypeButtonRows[] = { {0xD030, "switch_type_button", 1, kSwitchTypeButtonLut, 2} };
 constexpr ZclAttrMap kSwitchTypeButtonMap{kSwitchTypeButtonRows, 1};
 constexpr ZclWriteSpec kSwitchTypeButtonSpec{"switch_type_button", 0xD030, 0x30, 0, kSwitchTypeButtonLut, 2};
+// tuya.fz / tuya.tz switch_type_curtain (TS130F): manuSpecificTuya3 0xD030 {flip-switch 0, sync-switch 1, button-switch 2, button2-switch 3} (lib/tuya.ts:3186,
+// :3930; the same attribute as switch_type_button, other words: a definition wires one of the two).
+constexpr ZclWriteLookup kSwitchTypeCurtainLut[] = { {"flip-switch", 0}, {"sync-switch", 1}, {"button-switch", 2}, {"button2-switch", 3} };
+constexpr ZclAttrRow kSwitchTypeCurtainRows[] = { {0xD030, "switch_type_curtain", 1, kSwitchTypeCurtainLut, 4} };
+constexpr ZclAttrMap kSwitchTypeCurtainMap{kSwitchTypeCurtainRows, 1};
+constexpr ZclWriteSpec kSwitchTypeCurtainSpec{"switch_type_curtain", 0xD030, 0x30, 0, kSwitchTypeCurtainLut, 4};
 constexpr ZclWriteLookup kTs110eSwitchTypeLut[] = { {"momentary", 0}, {"toggle", 1}, {"state", 2} };
 constexpr ZclAttrRow kTs110eSwitchTypeRows[] = { {0xFC02, "switch_type", 1, kTs110eSwitchTypeLut, 3} };
 constexpr ZclAttrMap kTs110eSwitchTypeMap{kTs110eSwitchTypeRows, 1};
@@ -2630,6 +2642,8 @@ extern const TzConverter kTzTuyaCoverCalibrationTime =
     ::zhc::generic::zcl_write_tz("closuresWindowCovering", 0x0102, &kCalibrationTimeSpec);
 extern const TzConverter kTzTuyaCoverReversal =
     ::zhc::generic::zcl_write_tz("closuresWindowCovering", 0x0102, &kReversalSpec);
+extern const FzConverter kFzTuyaCoverOptions2 =
+    ::zhc::generic::zcl_attr_fz("closuresWindowCovering", &kCoverOptions2Map);
 extern const FzConverter kFzTuyaCoverSwitchType =
     ::zhc::generic::zcl_attr_fz("closuresWindowCovering", &kCoverSwitchTypeMap);
 extern const TzConverter kTzTuyaCoverSwitchType =
@@ -2642,6 +2656,10 @@ extern const FzConverter kFzTuyaSwitchTypeButton =
     ::zhc::generic::zcl_attr_fz("manuSpecificTuya3", &kSwitchTypeButtonMap);
 extern const TzConverter kTzTuyaSwitchTypeButton =
     ::zhc::generic::zcl_write_tz("manuSpecificTuya3", 0xE001, &kSwitchTypeButtonSpec);
+extern const FzConverter kFzTuyaSwitchTypeCurtain =
+    ::zhc::generic::zcl_attr_fz("manuSpecificTuya3", &kSwitchTypeCurtainMap);
+extern const TzConverter kTzTuyaSwitchTypeCurtain =
+    ::zhc::generic::zcl_write_tz("manuSpecificTuya3", 0xE001, &kSwitchTypeCurtainSpec);
 extern const FzConverter kFzTuyaTs110eSwitchType = ::zhc::generic::zcl_attr_fz("genLevelCtrl", &kTs110eSwitchTypeMap);
 extern const TzConverter kTzTuyaTs110eSwitchType =
     ::zhc::generic::zcl_write_tz("genLevelCtrl", 0x0008, &kTs110eSwitchTypeSpec);
