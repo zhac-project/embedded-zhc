@@ -1,0 +1,22 @@
+{
+  "model": "TS0601",
+  "manufacturer": "Tuya",
+  "manufacturer_name": "_TZE200_bjawzodf",
+  "scenario": "th-report",
+  "prior_state": {},
+  "dp_frame": {
+    "dps": [
+      { "dp": 1,  "type": 2, "value_hex": "000000FB" },
+      { "dp": 2,  "type": 2, "value_hex": "0000028C" },
+      { "dp": 3,  "type": 4, "value_hex": "02" },
+      { "dp": 4,  "type": 2, "value_hex": "00000057" }
+    ]
+  },
+  "expected": {
+    "temperature": 25.1,
+    "humidity": 65.2,
+    "battery_level": "high",
+    "battery_low": false,
+    "battery": 87
+  }
+}

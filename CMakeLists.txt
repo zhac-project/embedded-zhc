@@ -66,7 +66,6 @@ add_library(zhc_definitions OBJECT
     definitions/tuya/TS0601_co2_th.cpp
     definitions/tuya/Excellux_EZ_500FS.cpp
     definitions/tuya/ZTH05Z_onenuo.cpp
-    definitions/tuya/TZE200_bjawzodf.cpp
     definitions/tuya/TZE200_0nmiizme.cpp
     definitions/tuya/TZE200_cjbofhxw.cpp
     definitions/tuya/TZE200_temp.cpp
@@ -122,7 +121,6 @@ add_library(zhc_definitions OBJECT
     definitions/tuya/TS0202_1.cpp
     definitions/tuya/TS0205.cpp
     definitions/tuya/TZE200_pir_illum.cpp
-    definitions/tuya/TZE200_presence_zone.cpp
     definitions/tuya/TZE200_door2.cpp
     definitions/tuya/WLS_100z.cpp
     definitions/tuya/TZE200_volume_alarm.cpp
@@ -184,7 +182,6 @@ add_library(zhc_definitions OBJECT
     definitions/tuya/TZE200_motion_lux.cpp
     definitions/tuya/TS0601_cover_with_switch.cpp
     definitions/tuya/TZE200_light_sensor.cpp
-    definitions/tuya/TZE200_radar_v5.cpp
     definitions/tuya/TZE200_noise.cpp
     definitions/tuya/TZE200_presence_th.cpp
     definitions/tuya/TZE200_relay_1g.cpp
@@ -216,7 +213,6 @@ add_library(zhc_definitions OBJECT
     definitions/tuya/TS0601_switch_2g.cpp
     definitions/tuya/TS0601_switch_4g.cpp
     definitions/tuya/TS0601_th_sensor_1.cpp
-    definitions/tuya/TS0601_th_sensor_zl.cpp
     definitions/tuya/TS0601_illuminance.cpp
     definitions/tuya/DCR_CO.cpp
     definitions/tuya/TS0601_water_sensor.cpp
@@ -368,7 +364,6 @@ add_library(zhc_definitions OBJECT
     definitions/tuya/TZE200_c88teujp.cpp
     definitions/tuya/TZE200_cpmgn2cf.cpp
     definitions/tuya/TZE200_dsjszp0x.cpp
-    definitions/tuya/TZE200_bq5c8xfe.cpp
     definitions/tuya/TZE200_e3oitdyu.cpp
     definitions/tuya/TZE200_g1o5lwkd.cpp
     definitions/tuya/TZE200_tz32mtia.cpp

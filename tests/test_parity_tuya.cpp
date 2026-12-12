@@ -187,6 +187,11 @@
 //
 // Task 36: ignored datapoints and explicit expose lists (details at the t36_ section: z2m `[dp, null, null]` rows, the lists of the definitions that had
 // `.exposes = nullptr`, the TS0601_rcbo read side and its power_on_behavior sendData write).
+// Task 37: temperature / humidity and air-quality sensors (tuya.ts:4446-4476 TS0601_temperature_humidity_sensor_1, :4880-4903 TS0601_air_quality_sensor, :4997
+// TS0601_smart_air_house_keeper, :5013 TS0601_temperature_humidity_co2_sensor, :5022 TS0601_co2_sensor; lib/legacy.ts:2052-2097 tuya_air_quality, :3110-3135
+// tuya_temperature_humidity_sensor). `_TZE200_bq5c8xfe` / `_TZE200_bjawzodf` were a switch / a plug and `_TZE200_8ygsuhe1` / `_TZE200_ryfmq5rl` presence radars;
+// the air-quality key is `formaldehyd` (not `formaldehyde`), DP20 is formaldehyd on every manufacturer, and the temperature of both converters reads
+// `(value > 0x2000 ? value - 0xffff : value) / 10` (0xFFF6 -> -0.9). Expected values: scripts/t37_z2m_vectors.js (z2m's own converters; task-37-z2m-vectors.txt).
 #include <algorithm>
 #include <cctype>
 #include <cmath>
@@ -2216,9 +2221,9 @@ const T11Pair kT11Silent[] = {
     {"TS0207", "_TZ3210_tgvtvdoc"},  // kDefGen__TZ3210_tgvtvdoc -> z2m tuya:RB-SRAIN01
     {"TS0601", "_TZE200_mja3fuja"},  // kDefTZE200_mja3fuja -> z2m tuya:TS0601_air_quality_sensor
     {"TS0601", "_TZE204_wzre8hu2"},  // kDef_TS0601_cover_1_tilt -> z2m tuya:TS0601_cover_1
-    {"TS0601", "_TZE200_bjawzodf"},  // kDefTZE200_bjawzodf -> z2m tuya:TS0601_temperature_humidity_sensor_1
+    {"TS0601", "_TZE200_bjawzodf"},  // kDefTS0601_th_sensor_zl -> z2m tuya:TS0601_temperature_humidity_sensor_1
     {"TS0601", "_TZE200_pisltm67"},  // kDefTZE200_body -> z2m tuya:S-LUX-ZB
-    {"TS0601", "_TZE200_bq5c8xfe"},  // kDefTZE200_bq5c8xfe -> z2m tuya:TS0601_temperature_humidity_sensor_1
+    {"TS0601", "_TZE200_bq5c8xfe"},  // kDefTS0601_th_sensor_1 -> z2m tuya:TS0601_temperature_humidity_sensor_1
     {"TS0601", "_TZE200_bqcqqjpb"},  // kDefTZE200_bqcqqjpb -> z2m tuya:TS0601_cover_1
     {"TS0601", "_TZE200_dwcarsat"},  // kDefTS0601_air_house_keeper -> z2m tuya:TS0601_smart_air_house_keeper
     {"TS0601", "_TZE200_3ejwxpmu"},  // kDefTS0601_air_quality -> z2m tuya:TS0601_temperature_humidity_co2_sensor
@@ -2240,8 +2245,8 @@ const T11Pair kT11Silent[] = {
     {"TS0601", "_TZE200_auin8mzr"},  // kDefTZE200_motion -> z2m tuya:TS0601_motion_sensor
     {"TS0601", "_TZE200_fdtjuw7u"},  // kDefTZE200_multi_outlet -> z2m tuya:TS0601_cover_1
     {"TS0601", "_TZE200_nueqqe6k"},  // kDefTZE200_nueqqe6k -> z2m tuya:TS0601_cover_1
-    {"TS0601", "_TZE200_8ygsuhe1"},  // kDefTZE200_presence_zone -> z2m tuya:TS0601_air_quality_sensor
-    {"TS0601", "_TZE200_ryfmq5rl"},  // kDefTZE200_radar_v5 -> z2m tuya:TS0601_air_quality_sensor
+    {"TS0601", "_TZE200_8ygsuhe1"},  // kDefTS0601_air_quality -> z2m tuya:TS0601_air_quality_sensor
+    {"TS0601", "_TZE200_ryfmq5rl"},  // kDefTS0601_air_quality_ryfmq5rl -> z2m tuya:TS0601_air_quality_sensor
     {"TS0601", "_TZE200_fctwhugx"},  // kDefTZE200_relay_power -> z2m tuya:TS0601_cover_1
     {"TS0601", "_TZE200_rddyvrci"},  // kDefTZE200_roller_shade -> z2m tuya:TS0601_cover_1
     {"TS0601", "_TZE200_fsb6zw01"},  // kDefTZE200_switch_4gang -> z2m tuya:TS0601_din
@@ -10723,6 +10728,203 @@ void t36_all() {
     t36_rcbo();
 }
 
+// ── Task 37: temperature / humidity and air-quality sensors on the right definitions ───────────────────────────────────────────────────────
+// Expected values: scripts/t37_z2m_vectors.js (z2m's own converters; output in task-37-z2m-vectors.txt). Every fingerprint is resolved, never
+// named: the models are z2m's (tuya.ts:4456 TS0601_temperature_humidity_sensor_1, :4896 TS0601_air_quality_sensor, :4997
+// TS0601_smart_air_house_keeper, :5013 TS0601_temperature_humidity_co2_sensor, :5022 TS0601_co2_sensor).
+Bytes t37_num(std::uint32_t n) {
+    return {static_cast<std::uint8_t>(n >> 24), static_cast<std::uint8_t>(n >> 16), static_cast<std::uint8_t>(n >> 8), static_cast<std::uint8_t>(n)};
+}
+
+// One datapoint report: the decode lands on exactly one key (a second one would be a double publish) with z2m's value.
+void t37_one(const PreparedDefinition& d, const char* who, std::uint8_t dp, std::uint8_t type, const Bytes& data, const char* key, double want) {
+    char what[260];
+    const DispatchResult r = tuya_report(d, dp, type, data, test_ctx());
+    std::snprintf(what, sizeof what, "t37: %s DP%d -> %s = %g, and no other key", who, dp, key, want);
+    const bool ok = r.any_matched && r.merged.count == 1 && has(r, key) && approx(f_of(r, key), want);
+    if (!ok) std::printf("  t37: %s DP%d gave %u key(s), %s = %g\n", who, dp, static_cast<unsigned>(r.merged.count), key, f_of(r, key));
+    check(ok, what);
+}
+
+bool t37_expose(const PreparedDefinition& d, const char* key, ExposeType type, Access access, const char* unit) {
+    const Expose* x = find_expose(d, key);
+    return x && x->type == type && x->access == access && ((unit == nullptr) == (x->unit == nullptr)) && (!unit || std::strcmp(unit, x->unit) == 0);
+}
+
+// z2m legacy.fromZigbee.tuya_temperature_humidity_sensor (lib/legacy.ts:3110-3135): DP1 temperature with the sign quirk, DP2 humidity (/10 for
+// _TZE200_bjawzodf and _TZE200_zl1kmjqx, raw for the rest), DP3 battery_level + battery_low (value === 0), DP4 battery. toZigbee [], no extend:
+// no configure. Exposes (tuya.ts:4460-4476): temperature, humidity, battery; battery_low and battery_level on the qyflbnbj ids (the hub lists them
+// for every id of the definition: the keys are published for all, the list a function of the device is the superset).
+void t37_th_sensors() {
+    struct Fp { const char* mfr; bool tenth; };
+    const Fp fps[] = {{"_TZE200_bq5c8xfe", false}, {"_TZE200_bjawzodf", true}, {"_TZE200_44af8vyi", false}, {"_TZE200_zl1kmjqx", true},
+                      {"_TZE200_qyflbnbj", false}, {"_TZE204_qyflbnbj", false}, {"_TZE284_qyflbnbj", false}};
+    for (const Fp& f : fps) {
+        char who[80], what[260];
+        const PreparedDefinition* d = resolve("TS0601", f.mfr);
+        std::snprintf(who, sizeof who, "TS0601 / %s", f.mfr);
+        std::snprintf(what, sizeof what, "t37_th_sensors: %s is TS0601_temperature_humidity_sensor_1 (tuya.ts:4446-4456)", who);
+        check(is(d, "TS0601_temperature_humidity_sensor_1"), what);
+        if (!d) continue;
+        std::snprintf(what, sizeof what, "t37_th_sensors: %s sends no configure (legacy fromZigbee, no tuyaBase: tuya.ts:4456-4476)", who);
+        check(d->configure == nullptr, what);
+        t37_one(*d, who, 1, 0x02, t37_num(251), "temperature", 25.1);                      // oracle: {"temperature":25.1}
+        t37_one(*d, who, 1, 0x02, t37_num(0xFFF6), "temperature", -0.9);                   // 65526 - 65535 = -9 -> -0.9 (lib/legacy.ts:3119)
+        t37_one(*d, who, 1, 0x02, t37_num(0xFFFFFFF7u), "temperature", -0.9);              // int32 -9
+        t37_one(*d, who, 1, 0x02, t37_num(8192), "temperature", 819.2);                    // not above 0x2000
+        t37_one(*d, who, 1, 0x02, t37_num(8193), "temperature", -5734.2);                  // above 0x2000: v - 0xffff
+        if (f.tenth) t37_one(*d, who, 2, 0x02, t37_num(652), "humidity", 65.2);
+        else         t37_one(*d, who, 2, 0x02, t37_num(652), "humidity", 652);
+        t37_one(*d, who, 4, 0x02, t37_num(87), "battery", 87);
+        for (unsigned v = 0; v < 4; ++v) {                                                    // oracle: 0 low/true, 1 middle/false, 2 high/false, 3 only battery_low false
+            const DispatchResult r = tuya_report(*d, 3, 0x04, {static_cast<std::uint8_t>(v)}, test_ctx());
+            const char* lvl[] = {"low", "middle", "high"};
+            std::snprintf(what, sizeof what, "t37_th_sensors: %s DP3 enum %u -> battery_low %s%s (lib/legacy.ts:3122-3127)", who, v, v == 0 ? "true" : "false", v < 3 ? " + battery_level" : ", no battery_level");
+            const bool ok = b_is(r, "battery_low", v == 0) && (v < 3 ? s_is(r, "battery_level", lvl[v]) : !has(r, "battery_level")) && r.merged.count == (v < 3 ? 2u : 1u);
+            check(ok, what);
+        }
+        // The switch / plug these two ids used to be: nothing of it is left.
+        std::snprintf(what, sizeof what, "t37_th_sensors: %s has no state / current / voltage key any more", who);
+        const DispatchResult s = tuya_report(*d, 1, 0x01, {1}, test_ctx());
+        const DispatchResult c = tuya_report(*d, 18, 0x02, t37_num(2000), test_ctx());
+        const DispatchResult v = tuya_report(*d, 19, 0x02, t37_num(2322), test_ctx());
+        check(!has(s, "state") && !has(c, "current") && !has(v, "voltage"), what);
+        // Exposes (tuya.ts:4460-4476): z2m's own, battery 0..100 as diagnostic, no on / off.
+        std::snprintf(what, sizeof what, "t37_th_sensors: %s exposes temperature, humidity, battery, battery_low, battery_level", who);
+        const Expose* bat = find_expose(*d, "battery");
+        const Expose* lv = find_expose(*d, "battery_level");
+        check(d->exposes_count == 5 && t37_expose(*d, "temperature", ExposeType::Numeric, Access::State, "°C") &&
+              t37_expose(*d, "humidity", ExposeType::Numeric, Access::State, "%") &&
+              t37_expose(*d, "battery", ExposeType::Numeric, Access::State, "%") && bat && bat->value_min == 0 && bat->value_max == 100 &&
+              t37_expose(*d, "battery_low", ExposeType::Binary, Access::State, nullptr) &&
+              t37_expose(*d, "battery_level", ExposeType::Enum, Access::State, nullptr) && lv && lv->enum_count == 3 &&
+              std::strcmp(lv->enum_values[0], "low") == 0 && std::strcmp(lv->enum_values[1], "middle") == 0 && std::strcmp(lv->enum_values[2], "high") == 0 &&
+              !find_expose(*d, "state"), what);
+    }
+}
+
+// z2m legacy.fromZigbee.tuya_air_quality (lib/legacy.ts:2052-2097). Per manufacturer: the default branch DP2 co2, DP22 formaldehyd; dwcarsat and
+// ryfmq5rl / mja3fuja remap DP2 / DP22; every one decodes DP20 -> formaldehyd (tuyaSahkFormaldehyd, :2089-2090), DP18 temperature with the sign quirk
+// (:2061), DP19 humidity / 10, DP21 voc (/ 10 on ryfmq5rl).
+struct T37Vec { std::uint8_t dp; std::uint32_t raw; const char* key; double want; };   // key null: the report is dropped, nothing published
+void t37_vectors(const char* mid, const char* mfr, const char* model, std::initializer_list<T37Vec> vecs) {
+    char who[80], what[200];
+    std::snprintf(who, sizeof who, "%s / %s", mid, mfr);
+    const PreparedDefinition* d = resolve(mid, mfr);
+    std::snprintf(what, sizeof what, "t37_air_quality: %s is %s", who, model);
+    check(is(d, model), what);
+    if (!d) return;
+    std::snprintf(what, sizeof what, "t37_air_quality: %s sends no configure (legacy fromZigbee, no tuyaBase)", who);
+    check(d->configure == nullptr, what);
+    for (const T37Vec& v : vecs) {
+        if (v.key) { t37_one(*d, who, v.dp, 0x02, t37_num(v.raw), v.key, v.want); continue; }
+        const DispatchResult r = tuya_report(*d, v.dp, 0x02, t37_num(v.raw), test_ctx());
+        std::snprintf(what, sizeof what, "t37_air_quality: %s DP%d %u is dropped (nothing published)", who, v.dp, v.raw);
+        check(r.any_matched && r.merged.count == 0, what);
+    }
+}
+
+void t37_air_quality() {
+    // The default branch: 8ygsuhe1 (was a presence zone radar), yvx5lh6k, c2fmom5z, and their _TZE204 twins. Oracle (TS0601_air_quality_sensor).
+    for (const char* mfr : {"_TZE200_8ygsuhe1", "_TZE200_yvx5lh6k", "_TZE200_c2fmom5z", "_TZE204_c2fmom5z", "_TZE204_yvx5lh6k"})
+        t37_vectors("TS0601", mfr, "TS0601_air_quality_sensor",
+                    {{18, 251, "temperature", 25.1}, {18, 0xFFF6, "temperature", -0.9}, {19, 426, "humidity", 42.6}, {2, 800, "co2", 800}, {2, 1001, "co2", 1001},
+                     {20, 5, "formaldehyd", 5}, {21, 100, "voc", 100}, {22, 358, "formaldehyd", 358}});
+    t37_vectors("TS0601", "_TZE200_mja3fuja", "TS0601_air_quality_sensor",
+                {{18, 0xFFF6, "temperature", -0.9}, {19, 426, "humidity", 42.6}, {2, 800, "formaldehyd", 800}, {20, 5, "formaldehyd", 5}, {21, 100, "voc", 100},
+                 {22, 358, "co2", 358}});
+    // ryfmq5rl (was a radar_v5): DP2 formaldehyd / 100, DP21 voc / 10, DP22 co2.
+    t37_vectors("TS0601", "_TZE200_ryfmq5rl", "TS0601_air_quality_sensor",
+                {{18, 251, "temperature", 25.1}, {18, 0xFFF6, "temperature", -0.9}, {19, 426, "humidity", 42.6}, {2, 800, "formaldehyd", 8}, {2, 1000, "formaldehyd", 10},
+                 {2, 1001, "formaldehyd", 10.01}, {20, 5, "formaldehyd", 5}, {21, 100, "voc", 10}, {22, 358, "co2", 358}});
+    // The Smart Air Housekeeper: dwcarsat remaps DP22 -> co2 and DP2 -> pm25 (above 1000 dropped); blfcpsxz is the default branch.
+    for (const char* mfr : {"_TZE200_dwcarsat", "_TZE204_dwcarsat"})
+        t37_vectors("TS0601", mfr, "TS0601_smart_air_house_keeper",
+                    {{18, 0xFFF6, "temperature", -0.9}, {19, 426, "humidity", 42.6}, {2, 800, "pm25", 800}, {2, 1000, "pm25", 1000}, {2, 1001, nullptr, 0},
+                     {20, 5, "formaldehyd", 5}, {21, 100, "voc", 100}, {22, 358, "co2", 358}});
+    t37_vectors("TS0601", "_TZE200_blfcpsxz", "TS0601_smart_air_house_keeper",
+                {{18, 0xFFF6, "temperature", -0.9}, {19, 426, "humidity", 42.6}, {2, 800, "co2", 800}, {2, 1001, "co2", 1001}, {20, 5, "formaldehyd", 5},
+                 {21, 100, "voc", 100}, {22, 358, "formaldehyd", 358}});
+    // The CO2 sensors on the same converter: the default branch (tuya.ts:5013, :5022).
+    for (const char* mfr : {"_TZE200_ogkdpgy2", "_TZE200_3ejwxpmu", "_TZE204_3ejwxpmu"})
+        t37_vectors("TS0601", mfr, "TS0601_temperature_humidity_co2_sensor",
+                    {{18, 0xFFF6, "temperature", -0.9}, {19, 426, "humidity", 42.6}, {2, 800, "co2", 800}, {22, 358, "formaldehyd", 358}});
+    t37_vectors("TS0601", "_TZE204_ogkdpgy2", "TS0601_co2_sensor", {{18, 0xFFF6, "temperature", -0.9}, {2, 800, "co2", 800}, {22, 358, "formaldehyd", 358}});
+}
+
+// The exposes z2m lists for each (tuya.ts:4901, :5008, :5018, :5027): units as there, pm25 0..999 step 1, the CO2 sensors only what they name.
+void t37_aq_exposes() {
+    char what[200];
+    for (const char* mfr : {"_TZE200_8ygsuhe1", "_TZE200_yvx5lh6k", "_TZE200_c2fmom5z", "_TZE204_c2fmom5z", "_TZE204_yvx5lh6k", "_TZE200_mja3fuja", "_TZE200_ryfmq5rl"}) {
+        const PreparedDefinition* d = resolve("TS0601", mfr);
+        std::snprintf(what, sizeof what, "t37_aq_exposes: %s lists temperature, humidity, co2, voc (ppb), formaldehyd (µg/m³) as State and nothing else", mfr);
+        check(d && d->exposes_count == 5 && t37_expose(*d, "temperature", ExposeType::Numeric, Access::State, "°C") &&
+              t37_expose(*d, "humidity", ExposeType::Numeric, Access::State, "%") && t37_expose(*d, "co2", ExposeType::Numeric, Access::State, "ppm") &&
+              t37_expose(*d, "voc", ExposeType::Numeric, Access::State, "ppb") &&
+              t37_expose(*d, "formaldehyd", ExposeType::Numeric, Access::State, "µg/m³") && !find_expose(*d, "formaldehyde"), what);
+    }
+    for (const char* mfr : {"_TZE200_dwcarsat", "_TZE204_dwcarsat", "_TZE200_blfcpsxz"}) {
+        const PreparedDefinition* d = resolve("TS0601", mfr);
+        const Expose* pm = d ? find_expose(*d, "pm25") : nullptr;
+        std::snprintf(what, sizeof what, "t37_aq_exposes: %s lists the six of TS0601_smart_air_house_keeper, pm25 0..999 step 1", mfr);
+        check(d && d->exposes_count == 6 && t37_expose(*d, "temperature", ExposeType::Numeric, Access::State, "°C") &&
+              t37_expose(*d, "humidity", ExposeType::Numeric, Access::State, "%") && t37_expose(*d, "co2", ExposeType::Numeric, Access::State, "ppm") &&
+              t37_expose(*d, "voc", ExposeType::Numeric, Access::State, "ppb") &&
+              t37_expose(*d, "formaldehyd", ExposeType::Numeric, Access::State, "µg/m³") &&
+              t37_expose(*d, "pm25", ExposeType::Numeric, Access::State, "µg/m³") && pm && pm->value_min == 0 && pm->value_max == 999 && pm->value_step == 1, what);
+    }
+    for (const char* mfr : {"_TZE200_ogkdpgy2", "_TZE200_3ejwxpmu", "_TZE204_3ejwxpmu"}) {
+        const PreparedDefinition* d = resolve("TS0601", mfr);
+        std::snprintf(what, sizeof what, "t37_aq_exposes: %s lists temperature, humidity and co2 only", mfr);
+        check(d && d->exposes_count == 3 && t37_expose(*d, "temperature", ExposeType::Numeric, Access::State, "°C") &&
+              t37_expose(*d, "humidity", ExposeType::Numeric, Access::State, "%") && t37_expose(*d, "co2", ExposeType::Numeric, Access::State, "ppm"), what);
+    }
+    const PreparedDefinition* co2 = resolve("TS0601", "_TZE204_ogkdpgy2");
+    check(co2 && co2->exposes_count == 1 && t37_expose(*co2, "co2", ExposeType::Numeric, Access::State, "ppm"), "t37_aq_exposes: _TZE204_ogkdpgy2 lists co2 only");
+}
+
+// What the moved fingerprints were: nothing of it is left, and the stale definitions are gone from the registry.
+void t37_moved() {
+    for (const char* gone : {"TS0601_bq5c8xfe", "TS0601_plug_bjawzodf", "TS0601_presence_zone", "TS0601_radar_v5", "TS0601_air_quality"}) {
+        char what[160];
+        std::snprintf(what, sizeof what, "t37_moved: no registered definition is called %s", gone);
+        check(named(gone) == nullptr, what);
+    }
+    const PreparedDefinition* zone = resolve("TS0601", "_TZE200_8ygsuhe1");
+    check(zone && !find_expose(*zone, "presence") && !find_expose(*zone, "zone_1_presence"), "t37_moved: _TZE200_8ygsuhe1 is not a presence radar any more (tuya.ts:4888)");
+    const PreparedDefinition* radar = resolve("TS0601", "_TZE200_ryfmq5rl");
+    check(radar && !find_expose(*radar, "presence") && !find_expose(*radar, "sensitivity"), "t37_moved: _TZE200_ryfmq5rl is not a radar any more (tuya.ts:4890)");
+}
+
+// dp::temperature_legacy_sign(dp, key): z2m `(value > 0x2000 ? value - 0xffff : value) / 10` (lib/legacy.ts:2061, :3119). Read only; a value datapoint only.
+void t37_legacy_sign() {
+    const tuya::TuyaDpMapEntry e = tuya::dp::temperature_legacy_sign(18, "temperature");
+    check(e.dp_id == 18 && e.out_key && std::strcmp(e.out_key, "temperature") == 0 && e.divisor == 10 && e.expand != nullptr && (e.flags & tuya::kTuyaDpFlagDecodeOnly),
+          "t37_legacy_sign: the row is a decode-only /10 expander on the key it is given");
+    const tuya::TuyaDpMapEntry k = tuya::dp::temperature_legacy_sign(1, "local_temperature");
+    check(k.out_key && std::strcmp(k.out_key, "local_temperature") == 0, "t37_legacy_sign: the key is the caller's");
+    struct V { std::int64_t raw; double want; };
+    for (const V& v : {V{251, 25.1}, V{0, 0.0}, V{-9, -0.9}, V{0xFFF6, -0.9}, V{0x2000, 819.2}, V{0x2001, -5734.2}, V{0xFFFF, 0.0}, V{0xFFFF + 1, 0.1}}) {
+        char what[120];
+        FixedPayload<ZHC_FIXED_PAYLOAD_CAP> out{};
+        const bool ok = tuya::tuya_dp_expand_legacy_sign(e, ival(v.raw), test_ctx(), out);
+        const Value* r = out.find("temperature");
+        std::snprintf(what, sizeof what, "t37_legacy_sign: raw %lld -> %g", static_cast<long long>(v.raw), v.want);
+        check(ok && r && r->type == ValueType::Float && approx(r->f, v.want), what);
+    }
+    FixedPayload<ZHC_FIXED_PAYLOAD_CAP> out{};
+    check(!tuya::tuya_dp_expand_legacy_sign(e, bval(true), test_ctx(), out) && !tuya::tuya_dp_expand_legacy_sign(e, uval(3), test_ctx(), out) && out.count == 0,
+          "t37_legacy_sign: a bool or an enum report abstains, as a Numeric row does");
+}
+
+void t37_th_aq() {
+    t37_legacy_sign();
+    t37_th_sensors();
+    t37_air_quality();
+    t37_aq_exposes();
+    t37_moved();
+}
+
 }  // namespace
 
 int main() {
@@ -10772,6 +10974,7 @@ int main() {
     t34_all();
     t35_all();
     t36_all();
+    t37_th_aq();
     if (g_failures) { std::printf("%d check(s) failed\n", g_failures); return 1; }
     std::printf("zhc_parity_tuya_tests: all checks passed\n");
     return 0;

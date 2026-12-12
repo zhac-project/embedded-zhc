@@ -14,7 +14,7 @@
 #include "zhc/runtime/dispatch.hpp"
 
 namespace zhc::devices::tuya {
-extern const PreparedDefinition kDefTZE200_bjawzodf;
+extern const PreparedDefinition kDefTS0601_th_sensor_zl;
 extern const PreparedDefinition kDefGen__TZE204_v6iczj35;
 }
 
@@ -25,13 +25,14 @@ static bool approx(float a, float b, float eps) {
 }
 
 static void test_tze200_bjawzodf_dp_report() {
-    // Two DPs: state on (dp1) + current 2000 mA (dp18).
-    const std::uint8_t kBoolOn[]   = { 0x01 };
-    const std::uint8_t kNum2000[]  = { 0x00, 0x00, 0x07, 0xD0 };
+    // _TZE200_bjawzodf is z2m's TS0601_temperature_humidity_sensor_1 (tuya.ts:4449; legacy.ts:3110-3135), not the metering plug this test pinned:
+    // two DPs: temperature 25.1 (dp1 = 251) + humidity 65.2 (dp2 = 652, /10 for this manufacturer, legacy.ts:3121).
+    const std::uint8_t kNum251[]  = { 0x00, 0x00, 0x00, 0xFB };
+    const std::uint8_t kNum652[]  = { 0x00, 0x00, 0x02, 0x8C };
 
     const TuyaDpRecord recs[] = {
-        { 1,  0x01, std::span<const std::uint8_t>(kBoolOn,  1) },
-        { 18, 0x02, std::span<const std::uint8_t>(kNum2000, 4) },
+        { 1, 0x02, std::span<const std::uint8_t>(kNum251, 4) },
+        { 2, 0x02, std::span<const std::uint8_t>(kNum652, 4) },
     };
 
     // Build a minimal DecodedMessage + InboundApsFrame.
@@ -54,16 +55,17 @@ static void test_tze200_bjawzodf_dp_report() {
     const auto result = dispatch_from_zigbee(
         msg,
         std::span<const TuyaDpRecord>(recs, 2),
-        devices::tuya::kDefTZE200_bjawzodf,
+        devices::tuya::kDefTS0601_th_sensor_zl,
         raw, ctx);
     assert(result.any_matched);
 
-    const Value* s = result.merged.find("state");
-    assert(s && s->type == ValueType::Bool && s->b == true);
+    const Value* t = result.merged.find("temperature");
+    assert(t && t->type == ValueType::Float);
+    assert(approx(t->f, 25.1f, 0.001f));
 
-    const Value* cur = result.merged.find("current");
-    assert(cur && cur->type == ValueType::Float);
-    assert(approx(cur->f, 2.0f, 0.001f));
+    const Value* h = result.merged.find("humidity");
+    assert(h && h->type == ValueType::Float);
+    assert(approx(h->f, 65.2f, 0.001f));
 }
 
 static void test_configure_hook_identity() {
@@ -71,7 +73,7 @@ static void test_configure_hook_identity() {
     assert(devices::tuya::kDefGen__TZE204_v6iczj35.configure == ::zhc::tuya::extend::tuya_base_configure());
     // _TZE200_bjawzodf is TS0601_temperature_humidity_sensor_1 in z2m (tuya.ts:4456-4472: legacy fromZigbee, no extend,
     // no configure): since the ConfigureFn sends the magic packet (Task 11) it carries none.
-    const auto& def = devices::tuya::kDefTZE200_bjawzodf;
+    const auto& def = devices::tuya::kDefTS0601_th_sensor_zl;
     assert(def.configure == nullptr);
 }
 

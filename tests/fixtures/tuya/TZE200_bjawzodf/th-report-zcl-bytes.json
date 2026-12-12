@@ -1,8 +1,8 @@
 {
-  "model": "TS0601_plug_bjawzodf",
+  "model": "TS0601",
   "manufacturer": "Tuya",
   "manufacturer_name": "_TZE200_bjawzodf",
-  "scenario": "power-report-zcl-bytes",
+  "scenario": "th-report-zcl-bytes",
   "prior_state": {},
   "frame": {
     "cluster": "0xEF00",
@@ -10,11 +10,13 @@
     "type": "Command",
     "direction": "server_to_client",
     "manufacturer_specific": false,
-    "hex": "09CA020001010100010112020004000007D01302000400000912"
+    "hex": "09CA02000101020004000000FB020200040000028C03040001020402000400000057"
   },
   "expected": {
-    "state": true,
-    "current": 2.0,
-    "voltage": 232.2
+    "temperature": 25.1,
+    "humidity": 65.2,
+    "battery_level": "high",
+    "battery_low": false,
+    "battery": 87
   }
 }

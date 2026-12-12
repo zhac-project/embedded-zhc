@@ -130,6 +130,14 @@ bool tuya_dp_expand_power_signed(const TuyaDpMapEntry& e, const Value& raw, Runt
     return true;
 }
 
+bool tuya_dp_expand_legacy_sign(const TuyaDpMapEntry& e, const Value& raw, RuntimeContext&,
+                                FixedPayload<ZHC_FIXED_PAYLOAD_CAP>& out) {
+    if (raw.type != ValueType::Int || !e.out_key) return false;
+    // lib/legacy.ts:2061 / :3119: `(value > 0x2000 ? value - 0xffff : value) / 10` (0xFFF6 = 65526 -> -9 -> -0.9).
+    put_scaled(out, e.out_key, raw.i > 0x2000 ? raw.i - 0xffff : raw.i, e.divisor);
+    return true;
+}
+
 bool tuya_dp_expand_sdm01_v2_only(const TuyaDpMapEntry& e, const Value& raw, RuntimeContext& ctx,
                                   FixedPayload<ZHC_FIXED_PAYLOAD_CAP>& out) {
     if (raw.type != ValueType::Int || !e.out_key) return false;

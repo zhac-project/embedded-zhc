@@ -827,15 +827,17 @@ extern const PreparedDefinition kDefTZE200_anemometer;
 extern const PreparedDefinition kDefTZE200_ar0slwnd;
 extern const PreparedDefinition kDefTZE200_batt_tester;
 extern const PreparedDefinition kDefTZE200_battery_mon;
-extern const PreparedDefinition kDefTZE200_bjawzodf;
 extern const PreparedDefinition kDefTZE200_bme680;
 extern const PreparedDefinition kDefTZE200_body;
-extern const PreparedDefinition kDefTZE200_bq5c8xfe;
 extern const PreparedDefinition kDefTZE200_bqcqqjpb;
 extern const PreparedDefinition kDefTZE200_bxeedvvy;
 extern const PreparedDefinition kDefTZE200_c88teujp;
 extern const PreparedDefinition kDefTS0601_air_house_keeper;
+extern const PreparedDefinition kDefTS0601_air_house_keeper_blfcpsxz;
 extern const PreparedDefinition kDefTS0601_air_quality;
+extern const PreparedDefinition kDefTS0601_air_quality_ryfmq5rl;
+extern const PreparedDefinition kDefTS0601_th_co2_sensor;
+extern const PreparedDefinition kDefTS0601_co2_sensor;
 extern const PreparedDefinition kDefTS0601_smoke_3;
 extern const PreparedDefinition kDefZG_225Z;
 extern const PreparedDefinition kDefTS0601_switch_1g;
@@ -1031,12 +1033,10 @@ extern const PreparedDefinition kDefTZE200_plug_metering;
 extern const PreparedDefinition kDefTZE200_pm25;
 extern const PreparedDefinition kDefTZE200_pool_thermo;
 extern const PreparedDefinition kDefTZE200_presence_th;
-extern const PreparedDefinition kDefTZE200_presence_zone;
 extern const PreparedDefinition kDefTZE200_pressure_vessel;
 extern const PreparedDefinition kDefTZE200_proj_screen;
 extern const PreparedDefinition kDefTZE200_purifier;
 extern const PreparedDefinition kDefTZE200_radar_v2;
-extern const PreparedDefinition kDefTZE200_radar_v5;
 extern const PreparedDefinition kDefTZE200_radon;
 extern const PreparedDefinition kDefTZE200_rain;
 extern const PreparedDefinition kDefTZE200_relay_1g;
@@ -2082,15 +2082,17 @@ extern const PreparedDefinition* const kTuyaRegistry[] = {
     &kDefTZE200_ar0slwnd,
     &kDefTZE200_batt_tester,
     &kDefTZE200_battery_mon,
-    &kDefTZE200_bjawzodf,
     &kDefTZE200_bme680,
     &kDefTZE200_body,
-    &kDefTZE200_bq5c8xfe,
     &kDefTZE200_bqcqqjpb,
     &kDefTZE200_bxeedvvy,
     &kDefTZE200_c88teujp,
     &kDefTS0601_air_house_keeper,
+    &kDefTS0601_air_house_keeper_blfcpsxz,
     &kDefTS0601_air_quality,
+    &kDefTS0601_air_quality_ryfmq5rl,
+    &kDefTS0601_th_co2_sensor,
+    &kDefTS0601_co2_sensor,
     &kDefTS0601_smoke_3,
     &kDefZG_225Z,
     &kDefTS0601_switch_1g,
@@ -2284,12 +2286,10 @@ extern const PreparedDefinition* const kTuyaRegistry[] = {
     &kDefTZE200_pm25,
     &kDefTZE200_pool_thermo,
     &kDefTZE200_presence_th,
-    &kDefTZE200_presence_zone,
     &kDefTZE200_pressure_vessel,
     &kDefTZE200_proj_screen,
     &kDefTZE200_purifier,
     &kDefTZE200_radar_v2,
-    &kDefTZE200_radar_v5,
     &kDefTZE200_radon,
     &kDefTZE200_rain,
     &kDefTZE200_relay_1g,

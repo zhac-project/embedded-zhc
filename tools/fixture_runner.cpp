@@ -18,16 +18,16 @@
 //
 //   Tuya DP-stream frame:
 //     {
-//       "model": "TS0601_plug_bjawzodf",
+//       "model": "TS0601",
 //       "manufacturer": "Tuya",
 //       "manufacturer_name": "_TZE200_bjawzodf",
 //       "dp_frame": {
 //         "dps": [
-//           { "dp": 1,  "type": 1, "value_hex": "01" },
-//           { "dp": 18, "type": 2, "value_hex": "000007D0" }
+//           { "dp": 1, "type": 2, "value_hex": "000000FB" },
+//           { "dp": 2, "type": 2, "value_hex": "0000028C" }
 //         ]
 //       },
-//       "expected": { "state": true, "current": 2.0 }
+//       "expected": { "temperature": 25.1, "humidity": 65.2 }
 //     }
 //
 // Device lookup walks `kLumiRegistry` + `kTuyaRegistry` + `kMoesRegistry`

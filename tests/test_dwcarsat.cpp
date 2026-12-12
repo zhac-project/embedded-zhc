@@ -5,9 +5,9 @@
 // z2m-source: lib/legacy.ts tuya_air_quality.
 //   _TZE200/_TZE204_dwcarsat: DP22 -> co2, DP2 -> pm25 (dropped above 1000),
 //                             DP20 -> formaldehyd (tuyaSahkFormaldehyd).
-//   _TZE200_mja3fuja:         DP22 -> co2, DP2 -> formaldehyde.
+//   _TZE200_mja3fuja:         DP22 -> co2, DP2 -> formaldehyd.
 //   default branch (3ejwxpmu/ogkdpgy2/blfcpsxz/c2fmom5z/yvx5lh6k):
-//                             DP2 -> co2, DP22 -> formaldehyde.
+//                             DP2 -> co2, DP22 -> formaldehyd.
 // Pins those mappings at the dispatch boundary.
 
 #include <cassert>
@@ -156,7 +156,7 @@ static void test_definition_decodes_dp() {
     assert(definition_decodes_dp(devices::tuya::kDefTS0601_air_house_keeper, 20));
     assert(definition_decodes_dp(devices::tuya::kDefTS0601_air_house_keeper, 2));
     assert(!definition_decodes_dp(devices::tuya::kDefTS0601_air_house_keeper, 99));
-    assert(!definition_decodes_dp(devices::tuya::kDefTZE200_mja3fuja, 20));     // not on this variant
+    assert(definition_decodes_dp(devices::tuya::kDefTZE200_mja3fuja, 20));      // DP20 is formaldehyd on every manufacturer (lib/legacy.ts:2091)
     assert(!definition_decodes_dp(devices::tuya::kDefGen__TZE200_blfcpsxz, 2)); // no datapoint map
 }
 
@@ -219,8 +219,9 @@ static void test_mja3fuja_air_quality_dps() {
     const Value* co2 = result.merged.find("co2");           // DP22 remap
     assert(co2 && co2->type == ValueType::Int && co2->i == 358);
 
-    const Value* ch2o = result.merged.find("formaldehyde");  // DP2 remap
+    const Value* ch2o = result.merged.find("formaldehyd");   // DP2 remap (z2m's key, lib/legacy.ts:2084)
     assert(ch2o && ch2o->type == ValueType::Int && ch2o->i == 2);
+    assert(result.merged.find("formaldehyde") == nullptr);
 
     // This variant carries no pm25 (that is the dwcarsat DP2 mapping).
     assert(result.merged.find("pm25") == nullptr);
@@ -228,7 +229,7 @@ static void test_mja3fuja_air_quality_dps() {
 
 static void test_air_quality_default_dps() {
     // Default tuya_air_quality branch (e.g. _TZE200_ogkdpgy2 / c2fmom5z):
-    // DP2 -> co2, DP22 -> formaldehyde (the opposite of the dwcarsat remap).
+    // DP2 -> co2, DP22 -> formaldehyd (the opposite of the dwcarsat remap).
     const std::uint8_t kTemp265[] = { 0x00, 0x00, 0x01, 0x09 }; // 265 -> 26.5 C
     const std::uint8_t kHum500[]  = { 0x00, 0x00, 0x01, 0xF4 }; // 500 -> 50.0 %
     const std::uint8_t kVoc5[]    = { 0x00, 0x00, 0x00, 0x05 }; // 5
@@ -278,12 +279,14 @@ static void test_air_quality_default_dps() {
     const Value* co2 = result.merged.find("co2");           // DP2 (default)
     assert(co2 && co2->type == ValueType::Int && co2->i == 800);
 
-    const Value* ch2o = result.merged.find("formaldehyde");  // DP22 (default)
+    const Value* ch2o = result.merged.find("formaldehyd");   // DP22 (default; z2m's key, lib/legacy.ts:2065-2070)
     assert(ch2o && ch2o->type == ValueType::Int && ch2o->i == 10);
+    assert(result.merged.find("formaldehyde") == nullptr);
 
     assert(result.merged.find("pm25") == nullptr);
-    // one shared def claims all 9 default-branch fingerprints
-    assert(devices::tuya::kDefTS0601_air_quality.manufacturer_names_count == 9);
+    // one shared def claims the 5 fingerprints of z2m's TS0601_air_quality_sensor that take the default branch (tuya.ts:4881-4889: 8ygsuhe1, the
+    // _TZE200 / _TZE204 pairs of c2fmom5z and yvx5lh6k); ogkdpgy2 / 3ejwxpmu (the CO2 sensors, tuya.ts:5013, :5022) and ryfmq5rl have their own
+    assert(devices::tuya::kDefTS0601_air_quality.manufacturer_names_count == 5);
 }
 
 int main() {

@@ -29,6 +29,8 @@
 //   dp::sdm01_variant(dp, v1_key, v1_divisor, &v2) / dp::sdm01_v2_only(dp, key, divisor) — the SDM01 unit generations (devices/tuya.ts:
 //     1750-1762): the datapoints only a V2 unit sends set a per-device flag, and twelve datapoints mean one key on a V1 unit and another
 //     on a V2 unit. See tuya_dp_expand_sdm01_variant below.
+//   dp::temperature_legacy_sign(dp, key) — the temperature of z2m's legacy converters tuya_temperature_humidity_sensor and tuya_air_quality
+//     (lib/legacy.ts:3119, :2061): `(value > 0x2000 ? value - 0xffff : value) / 10`, so a 16-bit negative sent as 0x0000FFF6 reads -0.9. Decode only.
 //   kTuyaCircuitBreakerFaultTable — z2m circuitBreakerFaultList (lib/tuya.ts:315-333) for dp::fault_bitmap.
 //   dp::system_mode_power(cfg) + dp::system_mode_mode(cfg) — a thermostat whose power is a bool datapoint and whose mode is an enum datapoint,
 //     both one `system_mode` (z2m BAC-001 tuya.ts:9508-9560 + bac001SystemMode :618, BAC-002-ALZB :9309-9444, L2-T-F-MF :30624-30735).
@@ -133,6 +135,10 @@ bool tz_tuya_system_mode(const TuyaDpMapEntry& e, const Value& input, RuntimeCon
 // divisor). A value datapoint only; any other wire type abstains like a Numeric row.
 bool tuya_dp_expand_power_signed(const TuyaDpMapEntry& e, const Value& raw, RuntimeContext& ctx,
                                  FixedPayload<ZHC_FIXED_PAYLOAD_CAP>& out);
+
+// z2m legacy temperature: `(v > 0x2000 ? v - 0xffff : v) / 10` (lib/legacy.ts:2061, :3119), a Float. A value datapoint only; any other wire type abstains.
+bool tuya_dp_expand_legacy_sign(const TuyaDpMapEntry& e, const Value& raw, RuntimeContext& ctx,
+                                FixedPayload<ZHC_FIXED_PAYLOAD_CAP>& out);
 
 // SDM01 (z2m devices/tuya.ts:1750-1762, rows :19676-19703). The V1 and the V2 unit share one fingerprint and one application version; z2m
 // takes a unit for a V2 as soon as it reports a datapoint only a V2 sends (sdm01V2Only: 23, 29, 32, 50, 121, 122, 123, 126, 127, 128), keeps
@@ -241,6 +247,11 @@ constexpr TuyaDpMapEntry error_or_battery_low(std::uint8_t dp_id, const char* ke
 // z2m `[dp, key, valueConverter.power]` (tuya.ts:18154, :18193, :26084-26085): signed power. Read only.
 constexpr TuyaDpMapEntry power_signed(std::uint8_t dp_id, const char* key, std::int32_t divisor = 1) {
     return { dp_id, key, TuyaDpType::Numeric, divisor, nullptr, 0, kTuyaDpFlagDecodeOnly, 0.0f, &tuya_dp_expand_power_signed, nullptr };
+}
+
+// z2m legacy tuya_temperature_humidity_sensor / tuya_air_quality `temperature` (lib/legacy.ts:3119, :2061). Read only.
+constexpr TuyaDpMapEntry temperature_legacy_sign(std::uint8_t dp_id, const char* key) {
+    return { dp_id, key, TuyaDpType::Numeric, 10, nullptr, 0, kTuyaDpFlagDecodeOnly, 0.0f, &tuya_dp_expand_legacy_sign, nullptr };
 }
 
 // z2m `[dp, null, sdm01Variant(v1Key, v1Conv, v2Key, v2Conv)]`: V1 reading in the row, V2 reading in `v2`. Read only.
