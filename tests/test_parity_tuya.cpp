@@ -13343,11 +13343,16 @@ void t43_hy08we_writes(const PreparedDefinition& d) {
     t43_write(d, who, "current_heating_setpoint", real(21.5f), 126, kT42Value, t42_i32(215), "21.5"); t43_write(d, who, "current_heating_setpoint", real(5.0f), 126, kT42Value, t42_i32(50), "5");
     t43_write(d, who, "current_heating_setpoint", real(30.0f), 126, kT42Value, t42_i32(300), "30"); t43_write(d, who, "current_heating_setpoint", real(21.25f), 126, kT42Value, t42_i32(213), "21.25 (Math.round)");
     t43_write(d, who, "current_heating_setpoint", real(0.0f), 126, kT42Value, t42_i32(0), "0");
-    // system_mode: {manual: 0, auto: 1, away: 2}[value]. The exposed words "off" and "heat" are in no z2m table: `undefined` is the byte 0 (manual), so z2m sends manual for them.
+    // system_mode: {manual: 0, auto: 1, away: 2}[value]. The exposed words "off" and "heat" are in no z2m table: `undefined` is the byte 0 (manual), so z2m sends manual for both;
+    // the hub keeps that for "heat" and refuses "off" (below).
     t43_write(d, who, "system_mode", str("manual"), 128, kT42Enum, {0}, "manual"); t43_write(d, who, "system_mode", str("auto"), 128, kT42Enum, {1}, "auto");
     t43_write(d, who, "system_mode", str("away"), 128, kT42Enum, {2}, "away");
-    t43_write(d, who, "system_mode", str("off"), 128, kT42Enum, {0}, "off (the exposed word z2m's table lacks: enum 0, as z2m)");
-    t43_write(d, who, "system_mode", str("heat"), 128, kT42Enum, {0}, "heat (the exposed word z2m's table lacks: enum 0, as z2m)");
+    // Fix round 1 (controller ruling on review I1, safety default; the owner can choose "off" -> state OFF later): "off" is REFUSED, no frame. z2m's `undefined` byte 0
+    // is manual, which keeps heating to the setpoint, so a control that says off would not switch the heating off; the unit has no off mode on this datapoint (use `state`).
+    // "heat" keeps enum 0: manual = heat to the manual setpoint, which is what the word says.
+    t43_refused(d, who, "system_mode", str("off"), "\"off\" (ruling on review I1: z2m sends manual, which keeps heating; the device has no off mode on DP128, write `state`)");
+    check(!encode_n(d, "system_mode", str("off"), test_ctx(), 0).ok, "t43_write: HY08WE system_mode off sends no frame at all");
+    t43_write(d, who, "system_mode", str("heat"), 128, kT42Enum, {0}, "heat (the exposed word z2m's table lacks: enum 0 = manual = heat to the setpoint, as z2m)");
     t43_refused(d, who, "system_mode", str("foo"), "\"foo\" (z2m sends enum 0)");
     t43_write(d, who, "state", str("ON"), 125, kT42Bool, {1}, "ON"); t43_write(d, who, "state", str("OFF"), 125, kT42Bool, {0}, "OFF");
     t43_write(d, who, "state", bval(true), 125, kT42Bool, {1}, "true");
@@ -13487,9 +13492,14 @@ void t43_x5h_writes(const PreparedDefinition& d) {
         bytes_are(e1, t24_frame(16, kT42Value, t42_i32(215)), "t43_write: X5H-GB-B upper_temp 60 -> then DP16 value 215 = the kept setpoint 21.5 x 10 (z2m)");
         check(e1.ok && e1.gap == 500, "t43_write: X5H-GB-B upper_temp: 500 ms between the two frames (z2m utils.sleep(500))");
         check(!encode_n(d, "upper_temp", uval(60), c0, 2).ok, "t43_write: X5H-GB-B upper_temp has no third frame");
+        // Fix round 1 (review M2): with no setpoint held the hub sends DP19 alone (z2m would set the device to its default 20 degrees).
         RuntimeContext& c1 = t21_ctx({});
-        check(encode_n(d, "upper_temp", uval(60), c1, 0).ok, "t43_write: X5H-GB-B upper_temp 60 (nothing kept) sends its main frame");
-        bytes_are(encode_n(d, "upper_temp", uval(60), c1, 1), t24_frame(16, kT42Value, t42_i32(200)), "t43_write: X5H-GB-B upper_temp with no setpoint kept sends DP16 value 200 (z2m's default 20)");
+        const Enc3 n0 = encode_n(d, "upper_temp", uval(60), c1, 0);
+        bytes_are(n0, t24_frame(19, kT42Value, t42_i32(60)), "t43_write: X5H-GB-B upper_temp 60 (nothing kept) sends DP19 value 60");
+        check(n0.ok && n0.before == 0 && n0.after == 0, "t43_write: X5H-GB-B upper_temp with no setpoint kept is ONE frame (no 20 degree default, deviation from z2m)");
+        check(!encode_n(d, "upper_temp", uval(60), c1, 1).ok, "t43_write: X5H-GB-B upper_temp with no setpoint kept has no second frame");
+        RuntimeContext& c2 = t21_ctx({{"current_heating_setpoint", "not a number"}});
+        check(encode_n(d, "upper_temp", uval(60), c2, 0).after == 0 && !encode_n(d, "upper_temp", uval(60), c2, 1).ok, "t43_write: X5H-GB-B upper_temp with an unreadable kept setpoint is one frame too");
         const Enc3 lo = encode_n(d, "upper_temp", uval(35), c1, 0), hi = encode_n(d, "upper_temp", uval(95), c1, 0);
         bytes_are(lo, t24_frame(19, kT42Value, t42_i32(35)), "t43_write: X5H-GB-B upper_temp 35 -> DP19 value 35");
         bytes_are(hi, t24_frame(19, kT42Value, t42_i32(95)), "t43_write: X5H-GB-B upper_temp 95 -> DP19 value 95");

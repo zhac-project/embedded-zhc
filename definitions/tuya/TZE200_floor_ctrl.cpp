@@ -12,10 +12,11 @@
 // Writes z2m refuses are refused here: setpoint 5..60, calibration -9.9..9.9, heating_temp_limit 5..60, deadzone 0.5..9.5, upper_temp 35..95 (lib/legacy.ts:
 // 4235-4290 throw), a word outside a table (z2m throws for preset / sensor / brightness_state; for week it would send enum 0) and `system_mode` "auto" (z2m sends
 // false for it: only "off" / "heat" are exposed). `upper_temp` is two frames, as z2m: DP19, then 500 ms later the setpoint again (DP16 = Math.round(kept * 10)),
-// the kept setpoint being the one the hub holds (the last DP16 report), else 20 as z2m's default; the second frame goes only when the first one went.
+// the kept setpoint being the one the hub holds (the last DP16 report); the second frame goes only when the first one went, and with NO setpoint held there is
+// no second frame (z2m would set the device to its default 20 degrees: task 43 fix round 1, review M2).
 // Deviations (the visible state is the same): DP104 values above 3 publish nothing (z2m re-publishes the last brightness it saw, which the hub already holds;
 // after "off" it shows "low", a quirk not ported); DP39 `factory_reset` ON is not turned back to OFF after 60 s (z2m's setTimeout; the hub has no timer
-// hook for a published key). Flat exposes, no climate composite (owner ruling). The write controls floor heating: the encode is host-tested
+// hook for a published key: the switch stays ON, and writing ON again resets the thermostat again; OWNER HARDWARE CHECK LIST). Flat exposes, no climate composite (owner ruling). The write controls floor heating: the encode is host-tested
 // against z2m's own converters, the device behaviour is UNVERIFIED (no hardware).
 #include <cmath>
 #include <cstdio>
@@ -87,14 +88,15 @@ bool number_of(const Value& v, double& out) {
     else return false;
     return out == out;   // not NaN
 }
-// The setpoint the hub holds (the last DP16 report), else z2m's default 20: `globalStore.getValue(entity, "currentHeatingSetpoint", 20)`.
-double kept_setpoint(const RuntimeContext& ctx) {
+// The setpoint the hub holds (the last DP16 report): z2m's `globalStore.getValue(entity, "currentHeatingSetpoint", 20)` without its default 20 (review M2: a unit
+// the hub has not heard a setpoint from would be set to 20 degrees by a write of `upper_temp`). False when none is held or the text is no number.
+bool kept_setpoint(const RuntimeContext& ctx, double& out) {
     char b[48];
-    if (!ctx.state_text || !ctx.state_text(ctx.device_index, "current_heating_setpoint", b, sizeof b)) return 20.0;
+    if (!ctx.state_text || !ctx.state_text(ctx.device_index, "current_heating_setpoint", b, sizeof b)) return false;
     b[sizeof b - 1] = '\0';
     char* end = nullptr;
-    const double v = std::strtod(b, &end);
-    return end == b ? 20.0 : v;
+    out = std::strtod(b, &end);
+    return end != b && out == out;
 }
 bool tz_x5h(std::string_view key, const Value& in, const TzConverter&, const PreparedDefinition& def, RuntimeContext& ctx, std::span<std::uint8_t> out, std::size_t& n) {
     n = 0;
@@ -106,13 +108,15 @@ bool tz_x5h(std::string_view key, const Value& in, const TzConverter&, const Pre
         if (ctx.tz_frame != 1) return false;
         ctx.tz_gap_ms = 500;   // z2m: await utils.sleep(500), then the cached setpoint again
         std::uint8_t b[4];
-        if (out.size() < 13 || !::zhc::tuya::legacy_dp_value_bytes(std::floor(kept_setpoint(ctx) * 10 + 0.5), b)) return false;
+        double sp = 0;
+        if (out.size() < 13 || !kept_setpoint(ctx, sp) || !::zhc::tuya::legacy_dp_value_bytes(std::floor(sp * 10 + 0.5), b)) return false;
         const std::uint8_t f[] = {0x01, 0x00, 0x00, 0x00, 0x01, 16, static_cast<std::uint8_t>(TuyaDpType::Numeric), 0x00, 0x04, b[0], b[1], b[2], b[3]};
         std::memcpy(out.data(), f, sizeof f);
         n = sizeof f;
         return true;
     }
-    if (key == "upper_temp") ctx.tz_frames_after = 1;
+    double held = 0;
+    if (key == "upper_temp" && kept_setpoint(ctx, held)) ctx.tz_frames_after = 1;   // no setpoint held: DP19 alone
     return ::zhc::tuya::tz_tuya_datapoints(key, in, *FX::tz_list[0], def, ctx, out, n);
 }
 constexpr TzConverter kTzX5h{

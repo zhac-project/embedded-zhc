@@ -326,10 +326,12 @@ The detail entries below name every key.
   hub); what the device then does with its stored detection temperature and minutes is not known (no hardware to check). The report of window detection on datapoint 18 (the Siterwell way) is read too. `system_mode`
   and `force` are two views of one datapoint (auto = normal, heat = open, off = close): writing one moves the other. `preset` away sets `away_mode` on, every other preset sets it off, and `away_mode` off writes the
   schedule preset.
-- Tuya HY08WE: `system_mode` lists off, auto and heat but the device reports and takes manual, auto and away; the hub publishes those three words, and a write of `off` or `heat` sends manual, exactly as
-  Zigbee2MQTT does (to switch the unit off, write `state`). `running_state` is listed but nothing ever fills it (Zigbee2MQTT neither; the heating flag is published as `heating`).
+- Tuya HY08WE: `system_mode` lists off, auto and heat but the device reports and takes manual, auto and away; the hub publishes those three words, and a write of `heat` sends manual (heat to the setpoint), as
+  Zigbee2MQTT does. A write of `off` is refused and nothing is sent: Zigbee2MQTT sends manual for it too, which keeps the heating on, and the device has no off mode on this datapoint (to switch the unit off,
+  write `state`; from a rule, `off` for `system_mode` still arrives as the number 0, which is manual). `running_state` is listed but nothing ever fills it (Zigbee2MQTT neither; the heating flag is published as
+  `heating`).
 - Tuya X5H-GB-B: `local_temperature` follows Zigbee2MQTT's own sign rule, which is not two's complement (a raw 65535 reads 0.0, not -0.1). `upper_temp` writes the setpoint again half a second later (the last
-  setpoint the hub saw, 20 when it has seen none), as Zigbee2MQTT does. `factory_reset` stays ON after a reset (Zigbee2MQTT turns it back to OFF after a minute; the hub has no timer for that), and a screen
+  setpoint the hub saw, as Zigbee2MQTT does; when the hub has seen none, only `upper_temp` is sent, where Zigbee2MQTT would set 20 °C). `factory_reset` stays ON after a reset and writing ON again resets the thermostat again (Zigbee2MQTT turns it back to OFF after a minute; the hub has no timer for that), and a screen
   `brightness_state` the device reports outside off / low / medium / high is ignored instead of repeating the last value.
 
 **Schneider EER53000 (Wiser radiator valve, EH-ZB-VACT).** The valve listens only for a few seconds after it

@@ -13,8 +13,10 @@
 // OWNER RULING Q9 (HY08WE words follow z2m): the expose list is z2m's four (setpoint 5..30 step 0.5, local_temperature, system_mode [off, auto, heat],
 // running_state [idle, heat]) and the converter is z2m's too, and the two do not match: the decode publishes system_mode manual / auto / away, never
 // off / heat, and z2m's `hy_thermostat` never publishes `running_state` (DP102 goes to the hidden `heating`; nothing feeds the running_state expose, here
-// as in z2m). A write of the exposed words "off" / "heat" sends enum 0 (manual), as z2m's `{manual: 0, auto: 1, away: 2}[value]` does for them
-// (undefined -> byte 0): the table below lists them after the three real words, so they encode and never decode. Any other word is refused (z2m sends 0).
+// as in z2m). The exposed word "heat" is in no z2m table: z2m's `{manual: 0, auto: 1, away: 2}[value]` is undefined -> byte 0 = manual, which heats to the
+// manual setpoint, so "heat" writes enum 0 (the table lists it after the three real words: it encodes and never decodes). The exposed word "off" would send the
+// same byte and keep the heating on, so it is REFUSED (task 43 fix round 1, controller ruling on review I1; the owner can choose "off" -> `state` OFF, DP125, later):
+// the unit has no off mode on this datapoint, switch it off with `state`. Any other word is refused too (z2m sends 0).
 // Flat exposes, no climate composite (owner ruling). The write controls heating: host-tested against z2m's own converters, the device is UNVERIFIED.
 // Not ported (the hub has no object values): the four schedule datapoints DP119-122 (`workdays` / `holidays` arrays and `range`; in no expose).
 #include "definitions/tuya/_shared.hpp"
@@ -28,8 +30,8 @@ using ::zhc::TuyaDpType;
 using ::zhc::tuya::TuyaDpMapEntry;
 using ::zhc::tuya::TuyaEnumEntry;
 constexpr std::uint16_t kRo = ::zhc::tuya::kTuyaDpFlagDecodeOnly;   // z2m has no converter for the key: decode only, a write is refused
-// DP128 (hyMode). Decode takes the first row with the value; "heat" and "off" (the exposed words z2m's table lacks) only encode: enum 0.
-constexpr TuyaEnumEntry kMode[] = {{0, "manual"}, {1, "auto"}, {2, "away"}, {0, "heat"}, {0, "off"}};
+// DP128 (hyMode). Decode takes the first row with the value; "heat" (an exposed word z2m's table lacks) only encodes: enum 0 (manual). "off" is not here: refused.
+constexpr TuyaEnumEntry kMode[] = {{0, "manual"}, {1, "auto"}, {2, "away"}, {0, "heat"}};
 constexpr TuyaEnumEntry kSensor[] = {{0, "internal"}, {1, "external"}, {2, "both"}};
 constexpr TuyaEnumEntry kPowerOn[] = {{0, "restore"}, {1, "off"}, {2, "on"}};
 constexpr TuyaEnumEntry kWeek[] = {{0, "5+2"}, {1, "6+1"}, {2, "7"}};   // legacy thermostatWeekFormat (lib/legacy.ts:275)
