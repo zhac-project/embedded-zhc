@@ -16580,6 +16580,64 @@ void t62_other() {
         }
     }
 }
+// TS0601_smart_scene_knob, Light mode (tuya.ts:2112-2253): group-addressed genOnOff / genLevelCtrl / lightingColorCtrl commands, the button from
+// (group - base_group_id) / 20 + 1, status unassigned / waiting_button_1 / ready from the kept state (a write of set_base_group_id / assign_button_1 is kept).
+void t61_knob_groups() {
+    const char* who = "t61 knob groups";
+    const PreparedDefinition* d = t46_def("_TZE284_nj7sfid2", who);
+    if (!d) return;
+    char what[240];
+    // ready (set_base_group_id 100), group 120 = button 2
+    {
+        RuntimeContext& c = t21_ctx({{"set_base_group_id", "100"}});
+        const DispatchResult r = t40_send(*d, 0x0006, 1, {0x01, 0x05, 0x01}, c, 120);
+        check(s_is(r, "action", "light_2_on") && t40_u_is(r, "action_group", 120) && t40_u_is(r, "action_button", 2) && !has(r, "assignment_status"), "t61: ready, group 120, on -> light_2_on, action_group 120, action_button 2");
+        const DispatchResult r2 = t40_send(*d, 0x0006, 1, {0x01, 0x06, 0x00}, t21_ctx({{"set_base_group_id", "100"}}), 160);
+        check(s_is(r2, "action", "light_4_off") && t40_u_is(r2, "action_button", 4), "t61: ready, group 160, off -> light_4_off");
+        check(!has(t40_send(*d, 0x0006, 1, {0x01, 0x07, 0x01}, t21_ctx({{"set_base_group_id", "100"}}), 130), "action"), "t61: ready, group 130 (not a multiple of 20 from the base) publishes nothing (z2m: no button)");
+        check(!has(t40_send(*d, 0x0006, 1, {0x01, 0x08, 0x01}, t21_ctx({{"set_base_group_id", "100"}}), 180), "action"), "t61: ready, group 180 (button 5) publishes nothing");
+        // not group-addressed: no action from this converter
+        check(!has(t40_send(*d, 0x0006, 1, {0x01, 0x09, 0x01}, t21_ctx({{"set_base_group_id", "100"}}), 0), "action_group"), "t61: a command not sent to a group is not a knob action");
+    }
+    // waiting: the first press sets the base group id
+    {
+        const DispatchResult r = t40_send(*d, 0x0006, 1, {0x01, 0x0A, 0x00}, t21_ctx({{"assign_button_1", "assign"}}), 7);
+        check(s_is(r, "action", "light_1_off") && t40_u_is(r, "base_group_id", 7) && s_is(r, "assignment_status", "ready") && t40_u_is(r, "action_button", 1) && t40_u_is(r, "action_group", 7),
+              "t61: waiting_button_1, group 7, off -> base_group_id 7, assignment_status ready, light_1_off, button 1");
+    }
+    // unassigned: the group only
+    {
+        const DispatchResult r = t40_send(*d, 0x0006, 1, {0x01, 0x0B, 0x01}, t21_ctx({}), 9);
+        check(t40_u_is(r, "action_group", 9) && s_is(r, "assignment_status", "unassigned") && !has(r, "action"), "t61: unassigned, group 9, on -> action_group 9 and assignment_status unassigned, no action");
+    }
+    // brightness: direction against the kept level (genLevelCtrl moveToLevelWithOnOff 0x04 / moveToLevel 0x00)
+    {
+        const DispatchResult up = t40_send(*d, 0x0008, 1, {0x01, 0x0C, 0x04, 50, 0x00, 0x00}, t21_ctx({{"set_base_group_id", "100"}, {"brightness", "30"}}), 100);
+        check(s_is(up, "action", "light_1_brightness_up") && t40_u_is(up, "brightness", 50) && s_is(up, "brightness_direction", "_up"), "t61: level 50 after 30 -> light_1_brightness_up, brightness 50, direction _up");
+        const DispatchResult down = t40_send(*d, 0x0008, 1, {0x01, 0x0D, 0x00, 10, 0x00, 0x00}, t21_ctx({{"set_base_group_id", "100"}, {"brightness", "30"}}), 120);
+        check(s_is(down, "action", "light_2_brightness_down") && s_is(down, "brightness_direction", "_down"), "t61: level 10 after 30, group 120 -> light_2_brightness_down");
+        const DispatchResult same = t40_send(*d, 0x0008, 1, {0x01, 0x0E, 0x00, 30, 0x00, 0x00}, t21_ctx({{"set_base_group_id", "100"}, {"brightness", "30"}, {"brightness_direction", "_down"}}), 100);
+        check(s_is(same, "action", "light_1_brightness_down"), "t61: the same level keeps the kept direction (z2m prevDirection)");
+        const DispatchResult first = t40_send(*d, 0x0008, 1, {0x01, 0x0F, 0x00, 30, 0x00, 0x00}, t21_ctx({{"set_base_group_id", "100"}}), 100);
+        check(s_is(first, "action", "light_1_brightness") && s_is(first, "brightness_direction", ""), "t61: the first level has no direction (light_1_brightness)");
+        const DispatchResult un = t40_send(*d, 0x0008, 1, {0x01, 0x10, 0x00, 77, 0x00, 0x00}, t21_ctx({}), 5);
+        check(t40_u_is(un, "action_group", 5) && t40_u_is(un, "brightness", 77) && !has(un, "action"), "t61: unassigned level -> action_group and brightness only");
+    }
+    // colour temperature: a HIGHER mired value is warmer = down
+    {
+        const DispatchResult w = t40_send(*d, 0x0300, 1, {0x01, 0x11, 0x0A, 0x2C, 0x01, 0x00, 0x00}, t21_ctx({{"set_base_group_id", "100"}, {"color_temp", "250"}}), 140);   // 300 mired
+        check(s_is(w, "action", "light_3_colortemp_down") && t40_u_is(w, "color_temp", 300) && s_is(w, "color_temp_direction", "_down"), "t61: colour temperature 300 after 250 -> light_3_colortemp_down");
+        const DispatchResult c = t40_send(*d, 0x0300, 1, {0x01, 0x12, 0x0A, 0xC8, 0x00, 0x00, 0x00}, t21_ctx({{"set_base_group_id", "100"}, {"color_temp", "250"}}), 100);   // 200 mired
+        check(s_is(c, "action", "light_1_colortemp_up") && s_is(c, "color_temp_direction", "_up"), "t61: colour temperature 200 after 250 -> light_1_colortemp_up");
+    }
+    std::snprintf(what, sizeof what, "t61: the knob's group converters do not drop a repeated transaction number (z2m local converters, no dedupe)");
+    {
+        const DispatchResult a = t40_send(*d, 0x0006, 1, {0x01, 0x20, 0x01}, t21_ctx({{"set_base_group_id", "100"}}), 100);
+        const DispatchResult b = t40_send(*d, 0x0006, 1, {0x01, 0x20, 0x01}, t21_ctx({{"set_base_group_id", "100"}}), 100);
+        check(s_is(a, "action", "light_1_on") && s_is(b, "action", "light_1_on"), what);
+    }
+}
+
 }  // namespace
 
 int main() {
@@ -16657,6 +16715,7 @@ int main() {
     t58_inching();
     t60_lights();
     t61_knobs();
+    t61_knob_groups();
     t62_other();
     if (g_failures) { std::printf("%d check(s) failed\n", g_failures); return 1; }
     std::printf("zhc_parity_tuya_tests: all checks passed\n");

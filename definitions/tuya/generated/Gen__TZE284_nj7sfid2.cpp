@@ -38,9 +38,128 @@ constexpr FzConverter kFzDp__TZE284_nj7sfid2{
     .fn                = { .tuya_fn = &::zhc::tuya::fz_tuya_datapoints },
     .user_config       = &kMap__TZE284_nj7sfid2,
 };
+// Group-addressed light actions of the knob in Light mode (z2m fzLocal.TS0601_smart_scene_knob_light_onoff / _light_brightness / _light_colortemp,
+// tuya.ts:2112-2253): the knob sends genOnOff on / off, genLevelCtrl moveToLevel[WithOnOff] and lightingColorCtrl moveToColorTemp to a GROUP; the button is
+// (group - base_group_id) / 20 + 1 (1..4). No transaction-number filter (these local converters never call hasAlreadyProcessedMessage).
+// Kept state (z2m meta.state): base_group_id, assignment_status, brightness, brightness_direction, color_temp, color_temp_direction (this converter
+// publishes them, so the hub keeps them). The hub keeps only the key a write names, so z2m's states set by a write are read from the written keys:
+// `set_base_group_id` is the base group id and `assign_button_1` (a kept write, no later `assignment_status`) is "waiting_button_1" until the first press
+// publishes `assignment_status`. NOT reproduced: a second assign_button_1 after the knob is ready (the write keeps the same value, so the hub cannot see it).
+bool knob_kept_int(RuntimeContext& ctx, const char* key, std::int64_t& v) {
+    char b[48];
+    if (!ctx.state_text || !ctx.state_text(ctx.device_index, key, b, sizeof b)) return false;
+    b[sizeof b - 1] = '\0';
+    char* e = nullptr;
+    v = std::strtoll(b, &e, 10);
+    return e != b;
+}
+bool knob_kept_text(RuntimeContext& ctx, const char* key, char* b, std::size_t cap) {
+    if (!ctx.state_text || !ctx.state_text(ctx.device_index, key, b, cap)) return false;
+    b[cap - 1] = '\0';
+    return true;
+}
+struct KnobState { bool waiting; bool ready; std::int64_t base; };
+KnobState knob_state(RuntimeContext& ctx) {
+    KnobState k{false, false, 0};
+    char b[48];
+    std::int64_t base = 0;
+    const bool have_base = knob_kept_int(ctx, "base_group_id", base) || knob_kept_int(ctx, "set_base_group_id", base);
+    const bool status_kept = knob_kept_text(ctx, "assignment_status", b, sizeof b);
+    if (status_kept) {
+        k.waiting = std::strcmp(b, "waiting_button_1") == 0;
+        k.ready = std::strcmp(b, "ready") == 0 && have_base && base > 0;
+    } else if (have_base && base > 0) {
+        k.ready = true;
+    } else if (knob_kept_text(ctx, "assign_button_1", b, sizeof b)) {
+        k.waiting = true;
+    }
+    k.base = base;
+    return k;
+}
+int knob_button(std::int64_t group, std::int64_t base) {
+    if (!base || !group) return 0;
+    const std::int64_t off = group - base;
+    if (off < 0 || off % 20 != 0) return 0;
+    const std::int64_t b = off / 20 + 1;
+    return b >= 1 && b <= 4 ? static_cast<int>(b) : 0;
+}
+bool knob_put_int(FixedPayload<ZHC_FIXED_PAYLOAD_CAP>& out, const char* key, std::int64_t n) {
+    Value v{}; v.type = ValueType::Int; v.i = n;
+    return out.put(key, v);
+}
+bool knob_put_str(RuntimeContext& ctx, FixedPayload<ZHC_FIXED_PAYLOAD_CAP>& out, const char* key, const char* s) {
+    const char* p = ctx.alloc_str(s, std::strlen(s));
+    if (!p) return false;
+    Value v{}; v.type = ValueType::StringRef; v.str = p;
+    return out.put(key, v);
+}
+// `what` = "on" / "off" / "brightness" / "colortemp" (+ direction); `extra_key` / `extra` / `dir_key` / `dir` = the kept value this action also publishes.
+bool knob_light(const DecodedMessage& msg, RuntimeContext& ctx, FixedPayload<ZHC_FIXED_PAYLOAD_CAP>& out, const char* what, const char* extra_key,
+                bool have_extra, std::int64_t extra, const char* dir_key, const char* dir) {
+    const std::int64_t group = msg.group_id;
+    const KnobState st = knob_state(ctx);
+    int button = 0;
+    bool assign = false;
+    if (st.waiting) { button = 1; assign = true; }
+    else if (st.ready) { button = knob_button(group, st.base); if (!button) return false; }
+    else {
+        // unassigned: z2m publishes the group (and the level / colour temperature) only
+        bool ok = knob_put_int(out, "action_group", group);
+        if (extra_key && have_extra) ok = knob_put_int(out, extra_key, extra) && ok;
+        if (!extra_key) ok = knob_put_str(ctx, out, "assignment_status", "unassigned") && ok;
+        return ok;
+    }
+    char action[48];
+    std::snprintf(action, sizeof action, "light_%d_%s%s", button, what, dir ? dir : "");
+    bool ok = true;
+    if (assign) {
+        ok = knob_put_int(out, "base_group_id", group) && ok;
+        ok = knob_put_str(ctx, out, "assignment_status", "ready") && ok;
+    }
+    ok = knob_put_str(ctx, out, "action", action) && ok;
+    ok = knob_put_int(out, "action_group", group) && ok;
+    ok = knob_put_int(out, "action_button", button) && ok;
+    if (extra_key && have_extra) ok = knob_put_int(out, extra_key, extra) && ok;
+    if (dir_key && dir) ok = knob_put_str(ctx, out, dir_key, dir) && ok;
+    return ok;
+}
+bool fz_knob_onoff(const DecodedMessage& msg, const FzConverter&, const PreparedDefinition&, RuntimeContext& ctx, FixedPayload<ZHC_FIXED_PAYLOAD_CAP>& out) {
+    if (!msg.group_id || msg.command_id > 1) return false;
+    return knob_light(msg, ctx, out, msg.command_id == 1 ? "on" : "off", nullptr, false, 0, nullptr, nullptr);
+}
+// direction of a level / colour temperature against the kept one (z2m: higher level = up; higher mired = down).
+const char* knob_direction(RuntimeContext& ctx, const char* val_key, const char* dir_key, std::int64_t now, bool up_when_higher, char* keep, std::size_t cap) {
+    std::int64_t prev = 0;
+    if (!knob_kept_int(ctx, val_key, prev)) return "";
+    if (now > prev) return up_when_higher ? "_up" : "_down";
+    if (now < prev) return up_when_higher ? "_down" : "_up";
+    return knob_kept_text(ctx, dir_key, keep, cap) ? keep : "";   // the kept direction (an empty text when none)
+}
+bool fz_knob_level(const DecodedMessage& msg, const FzConverter&, const PreparedDefinition&, RuntimeContext& ctx, FixedPayload<ZHC_FIXED_PAYLOAD_CAP>& out) {
+    if (!msg.group_id || (msg.command_id != 0x00 && msg.command_id != 0x04) || msg.raw_body.empty()) return false;
+    const std::int64_t level = msg.raw_body[0];
+    char keep[16] = {};
+    const char* dir = knob_direction(ctx, "brightness", "brightness_direction", level, true, keep, sizeof keep);
+    return knob_light(msg, ctx, out, "brightness", "brightness", true, level, "brightness_direction", dir);
+}
+bool fz_knob_colortemp(const DecodedMessage& msg, const FzConverter&, const PreparedDefinition&, RuntimeContext& ctx, FixedPayload<ZHC_FIXED_PAYLOAD_CAP>& out) {
+    if (!msg.group_id || msg.command_id != 0x0A || msg.raw_body.size() < 2) return false;
+    const std::int64_t ct = msg.raw_body[0] | (msg.raw_body[1] << 8);
+    char keep[16] = {};
+    const char* dir = knob_direction(ctx, "color_temp", "color_temp_direction", ct, false, keep, sizeof keep);
+    return knob_light(msg, ctx, out, "colortemp", "color_temp", true, ct, "color_temp_direction", dir);
+}
+#define KNOB_FZ(name, cl, handler) constexpr FzConverter name{ .family = FrameFamily::Zcl, .cluster = cl, .type_mask = type_bit(MessageType::Command), \
+    .command_id = WILDCARD_CMD_ID, .attr_id = WILDCARD_ATTR_ID, .endpoint = WILDCARD_ENDPOINT, .frame_flags_mask = 0, .frame_flags_value = 0, \
+    .direction = Direction::ClientToServer, .fn = { .zcl_fn = handler }, .user_config = nullptr }
+KNOB_FZ(kFzKnobOnOff, "genOnOff", fz_knob_onoff);
+KNOB_FZ(kFzKnobLevel, "genLevelCtrl", fz_knob_level);
+KNOB_FZ(kFzKnobColorTemp, "lightingColorCtrl", fz_knob_colortemp);
+#undef KNOB_FZ
 const FzConverter* const kFz__TZE284_nj7sfid2[] = {
     &::zhc::tuya::kFzTuyaMcuSyncTime,
     &kFzDp__TZE284_nj7sfid2,
+    &kFzKnobOnOff, &kFzKnobLevel, &kFzKnobColorTemp,
 };
 constexpr TzConverter kTzDp__TZE284_nj7sfid2{
     .key         = nullptr,                // wildcard — claims any mapped key
