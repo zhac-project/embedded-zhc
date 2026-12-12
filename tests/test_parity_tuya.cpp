@@ -12733,7 +12733,7 @@ void t41_cover_stubs() {
 // lists 20 TS0601 manufacturers + zigbeeModel kud7u2l; three of them (`_TZE200_cwnjrr72`, `_TZE200_cpmgn2cf`, `_TZE200_xby0s3ta`) were placeholder
 // definitions that decoded nothing of it. TV02-Zigbee (tuya.ts:11905-12100) lists `_TZE200_husqqvux` and `_TZE200_mudxchsu` (both were stubs), thermostat_5
 // (:12566) `_TZE200_p3dbf6qs` (was the infrared-heater stub), TRV602 (:12922) `_TZE200_9mjy74mp` (was the fan-speed stub). Owner ruling: thermostats keep
-// FLAT exposes (z2m's 24 expose entries are 25 keys once its climate composite, 6 of them, is listed one by one). Expected values: scripts/t42_z2m_vectors.js (z2m's own
+// FLAT exposes (z2m's 20 expose entries, one of them a 6-key climate composite, are 25 keys). Expected values: scripts/t42_z2m_vectors.js (z2m's own
 // converters; task-42-z2m-vectors.txt); the exposes are z2m's (tests/test_parity_tuya_t42_exposes.inc, the same script).
 #include "test_parity_tuya_t42_exposes.inc"
 
@@ -12822,7 +12822,12 @@ void t42_legacy_decode(const PreparedDefinition& d) {
         {4, kT42Enum, {3}, "preset", 's', 0, "comfort"}, {4, kT42Enum, {4}, "preset", 's', 0, "eco"}, {4, kT42Enum, {5}, "preset", 's', 0, "boost"},
         {4, kT42Enum, {6}, "preset", 's', 0, "complex"}, {4, kT42Enum, {6}, "away_mode", 'b', 0, nullptr},
         {4, kT42Enum, {7}, "preset", 'n', 0, nullptr},
+        {5, kT42Enum, {0}, "fan_mode", 's', 0, "low"}, {5, kT42Enum, {1}, "fan_mode", 's', 0, "medium"}, {5, kT42Enum, {2}, "fan_mode", 's', 0, "high"},
+        {5, kT42Enum, {3}, "fan_mode", 's', 0, "auto"}, {5, kT42Enum, {4}, "fan_mode", 'n', 0, nullptr}, {5, kT42Value, t42_i32(2), "fan_mode", 's', 0, "high"},
         {7, kT42Bool, {1}, "child_lock", 'b', 1, nullptr}, {7, kT42Bool, {0}, "child_lock", 'b', 0, nullptr},
+        {18, kT42Bool, {1}, "window_detection", 'b', 1, nullptr}, {18, kT42Bool, {0}, "window_detection", 'b', 0, nullptr},
+        {18, kT42Value, t42_i32(1), "window_detection", 'b', 1, nullptr}, {18, kT42Value, t42_i32(0), "window_detection", 'b', 0, nullptr},
+        {18, kT42Enum, {1}, "window_detection", 'b', 1, nullptr},
         {20, kT42Bool, {1}, "valve_detection", 'b', 1, nullptr}, {20, kT42Bool, {0}, "valve_detection", 'b', 0, nullptr},
         {21, kT42Value, t42_i32(80), "battery", 'f', 80, nullptr},
         {44, kT42Value, t42_i32(5), "local_temperature_calibration", 'f', 0.5, nullptr}, {44, kT42Value, t42_i32(-5), "local_temperature_calibration", 'f', -0.5, nullptr},
@@ -12849,6 +12854,11 @@ void t42_legacy_decode(const PreparedDefinition& d) {
         {117, kT42Value, t42_i32(3), "away_preset_days", 'f', 3, nullptr},
     };
     t42_decode_rows(d, "TS0601_thermostat", rows, sizeof(rows) / sizeof(rows[0]));
+    // KNOWN DEVIATION from z2m (kept on purpose): a preset enum z2m's table lacks (7 and up) is no preset and z2m publishes nothing; the hub's `away_mode` row is a
+    // boolean "is this the away preset", so it still publishes false. No unit sends such a value; pinned so a later change of it is deliberate.
+    const DispatchResult seven = tuya_report(d, 4, kT42Enum, {7}, test_ctx());
+    check(b_is(seven, "away_mode", false) && !has(seven, "preset"),
+          "t42_decode: DP4 enum 7 publishes no preset and away_mode false (known deviation: z2m publishes nothing)");
 }
 
 // One write: the key with a value gives exactly the frame z2m sends (a bool, value, enum or raw datapoint record).
@@ -12896,7 +12906,7 @@ void t42_legacy_writes(const PreparedDefinition& d) {
     t42_write(d, "week", str("5+2"), 111, kT42Enum, {0}, "5+2"); t42_write(d, "week", str("6+1"), 111, kT42Enum, {1}, "6+1");
     t42_write(d, "week", str("7"), 111, kT42Enum, {2}, "7"); t42_refused(d, "week", str("foo"), "\"foo\" (z2m would send enum 0)");
     // z2m has no converter for the keys it only reads.
-    for (const char* k : {"local_temperature", "battery_low", "window_open", "position", "running_state", "battery"}) {
+    for (const char* k : {"local_temperature", "battery_low", "window_open", "position", "running_state", "battery", "fan_mode"}) {
         char what[160];
         std::snprintf(what, sizeof what, "t42_write: TS0601_thermostat %s is read only (z2m has no converter)", k);
         check(!encode(d, k, uval(1), test_ctx()).ok && !encode(d, k, bval(true), test_ctx()).ok, what);

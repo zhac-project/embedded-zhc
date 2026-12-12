@@ -272,7 +272,7 @@ The detail entries below name every key.
   `current_heating_setpoint`, `local_temperature`, `system_mode` (heat, auto, off: it is written to the valve-mode datapoint, not to the preset one), `local_temperature_calibration` (-9 to 9, step 0.5),
   `preset` (schedule, manual, boost, complex, comfort, eco, away), `running_state`, `auto_lock`, `away_mode`, `away_preset_days`, `boost_time`, `comfort_temperature`, `eco_temperature`, `force`
   (normal, open, close), `max_temperature` (16 to 70), `min_temperature`, `away_preset_temperature`, `week` (5+2, 6+1, 7), `workdays_schedule` and `holidays_schedule`; `local_temperature`,
-  `battery_low`, `window_open`, `position` and `running_state` are read only. A thermostat that reports the model id `kud7u2l` now also gets its clock pushed every hour, as Zigbee2MQTT does for it.
+  `battery_low`, `window_open`, `position` and `running_state` are read only; `fan_mode` (low, medium, high, auto) is published when the device reports it, as Zigbee2MQTT does, though no control lists it. A thermostat that reports the model id `kud7u2l` now also gets its clock pushed every hour, as Zigbee2MQTT does for it.
   **`_TZE200_husqqvux`** (`TS0601_husqqvux` → `TV02-Zigbee`) and **`_TZE200_mudxchsu`** (`TS0601_trv_bt` → `TV02-Zigbee`) had `setpoint` (mudxchsu `current_heating_setpoint`), `temperature`, `battery` and
   (mudxchsu) `child_lock`: **`setpoint` → `current_heating_setpoint`, `temperature` → `local_temperature`, `battery` → `battery_low` (true when low)**, and they get the TV02-Zigbee keys (`preset`,
   `system_mode`, `heating_stop`, `frost_protection`, `open_window`, `working_day`, `comfort_temperature`, `eco_temperature`, schedules and the rest). **`_TZE200_p3dbf6qs`** (AVATTO ME167_1, `TS0601_ir_heater`
@@ -306,7 +306,8 @@ The detail entries below name every key.
   through another path that does not flip), and `goto_positon` FAVORITE sends the kept `favorite_position` as it is; a `favorite_position` of 101 (the motor's "not set") shows no value, and
   FAVORITE after the motor cleared it sends the last value the hub stored (Zigbee2MQTT sends 0).
 - Tuya TS030F `calibration_time`: a write is multiplied by 10 and a report is divided by 100, as Zigbee2MQTT does, so a written 50 reads back as 5.
-- Tuya TS0601_thermostat `window_detection`: a write sends only the on / off byte (Zigbee2MQTT does too), so the detection temperature and minutes the device keeps are reset by the device's own rule. `system_mode`
+- Tuya TS0601_thermostat `window_detection`: a write sends only the on / off byte, as Zigbee2MQTT does (its separate `window_detect` write, which also sends the detection temperature and minutes, is not offered by the
+  hub); what the device then does with its stored detection temperature and minutes is not known (no hardware to check). The report of window detection on datapoint 18 (the Siterwell way) is read too. `system_mode`
   and `force` are two views of one datapoint (auto = normal, heat = open, off = close): writing one moves the other. `preset` away sets `away_mode` on, every other preset sets it off, and `away_mode` off writes the
   schedule preset.
 

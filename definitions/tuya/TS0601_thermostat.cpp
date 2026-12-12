@@ -6,7 +6,9 @@
 // among them `_TZE200_cwnjrr72`, `_TZE200_cpmgn2cf` and `_TZE200_xby0s3ta`, which were placeholder definitions that decoded none of it (Task 42).
 //   DP2  current_heating_setpoint /10        DP3  local_temperature /10 (read only)
 //   DP4  preset {0 away, 1 schedule, 2 manual, 3 comfort, 4 eco, 5 boost, 6 complex} + away_mode (true = away)
-//   DP7  child_lock (bool)                   DP20 valve_detection (bool)
+//   DP5  fan_mode {0 low, 1 medium, 2 high, 3 auto} (read only, no expose; z2m reads an enum or a value datapoint)
+//   DP7  child_lock (bool)                   DP18 window_detection (any wire type, read only: Siterwell-style report; the write is DP104)
+//   DP20 valve_detection (bool)
 //   DP21 battery (read only; z2m has no expose for it)
 //   DP44 local_temperature_calibration /10   DP102 min_temperature   DP103 max_temperature
 //   DP104 window_detection (raw [on, temperature, minutes]; the write sends [on] only, as z2m)
@@ -15,7 +17,7 @@
 //   DP109 position + running_state (idle at 0, heat above; read only)   DP110 battery_low (read only)
 //   DP111 week {5+2, 6+1, 7}   DP112 workdays_schedule, DP113 holidays_schedule (lib/legacy.ts:2395-2418, :5628-5654; Task 24)
 //   DP114 away_preset_temperature   DP115 window_open (read only)   DP116 auto_lock (true = AUTO)   DP117 away_preset_days
-// Flat exposes, no climate composite (owner ruling): z2m's 24 expose entries are 25 keys with the composite listed one by one. READ + WRITE through factory::TuyaRw. WARNING: the setpoint write controls
+// Flat exposes, no climate composite (owner ruling): z2m's 20 expose entries, one of them a 6-key climate composite, are 25 keys. READ + WRITE through factory::TuyaRw. WARNING: the setpoint write controls
 // heating; the encode is host-tested against z2m's own converters, the device behaviour is UNVERIFIED (no hardware).
 // Not ported (the hub has no object values): `window_detection_params` {temperature, minutes} (published next to window_detection, in no expose), the
 // `window_detect` writer ({detect, temperature, minutes}, in no expose) and the `workdays` / `holidays` arrays (the `*_schedule` texts carry them). An
@@ -39,12 +41,16 @@ constexpr TuyaEnumEntry kSystemMode[] = {{0, "auto"}, {1, "heat"}, {2, "off"}};
 constexpr TuyaEnumEntry kForce[] = {{0, "normal"}, {1, "open"}, {2, "close"}};
 constexpr TuyaEnumEntry kRunning[] = {{0, "idle"}, {1, "heat"}};   // z2m `value ? "heat" : "idle"`: any other value is the last label
 constexpr TuyaEnumEntry kWeek[] = {{0, "5+2"}, {1, "6+1"}, {2, "7"}};
+constexpr TuyaEnumEntry kFan[] = {{0, "low"}, {1, "medium"}, {2, "high"}, {3, "auto"}};   // legacy fanModes (lib/legacy.ts:310)
 struct cfg { static constexpr TuyaDpMapEntry e[]={
     ::zhc::tuya::dp::numeric(2,"current_heating_setpoint",10),
     {3, "local_temperature", TuyaDpType::Numeric, 10, nullptr, 0, kRo},
     ::zhc::tuya::dp::enum_lookup(4,"preset",kPreset,sizeof(kPreset)/sizeof(kPreset[0])),
     {4, "away_mode", TuyaDpType::Enum, 1, kAway, sizeof(kAway)/sizeof(kAway[0]), ::zhc::tuya::kTuyaDpFlagEnumBool},
+    {5, "fan_mode", TuyaDpType::Enum, 1, kFan, sizeof(kFan)/sizeof(kFan[0]), kRo},
+    ::zhc::tuya::dp::lookup_twin(5,"fan_mode",kFan,sizeof(kFan)/sizeof(kFan[0]),TuyaDpType::Numeric),   // z2m `fanModes[value]` of either wire type
     ::zhc::tuya::dp::binary(7,"child_lock"),
+    {18, "window_detection", TuyaDpType::Bool, 1, nullptr, 0, kRo},   // z2m siterwellWindowDetection: `value ? ON : OFF`; the key writes DP104 (first row)
     ::zhc::tuya::dp::binary(20,"valve_detection"),
     {21, "battery", TuyaDpType::Numeric, 1, nullptr, 0, kRo},
     ::zhc::tuya::dp::numeric(44,"local_temperature_calibration",10),
