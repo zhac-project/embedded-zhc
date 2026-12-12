@@ -372,7 +372,7 @@ The detail entries below name every key.
   EZ-104UPT and EZ-500FL said minutes.
 - **Tuya motion and light sensors follow Zigbee2MQTT.** **TS020C** shows `illuminance` (from the manufacturer cluster attribute 0xE001 it reports on) and lists `occupancy`, `battery`, `sensitivity`, `hold_time` and
   `light_interval` (1 to 720 minutes). **MIR-HE200-TY** (`_TZE200_lu01t0zl`, `_vrfecyku`, `_ypprdwsl`, `_jkbljri7`) reads `illuminance` from datapoint 12 too, shows `radar_scene`, `motion_direction` and
-  `fall_down_status`, writes `radar_scene` and `tumble_switch`, and switches the tumble alarm off while configuring (as Zigbee2MQTT does). **Breaking:** MIR-HE200-TY `tumble_switch` is the device value plus one (1 or 2,
+  `fall_down_status`, writes `radar_scene` and `tumble_switch`, and switches the tumble alarm off while configuring (as Zigbee2MQTT does); the Tuya magic packet goes out first on MIR-HE200-TY and ZG-101K, so a configure step that fails or times out no longer keeps it from the device. **Breaking:** MIR-HE200-TY `tumble_switch` is the device value plus one (1 or 2,
   as Zigbee2MQTT) instead of the raw 0 or 1, and a write takes that number back (1 sends 0); re-run Configure to send the tumble-off setting. **ZIS-01P** (`_TZE284_who1jxwd`) follows Zigbee2MQTT's current datapoint
   numbering and gains `radar_delay`, `pir_threshold`, `pir_trigger_pulses`, `pir_trigger_time`, `pir_lock_time`, `radar_threshold` and `radar_distance_door_test`. **Breaking:** ZIS-01P `presence_distance`,
   `presence_sensitivity`, `radar_switch`, `pir_sensitivity` and `delay_time` were read from the datapoint one number too low (the same keys now come from datapoints 102 to 106 and are written there); check the settings

@@ -39,8 +39,9 @@ inline constexpr TuyaDpMapEntry kMirHe200Rows[] = {
     { 12, "illuminance", ::zhc::TuyaDpType::Numeric, 1, nullptr, 0, 0 },
     { 105, "tumble_switch", ::zhc::TuyaDpType::Numeric, 1, nullptr, 0, 0, 0.0f, &tuya_dp_expand_plus1, nullptr },
     { 105, "tumble_switch", ::zhc::TuyaDpType::Enum, 1, nullptr, 0, kTuyaDpFlagDecodeOnly, 0.0f, &tuya_dp_expand_plus1, nullptr },
-    dp::numeric_lookup(112, "radar_scene", kMirRadarScene, 7),
-    dp::lookup_twin(112, "radar_scene", kMirRadarScene, 7, ::zhc::TuyaDpType::Enum),
+    // Task 39 house rule (PROGRESS.md): a plain-number lookup row writes an enum datapoint, the value-typed twin only decodes (z2m writes type 2).
+    dp::enum_lookup(112, "radar_scene", kMirRadarScene, 7),
+    dp::lookup_twin(112, "radar_scene", kMirRadarScene, 7, ::zhc::TuyaDpType::Numeric),
     dp::numeric_lookup(114, "motion_direction", kMirMotionDirection, 3),
     dp::lookup_twin(114, "motion_direction", kMirMotionDirection, 3, ::zhc::TuyaDpType::Enum),
     dp::numeric_lookup(116, "fall_down_status", kMirFallDownStatus, 3),

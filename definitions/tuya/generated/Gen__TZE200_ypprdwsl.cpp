@@ -75,5 +75,7 @@ extern const PreparedDefinition kDefGen__TZE200_ypprdwsl{
     .config_steps=::zhc::tuya::kMirConfigSteps,
     .config_steps_count=sizeof(::zhc::tuya::kMirConfigSteps)/sizeof(::zhc::tuya::kMirConfigSteps[0]),
     .config_callbacks=::zhc::tuya::kMirConfigCallbacks,
-    .config_callbacks_count=sizeof(::zhc::tuya::kMirConfigCallbacks)/sizeof(::zhc::tuya::kMirConfigCallbacks[0]) };
+    .config_callbacks_count=sizeof(::zhc::tuya::kMirConfigCallbacks)/sizeof(::zhc::tuya::kMirConfigCallbacks[0]),
+    .configure_first = true,   // z2m: tuyaBase's magic packet precedes the definition's own configure; a failing step must not withhold it
+};
 }  // namespace zhc::devices::tuya

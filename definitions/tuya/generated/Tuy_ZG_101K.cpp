@@ -82,6 +82,7 @@ extern const PreparedDefinition kDef_ZG_101K{
     .bindings=kBind, .bindings_count=sizeof(kBind)/sizeof(kBind[0]),
     .reports=kReports_ZG_101K, .reports_count=sizeof(kReports_ZG_101K)/sizeof(kReports_ZG_101K[0]),
     .config_steps=kSteps_ZG_101K, .config_steps_count=sizeof(kSteps_ZG_101K)/sizeof(kSteps_ZG_101K[0]),
+    .configure_first = true,   // z2m: tuyaBase's magic packet precedes the definition's own configure; a failing step must not withhold it
 };
 
 }  // namespace zhc::devices::tuya

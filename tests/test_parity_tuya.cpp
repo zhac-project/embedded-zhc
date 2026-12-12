@@ -15389,8 +15389,10 @@ void t53_mir_he200() {
         t45_wr(*d, who, "tumble_switch", uval(2), 105, 0x02, t42_i32(1));
         t45_wr(*d, who, "tumble_switch", ival(0), 105, 0x02, t42_i32(-1));
         t45_no(*d, who, "tumble_switch", str("ON"), "z2m sends NaN for a word");
-        t45_wr(*d, who, "radar_scene", str("hotel"), 112, 0x02, t42_i32(6));
-        t45_wr(*d, who, "radar_scene", str("default"), 112, 0x02, t42_i32(0));
+        // Earlier fix changed (task-51-53-review.md I-2): was `112, 0x02, t42_i32(6)` / `t42_i32(0)` (value datapoint). PROGRESS.md Task 39 ruling: a NEW plain-number
+        // lookup row writes an enum datapoint (house convention) and its value-typed twin only decodes; z2m writes a value datapoint here (owner-list item).
+        t45_wr(*d, who, "radar_scene", str("hotel"), 112, 0x04, {6});
+        t45_wr(*d, who, "radar_scene", str("default"), 112, 0x04, {0});
         t45_no(*d, who, "radar_scene", str("foo"), "z2m: Key 'foo' not found");
         t45_wr(*d, who, "radar_sensitivity", uval(5), 2, 0x02, t42_i32(5));
         // configure: z2m sendDataPointEnum(endpoint, trsfTumbleSwitch = 105, 0), besides tuyaBase's magic packet
@@ -15838,6 +15840,46 @@ void t56_radars() {
     t56_zis03();
 }
 
+// ── Tasks 51-53 fix round 1 (task-51-53-review.md I-1 / I-2 / M-5) ───────────────────────────────────────────────────────────────────────
+// I-1: z2m sends tuyaBase's magic packet before the definition's own configure (tuya.ts:16602, :30214); every step of these defs now fails
+// (cmd / write / bind / read of any other cluster refused) and the packet is still sent first, once (same shape as t39_magic_first).
+std::vector<char> g_t53f_ev;
+bool t53f_bind(std::uint16_t, std::uint8_t, std::uint16_t) { g_t53f_ev.push_back('s'); return false; }
+bool t53f_read(std::uint16_t, std::uint8_t ep, std::uint16_t cl, const std::uint8_t*, std::uint8_t, std::uint16_t) {
+    if (cl == 0x0000 && ep == 1) { g_t53f_ev.push_back('r'); return true; }
+    g_t53f_ev.push_back('s');
+    return false;
+}
+bool t53f_cmd(std::uint16_t, std::uint8_t, std::uint16_t, std::uint8_t, const std::uint8_t*, std::uint8_t, std::uint8_t, std::uint16_t, std::uint8_t) {
+    g_t53f_ev.push_back('s');
+    return false;
+}
+bool t53f_write(std::uint16_t, std::uint8_t, std::uint16_t, std::uint16_t, std::uint8_t, const std::uint8_t*, std::size_t, std::uint16_t) {
+    g_t53f_ev.push_back('s');
+    return false;
+}
+void t53f_magic_first(const char* mid, const char* mfr, const char* model) {
+    const PreparedDefinition* d = resolve(mid, mfr);
+    char what[300];
+    std::snprintf(what, sizeof what, "t53_fix1: %s / %s resolves to %s", mid, mfr, model);
+    check(d != nullptr && std::strcmp(d->model, model) == 0, what);
+    if (!d) return;
+    RuntimeContext& ctx = test_ctx();
+    const auto b = ctx.configure_bind; const auto r = ctx.configure_read; const auto c = ctx.configure_cmd; const auto w = ctx.configure_write;
+    ctx.configure_bind = t53f_bind; ctx.configure_read = t53f_read; ctx.configure_cmd = t53f_cmd; ctx.configure_write = t53f_write;
+    g_t53f_ev.clear();
+    const bool ok = run_configure(*d, ctx);
+    ctx.configure_bind = b; ctx.configure_read = r; ctx.configure_cmd = c; ctx.configure_write = w;
+    const std::string seq(g_t53f_ev.begin(), g_t53f_ev.end());
+    std::snprintf(what, sizeof what, "t53_fix1: %s / %s sends the magic packet first and once though every configure step is refused (z2m tuya.ts:16602 / :30214; got \"%s\")", mid, mfr, seq.c_str());
+    check(!ok && !seq.empty() && seq[0] == 'r' && std::count(seq.begin(), seq.end(), 'r') == 1 && std::count(seq.begin(), seq.end(), 's') >= 1, what);
+}
+
+void t53_fix1() {
+    for (const char* m : {"_TZE200_lu01t0zl", "_TZE200_vrfecyku", "_TZE200_ypprdwsl", "_TZE200_jkbljri7"}) t53f_magic_first("TS0601", m, "MIR-HE200-TY");
+    t53f_magic_first("Excellux", "DSS0010", "ZG-101K");
+}
+
 }  // namespace
 
 int main() {
@@ -15907,6 +15949,7 @@ int main() {
     t54_sensors();
     t55_zy_m100();
     t56_radars();
+    t53_fix1();
     if (g_failures) { std::printf("%d check(s) failed\n", g_failures); return 1; }
     std::printf("zhc_parity_tuya_tests: all checks passed\n");
     return 0;
