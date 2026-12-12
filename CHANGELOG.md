@@ -239,9 +239,10 @@ The detail entries below name every key.
   **TYSCENECUBE** (`TS0601__TZE284_5ys44kzo` → `TYSCENECUBE`, vendor Tuya → iHseno) was a placeholder with `state`, `battery` and `voltage` that decoded nothing; it now publishes `action`
   `side_1` to `side_4`, `knock` and `shake`, and `battery`; `state` and `voltage` are gone. **TLSR82xx_2btn_remote** (vendor Tuya → Telink) took every TELINK / TLSR82xx device; it is now
   only a device whose Basic application version is 0 (Zigbee2MQTT also checks its two endpoints, which the hub cannot read, so another TELINK device at version 0 still lands on it; a
-  device with another or an unknown version no longer does, and falls to the generic definitions of that model id), and `action` also comes from a read response, `battery` is a
-  diagnostic 0 to 100 value. **ZS06** `_TZ3290_gnl5a6a5xvql7c2a` (Tuya UFO-R4Z) was served by the Moes UFO-R11 definition (with `battery`, `voltage` and a battery-cluster bind it does not
-  have); it is the ZS06 now, as the other ZS06 ids; the six UFO-R11 ids are unchanged. Not done: ZS06 `learned_ir_timings` and `ir_emitter` (a shared Zosung timings codec).
+  device with another or an unknown version no longer does: it lands on EGLO 99106, the plain-model TLSR82xx definition, a motion-sensor remote that publishes commands only, as Zigbee2MQTT has
+  no definition for it). A remote paired before the hub stored its application version stays on EGLO 99106, and publishes no `on_1` / `off_1` / `on_2` / `off_2`, until it is re-interviewed.
+  `action` also comes from a read response, `battery` is a diagnostic 0 to 100 value. **ZS06** `_TZ3290_gnl5a6a5xvql7c2a` (Tuya UFO-R4Z) was served by the Moes UFO-R11 definition (with `battery`,
+  `voltage` and a battery-cluster bind it does not have): **model `UFO-R11` → `ZS06`, vendor Moes → Tuya** (rules that match the model string need the new name); it is the ZS06 now, as the other ZS06 ids; the six UFO-R11 ids are unchanged. Not done: ZS06 `learned_ir_timings` and `ir_emitter` (a shared Zosung timings codec).
 
 **Behaviour copied from Zigbee2MQTT that may surprise.** These follow Zigbee2MQTT exactly, quirks included:
 
