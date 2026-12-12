@@ -15880,6 +15880,113 @@ void t53_fix1() {
     t53f_magic_first("Excellux", "DSS0010", "ZG-101K");
 }
 
+// ── Task 57: switches (1) — DP switches and relays ───────────────────────────────────────────────────────────────────────────────────────
+// z2m tuya.ts:8533 (MG-ZG02W: state_l1 / state_l2 DP1 / DP2 onOff, STATE_SET), :20431 (TS0001_fingerbot: DP107 `touch` lookup {ON true, OFF false}, :20475), :24062 (PN6:
+// DP113 / 114 / 115 switchMode2 = lookup {switch 0, curtain 1}, lib/tuya.ts:1659), :24114 (PN16: DP120 / 121 / 122 the same), :24200 (TS0105: state_l1..l3 DP1..3, STATE_SET,
+// no action, tuyaBase only), :10653 / :10732 (Semicom state_s1.. DP101 / 102 / DP1..6 onOff). Expected values read from those z2m lines (no
+// oracle script: the values are lookups and onOff).
+void t57_exposes_exactly(const PreparedDefinition& d, const char* who, std::initializer_list<const char*> keys) {
+    char what[240];
+    std::snprintf(what, sizeof what, "t57: %s lists exactly z2m's %zu exposes (found %zu)", who, keys.size(), static_cast<std::size_t>(d.exposes_count));
+    check(d.exposes_count == keys.size(), what);
+    for (const char* k : keys) t49_expose(d, who, k, ExposeType::Binary, Access::StateSet);
+}
+void t57_dp_switches() {
+    {   // MG-ZG02W: two gangs, writable; the four extra gangs of the old table are gone
+        const char* who = "t57 MG-ZG02W";
+        const PreparedDefinition* d = t46_def("_TZE200_nh9m9emk", who);
+        if (d) {
+            t57_exposes_exactly(*d, who, {"state_l1", "state_l2"});
+            check(find_expose(*d, "state") == nullptr && find_expose(*d, "state_l3") == nullptr, "t57: MG-ZG02W has neither `state` nor state_l3 (z2m :8536)");
+            t46_rows(*d, who, {
+                {1, kT42Bool, {1}, "state_l1", 'b', 1, nullptr}, {1, kT42Bool, {0}, "state_l1", 'b', 0, nullptr},
+                {2, kT42Bool, {1}, "state_l2", 'b', 1, nullptr}, {2, kT42Bool, {0}, "state_l2", 'b', 0, nullptr},
+                {3, kT42Bool, {1}, "state_l3", 'n', 0, nullptr}, {6, kT42Bool, {1}, "state_l6", 'n', 0, nullptr},
+            });
+            t45_wr(*d, who, "state_l1", bval(true), 1, 0x01, {1});
+            t45_wr(*d, who, "state_l1", bval(false), 1, 0x01, {0});
+            t45_wr(*d, who, "state_l2", bval(true), 2, 0x01, {1});
+            t45_no(*d, who, "state_l3", bval(true), "z2m defines two gangs");
+        }
+    }
+    for (const char* m : {"_TZ3210_dse8ogfy", "_TZ3210_j4pdtz9v", "_TZ3210_7vgttna6", "_TZ3210_a04acm9s", "_TZ3210_cm9mbpr1"}) {   // TS0001_fingerbot DP107 touch
+        const char* who = "t57 TS0001_fingerbot";
+        const PreparedDefinition* d = resolve("TS0001", m);
+        char what[200];
+        std::snprintf(what, sizeof what, "t57: %s (%s) resolves", who, m);
+        check(d != nullptr && std::strcmp(d->model, "TS0001_fingerbot") == 0, what);
+        if (!d) continue;
+        t46_rows(*d, who, {
+            {107, kT42Bool, {1}, "touch", 'b', 1, nullptr}, {107, kT42Bool, {0}, "touch", 'b', 0, nullptr},
+            {101, kT42Enum, {1}, "mode", 's', 0, "switch"}, {106, kT42Value, t42_i32(30), "upper", 'f', 30, nullptr}, {105, kT42Value, t42_i32(88), "battery", 'f', 88, nullptr},
+        });
+        // the fingerbot is sent with tuyaSendCommand "sendData" (command 0x04, z2m tuya.ts:20454): same record as setData, other command byte
+        for (const bool on : {true, false}) {
+            Bytes want = t44_record(107, 0x01, {static_cast<std::uint8_t>(on ? 1 : 0)});
+            want[2] = 0x04;
+            bytes_are(encode(*d, "touch", bval(on), t21_ctx({})), want, "t57: TS0001_fingerbot touch -> DP107 bool via sendData (z2m)");
+        }
+        t49_expose(*d, who, "touch", ExposeType::Binary, Access::StateSet);
+    }
+    {   // PN6 / PN16: switchMode2 = {switch 0, curtain 1}
+        const char* who = "t57 PN6";
+        for (const char* m : {"_TZE204_ncti2pro", "_TZE204_l8xiyymq", "_TZE284_l8xiyymq", "_TZE284_zeldawjv"}) {
+            const PreparedDefinition* d = t46_def(m, who);
+            if (!d) continue;
+            t46_rows(*d, who, {
+                {113, kT42Enum, {0}, "switch_mode_l1_l2", 's', 0, "switch"}, {113, kT42Enum, {1}, "switch_mode_l1_l2", 's', 0, "curtain"}, {113, kT42Enum, {2}, "switch_mode_l1_l2", 'n', 0, nullptr},
+                {114, kT42Enum, {1}, "switch_mode_l3_l4", 's', 0, "curtain"}, {115, kT42Enum, {0}, "switch_mode_l5_l6", 's', 0, "switch"},
+            });
+            t45_wr(*d, who, "switch_mode_l1_l2", str("curtain"), 113, 0x04, {1});
+            t45_wr(*d, who, "switch_mode_l3_l4", str("switch"), 114, 0x04, {0});
+            t45_wr(*d, who, "switch_mode_l5_l6", str("curtain"), 115, 0x04, {1});
+            t45_no(*d, who, "switch_mode_l1_l2", str("scene"), "z2m: Key 'scene' not found");
+            t45_no(*d, who, "switch_mode_l1_l2", str("light"), "z2m: Key 'light' not found");
+        }
+        const char* who16 = "t57 PN16";
+        for (const char* m : {"_TZE204_zqq3cipq", "_TZE284_zqq3cipq"}) {
+            const PreparedDefinition* d = t46_def(m, who16);
+            if (!d) continue;
+            t46_rows(*d, who16, {
+                {120, kT42Enum, {1}, "switch_mode_l11_l12", 's', 0, "curtain"}, {121, kT42Enum, {0}, "switch_mode_l13_l14", 's', 0, "switch"}, {122, kT42Enum, {2}, "switch_mode_l15_l16", 'n', 0, nullptr},
+            });
+            t45_wr(*d, who16, "switch_mode_l15_l16", str("curtain"), 122, 0x04, {1});
+            t45_no(*d, who16, "switch_mode_l11_l12", str("scene"), "z2m: Key 'scene' not found");
+        }
+    }
+    {   // TS0105: state_l1..l3 exposed and writable, no `action`, no bindings (z2m binds nothing, tuya.ts:24203)
+        const char* who = "t57 TS0105";
+        const PreparedDefinition* d = resolve("TS0105", "_TZ3000_whatever");
+        check(d != nullptr && std::strcmp(d->model, "TS0105") == 0, "t57: TS0105 resolves");
+        if (d) {
+            t57_exposes_exactly(*d, who, {"state_l1", "state_l2", "state_l3"});
+            check(find_expose(*d, "action") == nullptr, "t57: TS0105 has no `action` expose (z2m :24204-24208)");
+            check(d->bindings_count == 0, "t57: TS0105 binds nothing (z2m tuyaBase only)");
+            const DispatchResult r = tuya_report(*d, 1, kT42Bool, Bytes{1}, test_ctx());
+            check(has(r, "state_l1") && !has(r, "action"), "t57: TS0105 DP1 -> state_l1 and no `action`");
+            t46_rows(*d, who, {{2, kT42Bool, {1}, "state_l2", 'b', 1, nullptr}, {3, kT42Bool, {0}, "state_l3", 'b', 0, nullptr}});
+            t45_wr(*d, who, "state_l1", bval(true), 1, 0x01, {1});
+            t45_wr(*d, who, "state_l3", bval(false), 3, 0x01, {0});
+        }
+    }
+    {   // Semicom (already Bool rows + Binary exposes): state_s1 / state_s2 DP101 / DP102, state_s1..s6 DP1..6
+        const char* who = "t57 _TZE200_rgeapp2c";
+        const PreparedDefinition* d = t46_def("_TZE200_rgeapp2c", who);
+        if (d) {
+            t46_rows(*d, who, {{101, kT42Bool, {1}, "state_s1", 'b', 1, nullptr}, {102, kT42Bool, {0}, "state_s2", 'b', 0, nullptr}});
+            t45_wr(*d, who, "state_s1", bval(true), 101, 0x01, {1});
+            t45_wr(*d, who, "state_s2", bval(false), 102, 0x01, {0});
+            t49_expose(*d, who, "state_s1", ExposeType::Binary, Access::StateSet);
+        }
+        const char* who8 = "t57 _TZE204_8eazvzo6";
+        const PreparedDefinition* e = t46_def("_TZE204_8eazvzo6", who8);
+        if (e) {
+            t46_rows(*e, who8, {{1, kT42Bool, {1}, "state_s1", 'b', 1, nullptr}, {6, kT42Bool, {0}, "state_s6", 'b', 0, nullptr}});
+            t45_wr(*e, who8, "state_s6", bval(true), 6, 0x01, {1});
+        }
+    }
+}
+
 }  // namespace
 
 int main() {
@@ -15950,6 +16057,7 @@ int main() {
     t55_zy_m100();
     t56_radars();
     t53_fix1();
+    t57_dp_switches();
     if (g_failures) { std::printf("%d check(s) failed\n", g_failures); return 1; }
     std::printf("zhc_parity_tuya_tests: all checks passed\n");
     return 0;

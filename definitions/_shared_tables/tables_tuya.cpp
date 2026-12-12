@@ -2471,10 +2471,10 @@ constexpr ::zhc::tuya::TuyaEnumEntry kTbl_TuyaEnumEntry_109ac005fc47[5] = {
 constexpr ::zhc::tuya::TuyaEnumEntry kTbl_TuyaEnumEntry_10b5700c696e[2] = {
  {0,"START"}, {1,"END"} 
 };
-constexpr ::zhc::tuya::TuyaEnumEntry kTbl_TuyaEnumEntry_116c020c38ea[3] = {
+constexpr ::zhc::tuya::TuyaEnumEntry kTbl_TuyaEnumEntry_116c020c38ea[3] = {   // PN6 / PN16 only: z2m switchMode2 = {switch 0, curtain 1} (lib/tuya.ts:1659)
     { 0, "switch" },
-    { 1, "scene" },
-    { 2, "light" },
+    { 1, "curtain" },
+    { 1, "curtain" },   // padding: the extern declaration says [3] (changing tables_tuya.hpp rebuilds every definition); the first match wins
 };
 constexpr ::zhc::tuya::TuyaEnumEntry kTbl_TuyaEnumEntry_11e8b7e43424[3] = {
     { 0, "approaching" },

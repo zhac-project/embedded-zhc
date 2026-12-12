@@ -8,6 +8,7 @@
 #include "definitions/tuya/extend.hpp"
 #include "definitions/_shared_tables/tables.hpp"
 #include "definitions/_shared_tables/tables_tuya.hpp"
+#include "definitions/tuya/fingerbot.hpp"
 namespace zhc::devices::tuya {
 namespace {
 
@@ -15,8 +16,8 @@ static constexpr const auto& kEnum__TZ3210_j4pdtz9v_mode_dp101 = ::zhc::shared_t
 
 static constexpr const auto& kEnum__TZ3210_j4pdtz9v_reverse_dp104_on = ::zhc::shared_tables::kTbl_TuyaEnumEntry_df7101932ca2;   // EnumBool: the true raw value (W6-T7c2)
 
-static constexpr const auto& kEntries__TZ3210_j4pdtz9v = ::zhc::shared_tables::kTbl_TuyaDpMapEntry_c837f486686c;
-constexpr ::zhc::tuya::TuyaDatapointMap kMap__TZ3210_j4pdtz9v{ kEntries__TZ3210_j4pdtz9v, 7 };
+static constexpr const auto& kEntries__TZ3210_j4pdtz9v = ::zhc::tuya::kFingerbotDp;   // + DP107 touch (Task 57)
+constexpr ::zhc::tuya::TuyaDatapointMap kMap__TZ3210_j4pdtz9v{ kEntries__TZ3210_j4pdtz9v, sizeof(kEntries__TZ3210_j4pdtz9v)/sizeof(kEntries__TZ3210_j4pdtz9v[0]) };
 constexpr FzConverter kFzDp__TZ3210_j4pdtz9v{
     .family            = FrameFamily::TuyaDp,
     .cluster           = "manuSpecificTuya",
