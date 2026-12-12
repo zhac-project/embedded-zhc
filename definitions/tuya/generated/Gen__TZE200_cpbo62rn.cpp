@@ -63,7 +63,7 @@ constexpr Expose kAutoExposes__TZE200_cpbo62rn[] = {
     {"opening_mode", ExposeType::Enum, Access::StateSet, nullptr, nullptr, kAutoOpts__TZE200_cpbo62rn_5, 2},
     {"motor_direction", ExposeType::Enum, Access::StateSet, nullptr, nullptr, kAutoOpts__TZE200_cpbo62rn_6, 2, ExposeCategory::Config},
     {"set_upper_limit", ExposeType::Enum, Access::StateSet, nullptr, nullptr, kAutoOpts__TZE200_cpbo62rn_7, 2},
-    {"factory_reset", ExposeType::Enum, Access::StateSet, nullptr, nullptr, kAutoOpts__TZE200_cpbo62rn_8, 1},
+    {"factory_reset", ExposeType::Enum, Access::StateSet, nullptr, "Remove limits", kAutoOpts__TZE200_cpbo62rn_8, 1, ExposeCategory::Config},
 };
 // --- end auto-generated exposes ---
 }  // namespace

@@ -16123,9 +16123,14 @@ void t59_covers() {
         const PreparedDefinition* d = t46_def(m, who);
         if (!d) continue;
         t45_wr(*d, who, "factory_reset", str("SET"), 107, 0x03, Bytes{'S', 'E', 'T'});
+        // fix wave (task-57-59 review M-1): the one-click write deletes the motor's travel limits, so it is a config action with z2m's text (tuya.ts:10593)
+        const Expose* fr = find_expose(*d, "factory_reset");
+        char what[200];
+        std::snprintf(what, sizeof what, "t59: cover_6 %s factory_reset is a Config action described \"Remove limits\" (z2m tuya.ts:10593)", m);
+        check(fr && fr->category == ExposeCategory::Config && fr->description && std::strcmp(fr->description, "Remove limits") == 0, what);
     }
     for (const char* m : {"_TZE200_nw1r9hp6", "_TZE284_n73badib", "_TZE200_68nvbio9", "_TZE200_cf1sl3tj", "_TZE200_9p5xmj5r", "_TZE200_68nvbi09", "_TZE200_pw7mji0l",
-                          "_TZE200_ba69l9ol", "_TZE200_eevqq1uv", "_TZE200_vexa5o82", "_TZE204_ejh6owwz"}) {   // TS0601_cover_3: DP16 border -> cover_limit
+                          "_TZE200_ba69l9ol", "_TZE200_eevqq1uv", "_TZE200_vexa5o82", "_TZE200_sfqyhvpv", "_TZE204_ejh6owwz"}) {   // TS0601_cover_3: DP16 border -> cover_limit
         const char* who = "t59 TS0601_cover_3";
         const PreparedDefinition* d = t46_def(m, who);
         if (!d) continue;
