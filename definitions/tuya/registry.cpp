@@ -2147,8 +2147,8 @@ extern const PreparedDefinition* const kTuyaRegistry[] = {
     &kDef_TS0001_power,
     &kDef_TS0001_power_v2,
     &kDef_TS0001_switch_module,
-    &kDef_TS0001_switch_module_inching,
     &kDef_TS0001_switch_module_v2,
+    &kDef_TS0001_switch_module_inching,   // after _v2: tests count the defs of a model by position (nth_named)
     &kDef_TS0001_switch_1_gang,
     &kDef_TS0001_switch_1_gang_v2,
     &kDef_TS0001_switch_1_gang_v3,

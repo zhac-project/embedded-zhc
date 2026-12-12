@@ -3187,7 +3187,8 @@ const Row kRowsT4A[] = {
     {"TS0003", "_TZ3000_iv4eq7eh", "TS0003_switch_module_2", {{"state_l1", SS}, {"state_l2", SS}, {"state_l3", SS}, {"countdown_l1", SS}, {"countdown_l2", SS}, {"countdown_l3", SS}, {"power_on_behavior", SS}, {"switch_type", SS}, {"indicator_mode", SS}}},
     {"TS0003", "_TZ3210_aksyshpw", "TS0003_switch_module_2", {{"state_l1", SS}, {"state_l2", SS}, {"state_l3", SS}, {"countdown_l1", SS}, {"countdown_l2", SS}, {"countdown_l3", SS}, {"power_on_behavior", SS}, {"switch_type", SS}, {"indicator_mode", SS}}},
     {"TS0003", "_TZ3000_bu47m8pv", "TS0003_switch_module_2", {{"state_l1", SS}, {"state_l2", SS}, {"state_l3", SS}, {"countdown_l1", SS}, {"countdown_l2", SS}, {"countdown_l3", SS}, {"power_on_behavior", SS}, {"switch_type", SS}, {"indicator_mode", SS}}},
-    {"TS0003", "_TZ3000_mzcp0of6", "TS0003_switch_module_2", {{"state_l1", SS}, {"state_l2", SS}, {"state_l3", SS}, {"countdown_l1", SS}, {"countdown_l2", SS}, {"countdown_l3", SS}, {"power_on_behavior", SS}, {"switch_type", SS}, {"indicator_mode", SS}}},
+    // Task 58: + the inching controls z2m shows for this one manufacturer (tuya.ts:10190 inchingSwitch predicate, lib/tuya.ts:907-933); the old row listed the other nine ids' 9 exposes.
+    {"TS0003", "_TZ3000_mzcp0of6", "TS0003_switch_module_2", {{"state_l1", SS}, {"state_l2", SS}, {"state_l3", SS}, {"countdown_l1", SS}, {"countdown_l2", SS}, {"countdown_l3", SS}, {"power_on_behavior", SS}, {"switch_type", SS}, {"indicator_mode", SS}, {"inching_control_1", W}, {"inching_time_1", W}, {"inching_control_2", W}, {"inching_time_2", W}, {"inching_control_3", W}, {"inching_time_3", W}}},
     {"TS0003", "_TZ3000_pf7swkqp", "TS0003_switch_module_3", {{"state_l1", SS}, {"state_l2", SS}, {"state_l3", SS}, {"switch_type", SS}}},
     {"TS0003", "_TZ3000_ly9apzky", "TS0003_switch_module_3", {{"state_l1", SS}, {"state_l2", SS}, {"state_l3", SS}, {"power_outage_memory", SS}, {"switch_type", SS}}},
     {"TS0003", "_TZ3000_ju82pu2b", "TW-03", {{"state_l1", SS}, {"state_l2", SS}, {"state_l3", SS}, {"power_on_behavior_l1", SS}, {"power_on_behavior_l2", SS}, {"power_on_behavior_l3", SS}}},
@@ -3210,7 +3211,8 @@ const Row kRowsT4A[] = {
     {"TS0004", "_TZ3000_knoj8lpk", "TS0004_switch_module_2", {{"state_l1", SS}, {"state_l2", SS}, {"state_l3", SS}, {"state_l4", SS}, {"countdown_l1", SS}, {"countdown_l2", SS}, {"countdown_l3", SS}, {"countdown_l4", SS}, {"power_on_behavior", SS}, {"switch_type", SS}, {"indicator_mode", SS}}},
     {"TS0004", "_TZ3000_3n2minvf", "TS0004_switch_module_2", {{"state_l1", SS}, {"state_l2", SS}, {"state_l3", SS}, {"state_l4", SS}, {"countdown_l1", SS}, {"countdown_l2", SS}, {"countdown_l3", SS}, {"countdown_l4", SS}, {"power_on_behavior", SS}, {"switch_type", SS}, {"indicator_mode", SS}}},
     {"TS0004", "_TZ3210_wts1g2oh", "TS0004_switch_module_2", {{"state_l1", SS}, {"state_l2", SS}, {"state_l3", SS}, {"state_l4", SS}, {"countdown_l1", SS}, {"countdown_l2", SS}, {"countdown_l3", SS}, {"countdown_l4", SS}, {"power_on_behavior", SS}, {"switch_type", SS}, {"indicator_mode", SS}}},
-    {"TS0004", "_TZ3000_tyg4yiat", "TS0004_switch_module_2", {{"state_l1", SS}, {"state_l2", SS}, {"state_l3", SS}, {"state_l4", SS}, {"countdown_l1", SS}, {"countdown_l2", SS}, {"countdown_l3", SS}, {"countdown_l4", SS}, {"power_on_behavior", SS}, {"switch_type", SS}, {"indicator_mode", SS}}},
+    // Task 58: + the inching controls z2m shows for this one manufacturer (tuya.ts:22383 inchingSwitch predicate).
+    {"TS0004", "_TZ3000_tyg4yiat", "TS0004_switch_module_2", {{"state_l1", SS}, {"state_l2", SS}, {"state_l3", SS}, {"state_l4", SS}, {"countdown_l1", SS}, {"countdown_l2", SS}, {"countdown_l3", SS}, {"countdown_l4", SS}, {"power_on_behavior", SS}, {"switch_type", SS}, {"indicator_mode", SS}, {"inching_control_1", W}, {"inching_time_1", W}, {"inching_control_2", W}, {"inching_time_2", W}, {"inching_control_3", W}, {"inching_time_3", W}, {"inching_control_4", W}, {"inching_time_4", W}}},
     {"TS0003", "_TZ3000_g9chy2ib", "TS0003_3_gang_switch", {{"state_l1", SS}, {"state_l2", SS}, {"state_l3", SS}, {"countdown_l1", SS}, {"countdown_l2", SS}, {"countdown_l3", SS}, {"power_on_behavior_l1", SS}, {"power_on_behavior_l2", SS}, {"power_on_behavior_l3", SS}, {"backlight_mode", SS}}},
 };
 
@@ -3375,7 +3377,8 @@ const Row kRowsT4D[] = {
     {"TS0001", "_TZ3000_qamj2vnn", "TS0001_switch_module", {{"state", SS}, {"countdown", SS}, {"power_outage_memory", SS}, {"switch_type", SS}, {"indicator_mode", SS}}},
     {"TS0001", "_TZ3000_n6fqajob", "TS0001_switch_module", {{"state", SS}, {"countdown", SS}, {"power_outage_memory", SS}, {"switch_type", SS}, {"indicator_mode", SS}}},
     {"TS0001", "_TZ3000_9il3ag1z", "TS0001_switch_module", {{"state", SS}, {"countdown", SS}, {"power_outage_memory", SS}, {"switch_type", SS}, {"indicator_mode", SS}}},
-    {"TS0001", "_TZ3000_afgzktgb", "TS0001_switch_module", {{"state", SS}, {"countdown", SS}, {"power_outage_memory", SS}, {"switch_type", SS}, {"indicator_mode", SS}}},
+    // Task 58: + the inching controls z2m shows for this one manufacturer (tuya.ts:10344 inchingSwitch predicate).
+    {"TS0001", "_TZ3000_afgzktgb", "TS0001_switch_module", {{"state", SS}, {"countdown", SS}, {"power_outage_memory", SS}, {"switch_type", SS}, {"indicator_mode", SS}, {"inching_control_1", W}, {"inching_time_1", W}}},
     {"TS0001", "_TZ3000_xfxpoxe0", "TS0001_switch_module", {{"state", SS}, {"power_outage_memory", SS}, {"switch_type", SS}, {"backlight_mode", SS}}},
     {"TS0001", "_TZ3000_bmqxalil", "TS0001_switch_1_gang", {{"state", SS}, {"power_on_behavior", SS}, {"backlight_mode", SS}}},
     {"TS0001", "_TZ3000_w1tcofu8", "TS0001_switch_1_gang", {{"state", SS}, {"power_on_behavior", SS}, {"backlight_mode", SS}}},
@@ -3926,7 +3929,7 @@ void w5_t5_batch_c2() {
           "TYZGTH4CH-D1RF power_on_behavior_l4");
     const PreparedDefinition& c41 = def_for("TS0011", "_TZ3000_uaa34g7v");
     check(has_magic_packet(c41) && c41.power_source_override == 0x01 &&
-          configure_is(c41, {{1, 0x0006}}, {{1, 0x0006, 0x0000, 0x10, 0, 3600, 0}}), "CSP041 configure + mains");
+          configure_is(c41, {{1, 0x0006}}, {{1, 0x0006, 0x0000, 0x10, 0, 65000, 1}}), "CSP041 configure + mains");   // Task 58: was {0, 3600, 0}; z2m m.onOff reporting {min 0, max 65000, change 1} (modernExtend.ts:633-637)
     check(r_str(dispatch(def_for("TS0012", "_TZ3000_biakwrag"), 0x0006, 2, Report().u8(0x8002, 0x30, 2).span()),
                 "power_on_behavior", "previous"), "CSP042 power_on_behavior bare");
     // TS0301_dual_rail_2: one lift percentage, two rails.
