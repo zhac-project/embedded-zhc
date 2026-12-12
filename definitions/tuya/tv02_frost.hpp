@@ -82,4 +82,21 @@ inline bool tz_tv02_datapoints(std::string_view key, const Value& input, const T
     return tz_tuya_datapoints(key, v, inner, def, ctx, out, out_size);
 }
 
+
+// _TZE200_mudxchsu (z2m tv02Preset, lib/tuya.ts:2593-2608, z2m#20486): the preset "holiday" is written as enum 2, every other TV02 id writes enum 3 (the shared table's
+// first holiday row). Every other key and word goes to tz_tv02_datapoints.
+inline bool tz_tv02_mudxchsu_datapoints(std::string_view key, const Value& input, const TzConverter& self,
+                                        const PreparedDefinition& def, RuntimeContext& ctx, std::span<std::uint8_t> out,
+                                        std::size_t& out_size) {
+    if (key == "preset" && input.type == ValueType::StringRef && input.str && std::string_view(input.str) == "holiday") {
+        out_size = 0;
+        if (out.size() < 10) return false;
+        out[0] = 0x01; out[1] = 0x00; out[2] = 0x00; out[3] = 0x00; out[4] = 0x01;
+        out[5] = 2; out[6] = static_cast<std::uint8_t>(TuyaDpType::Enum); out[7] = 0x00; out[8] = 0x01; out[9] = 2;
+        out_size = 10;
+        return true;
+    }
+    return tz_tv02_datapoints(key, input, self, def, ctx, out, out_size);
+}
+
 }  // namespace zhc::tuya

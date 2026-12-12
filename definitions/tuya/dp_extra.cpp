@@ -56,6 +56,33 @@ bool tuya_dp_expand_minutes(const TuyaDpMapEntry& e, const Value& raw, RuntimeCo
     return true;
 }
 
+bool tuya_dp_expand_battery_minus_50(const TuyaDpMapEntry& e, const Value& raw, RuntimeContext&, FixedPayload<ZHC_FIXED_PAYLOAD_CAP>& out) {
+    if (raw.type != ValueType::Int || !e.out_key) return false;
+    Value v{}; v.type = ValueType::Int;
+    v.i = raw.i - 50;   // z2m scale(0, 100, 50, 150) from(): mapNumberRange(v, 50, 150, 0, 100) = v - 50, no clamp (utils.ts:98)
+    out.put(e.out_key, v);
+    return true;
+}
+
+bool tuya_dp_expand_clamped(const TuyaDpMapEntry& e, const Value& raw, RuntimeContext&, FixedPayload<ZHC_FIXED_PAYLOAD_CAP>& out) {
+    if (raw.type != ValueType::Int || !e.out_key || !e.expand_cfg || e.divisor < 2) return false;
+    const TuyaClampCfg& c = *static_cast<const TuyaClampCfg*>(e.expand_cfg);
+    double v = static_cast<double>(raw.i) / static_cast<double>(e.divisor);
+    v = v > c.max ? c.max : (v < c.min ? c.min : v);   // divideByWithLimits from(): v / value > max ? max : Math.max(v / value, min)
+    Value r{}; r.type = ValueType::Float; r.f = static_cast<float>(v);
+    out.put(e.out_key, r);
+    return true;
+}
+
+bool tuya_dp_expand_div10_above(const TuyaDpMapEntry& e, const Value& raw, RuntimeContext&, FixedPayload<ZHC_FIXED_PAYLOAD_CAP>& out) {
+    if (raw.type != ValueType::Int || !e.out_key) return false;
+    Value v{};
+    if (raw.i > e.divisor) { v.type = ValueType::Float; v.f = static_cast<float>(static_cast<double>(raw.i) / 10.0); }   // `v > limit ? v / 10 : v`
+    else                   { v.type = ValueType::Int;   v.i = raw.i; }
+    out.put(e.out_key, v);
+    return true;
+}
+
 bool tuya_minutes_to_seconds(const Value& in, std::int64_t& seconds) {
     double m = 0.0;
     if      (in.type == ValueType::Float) m = static_cast<double>(in.f);

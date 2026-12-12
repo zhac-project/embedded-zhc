@@ -46,8 +46,8 @@ constexpr TzConverter kTzDp__TZE200_sur6q7ko{
 };
 const TzConverter* const kTz__TZE200_sur6q7ko[] = { &kTzDp__TZE200_sur6q7ko };
 constexpr const char* kM__TZE200_sur6q7ko[] = { "TS0601" };
-// z2m lists `_TZE200_husqqvux` and `_TZE200_mudxchsu` on this definition too (tuya.ts:11911, :11925); they were stubs (Task 42).
-constexpr const char* kN__TZE200_sur6q7ko[] = { "_TZE200_sur6q7ko", "_TZE200_husqqvux", "_TZE200_mudxchsu" };
+// z2m lists `_TZE200_husqqvux` on this definition too (tuya.ts:11911); it was a stub (Task 42). `_TZE200_mudxchsu` has its own definition (Gen__TZE200_mudxchsu.cpp: holiday = enum 2).
+constexpr const char* kN__TZE200_sur6q7ko[] = { "_TZE200_sur6q7ko", "_TZE200_husqqvux" };
 // --- auto-generated exposes by zhac-tools/emit/emit_exposes.py (26.105.0) ---
 constexpr const char* kAutoOpts__TZE200_sur6q7ko_6[] = {"auto", "manual", "holiday"};
 constexpr const char* kAutoOpts__TZE200_sur6q7ko_10[] = {"off", "heat"};

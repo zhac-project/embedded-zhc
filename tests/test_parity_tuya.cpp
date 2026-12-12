@@ -14268,6 +14268,191 @@ void t45_thermostats() {
     t45_bht209();
 }
 
+
+// ── Task 46: thermostats (2) — radiator valves and TS0601_thermostat_1 ──────────────────────────────────────────────────────────────────────
+// z2m tuya.ts:12712 (TS0601_thermostat_1: thermostatSystemModeAndPreset, lib/tuya.ts:2614-2627, DP6 running_state, DP7 window), :12924 (TRV602, the same three),
+// :13299 (TRV603-WZ: DP4 divideByWithLimits(10, 0, 35), DP7 child_lock, DP113 system_mode bool, DP14 / DP15), :12455 (THAH202001: DP2 -> system_mode + preset
+// words), :11935 (TV02: tv02Preset, working_day, the `schedule` composite under `mon_fri+sat+sun`), :11727 (PO-THCO-EAU DP34 scale(0, 100, 50, 150)).
+// Expected values: scripts/t46_z2m_vectors.js (z2m's own converters; task-46-48-z2m-vectors.txt). `window` / `window_open` are Binary State exposes: the hub
+// publishes true = OPEN (W6-T7c2, as TRV601 and AR331Pro).
+const PreparedDefinition* t46_def(const char* mfr, const char* who) {
+    const PreparedDefinition* d = resolve("TS0601", mfr);
+    char what[160];
+    std::snprintf(what, sizeof what, "t46: %s (%s) resolves", who, mfr);
+    check(d != nullptr, what);
+    return d;
+}
+void t46_rows(const PreparedDefinition& d, const char* who, std::initializer_list<T42Dec> rows) { t42_decode_rows(d, who, rows.begin(), rows.size()); }
+
+// DP1 / DP6 / DP7 of TS0601_thermostat_1 and TRV602 (z2m thermostatSystemModeAndPreset: read system_mode {0 auto, 1 auto, 2 off, 3 heat}, preset {0 auto, 1 manual,
+// 2 off, 3 on}; write system_mode {auto 1, off 2, heat 3}, preset {auto 0, manual 1, off 2, on 3}; any other number publishes nothing).
+void t46_radiator(const PreparedDefinition& d, const char* who) {
+    t46_rows(d, who, {
+        {1, kT42Enum, {0}, "system_mode", 's', 0, "auto"}, {1, kT42Enum, {0}, "preset", 's', 0, "auto"},
+        {1, kT42Enum, {1}, "system_mode", 's', 0, "auto"}, {1, kT42Enum, {1}, "preset", 's', 0, "manual"},
+        {1, kT42Enum, {2}, "system_mode", 's', 0, "off"},  {1, kT42Enum, {2}, "preset", 's', 0, "off"},
+        {1, kT42Enum, {3}, "system_mode", 's', 0, "heat"}, {1, kT42Enum, {3}, "preset", 's', 0, "on"},
+        {1, kT42Enum, {4}, "system_mode", 'n', 0, nullptr}, {1, kT42Enum, {4}, "preset", 'n', 0, nullptr},
+        {6, kT42Enum, {0}, "running_state", 's', 0, "idle"}, {6, kT42Enum, {1}, "running_state", 's', 0, "heat"},
+        {6, kT42Value, t42_i32(0), "running_state", 's', 0, "idle"}, {6, kT42Value, t42_i32(1), "running_state", 's', 0, "heat"},
+        {7, kT42Enum, {1}, "window", 'b', 1, nullptr}, {7, kT42Enum, {0}, "window", 'b', 0, nullptr},
+        {7, kT42Value, t42_i32(1), "window", 'b', 1, nullptr}, {7, kT42Value, t42_i32(0), "window", 'b', 0, nullptr},
+    });
+    t45_wr(d, who, "system_mode", str("auto"), 1, 0x04, {1});
+    t45_wr(d, who, "system_mode", str("heat"), 1, 0x04, {3});
+    t45_wr(d, who, "system_mode", str("off"), 1, 0x04, {2});
+    t45_no(d, who, "system_mode", str("foo"), "z2m: Key 'foo' not found");
+    t45_wr(d, who, "preset", str("auto"), 1, 0x04, {0});
+    t45_wr(d, who, "preset", str("manual"), 1, 0x04, {1});
+    t45_wr(d, who, "preset", str("off"), 1, 0x04, {2});
+    t45_wr(d, who, "preset", str("on"), 1, 0x04, {3});
+    t45_no(d, who, "preset", str("foo"), "z2m: Key 'foo' not found");
+    const Expose* w = find_expose(d, "window");
+    char what[200];
+    std::snprintf(what, sizeof what, "t46: %s `window` stays a Binary State expose", who);
+    check(w && w->type == ExposeType::Binary && w->access == Access::State, what);
+}
+void t46_trvs() {
+    for (const char* m : {"_TZE200_a4bpgplm", "_TZE200_dv8abrrz", "_TZE200_z1tyspqw", "_TZE200_bvrlmajk"}) {
+        const PreparedDefinition* d = t46_def(m, "TS0601_thermostat_1");
+        if (d) t46_radiator(*d, "t46 thermostat_1");
+    }
+    for (const char* m : {"_TZE204_9mjy74mp", "_TZE200_rtrmfadk", "_TZE200_9mjy74mp"}) {
+        const PreparedDefinition* d = t46_def(m, "TRV602");
+        if (d) t46_radiator(*d, "t46 TRV602");
+    }
+}
+
+// TRV603-WZ (_TZE284_ymldrmzx).
+void t46_trv603() {
+    const char* who = "t46 TRV603-WZ";
+    const PreparedDefinition* d = t46_def("_TZE284_ymldrmzx", who);
+    if (!d) return;
+    t46_rows(*d, who, {
+        {4, kT42Value, t42_i32(215), "current_heating_setpoint", 'f', 21.5, nullptr}, {4, kT42Value, t42_i32(0), "current_heating_setpoint", 'f', 0.0, nullptr},
+        {4, kT42Value, t42_i32(5), "current_heating_setpoint", 'f', 0.5, nullptr}, {4, kT42Value, t42_i32(350), "current_heating_setpoint", 'f', 35.0, nullptr},
+        {4, kT42Value, t42_i32(360), "current_heating_setpoint", 'f', 35.0, nullptr}, {4, kT42Value, t42_i32(-5000), "current_heating_setpoint", 'f', 0.0, nullptr},
+        {7, kT42Bool, {1}, "child_lock", 'b', 1, nullptr}, {7, kT42Bool, {0}, "child_lock", 'b', 0, nullptr},
+        {113, kT42Bool, {0}, "system_mode", 's', 0, "auto"}, {113, kT42Bool, {1}, "system_mode", 's', 0, "off"},
+        {14, kT42Bool, {1}, "window_detection", 'b', 1, nullptr}, {14, kT42Bool, {0}, "window_detection", 'b', 0, nullptr},
+    });
+    t45_wr(*d, who, "current_heating_setpoint", real(21.5f), 4, 0x02, t42_i32(215));
+    t45_wr(*d, who, "child_lock", str("LOCK"), 7, 0x01, {1});
+    t45_wr(*d, who, "child_lock", str("UNLOCK"), 7, 0x01, {0});
+    t45_wr(*d, who, "system_mode", str("auto"), 113, 0x01, {0});
+    t45_wr(*d, who, "system_mode", str("off"), 113, 0x01, {1});
+    t45_no(*d, who, "system_mode", str("heat"), "z2m: Key 'heat' not found in [auto, off]");
+    t45_wr(*d, who, "window_detection", bval(true), 14, 0x01, {1});
+    const Expose* e = find_expose(*d, "current_heating_setpoint");
+    check(e && approx(expose_min(*e), 5.0) && approx(expose_max(*e), 35.0) && approx(expose_step(*e), 0.5), "t46: TRV603-WZ setpoint 5..35 step 0.5 (tuya.ts:13310)");
+}
+
+// THAH202001 (_TZE204_m5r5nlxc): DP2 -> system_mode + preset.
+void t46_thah() {
+    const char* who = "t46 THAH202001";
+    const PreparedDefinition* d = t46_def("_TZE204_m5r5nlxc", who);
+    if (!d) return;
+    t46_rows(*d, who, {
+        {2, kT42Enum, {0}, "system_mode", 's', 0, "heat"}, {2, kT42Enum, {0}, "preset", 's', 0, "manual"},
+        {2, kT42Enum, {1}, "system_mode", 's', 0, "heat"}, {2, kT42Enum, {1}, "preset", 's', 0, "eco"},
+        {2, kT42Enum, {2}, "system_mode", 's', 0, "heat"}, {2, kT42Enum, {2}, "preset", 's', 0, "away"},
+        {2, kT42Enum, {3}, "system_mode", 's', 0, "heat"}, {2, kT42Enum, {3}, "preset", 's', 0, "holiday"},
+        {2, kT42Enum, {4}, "system_mode", 's', 0, "off"},  {2, kT42Enum, {4}, "preset", 'n', 0, nullptr},
+    });
+    t45_wr(*d, who, "preset", str("manual"), 2, 0x04, {0});
+    t45_wr(*d, who, "preset", str("eco"), 2, 0x04, {1});
+    t45_wr(*d, who, "preset", str("away"), 2, 0x04, {2});
+    t45_wr(*d, who, "preset", str("holiday"), 2, 0x04, {3});
+    t45_no(*d, who, "preset", str("foo"), "z2m: Key 'foo' not found");
+    t45_wr(*d, who, "system_mode", str("heat"), 2, 0x04, {0});
+    t45_wr(*d, who, "system_mode", str("off"), 2, 0x04, {4});
+    t45_no(*d, who, "system_mode", str("auto"), "z2m: Key 'auto' not found in [heat, off]");
+    const Expose* p = find_expose(*d, "preset");
+    check(p && p->type == ExposeType::Enum && t38_words(*p, "manual,eco,away,holiday"), "t46: THAH202001 preset options are z2m's [manual, eco, away, holiday] (tuya.ts:12467)");
+    const Expose* sm = find_expose(*d, "system_mode");
+    check(sm && sm->access == Access::StateSet && t38_words(*sm, "off,heat"), "t46: THAH202001 system_mode [off, heat] StateSet (tuya.ts:12468)");
+    const Expose* rs = find_expose(*d, "running_state");
+    check(rs && rs->access == Access::State && t38_words(*rs, "idle,heat"), "t46: THAH202001 running_state [idle, heat] read only (tuya.ts:12469)");
+    const Expose* wo = find_expose(*d, "window_open");
+    check(wo && wo->type == ExposeType::Binary && wo->access == Access::State, "t46: THAH202001 window_open is a Binary State expose");
+    t46_rows(*d, who, {{15, kT42Enum, {0}, "window_open", 'b', 1, nullptr}, {15, kT42Enum, {1}, "window_open", 'b', 0, nullptr}});
+    for (const char* k : {"local_temperature", "battery", "operating_time", "scale_protection_remaining_time"}) {
+        const Expose* x = find_expose(*d, k);
+        char what[160];
+        std::snprintf(what, sizeof what, "t46: THAH202001 %s is read only (z2m ea.STATE)", k);
+        check(x && x->access == Access::State, what);
+    }
+    const Expose* ot = find_expose(*d, "operating_time");
+    check(ot && ot->unit && std::strcmp(ot->unit, "h") == 0, "t46: THAH202001 operating_time unit h (tuya.ts:12488)");
+}
+
+// TV02-Zigbee: tv02Preset (read 0 auto, 1 manual, anything else holiday; write holiday = enum 3, enum 2 for _TZE200_mudxchsu), working_day, and the `schedule`
+// composite under working_day `mon_fri+sat+sun` (the day bitmap: monday 0x1f, saturday 0x20, sunday 0x40; z2m lib/tuya.ts:2227-2327).
+void t46_tv02() {
+    const char* const fps[] = {"_TZE200_sur6q7ko", "_TZE200_hue3yfsn", "_TZE200_e9ba97vf", "_TZE200_husqqvux", "_TZE200_lnbfnyxd", "_TZE200_fsow0qsk", "_TZE200_lllliz3p",
+                               "_TZE200_7yoranx2", "_TZE200_kds0pmmv", "_TZE200_py4cm3he", "_TZE200_wsbfwodu", "_TZE200_x9axofse", "_TZE200_lhzapfg9", "_TZE200_k1tumq4t",
+                               "_TZE200_mudxchsu"};
+    const std::string json_mon = "{\"week_day\":\"monday\",\"schedule\":\"06:00/21.5 17:20/26.0 24:00/18.0\"}";
+    const std::string json_sat = "{\"week_day\":\"saturday\",\"schedule\":\"06:00/21.5 17:20/26.0 24:00/18.0\"}";
+    const std::string json_sun = "{\"week_day\":\"sunday\",\"schedule\":\"06:00/21.5 17:20/26.0 24:00/18.0\"}";
+    auto composite = [&](int bits) { Bytes b = {static_cast<std::uint8_t>(bits), 36, 0, 215, 104, 1, 4, 144, 0, 180}; for (int i = 0; i < 7; ++i) b.insert(b.end(), {144, 0, 180}); return b; };
+    for (const char* fp : fps) {
+        const PreparedDefinition* d = t46_def(fp, "TV02-Zigbee");
+        if (!d) continue;
+        const bool mud = std::strcmp(fp, "_TZE200_mudxchsu") == 0;
+        char who[96];
+        std::snprintf(who, sizeof who, "t46 TV02 %s", fp);
+        t46_rows(*d, who, {
+            {2, kT42Enum, {0}, "preset", 's', 0, "auto"}, {2, kT42Enum, {1}, "preset", 's', 0, "manual"}, {2, kT42Enum, {2}, "preset", 's', 0, "holiday"},
+            {2, kT42Enum, {3}, "preset", 's', 0, "holiday"}, {2, kT42Enum, {4}, "preset", 's', 0, "holiday"},
+            {31, kT42Enum, {0}, "working_day", 's', 0, "mon_sun"}, {31, kT42Enum, {1}, "working_day", 's', 0, "mon_fri+sat+sun"},
+            {31, kT42Enum, {2}, "working_day", 's', 0, "separate"}, {31, kT42Enum, {3}, "working_day", 'n', 0, nullptr},
+        });
+        t45_wr(*d, who, "preset", str("auto"), 2, 0x04, {0});
+        t45_wr(*d, who, "preset", str("manual"), 2, 0x04, {1});
+        t45_wr(*d, who, "preset", str("holiday"), 2, 0x04, {static_cast<std::uint8_t>(mud ? 2 : 3)});
+        t45_no(*d, who, "preset", str("foo"), "z2m: Unsupported preset 'foo'");
+        t45_wr(*d, who, "working_day", str("mon_sun"), 31, 0x04, {0});
+        t45_wr(*d, who, "working_day", str("mon_fri+sat+sun"), 31, 0x04, {1});
+        t45_wr(*d, who, "working_day", str("separate"), 31, 0x04, {2});
+        char what[200];
+        std::snprintf(what, sizeof what, "t46: %s `schedule` monday under working_day mon_fri+sat+sun writes bitmap 0x1f (z2m)", fp);
+        bytes_are(encode(*d, "schedule", str(json_mon.c_str()), t21_ctx({{"working_day", "mon_fri+sat+sun"}})), t23_setdata(106, composite(0x1f)), what);
+        std::snprintf(what, sizeof what, "t46: %s `schedule` saturday under mon_fri+sat+sun writes bitmap 0x20 (z2m)", fp);
+        bytes_are(encode(*d, "schedule", str(json_sat.c_str()), t21_ctx({{"working_day", "mon_fri+sat+sun"}})), t23_setdata(106, composite(0x20)), what);
+        std::snprintf(what, sizeof what, "t46: %s `schedule` sunday under mon_fri+sat+sun writes bitmap 0x40 (z2m)", fp);
+        bytes_are(encode(*d, "schedule", str(json_sun.c_str()), t21_ctx({{"working_day", "mon_fri+sat+sun"}})), t23_setdata(106, composite(0x40)), what);
+        t21_ctx({});
+    }
+    const PreparedDefinition* a = resolve("TS0601", "_TZE200_sur6q7ko");
+    const PreparedDefinition* b = resolve("TS0601", "_TZE200_mudxchsu");
+    check(a && b && a != b, "t46: _TZE200_mudxchsu has its own TV02 definition (holiday = enum 2), split off _TZE200_sur6q7ko");
+}
+
+// PO-THCO-EAU DP34 battery: z2m scale(0, 100, 50, 150) = raw - 50, not clamped.
+void t46_po_thco() {
+    for (const char* m : {"_TZE204_tbgecldg", "_TZE284_tbgecldg", "_TZE200_tbgecldg"}) {
+        const PreparedDefinition* d = t46_def(m, "PO-THCO-EAU");
+        if (!d) continue;
+        char who[96];
+        std::snprintf(who, sizeof who, "t46 PO-THCO-EAU %s", m);
+        t46_rows(*d, who, {
+            {34, kT42Value, t42_i32(50), "battery", 'f', 0, nullptr}, {34, kT42Value, t42_i32(100), "battery", 'f', 50, nullptr},
+            {34, kT42Value, t42_i32(150), "battery", 'f', 100, nullptr}, {34, kT42Value, t42_i32(0), "battery", 'f', -50, nullptr},
+            {34, kT42Value, t42_i32(200), "battery", 'f', 150, nullptr},
+        });
+        t45_no(*d, who, "battery", real(50.0f), "read only");
+    }
+}
+
+void t46_all() {
+    t46_trvs();
+    t46_trv603();
+    t46_thah();
+    t46_tv02();
+    t46_po_thco();
+}
+
 }  // namespace
 
 int main() {
@@ -14326,6 +14511,7 @@ int main() {
     t43_legacy_thermostats();
     t44_radar_repoints();
     t45_thermostats();
+    t46_all();
     if (g_failures) { std::printf("%d check(s) failed\n", g_failures); return 1; }
     std::printf("zhc_parity_tuya_tests: all checks passed\n");
     return 0;

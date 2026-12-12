@@ -1265,11 +1265,18 @@ constexpr ::zhc::tuya::TuyaDpMapEntry kTbl_TuyaDpMapEntry_99ca06996ba6[18] = {
     { 55, "energy_c", ::zhc::TuyaDpType::Numeric, 100, nullptr, 0, 0 },
     { 59, "energy_produced_c", ::zhc::TuyaDpType::Numeric, 100, nullptr, 0, 0 },
 };
-constexpr ::zhc::tuya::TuyaDpMapEntry kTbl_TuyaDpMapEntry_9e5009307d24[22] = {
-    { 1, "system_mode", ::zhc::TuyaDpType::Raw, 1, nullptr, 0, 0 },
-    { 1, "preset", ::zhc::TuyaDpType::Raw, 1, nullptr, 0, 0 },
+constexpr ::zhc::tuya::TuyaDpMapEntry kTbl_TuyaDpMapEntry_9e5009307d24[26] = {
+    // z2m TRV602 (tuya.ts:12965-12971): the same DP1 / DP6 / DP7 rows as TS0601_thermostat_1 (thermostatSystemModeAndPreset, running_state, window).
+    { 1, "system_mode", ::zhc::TuyaDpType::Enum, 1, ::zhc::shared_tables::kTbl_TuyaEnumEntry_thermostat1_system_mode, 4 },
+    { 1, "preset", ::zhc::TuyaDpType::Enum, 1, ::zhc::shared_tables::kTbl_TuyaEnumEntry_2499233f0b99, 4 },
     { 2, "current_heating_setpoint", ::zhc::TuyaDpType::Numeric, 10, nullptr, 0, 0 },
     { 3, "local_temperature", ::zhc::TuyaDpType::Numeric, 10, nullptr, 0, 0 },
+    // z2m `[6, "running_state", lookup({heat: 1, idle: 0})]` (plain numbers: a value or an enum report) and `[7, "window", lookup({OPEN: 1, CLOSE: 0})]` (tuya.ts:12781-12782):
+    // the pair of rows TRV601 carries; `window` is true = OPEN (a Binary State expose).
+    ::zhc::tuya::dp::numeric_lookup(6, "running_state", ::zhc::shared_tables::kTbl_TuyaEnumEntry_7b4cd53a1427, 2),
+    ::zhc::tuya::dp::lookup_twin(6, "running_state", ::zhc::shared_tables::kTbl_TuyaEnumEntry_7b4cd53a1427, 2, ::zhc::TuyaDpType::Enum),
+    ::zhc::tuya::dp::value_is(7, "window", ::zhc::shared_tables::kTbl_TuyaEnumEntry_b694e61ab62e, 1),
+    { 7, "window", ::zhc::TuyaDpType::Enum, 1, ::zhc::shared_tables::kTbl_TuyaEnumEntry_b694e61ab62e, 1, ::zhc::tuya::kTuyaDpFlagEnumBool },
     { 8, "window_detection", ::zhc::TuyaDpType::Bool, 1, nullptr, 0, 0 },
     { 12, "child_lock", ::zhc::TuyaDpType::Bool, 1, nullptr, 0, 0 },
     { 13, "battery", ::zhc::TuyaDpType::Numeric, 1, nullptr, 0, 0 },
@@ -1732,11 +1739,12 @@ constexpr ::zhc::tuya::TuyaDpMapEntry kTbl_TuyaDpMapEntry_c956fbd6ada7[5] = {
     { 14, "battery_state", ::zhc::TuyaDpType::Enum, 1, ::zhc::shared_tables::kTbl_TuyaEnumEntry_9fac48f0fe21, sizeof(::zhc::shared_tables::kTbl_TuyaEnumEntry_9fac48f0fe21)/sizeof(::zhc::shared_tables::kTbl_TuyaEnumEntry_9fac48f0fe21[0]) },
     { 15, "battery", ::zhc::TuyaDpType::Numeric, 1, nullptr, 0, 0 },
 };
-constexpr ::zhc::tuya::TuyaDpMapEntry kTbl_TuyaDpMapEntry_c9ca6372f60c[14] = {
+constexpr ::zhc::tuya::TuyaDpMapEntry kTbl_TuyaDpMapEntry_c9ca6372f60c[15] = {
     { 2, "preset", ::zhc::TuyaDpType::Enum, 1, ::zhc::shared_tables::kTbl_TuyaEnumEntry_a88e89a0e568, sizeof(::zhc::shared_tables::kTbl_TuyaEnumEntry_a88e89a0e568)/sizeof(::zhc::shared_tables::kTbl_TuyaEnumEntry_a88e89a0e568[0]) },
     { 16, "current_heating_setpoint", ::zhc::TuyaDpType::Numeric, 2, nullptr, 0, 0 },
     { 24, "local_temperature", ::zhc::TuyaDpType::Numeric, 10, nullptr, 0, 0 },
     { 30, "child_lock", ::zhc::TuyaDpType::Bool, 1, nullptr, 0, 0 },
+    ::zhc::tuya::dp::battery_minus_50(34, "battery"),   // z2m scale(0, 100, 50, 150): battery = raw - 50, not clamped (tuya.ts:11788)
     { 101, "comfort_temperature", ::zhc::TuyaDpType::Numeric, 2, nullptr, 0, 0 },
     { 102, "eco_temperature", ::zhc::TuyaDpType::Numeric, 2, nullptr, 0, 0 },
     { 103, "holiday_temperature", ::zhc::TuyaDpType::Numeric, 2, nullptr, 0, 0 },
@@ -1781,13 +1789,21 @@ constexpr ::zhc::tuya::TuyaDpMapEntry kTbl_TuyaDpMapEntry_cd80fb335684[12] = {
     { 112, "soil_sampling", ::zhc::TuyaDpType::Numeric, 1, nullptr, 0, 0 },
     { 110, "soil_warning", ::zhc::TuyaDpType::Numeric, 1, nullptr, 0, 0 },
 };
-constexpr ::zhc::tuya::TuyaDpMapEntry kTbl_TuyaDpMapEntry_cf09267fccb4[25] = {
-    { 1, "system_mode", ::zhc::TuyaDpType::Raw, 1, nullptr, 0, 0 },
-    { 1, "preset", ::zhc::TuyaDpType::Raw, 1, nullptr, 0, 0 },
+constexpr ::zhc::tuya::TuyaDpMapEntry kTbl_TuyaDpMapEntry_cf09267fccb4[29] = {
+    // z2m thermostatSystemModeAndPreset (lib/tuya.ts:2614-2627, tuya.ts:12774-12776): ONE enum datapoint feeds both keys; read system_mode {0 auto, 1 auto, 2 off,
+    // 3 heat}, preset {0 auto, 1 manual, 2 off, 3 on}; write system_mode {auto 1, off 2, heat 3}, preset {auto 0, manual 1, off 2, on 3}; any other value publishes nothing.
+    { 1, "system_mode", ::zhc::TuyaDpType::Enum, 1, ::zhc::shared_tables::kTbl_TuyaEnumEntry_thermostat1_system_mode, 4 },
+    { 1, "preset", ::zhc::TuyaDpType::Enum, 1, ::zhc::shared_tables::kTbl_TuyaEnumEntry_2499233f0b99, 4 },
     { 2, "current_heating_setpoint", ::zhc::TuyaDpType::Numeric, 10, nullptr, 0, 0 },
     { 3, "local_temperature", ::zhc::TuyaDpType::Numeric, 10, nullptr, 0, 0 },
     { 4, "boost_heating", ::zhc::TuyaDpType::Bool, 1, nullptr, 0, 0 },
     { 5, "boost_time", ::zhc::TuyaDpType::Numeric, 1, nullptr, 0, 0 },
+    // z2m `[6, "running_state", lookup({heat: 1, idle: 0})]` (plain numbers: a value or an enum report) and `[7, "window", lookup({OPEN: 1, CLOSE: 0})]` (tuya.ts:12781-12782):
+    // the pair of rows TRV601 carries; `window` is true = OPEN (a Binary State expose).
+    ::zhc::tuya::dp::numeric_lookup(6, "running_state", ::zhc::shared_tables::kTbl_TuyaEnumEntry_7b4cd53a1427, 2),
+    ::zhc::tuya::dp::lookup_twin(6, "running_state", ::zhc::shared_tables::kTbl_TuyaEnumEntry_7b4cd53a1427, 2, ::zhc::TuyaDpType::Enum),
+    ::zhc::tuya::dp::value_is(7, "window", ::zhc::shared_tables::kTbl_TuyaEnumEntry_b694e61ab62e, 1),
+    { 7, "window", ::zhc::TuyaDpType::Enum, 1, ::zhc::shared_tables::kTbl_TuyaEnumEntry_b694e61ab62e, 1, ::zhc::tuya::kTuyaDpFlagEnumBool },
     { 8, "window_detection", ::zhc::TuyaDpType::Bool, 1, nullptr, 0, 0 },
     { 12, "child_lock", ::zhc::TuyaDpType::Bool, 1, nullptr, 0, 0 },
     { 13, "battery", ::zhc::TuyaDpType::Numeric, 1, nullptr, 0, 0 },
@@ -1923,7 +1939,8 @@ constexpr ::zhc::tuya::TuyaDpMapEntry kTbl_TuyaDpMapEntry_d7d7624d3bdd[8] = {
     { 104, "power", ::zhc::TuyaDpType::Numeric, 1, nullptr, 0, 0 },
 };
 constexpr ::zhc::tuya::TuyaDpMapEntry kTbl_TuyaDpMapEntry_d81ed6db9c49[27] = {
-    { 2, "preset", ::zhc::TuyaDpType::Enum, 1, ::zhc::shared_tables::kTbl_TuyaEnumEntry_194998109966, sizeof(::zhc::shared_tables::kTbl_TuyaEnumEntry_194998109966)/sizeof(::zhc::shared_tables::kTbl_TuyaEnumEntry_194998109966[0]) },
+    // z2m tv02Preset (lib/tuya.ts:2593-2608): read 0 auto, 1 manual, anything else holiday; write holiday = enum 3 (2 for _TZE200_mudxchsu: its own definition).
+    { 2, "preset", ::zhc::TuyaDpType::Enum, 1, ::zhc::shared_tables::kTbl_TuyaEnumEntry_TV02_preset, 4, ::zhc::tuya::kTuyaDpFlagLookupFallback },
     { 8, "open_window", ::zhc::TuyaDpType::Bool, 1, nullptr, 0, 0 },
     { 10, "frost_protection", ::zhc::TuyaDpType::Bool, 1, nullptr, 0, 0 },   // TV02FrostProtection: a bool DP (W6-T7c2 fix round 1)
     { 16, "current_heating_setpoint", ::zhc::TuyaDpType::Numeric, 10, nullptr, 0, 0 },
@@ -3233,6 +3250,12 @@ constexpr ::zhc::tuya::TuyaEnumEntry kTbl_TuyaEnumEntry_b4f88d0d3b60[4] = {
     { 3, "normal" },
 };
 // z2m TV02-Zigbee DP107 `system_mode` (TV02SystemMode): false -> heat, true -> off, over a boolean datapoint.
+constexpr ::zhc::tuya::TuyaEnumEntry kTbl_TuyaEnumEntry_thermostat1_system_mode[4] = {
+    { 1, "auto" }, { 0, "auto" }, { 2, "off" }, { 3, "heat" },   // the write takes the first row of a word: auto -> 1 (z2m lib/tuya.ts:2623)
+};
+constexpr ::zhc::tuya::TuyaEnumEntry kTbl_TuyaEnumEntry_TV02_preset[4] = {
+    { 0, "auto" }, { 1, "manual" }, { 3, "holiday" }, { 2, "holiday" },   // z2m tv02Preset: holiday writes enum 3; 2 reads holiday too (last row = the fallback word)
+};
 constexpr ::zhc::tuya::TuyaEnumEntry kTbl_TuyaEnumEntry_TV02_system_mode[2] = {
     { 0, "heat" },
     { 1, "off" },

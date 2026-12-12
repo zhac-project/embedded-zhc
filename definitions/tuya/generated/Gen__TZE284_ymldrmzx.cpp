@@ -2,6 +2,8 @@
 // SPDX-License-Identifier: Apache-2.0
 // Auto-generated from z2m devices/tuya.ts (fingerprint TS0601 / _TZE284_ymldrmzx).
 #include "definitions/tuya/_shared.hpp"
+#include "definitions/tuya/dp.hpp"
+#include "definitions/tuya/dp_extra.hpp"
 #include "definitions/tuya/raw_write.hpp"
 #include "definitions/tuya/extend.hpp"
 #include "definitions/_shared_tables/tables_tuya.hpp"
@@ -16,12 +18,18 @@ constexpr ::zhc::tuya::TuyaEnumEntry kEnum__TZE284_ymldrmzx_preset_dp2[] = {
 
 static constexpr const auto& kEnum__TZE284_ymldrmzx_screen_orientation_dp111 = ::zhc::shared_tables::kTbl_TuyaEnumEntry_c482fdb1c8d2;
 
+// z2m tuya.ts:13344 `[4, "current_heating_setpoint", divideByWithLimits(10, 0, 35)]`.
+constexpr ::zhc::tuya::TuyaClampCfg kSetpointLimits__TZE284_ymldrmzx{ 0.0, 35.0 };
+constexpr ::zhc::tuya::TuyaEnumEntry kEnum__TZE284_ymldrmzx_system_mode_dp113[] = { { 0, "auto" }, { 1, "off" } };   // z2m lookup({auto: false, off: true}) on a bool datapoint (tuya.ts:13383-13390)
+
 constexpr ::zhc::tuya::TuyaDpMapEntry kEntries__TZE284_ymldrmzx[] = {
     { 2, "preset", ::zhc::TuyaDpType::Enum, 1, kEnum__TZE284_ymldrmzx_preset_dp2, sizeof(kEnum__TZE284_ymldrmzx_preset_dp2)/sizeof(kEnum__TZE284_ymldrmzx_preset_dp2[0]) },
+    ::zhc::tuya::dp::clamped(4, "current_heating_setpoint", 10, kSetpointLimits__TZE284_ymldrmzx),
     { 5, "local_temperature", ::zhc::TuyaDpType::Numeric, 10, nullptr, 0, 0 },
     { 6, "battery", ::zhc::TuyaDpType::Numeric, 1, nullptr, 0, 0 },
-    { 14, "window_detection", ::zhc::TuyaDpType::Bool, 1, nullptr, 0, 0 },
-    { 15, "window_open", ::zhc::TuyaDpType::Bool, 1, nullptr, 0, 0 },
+    ::zhc::tuya::dp::binary(7, "child_lock"),   // z2m lockUnlock (tuya.ts:13347-13352): LOCK / UNLOCK words on the write
+    ::zhc::tuya::dp::binary(14, "window_detection"),   // z2m `raw` behind e.window_detection_bool() (tuya.ts:13355): a bool datapoint
+    { 15, "window_open", ::zhc::TuyaDpType::Bool, 1, nullptr, 0, 0 },   // z2m trueFalseEnum1 (v === Enum(1)) differs from a Bool row only for a boolean-typed report: pinned by t12_bool_typing, left
     { 21, "holiday_temperature", ::zhc::TuyaDpType::Numeric, 10, nullptr, 0, 0 },
     { 36, "frost_protection", ::zhc::TuyaDpType::Bool, 1, nullptr, 0, 0 },
     { 39, "anti_scale", ::zhc::TuyaDpType::Numeric, 1, nullptr, 0, 0 },
@@ -39,6 +47,7 @@ constexpr ::zhc::tuya::TuyaDpMapEntry kEntries__TZE284_ymldrmzx[] = {
     ::zhc::tuya::dp::holiday_unix_ts(110, "holiday_time"),
     { 111, "screen_orientation", ::zhc::TuyaDpType::Enum, 1, kEnum__TZE284_ymldrmzx_screen_orientation_dp111, sizeof(kEnum__TZE284_ymldrmzx_screen_orientation_dp111)/sizeof(kEnum__TZE284_ymldrmzx_screen_orientation_dp111[0]) },
     { 112, "antifrost_temperature", ::zhc::TuyaDpType::Numeric, 10, nullptr, 0, 0 },
+    { 113, "system_mode", ::zhc::TuyaDpType::Bool, 1, kEnum__TZE284_ymldrmzx_system_mode_dp113, 2, ::zhc::tuya::kTuyaDpFlagBoolEnum },
     { 114, "local_temperature_calibration", ::zhc::TuyaDpType::Numeric, 10, nullptr, 0, 0 },
     { 115, "programming_mode", ::zhc::TuyaDpType::Numeric, 1, nullptr, 0, 0 },
     { 116, "eco_temperature", ::zhc::TuyaDpType::Numeric, 10, nullptr, 0, 0 },
@@ -83,7 +92,7 @@ constexpr Expose kAutoExposes__TZE284_ymldrmzx[] = {
     {"child_lock", ExposeType::Binary, Access::StateSet, nullptr, nullptr, nullptr, 0},
     {"window_detection", ExposeType::Binary, Access::StateSet, nullptr, nullptr, nullptr, 0, ExposeCategory::Config},
     {"window_open", ExposeType::Binary, Access::State, nullptr, nullptr, nullptr, 0, ExposeCategory::Diagnostic},
-    {"current_heating_setpoint", ExposeType::Numeric, Access::StateSet, "°C", nullptr, nullptr, 0, ExposeCategory::State, 5, 35, 0},
+    {"current_heating_setpoint", ExposeType::Numeric, Access::StateSet, "°C", nullptr, nullptr, 0, ExposeCategory::State, 50, 350, 5, 1},
     {"local_temperature", ExposeType::Numeric, Access::State, "°C", nullptr, nullptr, 0},
     {"local_temperature_calibration", ExposeType::Numeric, Access::StateSet, "°C", nullptr, nullptr, 0, ExposeCategory::State, -70, 70, 5, 1},
     {"system_mode", ExposeType::Enum, Access::StateSet, nullptr, nullptr, kAutoOpts__TZE284_ymldrmzx_7, 2},

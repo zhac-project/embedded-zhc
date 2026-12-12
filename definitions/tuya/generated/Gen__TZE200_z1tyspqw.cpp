@@ -15,7 +15,7 @@ static constexpr const auto& kEnum__TZE200_z1tyspqw_display_brightness_dp152 = :
 static constexpr const auto& kEnum__TZE200_z1tyspqw_mode_dp153 = ::zhc::shared_tables::kTbl_TuyaEnumEntry_9c7a3f9bf3f9;
 
 static constexpr const auto& kEntries__TZE200_z1tyspqw = ::zhc::shared_tables::kTbl_TuyaDpMapEntry_cf09267fccb4;
-constexpr ::zhc::tuya::TuyaDatapointMap kMap__TZE200_z1tyspqw{ kEntries__TZE200_z1tyspqw, 25 };
+constexpr ::zhc::tuya::TuyaDatapointMap kMap__TZE200_z1tyspqw{ kEntries__TZE200_z1tyspqw, sizeof(kEntries__TZE200_z1tyspqw)/sizeof(kEntries__TZE200_z1tyspqw[0]) };
 constexpr FzConverter kFzDp__TZE200_z1tyspqw{
     .family            = FrameFamily::TuyaDp,
     .cluster           = "manuSpecificTuya",

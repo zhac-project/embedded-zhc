@@ -327,6 +327,14 @@ The detail entries below name every key.
   dashboards that compare them with a word need `true` / `false` (`battery_status` stays a number, as in Zigbee2MQTT). Its whole expose list is Zigbee2MQTT's 35 entries. **BHT-209-GCZB** (`_TZE284_4cgmagba`) lists
   Zigbee2MQTT's `system_mode` (heat; the device sends nothing for it, in Zigbee2MQTT too), `local_temperature_calibration` -9 to 9, `deadzone_temperature` 1 to 5 and `max_temperature_limit` 35 to 45 (all step 1) and
   `running_state` as idle, heat.
+- **Tuya radiator thermostats follow Zigbee2MQTT (system mode, running state, window, child lock).** **TS0601_thermostat_1** (`_TZE200_a4bpgplm`, `_dv8abrrz`, `_z1tyspqw`, `_bvrlmajk`) and **TRV602**
+  (`_TZE204_9mjy74mp`, `_TZE200_rtrmfadk`, `_TZE200_9mjy74mp`) published the raw datapoint number 0 to 3 under both `system_mode` and `preset` and could not write either; now datapoint 1 reads as
+  `system_mode` (auto, auto, off, heat) and `preset` (auto, manual, off, on) and writes back (`system_mode` auto, heat, off; `preset` auto, manual, off, on), `running_state` (idle, heat) and `window`
+  (`true` = open) work. **Breaking:** `system_mode` and `preset` of these ids are words, no longer numbers. **TRV603-WZ** (`_TZE284_ymldrmzx`) gains `current_heating_setpoint` (5 to 35, step 0.5; the reading is held
+  to 0..35, the device sends -5000 while it is off), `child_lock`, `system_mode` (auto, off) and a real `window_detection` switch. **THAH202001** `preset` offers manual, eco, away, holiday (it listed heat, off), datapoint 2 also
+  shows `system_mode` heat for the four presets, and the read-only values are read only with units. **Breaking:** THAH202001 `window_open` is `true` / `false` (open = true) instead of `OPEN` / `CLOSE`. **TV02-Zigbee**
+  `preset` reads auto, manual, holiday as Zigbee2MQTT and writes holiday as 3 (`_TZE200_mudxchsu` as 2: it has its own definition now); **Breaking:** the old words `schedule` and `away` are gone. **PO-THCO-EAU** shows `battery`
+  (the datapoint counts 50 to 150, Zigbee2MQTT publishes it minus 50).
 
 **Behaviour copied from Zigbee2MQTT that may surprise.** These follow Zigbee2MQTT exactly, quirks included:
 

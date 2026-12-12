@@ -296,6 +296,7 @@ extern const PreparedDefinition kDefGen__TZE200_seq9cm6u;
 extern const PreparedDefinition kDefGen__TZE200_sfqyhvpv;
 extern const PreparedDefinition kDefGen__TZE200_snfdqllf;
 extern const PreparedDefinition kDefGen__TZE200_sur6q7ko;
+extern const PreparedDefinition kDefGen__TZE200_mudxchsu;
 extern const PreparedDefinition kDefGen__TZE200_suxywabt;
 extern const PreparedDefinition kDefGen__TZE200_swaamsoy;
 extern const PreparedDefinition kDefGen__TZE200_t3xd7l44;
@@ -1535,6 +1536,7 @@ extern const PreparedDefinition* const kTuyaRegistry[] = {
     &kDefGen__TZE200_sfqyhvpv,
     &kDefGen__TZE200_snfdqllf,
     &kDefGen__TZE200_sur6q7ko,
+    &kDefGen__TZE200_mudxchsu,
     &kDefGen__TZE200_suxywabt,
     &kDefGen__TZE200_swaamsoy,
     &kDefGen__TZE200_t3xd7l44,

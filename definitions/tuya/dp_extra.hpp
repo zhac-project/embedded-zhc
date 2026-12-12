@@ -142,6 +142,14 @@ bool tuya_dp_expand_power_signed(const TuyaDpMapEntry& e, const Value& raw, Runt
 // AR331Pro DP102 / DP105 / DP108 (z2m tuya.ts:6641-6649 `{from: v => Math.round(v / 60), to: v => Math.round(v) * 60}`): seconds on the wire, minutes on the hub.
 // The read rounds a half up (Math.round: 30 s is 1 min, 29 s 0); the write rounds the minutes FIRST and then multiplies (1.5 min is 120 s, not 90 s).
 bool tuya_dp_expand_minutes(const TuyaDpMapEntry& e, const Value& raw, RuntimeContext& ctx, FixedPayload<ZHC_FIXED_PAYLOAD_CAP>& out);
+// PO-THCO-EAU DP34 battery (tuya.ts:11788 `scale(0, 100, 50, 150)`): the device counts 50..150, z2m publishes raw - 50 and does not clamp. Read only.
+bool tuya_dp_expand_battery_minus_50(const TuyaDpMapEntry& e, const Value& raw, RuntimeContext& ctx, FixedPayload<ZHC_FIXED_PAYLOAD_CAP>& out);
+// z2m divideByWithLimits(value, min, max) (lib/tuya.ts:1553; TRV603-WZ DP4 `divideByWithLimits(10, 0, 35)`, tuya.ts:13344): the datapoint over the row's divisor, clamped to
+// [min, max] on the way in (the device reports -5000 while it is off); the write is the row's own x divisor (the expose bounds hold the range).
+struct TuyaClampCfg { double min; double max; };
+bool tuya_dp_expand_clamped(const TuyaDpMapEntry& e, const Value& raw, RuntimeContext& ctx, FixedPayload<ZHC_FIXED_PAYLOAD_CAP>& out);
+// `v > limit ? v / 10 : v` (AE-720K DP24 local_temperature, tuya.ts:25996-26003: the unit reports tenths or whole degrees); the limit is the row's `divisor`.
+bool tuya_dp_expand_div10_above(const TuyaDpMapEntry& e, const Value& raw, RuntimeContext& ctx, FixedPayload<ZHC_FIXED_PAYLOAD_CAP>& out);
 // The seconds of a write of `in` minutes (false: not a number).
 bool tuya_minutes_to_seconds(const Value& in, std::int64_t& seconds);
 // AR331Pro DP114 `override_temperature` (tuya.ts:6657-6678): a value datapoint (uint32) or a raw one of two bytes little-endian; `raw > 32767 ? raw - 65536 : raw`,
@@ -273,6 +281,21 @@ constexpr TuyaDpMapEntry power_signed(std::uint8_t dp_id, const char* key, std::
 // z2m AR331Pro `{from: v => Math.round(v / 60), to: v => Math.round(v) * 60}` (tuya.ts:6641-6649): a duration in minutes over seconds.
 constexpr TuyaDpMapEntry minutes(std::uint8_t dp_id, const char* key) {
     return { dp_id, key, TuyaDpType::Numeric, 1, nullptr, 0, 0, 0.0f, &tuya_dp_expand_minutes, nullptr };
+}
+
+// z2m `scale(0, 100, 50, 150)` battery (PO-THCO-EAU DP34). Read only.
+constexpr TuyaDpMapEntry battery_minus_50(std::uint8_t dp_id, const char* key) {
+    return { dp_id, key, TuyaDpType::Numeric, 1, nullptr, 0, kTuyaDpFlagDecodeOnly, 0.0f, &tuya_dp_expand_battery_minus_50, nullptr };
+}
+
+// z2m divideByWithLimits (see tuya_dp_expand_clamped): `cfg` is a static constexpr.
+constexpr TuyaDpMapEntry clamped(std::uint8_t dp_id, const char* key, std::int32_t divisor, const TuyaClampCfg& cfg) {
+    return { dp_id, key, TuyaDpType::Numeric, divisor, nullptr, 0, 0, 0.0f, &tuya_dp_expand_clamped, &cfg };
+}
+
+// z2m `v > limit ? v / 10 : v` (see tuya_dp_expand_div10_above): the limit rides in the row's `divisor`. Read only.
+constexpr TuyaDpMapEntry div10_above(std::uint8_t dp_id, const char* key, std::int32_t limit) {
+    return { dp_id, key, TuyaDpType::Numeric, limit, nullptr, 0, kTuyaDpFlagDecodeOnly, 0.0f, &tuya_dp_expand_div10_above, nullptr };
 }
 
 // z2m AR331Pro DP114 (see tuya_dp_expand_override_temperature): divisor 10 is the write side.
