@@ -3,13 +3,14 @@
 // Auto-generated from z2m devices/tuya.ts (fingerprint TS0601 / _TZE284_78ioiaml).
 #include "definitions/tuya/_shared.hpp"
 #include "definitions/tuya/extend.hpp"
+#include "definitions/tuya/energy_meter.hpp"
 #include "definitions/_shared_tables/tables.hpp"
 #include "definitions/_shared_tables/tables_tuya.hpp"
 namespace zhc::devices::tuya {
 namespace {
 
-static constexpr const auto& kEntries__TZE284_78ioiaml = ::zhc::shared_tables::kTbl_TuyaDpMapEntry_70e94ee87ab4;
-constexpr ::zhc::tuya::TuyaDatapointMap kMap__TZE284_78ioiaml{ kEntries__TZE284_78ioiaml, 17 };
+static constexpr const auto& kEntries__TZE284_78ioiaml = ::zhc::tuya::kEnergySdm02v1Rows;
+constexpr ::zhc::tuya::TuyaDatapointMap kMap__TZE284_78ioiaml{ kEntries__TZE284_78ioiaml, sizeof(kEntries__TZE284_78ioiaml)/sizeof(kEntries__TZE284_78ioiaml[0]) };
 constexpr FzConverter kFzDp__TZE284_78ioiaml{
     .family            = FrameFamily::TuyaDp,
     .cluster           = "manuSpecificTuya",

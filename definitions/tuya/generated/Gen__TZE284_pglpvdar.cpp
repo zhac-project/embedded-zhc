@@ -3,6 +3,7 @@
 // Auto-generated from z2m devices/tuya.ts (fingerprint TS0601 / _TZE284_pglpvdar).
 #include "definitions/tuya/_shared.hpp"
 #include "definitions/tuya/extend.hpp"
+#include "definitions/tuya/energy_meter.hpp"
 #include "definitions/_shared_tables/tables.hpp"
 #include "definitions/_shared_tables/tables_tuya.hpp"
 namespace zhc::devices::tuya {
@@ -18,7 +19,7 @@ static constexpr const auto& kEnum__TZE284_pglpvdar_over_power_setting_dp105 = :
 
 static constexpr const auto& kEnum__TZE284_pglpvdar_temperature_setting_dp107 = ::zhc::shared_tables::kTbl_TuyaEnumEntry_667b5319c164;
 
-static constexpr const auto& kEntries__TZE284_pglpvdar = ::zhc::shared_tables::kTbl_TuyaDpMapEntry_769b5371df6b;
+static constexpr const auto& kEntries__TZE284_pglpvdar = ::zhc::tuya::kEnergyToQSa1Rows;
 constexpr ::zhc::tuya::TuyaDatapointMap kMap__TZE284_pglpvdar{ kEntries__TZE284_pglpvdar, sizeof(kEntries__TZE284_pglpvdar)/sizeof(kEntries__TZE284_pglpvdar[0]) };
 constexpr FzConverter kFzDp__TZE284_pglpvdar{
     .family            = FrameFamily::TuyaDp,

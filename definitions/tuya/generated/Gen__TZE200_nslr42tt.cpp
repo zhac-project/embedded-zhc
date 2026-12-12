@@ -62,6 +62,8 @@ constexpr const char* kN__TZE200_nslr42tt[] = { "_TZE200_nslr42tt" };
 // --- auto-generated exposes by zhac-tools/emit/emit_exposes.py (26.105.0) ---
 constexpr Expose kAutoExposes__TZE200_nslr42tt[] = {
     {"ac_frequency", ExposeType::Numeric, Access::State, "Hz", nullptr, nullptr, 0},
+    // z2m tuya.ts:18136-18138 (shown when applicationVersion >= 132; the key is only ever published by a device that sends DP135)
+    {"ac_frequency_high_precision", ExposeType::Numeric, Access::State, "Hz", nullptr, nullptr, 0, ExposeCategory::State, 0, 100, 0},
     {"temperature", ExposeType::Numeric, Access::State, "°C", nullptr, nullptr, 0},
     {"current", ExposeType::Numeric, Access::State, "A", nullptr, nullptr, 0},
     {"power", ExposeType::Numeric, Access::State, "W", nullptr, nullptr, 0},

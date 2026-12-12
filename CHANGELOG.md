@@ -358,6 +358,13 @@ The detail entries below name every key.
   `_TZE204_fhvdgeuh`) shows `status` (standby, active), `power_on_behavior` (off, on, previous; settable), `reclosing_allowed_times`, `reclosing_enable` and `timer` (they had controls with nothing behind them).
   **ZBN-JT-63** (`_TZE204_jcwbwckh`) shows `voltage`, `current` and `power`, `fault` (z2m's words: clear, ov_cr, unbalance_alarm, ov_vol, ...), `meter_id` (a number) and sets `power_outage_memory`.
   **The DIN relay with power monitoring by polling** (`TS011F_din_smart_relay_polling`, five ids) ignores the temperature reports it sends (their values are wrong, z2m#32125), as Zigbee2MQTT does.
+- **Tuya energy meters follow Zigbee2MQTT (update frequency, energy flow, events, dual-channel meter).** **SPM02V3, SDM01V1.5, SDM02V1, SPM01V1-GT, SPM02V1-GT, SDM01V1-GT and SDM02V1-GT** (the `_TZE200_`,
+  `_TZE204_` and `_TZE284_` ids of `dikb3dp6`, `gomuk3dc`, `78ioiaml`, `d2zfgtij`, `wjk6rurm`, `s4sa1mcx`, `x8diwkqb`) read and set `update_frequency` (5 to 3600 s; the control was there with nothing behind it).
+  **Bidirectional energy meter** (`_TZE204_ac0fhfiq`, `_TZE284_ac0fhfiq`) shows `energy_flow` (consuming, producing). **TOWSMR1** (eight ids) and **TO-Q-SA1** (`_TZE284_pglpvdar`, `_TZE284_4hdbt6rn`) show the
+  last `event` (normal, over_current_trip ... timing_switch_on, timing_switch_off). **PJ-1203A** (`_TZE204_81yrt3lo`, `_TZE284_81yrt3lo`) shows `power_a` / `power_b`, `current_a` / `current_b`, `power_factor_a` / `_b`
+  and `energy_flow_a` / `_b` per channel as Zigbee2MQTT assembles them (published together when the set is complete; a power or current of 0 publishes at once as 0 W, 0 A, 100 %, consuming), `power_ab`
+  (the signed sum of the two channels), and `energy_a` / `energy_b`, `energy_produced_a` / `_b`; `timestamp_a` / `timestamp_b` and the seven Zigbee2MQTT options stay out. **Breaking:** the raw `dp_101` to `dp_115` / `dp_121` keys this meter published before are gone (use the named keys). **TS0601_3_phase_clamp_meter**
+  (`_TZE200_nslr42tt`) lists `ac_frequency_high_precision`.
 
 **Behaviour copied from Zigbee2MQTT that may surprise.** These follow Zigbee2MQTT exactly, quirks included:
 

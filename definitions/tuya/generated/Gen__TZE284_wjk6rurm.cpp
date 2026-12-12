@@ -4,12 +4,13 @@
 // Hand-fixed (z2m v26.139.0, tuya.ts #SPM02V1-GT): update_frequency 5..3600 s (#13951).
 #include "definitions/tuya/_shared.hpp"
 #include "definitions/tuya/extend.hpp"
+#include "definitions/tuya/energy_meter.hpp"
 #include "definitions/_shared_tables/tables.hpp"
 #include "definitions/_shared_tables/tables_tuya.hpp"
 namespace zhc::devices::tuya {
 namespace {
 
-static constexpr const auto& kEntries__TZE284_wjk6rurm = ::zhc::shared_tables::kTbl_TuyaDpMapEntry_99ca06996ba6;
+static constexpr const auto& kEntries__TZE284_wjk6rurm = ::zhc::tuya::kEnergyGtRows;
 constexpr ::zhc::tuya::TuyaDatapointMap kMap__TZE284_wjk6rurm{ kEntries__TZE284_wjk6rurm, sizeof(kEntries__TZE284_wjk6rurm)/sizeof(kEntries__TZE284_wjk6rurm[0]) };
 constexpr FzConverter kFzDp__TZE284_wjk6rurm{
     .family            = FrameFamily::TuyaDp,

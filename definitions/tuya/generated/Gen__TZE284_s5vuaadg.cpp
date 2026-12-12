@@ -3,6 +3,7 @@
 // Auto-generated from z2m devices/tuya.ts (fingerprint TS0601 / _TZE284_s5vuaadg).
 #include "definitions/tuya/_shared.hpp"
 #include "definitions/tuya/extend.hpp"
+#include "definitions/tuya/energy_meter.hpp"
 #include "definitions/_shared_tables/tables.hpp"
 #include "definitions/_shared_tables/tables_tuya.hpp"
 namespace zhc::devices::tuya {
@@ -20,7 +21,7 @@ static constexpr const auto& kEnum__TZE284_s5vuaadg_temperature_setting_dp107 = 
 
 static constexpr const auto& kEnum__TZE284_s5vuaadg_leakage_setting_dp108 = ::zhc::shared_tables::kTbl_TuyaEnumEntry_674ad6782128;
 
-static constexpr const auto& kEntries__TZE284_s5vuaadg = ::zhc::shared_tables::kTbl_TuyaDpMapEntry_facb12d5b3c5;
+static constexpr const auto& kEntries__TZE284_s5vuaadg = ::zhc::tuya::kEnergyTowsmr1Rows;
 constexpr ::zhc::tuya::TuyaDatapointMap kMap__TZE284_s5vuaadg{ kEntries__TZE284_s5vuaadg, sizeof(kEntries__TZE284_s5vuaadg)/sizeof(kEntries__TZE284_s5vuaadg[0]) };
 constexpr FzConverter kFzDp__TZE284_s5vuaadg{
     .family            = FrameFamily::TuyaDp,

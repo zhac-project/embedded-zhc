@@ -15096,6 +15096,141 @@ void t50_all() {
     t50_polling_relay();
 }
 
+// ── Task 51: energy meters (2) — update_frequency, energy_flow, event, PJ-1203A ─────────────────────────────────────────────────────────────
+// z2m tuya.ts:19564 / :19752 / :19813 / :19862 / :19918 / :19983 / :20045 (DP102 update_frequency, divideBy(1), STATE_SET 5..3600 s), :20070 (bidirectional
+// DP102 energy_flow lookup), :22634-22662 (TOWSMR1 DP110 event), :27448-27474 (TO-Q-SA1 DP110 event), :21749-21838 (PJ-1203A; helpers :50-216, :377-465).
+// Expected values: scripts/t51_53_z2m_vectors.js (z2m's own converters; task-51-z2m-vectors.txt).
+void t51_update_frequency() {
+    struct M { const char* model; const char* id; };
+    for (const M& m : {M{"SPM02V3", "dikb3dp6"}, M{"SDM01V1.5", "gomuk3dc"}, M{"SDM02V1", "78ioiaml"}, M{"SPM01V1-GT", "d2zfgtij"},
+                       M{"SPM02V1-GT", "wjk6rurm"}, M{"SDM01V1-GT", "s4sa1mcx"}, M{"SDM02V1-GT", "x8diwkqb"}}) {
+        for (const char* prefix : {"_TZE200_", "_TZE204_", "_TZE284_"}) {
+            char mfr[40];
+            std::snprintf(mfr, sizeof mfr, "%s%s", prefix, m.id);
+            char who[80];
+            std::snprintf(who, sizeof who, "t51 %s %s", m.model, mfr);
+            const PreparedDefinition* d = t46_def(mfr, who);
+            if (!d) continue;
+            t46_rows(*d, who, {
+                {102, kT42Value, t42_i32(60), "update_frequency", 'f', 60, nullptr},
+                {102, kT42Value, t42_i32(5), "update_frequency", 'f', 5, nullptr},
+                {102, kT42Value, t42_i32(3600), "update_frequency", 'f', 3600, nullptr},
+            });
+            t22_expose(*d, "update_frequency", ExposeType::Numeric, Access::StateSet, 5, 3600, "s", who);
+            t45_wr(*d, who, "update_frequency", uval(60), 102, 0x02, t42_i32(60));
+            t45_wr(*d, who, "update_frequency", uval(5), 102, 0x02, t42_i32(5));
+            t45_wr(*d, who, "update_frequency", uval(3600), 102, 0x02, t42_i32(3600));
+        }
+    }
+}
+
+void t51_bidirectional() {
+    for (const char* m : {"_TZE204_ac0fhfiq", "_TZE284_ac0fhfiq"}) {
+        const char* who = "t51 TS0601_bidirectional_energy meter";
+        const PreparedDefinition* d = t46_def(m, who);
+        if (!d) continue;
+        t46_rows(*d, who, {
+            {102, kT42Enum, {0}, "energy_flow", 's', 0, "consuming"}, {102, kT42Value, t42_i32(0), "energy_flow", 's', 0, "consuming"},
+            {102, kT42Enum, {1}, "energy_flow", 's', 0, "producing"}, {102, kT42Value, t42_i32(1), "energy_flow", 's', 0, "producing"},
+            {102, kT42Enum, {2}, "energy_flow", 'n', 0, nullptr}, {102, kT42Value, t42_i32(2), "energy_flow", 'n', 0, nullptr},
+        });
+        const DispatchResult r = t49_report(*d, 6, kT42Raw, {0x08, 0xFC, 0x00, 0x03, 0xE8, 0x00, 0x00, 0xC8}, test_ctx());
+        check(approx(f_of(r, "voltage"), 230.0) && approx(f_of(r, "current"), 1.0) && approx(f_of(r, "power"), 200.0), "t51: bidirectional DP6 -> 230 V, 1 A, 200 W (z2m phaseVariant3)");
+        t49_expose(*d, who, "energy_flow", ExposeType::Enum, Access::State, "consuming,producing");
+    }
+}
+
+void t51_events() {
+    const struct { const char* model; std::initializer_list<const char*> ids; } kDefs[] = {
+        {"TOWSMR1", {"_TZE204_kobbcyum", "_TZE284_kobbcyum", "_TZE284_hecsejsb", "_TZE284_432zhuwe", "_TZE204_432zhuwe", "_TZE284_s5vuaadg", "_TZE284_tuhfx7tf", "_TZE204_tuhfx7tf"}},
+        {"TO-Q-SA1", {"_TZE284_pglpvdar", "_TZE284_4hdbt6rn"}},
+    };
+    for (const auto& g : kDefs) {
+        for (const char* m : g.ids) {
+            const PreparedDefinition* d = t46_def(m, g.model);
+            if (!d) continue;
+            t46_rows(*d, g.model, {
+                {110, kT42Enum, {0}, "event", 's', 0, "normal"}, {110, kT42Value, t42_i32(0), "event", 's', 0, "normal"},
+                {110, kT42Enum, {1}, "event", 's', 0, "over_current_trip"}, {110, kT42Value, t42_i32(1), "event", 's', 0, "over_current_trip"},
+                {110, kT42Enum, {21}, "event", 's', 0, "timing_switch_on"}, {110, kT42Value, t42_i32(21), "event", 's', 0, "timing_switch_on"},
+                {110, kT42Enum, {22}, "event", 's', 0, "timing_switch_off"}, {110, kT42Value, t42_i32(22), "event", 's', 0, "timing_switch_off"},
+                {110, kT42Enum, {23}, "event", 'n', 0, nullptr}, {110, kT42Value, t42_i32(23), "event", 'n', 0, nullptr},
+            });
+            t49_expose(*d, g.model, "event", ExposeType::Enum, Access::State);
+        }
+    }
+}
+
+// PJ-1203A: the per-channel assembler (z2m tuya.ts:21821-21833, helpers :96-216 and :377-465), defaults of all seven options.
+void t51_pj1203a() {
+    for (const char* m : {"_TZE204_81yrt3lo", "_TZE284_81yrt3lo"}) {
+        const char* who = "t51 PJ-1203A";
+        const PreparedDefinition* d = t46_def(m, who);
+        if (!d) continue;
+        RuntimeContext& c = test_ctx();
+        auto* store0 = c.store; auto get0 = c.store_get; const auto idx0 = c.device_index;
+        RuntimeStore<1> st{};
+        c.store = &st; c.store_get = &RuntimeStore<1>::get; c.device_index = 0;
+        auto rep = [&](std::uint8_t dp, int type, std::int32_t v) { return t49_report(*d, dp, static_cast<std::uint8_t>(type), type == kT42Enum ? Bytes{static_cast<std::uint8_t>(v)} : t42_i32(v), c); };
+        // channel a consuming, then channel b producing (vectors: the set is published when the power factor arrives)
+        DispatchResult r = rep(102, kT42Enum, 0);
+        check(!has(r, "energy_flow_a") && !has(r, "dp_102"), "t51_pj: DP102 enum 0 is cached, nothing published");
+        r = rep(112, kT42Value, 2301); check(approx(f_of(r, "voltage"), 230.1), "t51_pj: DP112 -> voltage 230.1");
+        r = rep(113, kT42Value, 5000); check(!has(r, "current_a"), "t51_pj: DP113 current is cached");
+        r = rep(101, kT42Value, 11500); check(!has(r, "power_a"), "t51_pj: DP101 power is cached");
+        r = rep(110, kT42Value, 95);
+        check(approx(f_of(r, "power_a"), 1150.0) && s_is(r, "energy_flow_a", "consuming") && approx(f_of(r, "current_a"), 5.0) && i_of(r, "power_factor_a", 95) && !has(r, "power_ab"),
+              "t51_pj: DP110 flushes channel a: power_a 1150, consuming, current_a 5, power_factor_a 95, no power_ab yet (z2m flush)");
+        r = rep(111, kT42Value, 5000); check(approx(f_of(r, "ac_frequency"), 50.0), "t51_pj: DP111 -> ac_frequency 50");
+        r = rep(115, kT42Value, 1); check(!has(r, "power_ab") && !has(r, "dp_115"), "t51_pj: DP115 power_ab is ignored (z2m powerAbPJ1203A)");
+        rep(104, kT42Enum, 1); rep(114, kT42Value, 2000); rep(105, kT42Value, 4600);
+        r = rep(121, kT42Value, 90);
+        check(approx(f_of(r, "power_b"), 460.0) && s_is(r, "energy_flow_b", "producing") && approx(f_of(r, "current_b"), 2.0) && i_of(r, "power_factor_b", 90) && approx(f_of(r, "power_ab"), 690.0),
+              "t51_pj: DP121 flushes channel b: power_b 460, producing, current_b 2, power_factor_b 90, power_ab 1150 - 460 = 690");
+        // channel a producing (the flow datapoint on a value datapoint: z2m reads any wire type)
+        rep(102, kT42Value, 1); rep(113, kT42Value, 3000); rep(101, kT42Value, 6900);
+        r = rep(110, kT42Value, 88);
+        check(approx(f_of(r, "power_a"), 690.0) && s_is(r, "energy_flow_a", "producing") && approx(f_of(r, "current_a"), 3.0) && i_of(r, "power_factor_a", 88) && approx(f_of(r, "power_ab"), -1150.0),
+              "t51_pj: channel a producing: power_a 690, power_ab -690 - 460 = -1150");
+        // a power of 0 flushes at once as {0, consuming, 0 A, 100 %}; power_ab keeps the other channel's last signed power
+        r = rep(101, kT42Value, 0);
+        check(approx(f_of(r, "power_a"), 0.0) && s_is(r, "energy_flow_a", "consuming") && approx(f_of(r, "current_a"), 0.0) && i_of(r, "power_factor_a", 100) && approx(f_of(r, "power_ab"), -460.0),
+              "t51_pj: DP101 0 flushes {power_a 0, consuming, current_a 0, power_factor_a 100}, power_ab -460");
+        r = rep(113, kT42Value, 0);
+        check(approx(f_of(r, "power_a"), 0.0) && s_is(r, "energy_flow_a", "consuming") && i_of(r, "power_factor_a", 100), "t51_pj: DP113 0 flushes the zero set too");
+        // an incomplete set (no flow datapoint) is not published
+        rep(113, kT42Value, 1000); rep(101, kT42Value, 2300);
+        r = rep(110, kT42Value, 97);
+        check(!has(r, "power_a") && !has(r, "current_a") && !has(r, "power_factor_a"), "t51_pj: no flow datapoint -> the incomplete set is dropped (z2m flush)");
+        // energies and the update frequency
+        check(approx(f_of(rep(106, kT42Value, 12345), "energy_a"), 123.45), "t51_pj: DP106 -> energy_a 123.45");
+        check(approx(f_of(rep(107, kT42Value, 6789), "energy_produced_a"), 67.89), "t51_pj: DP107 -> energy_produced_a 67.89");
+        check(approx(f_of(rep(108, kT42Value, 111), "energy_b"), 1.11), "t51_pj: DP108 -> energy_b 1.11");
+        check(approx(f_of(rep(109, kT42Value, 222), "energy_produced_b"), 2.22), "t51_pj: DP109 -> energy_produced_b 2.22");
+        check(approx(f_of(rep(129, kT42Value, 10), "update_frequency"), 10.0), "t51_pj: DP129 -> update_frequency 10");
+        c.store = store0; c.store_get = get0; c.device_index = idx0;
+    }
+}
+
+// TS0601_3_phase_clamp_meter (z2m tuya.ts:18136-18138): ac_frequency_high_precision, Hz 0..100, State; DP135 /100 decodes under that key.
+void t51_clamp_meter() {
+    const char* who = "t51 TS0601_3_phase_clamp_meter";
+    const PreparedDefinition* d = t46_def("_TZE200_nslr42tt", who);
+    if (!d) return;
+    const Expose* e = find_expose(*d, "ac_frequency_high_precision");
+    check(e && e->type == ExposeType::Numeric && e->access == Access::State && e->unit && std::strcmp(e->unit, "Hz") == 0 && e->value_min == 0 && e->value_max == 100,
+          "t51: clamp meter exposes ac_frequency_high_precision (numeric Hz 0..100, State; z2m tuya.ts:18136-18138)");
+    check(approx(f_of(t49_report(*d, 135, kT42Value, t42_i32(5001), test_ctx()), "ac_frequency_high_precision"), 50.01), "t51: clamp meter DP135 5001 -> ac_frequency_high_precision 50.01");
+}
+
+void t51_meters() {
+    t51_clamp_meter();
+    t51_update_frequency();
+    t51_bidirectional();
+    t51_events();
+    t51_pj1203a();
+}
+
 }  // namespace
 
 int main() {
@@ -15159,6 +15294,7 @@ int main() {
     t48_all();
     t49_all();
     t50_all();
+    t51_meters();
     if (g_failures) { std::printf("%d check(s) failed\n", g_failures); return 1; }
     std::printf("zhc_parity_tuya_tests: all checks passed\n");
     return 0;
