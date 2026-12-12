@@ -36,6 +36,7 @@
 // thermostatScheduleDaySingleDP, thermostatHolidayStartStop, PO_BOCO_ELEC_schedule / _holiday, thermostatSchedule; devices/tuya.ts thermosphereScheduleDatapoints,
 // the BAC-002-ALZB DP101 / DP202 converters; lib/legacy.ts tuya_thermostat fz (:2395-2418) and tuya_thermostat_schedule_programming_mode (:5628-5654);
 // lib/legacy.ts tuya_thermostat fz windowDetection (:2384-2392) and tuya_thermostat_window_detection (:5401-5406);
+// z2m-source: devices/tuya.ts ar331ProHolidayTimeConverter (AR331Pro DP106);
 // z2m-source: lib/tuya.ts threshold_2 / threshold_3 / valueConverterBasic.thresholdBlocks; devices/tuya.ts spm01v25Thresholds /
 // spm02Thresholds / the data_report_duration templates (SPM01V2, SPM02V2.5, SDM01) / tzLocal.TS0601_rcbo_threshold.
 
@@ -76,6 +77,7 @@ inline constexpr std::uint8_t kTuyaRawWriterHolidayBoco      = 21;  // PO-BOCO-E
 inline constexpr std::uint8_t kTuyaRawWriterSchedulesList    = 22;  // TS0601_smart_temperature_switch `schedules`: base64 string of 12-byte records <-> list of objects
 inline constexpr std::uint8_t kTuyaRawWriterThermosphere     = 23;  // thermosphere DP16: one slot per message, seven keys
 inline constexpr std::uint8_t kTuyaRawWriterWindowDetectionLegacy = 24;  // legacy TS0601_thermostat window_detection DP104: raw [on, temperature, minutes], written [on]
+inline constexpr std::uint8_t kTuyaRawWriterHolidayAr331Pro = 25;  // AR331Pro holiday_time DP106: [0][start LE32][end LE32] <-> "YYYY/MM/DD HH:MM | YYYY/MM/DD HH:MM" (UTC)
 
 struct TuyaRawWriter {
     TuyaDpExpandFn      expand;    // the expander of the rows this writer serves (the lookup key of a writer with no id)
@@ -227,6 +229,11 @@ const char* tuya_schedule_description(const TuyaDpMapEntry& row);
 bool tuya_dp_expand_schedule_trv602z(const TuyaDpMapEntry& e, const Value& raw, RuntimeContext& ctx, FixedPayload<ZHC_FIXED_PAYLOAD_CAP>& out);
 bool tuya_dp_expand_schedule_trv603wz(const TuyaDpMapEntry& e, const Value& raw, RuntimeContext& ctx, FixedPayload<ZHC_FIXED_PAYLOAD_CAP>& out);
 bool tuya_dp_expand_holiday_unix_ts(const TuyaDpMapEntry& e, const Value& raw, RuntimeContext& ctx, FixedPayload<ZHC_FIXED_PAYLOAD_CAP>& out);
+// AR331Pro DP106 (tuya.ts:681-707 ar331ProHolidayTimeConverter): nine bytes [prefix, ignored][start unix time LE32][end unix time LE32], UTC, the same text as
+// TRV603-WZ. A shorter payload is the empty text, bytes past the ninth are ignored. The write is [0][start][end]; as TV02 / TRV603-WZ it is stricter than z2m: both
+// times need a real date (month 1..12, a day of that month), hour 0..23, minute 0..59, a year 1970..2106 and exactly two times (z2m rolls 30 February into
+// March, sends zero bytes for a text it cannot read and wraps a time outside 32 bits).
+bool tuya_dp_expand_holiday_ar331pro(const TuyaDpMapEntry& e, const Value& raw, RuntimeContext& ctx, FixedPayload<ZHC_FIXED_PAYLOAD_CAP>& out);
 bool tuya_dp_expand_schedule_single(const TuyaDpMapEntry& e, const Value& raw, RuntimeContext& ctx, FixedPayload<ZHC_FIXED_PAYLOAD_CAP>& out);
 bool tuya_dp_expand_holiday_tv02(const TuyaDpMapEntry& e, const Value& raw, RuntimeContext& ctx, FixedPayload<ZHC_FIXED_PAYLOAD_CAP>& out);
 bool tuya_dp_expand_schedule_legacy(const TuyaDpMapEntry& e, const Value& raw, RuntimeContext& ctx, FixedPayload<ZHC_FIXED_PAYLOAD_CAP>& out);
@@ -263,6 +270,9 @@ constexpr TuyaDpMapEntry schedule_trv602z(std::uint8_t dp_id, const char* key, s
 }
 constexpr TuyaDpMapEntry schedule_trv603wz(std::uint8_t dp_id, const char* key) {
     return { dp_id, key, TuyaDpType::Raw, 8, nullptr, kTuyaRawWriterScheduleTrv603wz, 0, 0.0f, &tuya_dp_expand_schedule_trv603wz, nullptr };
+}
+constexpr TuyaDpMapEntry holiday_ar331pro(std::uint8_t dp_id, const char* key) {
+    return { dp_id, key, TuyaDpType::Raw, 1, nullptr, kTuyaRawWriterHolidayAr331Pro, 0, 0.0f, &tuya_dp_expand_holiday_ar331pro, nullptr };
 }
 constexpr TuyaDpMapEntry holiday_unix_ts(std::uint8_t dp_id, const char* key) {
     return { dp_id, key, TuyaDpType::Raw, 1, nullptr, kTuyaRawWriterHolidayUnixTs, 0, 0.0f, &tuya_dp_expand_holiday_unix_ts, nullptr };

@@ -1005,6 +1005,26 @@ bool encode_holiday_unix_ts(const TuyaDpMapEntry&, std::string_view, const Value
     return true;
 }
 
+// ── holiday_time of the AR331Pro: [0][start LE32][end LE32] (the unix times are little-endian here, big-endian on the TRV603-WZ) ─────────────────────────────
+bool encode_holiday_ar331pro(const TuyaDpMapEntry&, std::string_view, const Value& in, RuntimeContext&,
+                             std::uint8_t* payload, std::uint16_t cap, std::uint16_t& len) {
+    if (cap < 9 || in.type != ValueType::StringRef || !in.str) return false;
+    Split halves{in.str};
+    std::string_view a, b, more;
+    if (!halves.next('|', a) || !halves.next('|', b) || halves.next('|', more)) return false;
+    Stamp st[2];
+    if (!parse_stamp(a, false, st[0]) || !parse_stamp(b, false, st[1])) return false;
+    payload[0] = 0;
+    for (int i = 0; i < 2; ++i) {
+        if (st[i].y < 1970 || st[i].y > 2106) return false;      // the 32-bit time z2m wraps (and the year bound keeps days_from_civil in a 32-bit long)
+        const long long unix = static_cast<long long>(days_from_civil(static_cast<long>(st[i].y), st[i].mo, st[i].d)) * 86400 + st[i].h * 3600 + st[i].mi * 60;
+        if (unix < 0 || unix > 0xFFFFFFFFLL) return false;
+        for (int k = 0; k < 4; ++k) payload[1 + 4 * i + k] = static_cast<std::uint8_t>((unix >> (8 * k)) & 0xFF);
+    }
+    len = 9;
+    return true;
+}
+
 // ── TV02: the `schedule` composite and the holiday string ────────────────────────────────────────────────────────────────────────────────────
 const char* const kWeekDays[7] = {"monday", "tuesday", "wednesday", "thursday", "friday", "saturday", "sunday"};
 
@@ -1419,6 +1439,27 @@ bool tuya_dp_expand_holiday_unix_ts(const TuyaDpMapEntry& e, const Value& raw, R
     return put_text(e, ctx, out, tmp, off);
 }
 
+// ar331ProHolidayTimeConverter.from (tuya.ts:681-694): [prefix][start LE32][end LE32], each unix time printed as UTC "YYYY/MM/DD HH:MM", the two joined by " | ";
+// fewer than nine bytes is the empty text (z2m returns ""), the prefix and any byte past the ninth are not read.
+bool tuya_dp_expand_holiday_ar331pro(const TuyaDpMapEntry& e, const Value& raw, RuntimeContext& ctx, FixedPayload<ZHC_FIXED_PAYLOAD_CAP>& out) {
+    if (raw.type != ValueType::BytesRef || !e.out_key) return false;
+    if (raw.bytes.size() < 9) return put_text(e, ctx, out, "", 0);
+    char tmp[80];
+    std::size_t off = 0;
+    for (int i = 0; i < 2; ++i) {
+        const std::uint8_t* b = raw.bytes.data() + 1 + 4 * i;
+        const std::uint32_t secs = static_cast<std::uint32_t>(b[0]) | (static_cast<std::uint32_t>(b[1]) << 8) | (static_cast<std::uint32_t>(b[2]) << 16) |
+                                   (static_cast<std::uint32_t>(b[3]) << 24);
+        const std::uint32_t days = secs / 86400u, rem = secs % 86400u;
+        long y = 0; unsigned mo = 0, d = 0;
+        civil_from_days(static_cast<long>(days), y, mo, d);
+        const int w = std::snprintf(tmp + off, sizeof tmp - off, "%s%ld/%02u/%02u %02u:%02u", i ? " | " : "", y, mo, d, rem / 3600u, (rem % 3600u) / 60u);
+        if (w <= 0 || static_cast<std::size_t>(w) >= sizeof tmp - off) return false;
+        off += static_cast<std::size_t>(w);
+    }
+    return put_text(e, ctx, out, tmp, off);
+}
+
 // thermostatScheduleDaySingleDP.from: ten periods [minutes / 10][T hi][T lo] from byte 0; "HH:MM/T" with the temperature T / 10 as a JavaScript number; stops after the
 // first period of hour 24, so a frame that ENDS at that period reads as z2m prints it. A period the frame does not hold (cut inside it, or the frame ends before any 24:00)
 // publishes nothing (z2m prints NaN or a temperature of 0 for it).
@@ -1643,6 +1684,7 @@ extern const TuyaRawWriter kTuyaRawWriters[] = {
     { &tuya_dp_expand_schedule_trv602z,  &encode_schedule_trv602z,  kKeysSchedule, std::size(kKeysSchedule), kTuyaRawWriterScheduleTrv602z,  &schedule_row_has_key },
     { &tuya_dp_expand_schedule_trv603wz, &encode_schedule_trv603wz, kKeysSchedule, std::size(kKeysSchedule), kTuyaRawWriterScheduleTrv603wz, &schedule_row_has_key },
     { &tuya_dp_expand_holiday_unix_ts,   &encode_holiday_unix_ts,   kKeysHolidayUnixTs, std::size(kKeysHolidayUnixTs), kTuyaRawWriterHolidayUnixTs, &schedule_row_has_key },
+    { &tuya_dp_expand_holiday_ar331pro,  &encode_holiday_ar331pro,  kKeysHolidayUnixTs, std::size(kKeysHolidayUnixTs), kTuyaRawWriterHolidayAr331Pro, &schedule_row_has_key },
     { &tuya_dp_expand_schedule_single,   &encode_schedule_tv02,     kKeysScheduleTv02, std::size(kKeysScheduleTv02), kTuyaRawWriterScheduleTv02, &schedule_row_has_key },
     { &tuya_dp_expand_holiday_tv02,      &encode_holiday_tv02,      kKeysHolidayStartStop, std::size(kKeysHolidayStartStop), kTuyaRawWriterHolidayTv02, &schedule_row_has_key, 3 },
     { &tuya_dp_expand_schedule_legacy,   &encode_schedule_legacy,   kKeysLegacy,   std::size(kKeysLegacy),   kTuyaRawWriterScheduleLegacy, &schedule_row_has_key },

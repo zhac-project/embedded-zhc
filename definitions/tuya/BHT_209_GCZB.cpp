@@ -48,15 +48,18 @@ struct cfg_BHT_209 {
 };
 using FX = ::zhc::tuya::factory::TuyaRw<cfg_BHT_209>;
 
-constexpr const char* kRunningStateOpts[] = { "heat", "idle" };
+constexpr const char* kRunningStateOpts[] = { "idle", "heat" };   // z2m withRunningState(["idle", "heat"]) (tuya.ts:6481): its order
+// z2m withSystemMode(["heat"], ea.STATE) (tuya.ts:6480): listed, and no datapoint of the definition sends a value for it (z2m neither).
+constexpr const char* kSystemModeOpts[] = { "heat" };
 
 constexpr Expose kExp[] = {
     { "state",                         ExposeType::Binary,  ::zhc::Access::StateSet, nullptr, "Thermostat on/off",              nullptr,            0 },
     { "local_temperature",             ExposeType::Numeric, ::zhc::Access::State,    "°C",    "Measured room temperature",      nullptr,            0 },
     { "current_heating_setpoint",      ExposeType::Numeric, ::zhc::Access::StateSet, "°C",    "Target temperature",             nullptr,            0 , ExposeCategory::State, 50, 450, 5, 1},
-    { "local_temperature_calibration", ExposeType::Numeric, ::zhc::Access::StateSet, "°C",    "Temperature calibration offset", nullptr,            0 },
-    { "deadzone_temperature",          ExposeType::Numeric, ::zhc::Access::StateSet, "°C",    "Hysteresis / dead zone",         nullptr,            0 },
-    { "max_temperature_limit",         ExposeType::Numeric, ::zhc::Access::StateSet, "°C",    "Maximum temperature limit",      nullptr,            0 },
+    { "local_temperature_calibration", ExposeType::Numeric, ::zhc::Access::StateSet, "°C",    "Temperature calibration offset", nullptr,            0, ExposeCategory::State, -9, 9, 1 },
+    { "system_mode",                   ExposeType::Enum,    ::zhc::Access::State,    nullptr, "Mode of this device",            kSystemModeOpts,    1 },
+    { "deadzone_temperature",          ExposeType::Numeric, ::zhc::Access::StateSet, "°C",    "Hysteresis / dead zone",         nullptr,            0, ExposeCategory::State, 1, 5, 1 },
+    { "max_temperature_limit",         ExposeType::Numeric, ::zhc::Access::StateSet, "°C",    "Maximum temperature limit",      nullptr,            0, ExposeCategory::State, 35, 45, 1 },
     { "running_state",                 ExposeType::Enum,    ::zhc::Access::State,    nullptr, "Heating running state",          kRunningStateOpts,  2 },
     { "child_lock",                    ExposeType::Binary,  ::zhc::Access::StateSet, nullptr, "Child lock",                     nullptr,            0 },
     { "heating_mode",                  ExposeType::Binary,  ::zhc::Access::StateSet, nullptr, "Heating mode",                   nullptr,            0 },

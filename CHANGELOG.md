@@ -317,6 +317,16 @@ The detail entries below name every key.
   device does not send: **`battery` and `voltage` are gone**; it now has `presence_state` (NONE, PRESENCE), `state` (the light trigger, settable), `battery_value` (percent), `illuminance`, `bright_value` (5 to 100),
   `presence_time` (0 to 60 s), `presence_delay` (5 to 1800 s), `illuminance_trig` (0 to 10000 lx) and `detection_cycle` (10 to 1200 s, steps of 5), the last five settable. The hub's battery indicator reads the key `battery`, so
   it shows nothing for this device (Zigbee2MQTT names the key `battery_value` too).
+- **Tuya AR331, AR331Pro and BHT-209-GCZB thermostats now follow Zigbee2MQTT.** **AR331** (`_TZE284_noixx2uz`) showed only `preset`, `running_state`, `battery` and the schedules: its setpoint, room temperature and
+  child lock arrived as `dp_4`, `dp_5` and `dp_7` (**those three keys are gone**) and the exposed controls did nothing. It now has `current_heating_setpoint` (5 to 40, step 0.5), `local_temperature` (below
+  zero it reads as a negative number, -1.0) and `child_lock` (on = locked). A setpoint write is raised to 5 and, while the preset is `leave`, held to 15, as Zigbee2MQTT does; nothing else caps it
+  from above. **AR331Pro** (`_TZE284_nbv4tdaz`) lacked the same three (`dp_4`, `dp_5`, `dp_7`: **gone**) and seven more settings that now work, all as Zigbee2MQTT: `boost_time`, `window_delay` and `window_close_delay`
+  (minutes; the device counts seconds, so 600 reads as 10 and a write of 10 sends 600), `holiday_time` (text `YYYY/MM/DD HH:MM | YYYY/MM/DD HH:MM`, in UTC), `heating_cooling_mode` (heat, cool), `screen_orientation`
+  (up, right, down, left) and `override_temperature` (5 to 40, step 0.5; a knob turned below 5 shows 5). The setpoint write is held to 5..40 and, by the preset the hub last saw, to 15 in `holiday`, to 18 in `eco` and
+  to at least 18.5 in `comfort`. **Breaking:** `window_open` and `valve_state` are now `true` / `false` (open = true) with on / off exposes instead of the words `open` / `closed` and `open` / `close`; rules and
+  dashboards that compare them with a word need `true` / `false` (`battery_status` stays a number, as in Zigbee2MQTT). Its whole expose list is Zigbee2MQTT's 35 entries. **BHT-209-GCZB** (`_TZE284_4cgmagba`) lists
+  Zigbee2MQTT's `system_mode` (heat; the device sends nothing for it, in Zigbee2MQTT too), `local_temperature_calibration` -9 to 9, `deadzone_temperature` 1 to 5 and `max_temperature_limit` 35 to 45 (all step 1) and
+  `running_state` as idle, heat.
 
 **Behaviour copied from Zigbee2MQTT that may surprise.** These follow Zigbee2MQTT exactly, quirks included:
 
@@ -356,6 +366,10 @@ The detail entries below name every key.
   text, which the device cannot use). The 60 second `dis_current` query is fixed (Zigbee2MQTT's `measurement_poll_interval` option is not offered).
 - Tuya ZY-M100-24GV3 (all four ids): datapoint 1 gives `state` none / presence / move and `presence` (true for presence and move); any other number is none / false. A datapoint 1 sent as a boolean is read as 0 / 1
   (Zigbee2MQTT gives none / false for it; the placeholder this definition replaced read it as presence).
+- Tuya AR331 / AR331Pro: the setpoint is held by the preset the hub last saw for the device; a hub that has not seen the preset yet (a fresh install, before the first report) only applies the 5 minimum (and 40
+  maximum on the AR331Pro). The AR331 itself never caps from above (Zigbee2MQTT sends 41 °C as 41). AR331Pro `holiday_time` is stricter than Zigbee2MQTT: a text with no end time, a month 13, a 30 February, hour 24
+  or minute 60, a year before 1970 or after 2106 (the 32-bit time Zigbee2MQTT silently wraps), or a third time is refused and nothing is sent. Zigbee2MQTT also writes a corrected `override_temperature` back to
+  the device when the knob underflows; the hub only shows the corrected 5 (the device keeps its own value until it is written).
 
 **Schneider EER53000 (Wiser radiator valve, EH-ZB-VACT).** The valve listens only for a few seconds after it
 reports, so its settings are kept and sent when it next reports, from the hub's endpoint 11, as Zigbee2MQTT

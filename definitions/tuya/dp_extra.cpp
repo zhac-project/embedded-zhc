@@ -48,6 +48,46 @@ std::int64_t tuya_brightness_steps_to_device(double brightness) {
     return kStepsDevice[4];
 }
 
+bool tuya_dp_expand_minutes(const TuyaDpMapEntry& e, const Value& raw, RuntimeContext&, FixedPayload<ZHC_FIXED_PAYLOAD_CAP>& out) {
+    if (raw.type != ValueType::Int || !e.out_key) return false;
+    Value v{}; v.type = ValueType::Int;
+    v.i = static_cast<std::int64_t>(std::floor(static_cast<double>(raw.i) / 60.0 + 0.5));   // Math.round: a half goes up
+    out.put(e.out_key, v);
+    return true;
+}
+
+bool tuya_minutes_to_seconds(const Value& in, std::int64_t& seconds) {
+    double m = 0.0;
+    if      (in.type == ValueType::Float) m = static_cast<double>(in.f);
+    else if (in.type == ValueType::Int)   m = static_cast<double>(in.i);
+    else if (in.type == ValueType::Uint)  m = static_cast<double>(in.u);
+    else return false;
+    if (m != m) return false;                                       // NaN
+    const double s = std::floor(m + 0.5) * 60.0;                    // Math.round(v) * 60
+    if      (s >= 2147483647.0)  seconds = 2147483647;
+    else if (s <= -2147483648.0) seconds = -2147483647 - 1;
+    else                         seconds = static_cast<std::int64_t>(s);
+    return true;
+}
+
+bool tuya_dp_expand_override_temperature(const TuyaDpMapEntry& e, const Value& raw, RuntimeContext&, FixedPayload<ZHC_FIXED_PAYLOAD_CAP>& out) {
+    if (!e.out_key) return false;
+    std::int64_t r = 0;
+    if (raw.type == ValueType::Int) r = raw.i;
+    else if (raw.type == ValueType::Uint && raw.u <= 0x7FFFFFFFu) r = static_cast<std::int64_t>(raw.u);
+    else if (raw.type == ValueType::BytesRef) {
+        if (raw.bytes.size() < 2) return false;                     // z2m: `if (v.length < 2) return null`
+        r = static_cast<std::int64_t>(raw.bytes[0]) | (static_cast<std::int64_t>(raw.bytes[1]) << 8);   // readUInt16LE(0)
+    } else return false;
+    if (r > 32767) r -= 65536;
+    double t = static_cast<double>(r) / 10.0;
+    if (t > 40.0) t = 40.0;                                          // Math.max(5, Math.min(40, raw / 10))
+    if (t < 5.0)  t = 5.0;
+    Value v{}; v.type = ValueType::Float; v.f = static_cast<float>(t);
+    out.put(e.out_key, v);
+    return true;
+}
+
 bool tuya_dp_expand_cover_position(const TuyaDpMapEntry& e, const Value& raw, RuntimeContext&,
                                    FixedPayload<ZHC_FIXED_PAYLOAD_CAP>& out) {
     if (raw.type != ValueType::Int || !e.out_key) return false;

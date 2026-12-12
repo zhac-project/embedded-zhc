@@ -139,6 +139,17 @@ bool tz_tuya_system_mode(const TuyaDpMapEntry& e, const Value& input, RuntimeCon
 bool tuya_dp_expand_power_signed(const TuyaDpMapEntry& e, const Value& raw, RuntimeContext& ctx,
                                  FixedPayload<ZHC_FIXED_PAYLOAD_CAP>& out);
 
+// AR331Pro DP102 / DP105 / DP108 (z2m tuya.ts:6641-6649 `{from: v => Math.round(v / 60), to: v => Math.round(v) * 60}`): seconds on the wire, minutes on the hub.
+// The read rounds a half up (Math.round: 30 s is 1 min, 29 s 0); the write rounds the minutes FIRST and then multiplies (1.5 min is 120 s, not 90 s).
+bool tuya_dp_expand_minutes(const TuyaDpMapEntry& e, const Value& raw, RuntimeContext& ctx, FixedPayload<ZHC_FIXED_PAYLOAD_CAP>& out);
+// The seconds of a write of `in` minutes (false: not a number).
+bool tuya_minutes_to_seconds(const Value& in, std::int64_t& seconds);
+// AR331Pro DP114 `override_temperature` (tuya.ts:6657-6678): a value datapoint (uint32) or a raw one of two bytes little-endian; `raw > 32767 ? raw - 65536 : raw`,
+// / 10, clamped to 5..40 (a knob turned below 5 degrees underflows to a huge number). A raw shorter than two bytes publishes nothing (z2m: null). The write is the
+// row's own x10. z2m's fzLocal.ar331ProDp114Corrector (tuya.ts:2393-2425) also WRITES the clamped number back after a 2 s debounce: a decode has no send path
+// here, so it is not ported (the published value is the clamped one either way).
+bool tuya_dp_expand_override_temperature(const TuyaDpMapEntry& e, const Value& raw, RuntimeContext& ctx, FixedPayload<ZHC_FIXED_PAYLOAD_CAP>& out);
+
 // z2m legacy temperature: `(v > 0x2000 ? v - 0xffff : v) / 10` (lib/legacy.ts:2061, :3119), a Float. A value datapoint only; any other wire type abstains.
 bool tuya_dp_expand_legacy_sign(const TuyaDpMapEntry& e, const Value& raw, RuntimeContext& ctx,
                                 FixedPayload<ZHC_FIXED_PAYLOAD_CAP>& out);
@@ -257,6 +268,16 @@ constexpr TuyaDpMapEntry none_presence_move(std::uint8_t dp_id) {
 // z2m `[dp, key, valueConverter.power]` (tuya.ts:18154, :18193, :26084-26085): signed power. Read only.
 constexpr TuyaDpMapEntry power_signed(std::uint8_t dp_id, const char* key, std::int32_t divisor = 1) {
     return { dp_id, key, TuyaDpType::Numeric, divisor, nullptr, 0, kTuyaDpFlagDecodeOnly, 0.0f, &tuya_dp_expand_power_signed, nullptr };
+}
+
+// z2m AR331Pro `{from: v => Math.round(v / 60), to: v => Math.round(v) * 60}` (tuya.ts:6641-6649): a duration in minutes over seconds.
+constexpr TuyaDpMapEntry minutes(std::uint8_t dp_id, const char* key) {
+    return { dp_id, key, TuyaDpType::Numeric, 1, nullptr, 0, 0, 0.0f, &tuya_dp_expand_minutes, nullptr };
+}
+
+// z2m AR331Pro DP114 (see tuya_dp_expand_override_temperature): divisor 10 is the write side.
+constexpr TuyaDpMapEntry override_temperature(std::uint8_t dp_id, const char* key) {
+    return { dp_id, key, TuyaDpType::Numeric, 10, nullptr, 0, 0, 0.0f, &tuya_dp_expand_override_temperature, nullptr };
 }
 
 // z2m legacy tuya_temperature_humidity_sensor / tuya_air_quality `temperature` (lib/legacy.ts:3119, :2061). Read only.

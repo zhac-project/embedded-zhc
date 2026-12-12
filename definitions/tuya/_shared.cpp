@@ -1667,6 +1667,15 @@ bool tz_tuya_datapoints(std::string_view key,
                 val[1] = static_cast<std::uint8_t>(n >> 16);
                 val[2] = static_cast<std::uint8_t>(n >> 8);
                 val[3] = static_cast<std::uint8_t>(n);
+            } else if (entry->expand == &tuya_dp_expand_minutes) {
+                // dp::minutes (z2m AR331Pro `to: v => Math.round(v) * 60`): the minutes rounded first, then seconds.
+                std::int64_t secs = 0;
+                if (!tuya_minutes_to_seconds(input, secs)) return false;
+                const std::uint32_t u = static_cast<std::uint32_t>(static_cast<std::int32_t>(secs));
+                val[0] = static_cast<std::uint8_t>(u >> 24);
+                val[1] = static_cast<std::uint8_t>(u >> 16);
+                val[2] = static_cast<std::uint8_t>(u >> 8);
+                val[3] = static_cast<std::uint8_t>(u);
             } else if ((entry->flags & kTuyaDpFlagNumericLookup) && entry->enum_table) {
                 // Label -> number, sent as the s32 the device expects.
                 if (input.type != ValueType::StringRef || !input.str) return false;

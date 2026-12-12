@@ -13954,6 +13954,320 @@ void t44_radar_repoints() {
     t44_stubs_gone();
 }
 
+// ── Task 45: thermostats (1) AR331, AR331Pro, BHT-209-GCZB ───────────────────────────────────────────────────────────────────────────────────
+// AR331 (tuya.ts:6412; TS0601 / _TZE284_noixx2uz): DP4 current_heating_setpoint (write: min 5, the "leave" preset max 15, no other bound), DP5 local_temperature
+// (signed 16 bit / 10), DP7 child_lock lookup({LOCK: false, UNLOCK: true}). AR331Pro (tuya.ts:6509; _TZE284_nbv4tdaz): DP4 write clamped by the kept preset (5..40,
+// holiday <= 15, eco <= 18, comfort >= 18.5), DP5, DP7, DP15 window_open / DP49 valve_state (binary exposes: a Bool, not the words), DP102 / DP105 / DP108 minutes
+// <-> seconds (Math.round(v / 60), Math.round(v) * 60), DP106 holiday_time (ar331ProHolidayTimeConverter, tuya.ts:681-707), DP109 heating_cooling_mode, DP111
+// screen_orientation (plain numbers 0 / 90 / 180 / 270), DP114 override_temperature (a value or a 2-byte little-endian raw, signed, clamped 5..40). BHT-209-GCZB
+// (tuya.ts:6468): the `system_mode` [heat] expose and the bounds. Expected values: scripts/t45_z2m_vectors.js (z2m's own converters; task-45-z2m-vectors.txt),
+// the exposes and the setpoint matrix from the same run (tests/test_parity_tuya_t45_exposes.inc).
+#include "test_parity_tuya_t45_exposes.inc"
+
+// The definition lists exactly z2m's exposes for `model` (key, type, access, unit, bounds, words, category), nothing else.
+void t45_exposes_of(const PreparedDefinition& d, const char* who, const char* model, std::size_t want) {
+    std::size_t rows = 0;
+    for (const T38Expose& x : kT45Exposes) {
+        if (std::strcmp(x.model, model) != 0) continue;
+        ++rows;
+        char what[260];
+        std::snprintf(what, sizeof what, "t45_exposes: %s lists %s (%s, access %u)", who, x.key, x.type, x.access);
+        const Expose* e = find_expose(d, x.key);
+        if (!e) { check(false, what); continue; }
+        const ExposeType want_t = std::strcmp(x.type, "numeric") == 0 ? ExposeType::Numeric : std::strcmp(x.type, "enum") == 0 ? ExposeType::Enum
+                                  : std::strcmp(x.type, "text") == 0 ? ExposeType::String : ExposeType::Binary;
+        const unsigned acc = e->access == Access::State ? 1u : e->access == Access::Set ? 2u : 3u;
+        bool diagnostic = false;
+        for (const T45Cat& c : kT45Cats) diagnostic = diagnostic || (std::strcmp(c.model, model) == 0 && std::strcmp(c.key, x.key) == 0);
+        bool ok = e->type == want_t && acc == x.access && ((x.unit == nullptr) == (e->unit == nullptr)) && (!x.unit || std::strcmp(x.unit, e->unit) == 0) &&
+                  e->category == (diagnostic ? ExposeCategory::Diagnostic : ExposeCategory::State);
+        if (x.min != kT38None) ok = ok && approx(expose_min(*e), x.min, 1e-9);
+        if (x.max != kT38None) ok = ok && approx(expose_max(*e), x.max, 1e-9);
+        if (x.step != kT38None) ok = ok && approx(expose_step(*e), x.step, 1e-9);
+        else ok = ok && e->value_step == 0;
+        if (x.min == kT38None && x.max == kT38None) ok = ok && e->value_min == 0 && e->value_max == 0;   // z2m sets no bounds: neither does the definition
+        if (want_t == ExposeType::Enum) ok = ok && t38_words(*e, x.values);
+        if (!ok) std::printf("  t45_exposes: %s %s: type %d access %u unit %s min %g max %g step %g\n", who, x.key, static_cast<int>(e->type), acc,
+                             e->unit ? e->unit : "-", expose_min(*e), expose_max(*e), expose_step(*e));
+        check(ok, what);
+    }
+    char what[200];
+    std::snprintf(what, sizeof what, "t45_exposes: %s lists exactly z2m's %zu exposes (found %zu)", who, want, static_cast<std::size_t>(d.exposes_count));
+    check(rows == want && d.exposes_count == rows, what);
+}
+
+// A write with the preset the hub keeps (z2m meta.state.preset; nullptr: nothing kept) and the one datapoint record z2m sends.
+void t45_setpoints(const PreparedDefinition& d, const char* who, const char* model) {
+    std::size_t n = 0;
+    for (const T45Sp& r : kT45Setpoints) {
+        if (std::strcmp(r.model, model) != 0) continue;
+        ++n;
+        RuntimeContext& c = r.preset ? t21_ctx({{"preset", r.preset}}) : t21_ctx({});
+        char what[240];
+        std::snprintf(what, sizeof what, "t45_setpoint: %s preset %s, write %g -> DP4 value %d (z2m)", who, r.preset ? r.preset : "(none kept)", r.value, r.tenths);
+        bytes_are(encode(d, "current_heating_setpoint", real(static_cast<float>(r.value)), c), t44_record(4, 0x02, t42_i32(r.tenths)), what);
+    }
+    char what[160];
+    std::snprintf(what, sizeof what, "t45_setpoint: %s: the matrix of z2m's output has its rows (%zu)", who, n);
+    check(n >= 36, what);
+    t21_ctx({});
+}
+
+// One write, in a context that keeps no state: the record z2m sends.
+void t45_wr(const PreparedDefinition& d, const char* who, const char* key, const Value& v, std::uint8_t dp, std::uint8_t type, const Bytes& data) {
+    char what[240];
+    std::snprintf(what, sizeof what, "t45_write: %s %s -> DP%u type %u (z2m)", who, key, static_cast<unsigned>(dp), static_cast<unsigned>(type));
+    bytes_are(encode(d, key, v, t21_ctx({})), t44_record(dp, type, data), what);
+}
+void t45_no(const PreparedDefinition& d, const char* who, const char* key, const Value& v, const char* why) {
+    char what[240];
+    std::snprintf(what, sizeof what, "t45_write: %s refuses %s (%s)", who, key, why);
+    check(!encode(d, key, v, t21_ctx({})).ok, what);
+}
+// A report that publishes exactly one key.
+void t45_only(const PreparedDefinition& d, const char* who, std::uint8_t dp, std::uint8_t type, const Bytes& data, const char* key, const char* what_it) {
+    const DispatchResult r = tuya_report(d, dp, type, data, test_ctx());
+    char what[240];
+    std::snprintf(what, sizeof what, "t45_decode: %s DP%u publishes %s once and nothing else (%s)", who, static_cast<unsigned>(dp), key, what_it);
+    check(r.merged.count == 1 && has(r, key), what);
+}
+
+// ── AR331 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+void t45_ar331() {
+    const char* who = "t45 AR331";
+    const PreparedDefinition* d = resolve("TS0601", "_TZE284_noixx2uz");
+    if (!d) { check(false, "t45_ar331: _TZE284_noixx2uz resolves"); return; }
+    check(is(d, "AR331") && std::strcmp(d->vendor, "Tuya") == 0, "t45_ar331: _TZE284_noixx2uz is AR331 by Tuya (tuya.ts:6412)");
+    t45_exposes_of(*d, who, "AR331", 14);
+    // Decode: DP4 / DP5 /10, DP5 signed 16 bit (`(v > 32767 ? v - 65536 : v) / 10`), DP7 lookup({LOCK: false, UNLOCK: true}) = a Bool, true = LOCK.
+    const T42Dec rows[] = {
+        {4, kT42Value, t42_i32(215), "current_heating_setpoint", 'f', 21.5, nullptr}, {4, kT42Value, t42_i32(50), "current_heating_setpoint", 'f', 5.0, nullptr},
+        {4, kT42Value, t42_i32(400), "current_heating_setpoint", 'f', 40.0, nullptr},
+        {5, kT42Value, t42_i32(215), "local_temperature", 'f', 21.5, nullptr}, {5, kT42Value, t42_i32(0), "local_temperature", 'f', 0.0, nullptr},
+        {5, kT42Value, t42_i32(5), "local_temperature", 'f', 0.5, nullptr}, {5, kT42Value, t42_i32(0xFFF6), "local_temperature", 'f', -1.0, nullptr},
+        {5, kT42Value, t42_i32(0xFFFF), "local_temperature", 'f', -0.1, nullptr}, {5, kT42Value, t42_i32(0x7FFF), "local_temperature", 'f', 3276.7, nullptr},
+        {5, kT42Value, t42_i32(0x8000), "local_temperature", 'f', -3276.8, nullptr}, {5, kT42Value, t42_i32(-10), "local_temperature", 'f', -1.0, nullptr},
+        {6, kT42Value, t42_i32(80), "battery", 'f', 80, nullptr},
+        {7, kT42Bool, {0}, "child_lock", 'b', 1, nullptr}, {7, kT42Bool, {1}, "child_lock", 'b', 0, nullptr},
+        {2, kT42Enum, {0}, "preset", 's', 0, "auto"}, {2, kT42Enum, {1}, "preset", 's', 0, "manual"}, {2, kT42Enum, {2}, "preset", 's', 0, "leave"},
+        {3, kT42Enum, {0}, "running_state", 's', 0, "idle"}, {3, kT42Enum, {1}, "running_state", 's', 0, "heat"},
+    };
+    t42_decode_rows(*d, who, rows, sizeof rows / sizeof rows[0]);
+    t45_only(*d, who, 7, 0x01, {0}, "child_lock", "one key");
+    // Writes: child_lock LOCK = DP false, UNLOCK = DP true; the word or the Bool; preset as before.
+    t45_wr(*d, who, "child_lock", str("LOCK"), 7, 0x01, {0});
+    t45_wr(*d, who, "child_lock", str("UNLOCK"), 7, 0x01, {1});
+    t45_wr(*d, who, "child_lock", bval(true), 7, 0x01, {0});
+    t45_wr(*d, who, "child_lock", bval(false), 7, 0x01, {1});
+    t45_wr(*d, who, "preset", str("leave"), 2, 0x04, {2});
+    t45_no(*d, who, "child_lock", str("foo"), "z2m: Key 'foo' not found in [LOCK, UNLOCK]");
+    // The setpoint: min 5, and the "leave" preset caps it at 15 (no other cap: z2m sends 41 degrees as 410).
+    t45_setpoints(*d, who, "AR331");
+    t45_wr(*d, who, "current_heating_setpoint", ival(21), 4, 0x02, t42_i32(210));
+    // DP5 has a `to` here (tuya.ts:6451 `Math.round(value * 10)`, the expose is State only): the write goes out as z2m builds it.
+    t45_wr(*d, who, "local_temperature", real(21.5f), 5, 0x02, t42_i32(215));
+    t45_wr(*d, who, "local_temperature", ival(-1), 5, 0x02, t42_i32(-10));
+    // The schedule rows of Task 23 are still there.
+    check(tuya_report(*d, 28, 0x00, {1, 6, 0, 0, 200, 8, 0, 0, 215, 12, 0, 0, 180, 18, 0, 0, 210}, test_ctx()).merged.find("schedule_monday") != nullptr,
+          "t45_ar331: DP28 still decodes schedule_monday (Task 23)");
+    t21_ctx({});
+}
+
+// ── AR331Pro ─────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+void t45_ar331pro_decode(const PreparedDefinition& d, const char* who) {
+    const T42Dec rows[] = {
+        // DP4 / DP5 as on the AR331
+        {4, kT42Value, t42_i32(215), "current_heating_setpoint", 'f', 21.5, nullptr}, {4, kT42Value, t42_i32(50), "current_heating_setpoint", 'f', 5.0, nullptr},
+        {5, kT42Value, t42_i32(215), "local_temperature", 'f', 21.5, nullptr}, {5, kT42Value, t42_i32(0xFFF6), "local_temperature", 'f', -1.0, nullptr},
+        {5, kT42Value, t42_i32(0xFFFF), "local_temperature", 'f', -0.1, nullptr}, {5, kT42Value, t42_i32(0x8000), "local_temperature", 'f', -3276.8, nullptr},
+        {7, kT42Bool, {0}, "child_lock", 'b', 1, nullptr}, {7, kT42Bool, {1}, "child_lock", 'b', 0, nullptr},
+        // DP15 window_open / DP49 valve_state: z2m exposes binary(open, closed) / binary(open, close): a Bool, true = the first word; the words are not published.
+        {15, kT42Enum, {0}, "window_open", 'b', 1, nullptr}, {15, kT42Enum, {1}, "window_open", 'b', 0, nullptr},
+        {49, kT42Enum, {0}, "valve_state", 'b', 1, nullptr}, {49, kT42Enum, {1}, "valve_state", 'b', 0, nullptr},
+        // DP102 / DP105 / DP108: Math.round(v / 60) (seconds -> minutes, a half rounds up)
+        {102, kT42Value, t42_i32(600), "boost_time", 'f', 10, nullptr}, {102, kT42Value, t42_i32(0), "boost_time", 'f', 0, nullptr},
+        {102, kT42Value, t42_i32(30), "boost_time", 'f', 1, nullptr}, {102, kT42Value, t42_i32(29), "boost_time", 'f', 0, nullptr},
+        {102, kT42Value, t42_i32(89), "boost_time", 'f', 1, nullptr}, {102, kT42Value, t42_i32(90), "boost_time", 'f', 2, nullptr},
+        {102, kT42Value, t42_i32(1800), "boost_time", 'f', 30, nullptr}, {102, kT42Value, t42_i32(86400), "boost_time", 'f', 1440, nullptr},
+        {105, kT42Value, t42_i32(600), "window_delay", 'f', 10, nullptr}, {105, kT42Value, t42_i32(90), "window_delay", 'f', 2, nullptr},
+        {105, kT42Value, t42_i32(29), "window_delay", 'f', 0, nullptr}, {105, kT42Value, t42_i32(86400), "window_delay", 'f', 1440, nullptr},
+        {108, kT42Value, t42_i32(600), "window_close_delay", 'f', 10, nullptr}, {108, kT42Value, t42_i32(90), "window_close_delay", 'f', 2, nullptr},
+        {108, kT42Value, t42_i32(29), "window_close_delay", 'f', 0, nullptr}, {108, kT42Value, t42_i32(86400), "window_close_delay", 'f', 1440, nullptr},
+        // DP106 holiday_time: [prefix, start LE32, end LE32], UTC, `YYYY/MM/DD HH:MM | YYYY/MM/DD HH:MM`; a shorter payload is "", extra bytes are ignored, the prefix is not read
+        {106, kT42Raw, {0, 32, 237, 44, 107, 40, 89, 49, 107}, "holiday_time", 's', 0, "2026/12/24 10:00 | 2026/12/27 18:30"},
+        {106, kT42Raw, {0, 0, 185, 85, 105, 128, 236, 54, 107}, "holiday_time", 's', 0, "2026/01/01 00:00 | 2027/01/01 00:00"},
+        {106, kT42Raw, {0, 0, 0, 0, 0, 0, 0, 0, 0}, "holiday_time", 's', 0, "1970/01/01 00:00 | 1970/01/01 00:00"},
+        {106, kT42Raw, {0, 68, 31, 212, 244, 240, 255, 255, 255}, "holiday_time", 's', 0, "2100/02/28 23:59 | 2106/02/07 06:28"},
+        {106, kT42Raw, {7, 32, 237, 44, 107, 40, 89, 49, 107}, "holiday_time", 's', 0, "2026/12/24 10:00 | 2026/12/27 18:30"},
+        {106, kT42Raw, {0, 32, 237, 44, 107, 40, 89, 49, 107, 99}, "holiday_time", 's', 0, "2026/12/24 10:00 | 2026/12/27 18:30"},
+        {106, kT42Raw, {0, 32, 237, 44, 107, 40, 89, 49}, "holiday_time", 's', 0, ""}, {106, kT42Raw, {}, "holiday_time", 's', 0, ""},
+        // DP109 heating_cooling_mode lookup({heat: false, cool: true}), DP111 screen_orientation lookup({up: 0, right: 90, down: 180, left: 270}): a number no label names publishes nothing
+        {109, kT42Bool, {0}, "heating_cooling_mode", 's', 0, "heat"}, {109, kT42Bool, {1}, "heating_cooling_mode", 's', 0, "cool"},
+        {111, kT42Value, t42_i32(0), "screen_orientation", 's', 0, "up"}, {111, kT42Value, t42_i32(90), "screen_orientation", 's', 0, "right"},
+        {111, kT42Value, t42_i32(180), "screen_orientation", 's', 0, "down"}, {111, kT42Value, t42_i32(270), "screen_orientation", 's', 0, "left"},
+        {111, kT42Value, t42_i32(45), "screen_orientation", 'n', 0, nullptr}, {111, kT42Value, t42_i32(360), "screen_orientation", 'n', 0, nullptr},
+        {111, kT42Enum, {0}, "screen_orientation", 's', 0, "up"}, {111, kT42Enum, {90}, "screen_orientation", 's', 0, "right"},
+        // DP114 override_temperature: a value or 2 bytes little-endian, `raw > 32767 ? raw - 65536 : raw`, / 10, clamped to 5..40; a one-byte raw publishes nothing (z2m null)
+        {114, kT42Value, t42_i32(215), "override_temperature", 'f', 21.5, nullptr}, {114, kT42Value, t42_i32(50), "override_temperature", 'f', 5.0, nullptr},
+        {114, kT42Value, t42_i32(400), "override_temperature", 'f', 40.0, nullptr}, {114, kT42Value, t42_i32(30), "override_temperature", 'f', 5.0, nullptr},
+        {114, kT42Value, t42_i32(500), "override_temperature", 'f', 40.0, nullptr}, {114, kT42Value, t42_i32(0xFFF6), "override_temperature", 'f', 5.0, nullptr},
+        {114, kT42Value, t42_i32(0), "override_temperature", 'f', 5.0, nullptr}, {114, kT42Value, t42_i32(0x8000), "override_temperature", 'f', 5.0, nullptr},
+        {114, kT42Value, t42_i32(0x7FFF), "override_temperature", 'f', 40.0, nullptr},
+        {114, kT42Raw, {0xD7, 0x00}, "override_temperature", 'f', 21.5, nullptr}, {114, kT42Raw, {0xF6, 0xFF}, "override_temperature", 'f', 5.0, nullptr},
+        {114, kT42Raw, {0x32, 0x00}, "override_temperature", 'f', 5.0, nullptr}, {114, kT42Raw, {0x90, 0x01}, "override_temperature", 'f', 40.0, nullptr},
+        {114, kT42Raw, {0x91, 0x01}, "override_temperature", 'f', 40.0, nullptr}, {114, kT42Raw, {0x00, 0x80}, "override_temperature", 'f', 5.0, nullptr},
+        {114, kT42Raw, {0xD7, 0x00, 0x00}, "override_temperature", 'f', 21.5, nullptr},
+        {114, kT42Raw, {0xD7}, "override_temperature", 'n', 0, nullptr}, {114, kT42Raw, {}, "override_temperature", 'n', 0, nullptr},
+        // the rows that were there stay
+        {1, kT42Bool, {1}, "preheat", 'b', 1, nullptr}, {2, kT42Enum, {2}, "preset", 's', 0, "holiday"}, {3, kT42Enum, {0}, "running_state", 's', 0, "heat"},
+        {47, kT42Value, t42_i32(15), "local_temperature_calibration", 'f', 1.5, nullptr}, {103, kT42Value, t42_i32(180), "eco_temperature", 'f', 18.0, nullptr},
+        {110, kT42Value, t42_i32(1), "battery_status", 'f', 1, nullptr}, {113, kT42Bool, {1}, "summer_mode", 'b', 1, nullptr}, {115, kT42Bool, {1}, "override_active", 'b', 1, nullptr},
+    };
+    t42_decode_rows(d, who, rows, sizeof rows / sizeof rows[0]);
+    // The old words are gone (Breaking): the Enum rows of window_open / valve_state are replaced, not kept beside the Bool.
+    for (const unsigned dp : {15u, 49u}) {
+        const char* key = dp == 15 ? "window_open" : "valve_state";
+        t45_only(d, who, static_cast<std::uint8_t>(dp), 0x04, {0}, key, "a Bool, no words");
+    }
+    // The twin of DP111 publishes the key once per report.
+    t45_only(d, who, 111, 0x02, t42_i32(90), "screen_orientation", "value report");
+    t45_only(d, who, 111, 0x04, {90}, "screen_orientation", "enum report");
+    // battery_status stays a number (z2m publishes the raw value: `valueConverter.raw`).
+    const Expose* bs = find_expose(d, "battery_status");
+    check(bs && bs->type == ExposeType::Numeric && bs->access == Access::State, "t45_ar331pro: battery_status is a State Numeric (z2m publishes the raw number)");
+    for (const char* k : {"window_open", "valve_state"}) {
+        const Expose* e = find_expose(d, k);
+        char what[160];
+        std::snprintf(what, sizeof what, "t45_ar331pro: %s is a State Binary (tuya.ts:6551 and :6573, z2m binary(open, closed) / binary(open, close))", k);
+        check(e && e->type == ExposeType::Binary && e->access == Access::State && e->enum_count == 0, what);
+    }
+}
+
+void t45_ar331pro_writes(const PreparedDefinition& d, const char* who) {
+    // child_lock like the AR331 (DP false = LOCK)
+    t45_wr(d, who, "child_lock", str("LOCK"), 7, 0x01, {0});
+    t45_wr(d, who, "child_lock", str("UNLOCK"), 7, 0x01, {1});
+    // DP5 has only a `from` on the AR331Pro (tuya.ts:6626): the key is read only.
+    t45_no(d, who, "local_temperature", real(21.5f), "z2m: no `to` for DP5");
+    // minutes -> seconds: `Math.round(v) * 60` (the minutes are rounded first, a half goes up)
+    const struct { const char* key; std::uint8_t dp; } mins[] = {{"boost_time", 102}, {"window_delay", 105}, {"window_close_delay", 108}};
+    for (const auto& m : mins) {
+        t45_wr(d, who, m.key, ival(10), m.dp, 0x02, t42_i32(600));
+        t45_wr(d, who, m.key, ival(0), m.dp, 0x02, t42_i32(0));
+        t45_wr(d, who, m.key, ival(1440), m.dp, 0x02, t42_i32(86400));
+        t45_wr(d, who, m.key, real(1.5f), m.dp, 0x02, t42_i32(120));
+        t45_wr(d, who, m.key, real(2.5f), m.dp, 0x02, t42_i32(180));
+        t45_wr(d, who, m.key, real(0.4f), m.dp, 0x02, t42_i32(0));
+        t45_wr(d, who, m.key, real(0.5f), m.dp, 0x02, t42_i32(60));
+        t45_no(d, who, m.key, str("ten"), "not a number");
+    }
+    t45_wr(d, who, "boost_time", ival(30), 102, 0x02, t42_i32(1800));
+    t45_wr(d, who, "window_delay", ival(1), 105, 0x02, t42_i32(60));
+    t45_wr(d, who, "window_close_delay", ival(5), 108, 0x02, t42_i32(300));
+    // heating_cooling_mode lookup({heat: false, cool: true}) on a boolean datapoint
+    t45_wr(d, who, "heating_cooling_mode", str("heat"), 109, 0x01, {0});
+    t45_wr(d, who, "heating_cooling_mode", str("cool"), 109, 0x01, {1});
+    t45_no(d, who, "heating_cooling_mode", str("foo"), "z2m: Key 'foo' not found in [heat, cool]");
+    // screen_orientation: a VALUE datapoint (type 2) of degrees, not an enum
+    t45_wr(d, who, "screen_orientation", str("up"), 111, 0x02, t42_i32(0));
+    t45_wr(d, who, "screen_orientation", str("right"), 111, 0x02, t42_i32(90));
+    t45_wr(d, who, "screen_orientation", str("down"), 111, 0x02, t42_i32(180));
+    t45_wr(d, who, "screen_orientation", str("left"), 111, 0x02, t42_i32(270));
+    t45_no(d, who, "screen_orientation", str("foo"), "z2m: Key 'foo' not found in [up, right, down, left]");
+    // override_temperature: Math.round(v * 10), no clamp on the way out
+    t45_wr(d, who, "override_temperature", real(21.5f), 114, 0x02, t42_i32(215));
+    t45_wr(d, who, "override_temperature", ival(5), 114, 0x02, t42_i32(50));
+    t45_wr(d, who, "override_temperature", ival(40), 114, 0x02, t42_i32(400));
+    t45_wr(d, who, "override_temperature", ival(3), 114, 0x02, t42_i32(30));
+    t45_wr(d, who, "override_temperature", ival(45), 114, 0x02, t42_i32(450));
+    // holiday_time: nine bytes [0][start LE32][end LE32], the text read as UTC
+    const Bytes xmas = {0, 32, 237, 44, 107, 40, 89, 49, 107};
+    t45_wr(d, who, "holiday_time", str("2026/12/24 10:00 | 2026/12/27 18:30"), 106, 0x00, xmas);
+    t45_wr(d, who, "holiday_time", str("2026/12/24 10:00|2026/12/27 18:30"), 106, 0x00, xmas);
+    t45_wr(d, who, "holiday_time", str(" 2026/1/2 3:04 | 2026/12/27 18:30 "), 106, 0x00, {0, 0xa0, 0x35, 0x57, 0x69, 0x28, 0x59, 0x31, 0x6b});
+    t45_wr(d, who, "holiday_time", str("1970/01/01 00:00 | 1970/01/01 00:00"), 106, 0x00, {0, 0, 0, 0, 0, 0, 0, 0, 0});
+    t45_wr(d, who, "holiday_time", str("2106/02/07 06:28 | 2026/12/27 18:30"), 106, 0x00, {0, 0xf0, 0xff, 0xff, 0xff, 0x28, 0x59, 0x31, 0x6b});
+    // Refused (z2m throws on the first three; the others it turns into a rolled-over date or zero bytes: Task 24 refuses those too)
+    t45_no(d, who, "holiday_time", str("2026/12/24 10:00"), "no end time: z2m throws");
+    t45_no(d, who, "holiday_time", str("x | y"), "z2m throws");
+    t45_no(d, who, "holiday_time", str(""), "z2m throws");
+    t45_no(d, who, "holiday_time", str("2026/13/01 10:00 | 2027/01/02 10:00"), "month 13: z2m rolls it into the next year");
+    t45_no(d, who, "holiday_time", str("2026/02/30 10:00 | 2026/03/05 10:00"), "30 February: z2m rolls it into March");
+    t45_no(d, who, "holiday_time", str("2026/12/24 25:00 | 2026/12/27 18:30"), "hour 25");
+    t45_no(d, who, "holiday_time", str("2026/12/24 10:60 | 2026/12/27 18:30"), "minute 60");
+    t45_no(d, who, "holiday_time", str("2026-12-24 10:00 | 2026-12-27 18:30"), "dashes: z2m sends zero bytes");
+    t45_no(d, who, "holiday_time", str("2026/12/24 10:00 | 2026/12/27 18:30 | 2026/12/28 10:00"), "a third time");
+    t45_no(d, who, "holiday_time", str("1969/12/31 23:59 | 2026/12/27 18:30"), "before 1970: z2m wraps the negative time");
+    t45_no(d, who, "holiday_time", str("2106/02/07 06:29 | 2026/12/27 18:30"), "after 2106/02/07 06:28: z2m wraps the 32-bit time");
+    t45_no(d, who, "holiday_time", bval(true), "not a text");
+}
+
+void t45_ar331pro() {
+    const char* who = "t45 AR331Pro";
+    const PreparedDefinition* d = resolve("TS0601", "_TZE284_nbv4tdaz");
+    if (!d) { check(false, "t45_ar331pro: _TZE284_nbv4tdaz resolves"); return; }
+    check(is(d, "AR331Pro") && std::strcmp(d->vendor, "Tuya") == 0, "t45_ar331pro: _TZE284_nbv4tdaz is AR331Pro by Tuya (tuya.ts:6509)");
+    // The explicit list (Task 36) now has a converter behind every one of z2m's 35 exposes: the ten it deferred to this task are listed.
+    check(d->exposes_count == 35, "t45_ar331pro: lists z2m's 35 exposes (t36_expose_rows pins them one by one)");
+    for (const char* k : {"child_lock", "current_heating_setpoint", "local_temperature", "heating_cooling_mode", "holiday_time", "boost_time", "window_delay",
+                          "window_close_delay", "screen_orientation", "override_temperature"}) {
+        char what[160];
+        std::snprintf(what, sizeof what, "t45_ar331pro: lists %s (Task 36 deferred it to this task)", k);
+        check(find_expose(*d, k) != nullptr, what);
+    }
+    const Expose* ho = find_expose(*d, "holiday_time");
+    check(ho && ho->type == ExposeType::String && ho->access == Access::StateSet && ho->description &&
+              std::strcmp(ho->description, "Holiday start and end in format YYYY/MM/DD HH:MM | YYYY/MM/DD HH:MM") == 0,
+          "t45_ar331pro: holiday_time is a StateSet text that says its format (tuya.ts:6534)");
+    t45_ar331pro_decode(*d, who);
+    t45_setpoints(*d, who, "AR331Pro");
+    t45_ar331pro_writes(*d, who);
+    // The holiday writer is registered under the next free id, once.
+    int ids = 0;
+    for (std::size_t i = 0; i < tuya::kTuyaRawWritersCount; ++i) ids += tuya::kTuyaRawWriters[i].id == 25;
+    check(ids == 1, "t45_raw_writer: id 25 (the next free one after 24) names exactly one Raw writer");
+    // The override_temperature corrector (z2m fzLocal.ar331ProDp114Corrector: a decode that writes back) is not ported: a report publishes the clamped number and sends nothing.
+    const DispatchResult r = tuya_report(*d, 114, 0x02, t42_i32(30), test_ctx());
+    check(r.any_matched && f_of(r, "override_temperature") == 5.0 && r.merged.count == 1, "t45_ar331pro: an out-of-range DP114 publishes the clamped 5.0 and nothing else");
+    t21_ctx({});
+}
+
+// ── BHT-209-GCZB ─────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+void t45_bht209() {
+    const char* who = "t45 BHT-209-GCZB";
+    const PreparedDefinition* d = resolve("TS0601", "_TZE284_4cgmagba");
+    if (!d) { check(false, "t45_bht209: _TZE284_4cgmagba resolves"); return; }
+    check(is(d, "BHT-209-GCZB") && std::strcmp(d->vendor, "Beca") == 0, "t45_bht209: _TZE284_4cgmagba is BHT-209-GCZB by Beca (tuya.ts:6468)");
+    t45_exposes_of(*d, who, "BHT-209-GCZB", 10);
+    // z2m lists system_mode [heat] (State) and no datapoint of the definition publishes it: neither does this one.
+    for (const int dp : {1, 16, 18, 24, 27, 34, 36, 40, 104}) {
+        const bool is_bool = dp == 1 || dp == 40 || dp == 104;
+        const DispatchResult r = tuya_report(*d, static_cast<std::uint8_t>(dp), is_bool ? 0x01 : dp == 36 ? 0x04 : 0x02,
+                                             is_bool ? Bytes{1} : dp == 36 ? Bytes{0} : t42_i32(2), test_ctx());
+        char what[160];
+        std::snprintf(what, sizeof what, "t45_bht209: DP%d publishes no system_mode (z2m: the expose never gets a value)", dp);
+        check(!has(r, "system_mode"), what);
+    }
+    // The rows that were there decode and write as before.
+    const T42Dec rows[] = {
+        {16, kT42Value, t42_i32(215), "current_heating_setpoint", 'f', 21.5, nullptr}, {24, kT42Value, t42_i32(215), "local_temperature", 'f', 21.5, nullptr},
+        {18, kT42Value, t42_i32(2), "deadzone_temperature", 'f', 2, nullptr}, {27, kT42Value, t42_i32(-1), "local_temperature_calibration", 'f', -1, nullptr},
+        {34, kT42Value, t42_i32(40), "max_temperature_limit", 'f', 40, nullptr},
+        {36, kT42Enum, {0}, "running_state", 's', 0, "heat"}, {36, kT42Enum, {1}, "running_state", 's', 0, "idle"},
+        {40, kT42Bool, {1}, "child_lock", 'b', 1, nullptr}, {104, kT42Bool, {1}, "heating_mode", 'b', 1, nullptr}, {1, kT42Bool, {1}, "state", 'b', 1, nullptr},
+    };
+    t42_decode_rows(*d, who, rows, sizeof rows / sizeof rows[0]);
+    t45_wr(*d, who, "current_heating_setpoint", real(21.5f), 16, 0x02, t42_i32(215));
+    t45_wr(*d, who, "child_lock", str("LOCK"), 40, 0x01, {1});
+    t21_ctx({});
+}
+
+void t45_thermostats() {
+    t45_ar331();
+    t45_ar331pro();
+    t45_bht209();
+}
+
 }  // namespace
 
 int main() {
@@ -14011,6 +14325,7 @@ int main() {
     t42_thermostat_repoints();
     t43_legacy_thermostats();
     t44_radar_repoints();
+    t45_thermostats();
     if (g_failures) { std::printf("%d check(s) failed\n", g_failures); return 1; }
     std::printf("zhc_parity_tuya_tests: all checks passed\n");
     return 0;
