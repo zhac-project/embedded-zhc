@@ -6,6 +6,7 @@
 //             (tuya.modernExtend, fz.tuya_*).
 
 #include "definitions/tuya/_shared.hpp"
+#include "definitions/tuya/plus1.hpp"
 #include "definitions/tuya/dp_extra.hpp"   // kTuyaDpFlagText
 #include "definitions/tuya/raw_write.hpp"  // the Raw writers (tz_tuya_datapoints)
 
@@ -1667,6 +1668,19 @@ bool tz_tuya_datapoints(std::string_view key,
                 val[1] = static_cast<std::uint8_t>(n >> 16);
                 val[2] = static_cast<std::uint8_t>(n >> 8);
                 val[3] = static_cast<std::uint8_t>(n);
+            } else if (entry->expand == &tuya_dp_expand_plus1) {
+                // dp::plus1 (z2m valueConverter.plus1 `to: v => v - 1`, MIR-HE200-TY tumble_switch): a number, one less, as the s32 the device expects.
+                double b = 0.0;
+                if      (input.type == ValueType::Float) b = static_cast<double>(input.f);
+                else if (input.type == ValueType::Int)   b = static_cast<double>(input.i);
+                else if (input.type == ValueType::Uint)  b = static_cast<double>(input.u);
+                else return false;
+                if (b != b) return false;   // NaN
+                const std::uint32_t u = static_cast<std::uint32_t>(static_cast<std::int32_t>(std::llround(b) - 1));
+                val[0] = static_cast<std::uint8_t>(u >> 24);
+                val[1] = static_cast<std::uint8_t>(u >> 16);
+                val[2] = static_cast<std::uint8_t>(u >> 8);
+                val[3] = static_cast<std::uint8_t>(u);
             } else if (entry->expand == &tuya_dp_expand_minutes) {
                 // dp::minutes (z2m AR331Pro `to: v => Math.round(v) * 60`): the minutes rounded first, then seconds.
                 std::int64_t secs = 0;

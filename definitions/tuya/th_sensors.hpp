@@ -70,4 +70,9 @@ inline constexpr TzConverter kTzLcz030TempMin = generic::zcl_write_tz("manuSpeci
 inline constexpr TzConverter kTzLcz030HumMax = generic::zcl_write_tz("manuSpecificTuya2", 0xE002, &kLcz030HumMaxSpec);
 inline constexpr TzConverter kTzLcz030HumMin = generic::zcl_write_tz("manuSpecificTuya2", 0xE002, &kLcz030HumMinSpec);
 
+// TS020C: manuSpecificTuya2 attribute 57345 (0xE001) -> illuminance (z2m reads attributeReport only; the hub never reads it)
+inline constexpr generic::ZclAttrRow kTs020cRows[] = { { 57345, "illuminance" } };
+inline constexpr generic::ZclAttrMap kTs020cMap{ kTs020cRows, 1 };
+inline constexpr FzConverter kFzTs020cIlluminance = generic::zcl_attr_fz("manuSpecificTuya2", &kTs020cMap);
+
 }  // namespace zhc::tuya

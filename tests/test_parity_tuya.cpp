@@ -15326,6 +15326,151 @@ void t52_th_env() {
     t52_sampling_interval(resolve("Excellux", "DTS1XM9"), "ZG-109TDS");
 }
 
+// ── Task 53: sensors (2) — motion, PIR, illuminance ─────────────────────────────────────────────────────────────────────────────────────────
+// z2m tuya.ts:3458 (TS020C: ts020cIlluminance :2087-2096), :16598 (MIR-HE200-TY: DP12 / DP105 plus1 / DP112 / 114 / 116, configure DP105 enum 0), :29797 (ZIS-01P current
+// map), :30180 (ZG-101K configure: magic packet, write genOnOff tuyaOperationMode 1, read it, read genPowerCfg, bind, battery reporting). Expected values:
+// scripts/t51_53_z2m_vectors.js (task-53-z2m-vectors.txt).
+struct T53Write { std::uint8_t ep; std::uint16_t cluster; std::uint16_t attr; std::uint8_t type; Bytes value; std::uint16_t manu; };
+std::vector<T53Write>* g_t53_writes = nullptr;
+bool t53_write(std::uint16_t, std::uint8_t ep, std::uint16_t cl, std::uint16_t attr, std::uint8_t type, const std::uint8_t* v, std::size_t n, std::uint16_t manu) {
+    if (g_t53_writes) g_t53_writes->push_back({ep, cl, attr, type, Bytes(v, v + n), manu});
+    return true;
+}
+bool t53_configure(const PreparedDefinition& d, Rec& r, std::vector<T53Write>& w) {
+    RuntimeContext& ctx = rec_ctx(r);
+    g_t53_writes = &w; ctx.configure_write = t53_write;
+    const bool ok = run_configure(d, ctx);
+    ctx.configure_write = nullptr; g_t53_writes = nullptr; g_rec = nullptr;
+    return ok;
+}
+
+void t53_ts020c() {
+    const PreparedDefinition* d = resolve("TS020C", "_TZ3000_whatever");
+    check(d != nullptr && std::strcmp(d->model, "TS020C") == 0, "t53: TS020C resolves");
+    if (!d) return;
+    RuntimeContext& ctx = test_ctx();
+    DispatchResult r = zcl(*d, 0xE002, t38_report(0xE001, 0x21, {0x78, 0x00}), ctx);
+    check(i_of(r, "illuminance", 120), "t53: TS020C 0xE002 attr 0xE001 = 120 -> illuminance 120 (z2m ts020cIlluminance)");
+    r = zcl(*d, 0xE002, t38_report(0xE002, 0x21, {0x05, 0x00}), ctx);
+    check(!has(r, "illuminance"), "t53: TS020C 0xE002 attr 0xE002 -> no illuminance");
+    t49_expose(*d, "TS020C", "illuminance", ExposeType::Numeric, Access::State);
+    t49_expose(*d, "TS020C", "occupancy", ExposeType::Binary, Access::State);
+    t49_expose(*d, "TS020C", "battery", ExposeType::Numeric, Access::State);
+    t49_expose(*d, "TS020C", "sensitivity", ExposeType::Enum, Access::StateSet, "low,medium,high");
+    t49_expose(*d, "TS020C", "hold_time", ExposeType::Enum, Access::StateSet, "10,30,60,120");
+    const Expose* li = find_expose(*d, "light_interval");
+    check(li && li->type == ExposeType::Numeric && li->access == Access::StateSet && li->value_min == 1 && li->value_max == 720 && li->value_step == 1 && li->unit && std::strcmp(li->unit, "minutes") == 0,
+          "t53: TS020C light_interval is numeric StateSet minutes 1..720 step 1 (z2m tuya.ts:3470-3478)");
+}
+
+void t53_mir_he200() {
+    for (const char* m : {"_TZE200_lu01t0zl", "_TZE200_vrfecyku", "_TZE200_ypprdwsl", "_TZE200_jkbljri7"}) {
+        const char* who = "t53 MIR-HE200-TY";
+        const PreparedDefinition* d = t46_def(m, who);
+        if (!d) continue;
+        t46_rows(*d, who, {
+            {105, kT42Value, t42_i32(0), "tumble_switch", 'f', 1, nullptr}, {105, kT42Enum, {0}, "tumble_switch", 'f', 1, nullptr},
+            {105, kT42Value, t42_i32(1), "tumble_switch", 'f', 2, nullptr}, {105, kT42Enum, {1}, "tumble_switch", 'f', 2, nullptr},
+            {105, kT42Value, t42_i32(2), "tumble_switch", 'f', 3, nullptr}, {105, kT42Enum, {2}, "tumble_switch", 'f', 3, nullptr},
+            {12, kT42Value, t42_i32(0), "illuminance", 'f', 0, nullptr}, {12, kT42Value, t42_i32(150), "illuminance", 'f', 150, nullptr},
+            {103, kT42Value, t42_i32(150), "illuminance", 'f', 150, nullptr},
+            {112, kT42Enum, {0}, "radar_scene", 's', 0, "default"}, {112, kT42Value, t42_i32(0), "radar_scene", 's', 0, "default"},
+            {112, kT42Enum, {6}, "radar_scene", 's', 0, "hotel"}, {112, kT42Value, t42_i32(6), "radar_scene", 's', 0, "hotel"},
+            {112, kT42Enum, {7}, "radar_scene", 'n', 0, nullptr}, {112, kT42Value, t42_i32(7), "radar_scene", 'n', 0, nullptr},
+            {114, kT42Enum, {0}, "motion_direction", 's', 0, "standing_still"}, {114, kT42Enum, {2}, "motion_direction", 's', 0, "moving_backward"}, {114, kT42Enum, {3}, "motion_direction", 'n', 0, nullptr},
+            {114, kT42Value, t42_i32(1), "motion_direction", 's', 0, "moving_forward"},
+            {116, kT42Enum, {0}, "fall_down_status", 's', 0, "none"}, {116, kT42Enum, {2}, "fall_down_status", 's', 0, "fall"}, {116, kT42Enum, {3}, "fall_down_status", 'n', 0, nullptr},
+            {116, kT42Value, t42_i32(1), "fall_down_status", 's', 0, "maybe_fall"},
+            {2, kT42Value, t42_i32(5), "radar_sensitivity", 'f', 5, nullptr},
+            {104, kT42Value, t42_i32(5), "dp_104", 'n', 0, nullptr},
+        });
+        // plus1 write: value - 1 on a value datapoint (z2m: 1 -> 0, 2 -> 1, 0 -> -1); the words ON / OFF are refused here (z2m sends NaN).
+        t45_wr(*d, who, "tumble_switch", uval(1), 105, 0x02, t42_i32(0));
+        t45_wr(*d, who, "tumble_switch", uval(2), 105, 0x02, t42_i32(1));
+        t45_wr(*d, who, "tumble_switch", ival(0), 105, 0x02, t42_i32(-1));
+        t45_no(*d, who, "tumble_switch", str("ON"), "z2m sends NaN for a word");
+        t45_wr(*d, who, "radar_scene", str("hotel"), 112, 0x02, t42_i32(6));
+        t45_wr(*d, who, "radar_scene", str("default"), 112, 0x02, t42_i32(0));
+        t45_no(*d, who, "radar_scene", str("foo"), "z2m: Key 'foo' not found");
+        t45_wr(*d, who, "radar_sensitivity", uval(5), 2, 0x02, t42_i32(5));
+        // configure: z2m sendDataPointEnum(endpoint, trsfTumbleSwitch = 105, 0), besides tuyaBase's magic packet
+        Rec r; std::vector<T53Write> w;
+        const bool ok = t53_configure(*d, r, w);
+        bool found = false;
+        for (const Sent& c : r.cmds) found = found || (c.cluster == 0xEF00 && c.cmd == 0x00 && c.payload == Bytes{0x00, 0x01, 105, 0x04, 0x00, 0x01, 0x00} && c.ep == 1);
+        char what[200];
+        std::snprintf(what, sizeof what, "t53: MIR-HE200-TY %s configure sends DP105 enum 0 on endpoint 1 (z2m tuya.ts:16602)", m);
+        check(ok && found, what);
+        std::snprintf(what, sizeof what, "t53: MIR-HE200-TY %s configure still sends the magic packet once", m);
+        check(t11_magic_reads(r) == 1, what);
+    }
+}
+
+void t53_zis01p() {
+    for (const char* m : {"_TZE284_who1jxwd"}) {
+        const char* who = "t53 ZIS-01P";
+        const PreparedDefinition* d = t46_def(m, who);
+        if (!d) continue;
+        t46_rows(*d, who, {
+            {1, kT42Bool, {1}, "occupancy", 'b', 1, nullptr}, {1, kT42Bool, {0}, "occupancy", 'b', 0, nullptr},
+            {101, kT42Value, t42_i32(7), "radar_delay", 'f', 7, nullptr},
+            {102, kT42Value, t42_i32(2), "presence_distance", 'f', 2, nullptr},
+            {103, kT42Value, t42_i32(3), "presence_sensitivity", 'f', 3, nullptr},
+            {104, kT42Bool, {1}, "radar_switch", 'b', 1, nullptr}, {104, kT42Bool, {0}, "radar_switch", 'b', 0, nullptr},
+            {105, kT42Value, t42_i32(2), "pir_sensitivity", 'f', 2, nullptr},
+            {106, kT42Value, t42_i32(30), "delay_time", 'f', 30, nullptr},
+            {107, kT42Bool, {0}, "led_switch", 'b', 0, nullptr}, {107, kT42Bool, {1}, "led_switch", 'b', 1, nullptr},
+            {108, kT42Value, t42_i32(120), "illuminance", 'f', 120, nullptr},
+            {109, kT42Value, t42_i32(88), "battery", 'f', 88, nullptr},
+            {160, kT42Value, t42_i32(20), "pir_threshold", 'f', 20, nullptr}, {161, kT42Value, t42_i32(3), "pir_trigger_pulses", 'f', 3, nullptr},
+            {162, kT42Value, t42_i32(4), "pir_trigger_time", 'f', 4, nullptr}, {163, kT42Value, t42_i32(5), "pir_lock_time", 'f', 5, nullptr},
+            {164, kT42Value, t42_i32(15), "radar_threshold", 'f', 15, nullptr}, {165, kT42Value, t42_i32(6), "radar_distance_door_test", 'f', 6, nullptr},
+        });
+        t45_wr(*d, who, "presence_distance", uval(2), 102, 0x02, t42_i32(2));
+        t45_wr(*d, who, "presence_sensitivity", uval(3), 103, 0x02, t42_i32(3));
+        t45_wr(*d, who, "radar_switch", str("ON"), 104, 0x01, {1});
+        t45_wr(*d, who, "radar_switch", str("OFF"), 104, 0x01, {0});
+        t45_wr(*d, who, "pir_sensitivity", uval(2), 105, 0x02, t42_i32(2));
+        t45_wr(*d, who, "delay_time", uval(30), 106, 0x02, t42_i32(30));
+        t45_wr(*d, who, "led_switch", str("ON"), 107, 0x01, {1});
+        t45_wr(*d, who, "radar_threshold", uval(15), 164, 0x02, t42_i32(15));
+        t45_wr(*d, who, "pir_threshold", uval(20), 160, 0x02, t42_i32(20));
+    }
+}
+
+void t53_zg101k() {
+    const char* who = "t53 ZG-101K";
+    const PreparedDefinition* d = resolve("Excellux", "DSS0010");
+    check(d != nullptr && std::strcmp(d->model, "ZG-101K") == 0, "t53: ZG-101K resolves");
+    if (!d) return;
+    Rec r; std::vector<T53Write> w;
+    const bool ok = t53_configure(*d, r, w);
+    check(ok, "t53: ZG-101K configure succeeds");
+    check(t11_magic_reads(r) == 1, "t53: ZG-101K configure sends the magic packet once (z2m configureMagicPacket)");
+    check(w.size() == 1 && w[0].ep == 1 && w[0].cluster == 0x0006 && w[0].attr == 0x8004 && w[0].type == 0x30 && w[0].value == Bytes{1} && w[0].manu == 0,
+          "t53: ZG-101K configure writes genOnOff tuyaOperationMode (0x8004, enum8) = 1 (z2m tuya.ts:30216)");
+    bool op = false, batt = false;
+    for (const Sent& s : r.reads) {
+        op = op || (s.cluster == 0x0006 && s.payload == Bytes{0x04, 0x80});
+        batt = batt || (s.cluster == 0x0001 && s.payload == Bytes{0x20, 0x00, 0x21, 0x00});
+    }
+    check(op, "t53: ZG-101K configure reads genOnOff tuyaOperationMode after the write (z2m tuya.ts:30217)");
+    check(batt, "t53: ZG-101K configure reads genPowerCfg batteryVoltage + batteryPercentageRemaining (z2m tuya.ts:30218)");
+    bool b1 = false, b6 = false;
+    for (const Sent& b : r.binds) { b1 = b1 || b.cluster == 0x0001; b6 = b6 || b.cluster == 0x0006; }
+    check(b1 && b6, "t53: ZG-101K configure binds genPowerCfg and genOnOff");
+    check(d->reports_count == 1 && d->reports[0].cluster_id == 0x0001 && d->reports[0].attr_id == 0x0021 && d->reports[0].min_interval == 3600 && d->reports[0].max_interval == 65000 && d->reports[0].reportable_change == 0,
+          "t53: ZG-101K reports batteryPercentageRemaining {3600, 65000, 0} (z2m reporting.batteryPercentageRemaining)");
+    (void)who;
+}
+
+void t53_motion() {
+    t53_ts020c();
+    t53_mir_he200();
+    t53_zis01p();
+    t53_zg101k();
+}
+
 }  // namespace
 
 int main() {
@@ -15391,6 +15536,7 @@ int main() {
     t50_all();
     t51_meters();
     t52_th_env();
+    t53_motion();
     if (g_failures) { std::printf("%d check(s) failed\n", g_failures); return 1; }
     std::printf("zhc_parity_tuya_tests: all checks passed\n");
     return 0;

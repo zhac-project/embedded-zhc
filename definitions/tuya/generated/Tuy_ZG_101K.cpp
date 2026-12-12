@@ -56,6 +56,17 @@ constexpr Expose kExp[] = {
 };
 // z2m configure (c5rev dump).
 static constexpr const auto& kBind = ::zhc::shared_tables::kTbl_BindingSpec_9786c9267033;
+// z2m configure (tuya.ts:30213-30222): magic packet (tuya_base_configure), write genOnOff tuyaOperationMode (0x8004, enum8) = 1 and read it back, read
+// genPowerCfg [batteryVoltage, batteryPercentageRemaining], bind genPowerCfg + genOnOff (kBind), batteryPercentageRemaining reporting {3600, 65000, 0}.
+constexpr std::uint8_t kOpModeEvent_ZG_101K[] = { 0x01 };
+constexpr std::uint8_t kReadOpMode_ZG_101K[] = { 0x04, 0x80 };
+constexpr std::uint8_t kReadBattery_ZG_101K[] = { 0x20, 0x00, 0x21, 0x00 };
+constexpr ConfigStep kSteps_ZG_101K[] = {
+    { ConfigStepOp::Write, 1, 0x0006, 0, 0, kOpModeEvent_ZG_101K, sizeof(kOpModeEvent_ZG_101K), 0, /*manu_code=*/0, /*attr_id=*/0x8004, /*attr_type=*/0x30 },
+    { ConfigStepOp::Read, 1, 0x0006, 0x00, 0, kReadOpMode_ZG_101K, sizeof(kReadOpMode_ZG_101K), 0 },
+    { ConfigStepOp::Read, 1, 0x0001, 0x00, 0, kReadBattery_ZG_101K, sizeof(kReadBattery_ZG_101K), 0 },
+};
+constexpr ReportingSpec kReports_ZG_101K[] = { {1, 0x0001, 0x0021, 0x20, 3600, 65000, 0, 0} };
 }  // namespace
 
 extern const PreparedDefinition kDef_ZG_101K{
@@ -69,6 +80,8 @@ extern const PreparedDefinition kDef_ZG_101K{
     .to_zigbee=kTz, .to_zigbee_count=sizeof(kTz)/sizeof(kTz[0]),
     .configure=::zhc::tuya::extend::tuya_base_configure(), .on_event=nullptr,
     .bindings=kBind, .bindings_count=sizeof(kBind)/sizeof(kBind[0]),
+    .reports=kReports_ZG_101K, .reports_count=sizeof(kReports_ZG_101K)/sizeof(kReports_ZG_101K[0]),
+    .config_steps=kSteps_ZG_101K, .config_steps_count=sizeof(kSteps_ZG_101K)/sizeof(kSteps_ZG_101K[0]),
 };
 
 }  // namespace zhc::devices::tuya

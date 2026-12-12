@@ -3,11 +3,12 @@
 // Auto-generated from z2m devices/tuya.ts (fingerprint TS0601 / _TZE200_vrfecyku).
 #include "definitions/tuya/_shared.hpp"
 #include "definitions/tuya/extend.hpp"
+#include "definitions/tuya/motion_sensors.hpp"
 #include "definitions/_shared_tables/tables_tuya.hpp"
 namespace zhc::devices::tuya {
 namespace {
 
-static constexpr const auto& kEntries__TZE200_vrfecyku = ::zhc::shared_tables::kTbl_TuyaDpMapEntry_MIR_HE200_TY_S27;
+static constexpr const auto& kEntries__TZE200_vrfecyku = ::zhc::tuya::kMirHe200Rows;
 constexpr ::zhc::tuya::TuyaDatapointMap kMap__TZE200_vrfecyku{ kEntries__TZE200_vrfecyku, sizeof(kEntries__TZE200_vrfecyku)/sizeof(kEntries__TZE200_vrfecyku[0]) };
 constexpr FzConverter kFzDp__TZE200_vrfecyku{
     .family            = FrameFamily::TuyaDp,
@@ -70,5 +71,9 @@ extern const PreparedDefinition kDefGen__TZE200_vrfecyku{
     .to_zigbee=kTz__TZE200_vrfecyku,
     .to_zigbee_count=sizeof(kTz__TZE200_vrfecyku)/sizeof(kTz__TZE200_vrfecyku[0]),
     .configure=::zhc::tuya::extend::tuya_base_configure(),
-    .on_event=nullptr };
+    .on_event=nullptr,
+    .config_steps=::zhc::tuya::kMirConfigSteps,
+    .config_steps_count=sizeof(::zhc::tuya::kMirConfigSteps)/sizeof(::zhc::tuya::kMirConfigSteps[0]),
+    .config_callbacks=::zhc::tuya::kMirConfigCallbacks,
+    .config_callbacks_count=sizeof(::zhc::tuya::kMirConfigCallbacks)/sizeof(::zhc::tuya::kMirConfigCallbacks[0]) };
 }  // namespace zhc::devices::tuya

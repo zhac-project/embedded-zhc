@@ -6,18 +6,27 @@
 namespace zhc::devices::tuya {
 namespace {
 
+// z2m ZIS-01P tuya.ts:29797 (current map; DP102-105 used to be shifted by one here): 1 occupancy (trueFalse1), 101 radar_delay, 102 presence_distance,
+// 103 presence_sensitivity, 104 radar_switch (onOff), 105 pir_sensitivity, 106 delay_time, 107 led_switch (onOff), 108 illuminance, 109 battery, 160-165 PIR / radar tuning.
 constexpr ::zhc::tuya::TuyaDpMapEntry kEntries__TZE284_who1jxwd[] = {
     { 1, "occupancy", ::zhc::TuyaDpType::Bool, 1, nullptr, 0, 0 },
-    { 101, "presence_distance", ::zhc::TuyaDpType::Numeric, 1, nullptr, 0, 0 },
-    { 102, "presence_sensitivity", ::zhc::TuyaDpType::Numeric, 1, nullptr, 0, 0 },
-    { 103, "radar_switch", ::zhc::TuyaDpType::Bool, 1, nullptr, 0, 0 },
-    { 104, "pir_sensitivity", ::zhc::TuyaDpType::Numeric, 1, nullptr, 0, 0 },
-    { 105, "delay_time", ::zhc::TuyaDpType::Numeric, 1, nullptr, 0, 0 },
+    { 101, "radar_delay", ::zhc::TuyaDpType::Numeric, 1, nullptr, 0, 0 },
+    { 102, "presence_distance", ::zhc::TuyaDpType::Numeric, 1, nullptr, 0, 0 },
+    { 103, "presence_sensitivity", ::zhc::TuyaDpType::Numeric, 1, nullptr, 0, 0 },
+    { 104, "radar_switch", ::zhc::TuyaDpType::Bool, 1, nullptr, 0, 0 },
+    { 105, "pir_sensitivity", ::zhc::TuyaDpType::Numeric, 1, nullptr, 0, 0 },
+    { 106, "delay_time", ::zhc::TuyaDpType::Numeric, 1, nullptr, 0, 0 },
     { 107, "led_switch", ::zhc::TuyaDpType::Bool, 1, nullptr, 0, 0 },
     { 108, "illuminance", ::zhc::TuyaDpType::Numeric, 1, nullptr, 0, 0 },
     { 109, "battery", ::zhc::TuyaDpType::Numeric, 1, nullptr, 0, 0 },
+    { 160, "pir_threshold", ::zhc::TuyaDpType::Numeric, 1, nullptr, 0, 0 },
+    { 161, "pir_trigger_pulses", ::zhc::TuyaDpType::Numeric, 1, nullptr, 0, 0 },
+    { 162, "pir_trigger_time", ::zhc::TuyaDpType::Numeric, 1, nullptr, 0, 0 },
+    { 163, "pir_lock_time", ::zhc::TuyaDpType::Numeric, 1, nullptr, 0, 0 },
+    { 164, "radar_threshold", ::zhc::TuyaDpType::Numeric, 1, nullptr, 0, 0 },
+    { 165, "radar_distance_door_test", ::zhc::TuyaDpType::Numeric, 1, nullptr, 0, 0 },
 };
-constexpr ::zhc::tuya::TuyaDatapointMap kMap__TZE284_who1jxwd{ kEntries__TZE284_who1jxwd, 9 };
+constexpr ::zhc::tuya::TuyaDatapointMap kMap__TZE284_who1jxwd{ kEntries__TZE284_who1jxwd, sizeof(kEntries__TZE284_who1jxwd)/sizeof(kEntries__TZE284_who1jxwd[0]) };
 constexpr FzConverter kFzDp__TZE284_who1jxwd{
     .family            = FrameFamily::TuyaDp,
     .cluster           = "manuSpecificTuya",
