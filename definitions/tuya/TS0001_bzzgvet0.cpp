@@ -31,36 +31,8 @@
 namespace zhc::devices::tuya {
 namespace {
 
-bool fz_backlight_off_on(const ::zhc::DecodedMessage& msg, const FzConverter&,
-                         const PreparedDefinition&, ::zhc::RuntimeContext&,
-                         ::zhc::FixedPayload<ZHC_FIXED_PAYLOAD_CAP>& out) {
-    const ::zhc::Value* v = msg.payload.find("32769");   // 0x8001 tuyaBacklightMode
-    if (!v) return false;
-    std::uint64_t raw;
-    switch (v->type) {
-        case ::zhc::ValueType::Uint: raw = v->u; break;
-        case ::zhc::ValueType::Int:  raw = static_cast<std::uint64_t>(v->i); break;
-        case ::zhc::ValueType::Bool: raw = v->b ? 1 : 0; break;
-        default: return false;
-    }
-    ::zhc::Value o{}; o.type = ::zhc::ValueType::Bool; o.b = raw != 0;
-    out.put("backlight_mode", o);
-    return true;
-}
-constexpr FzConverter kFzBacklightOffOn{
-    .family            = FrameFamily::Zcl,
-    .cluster           = "genOnOff",
-    .type_mask         = type_bit(MessageType::AttributeReport) |
-                         type_bit(MessageType::ReadResponse),
-    .command_id        = WILDCARD_CMD_ID,
-    .attr_id           = WILDCARD_ATTR_ID,
-    .endpoint          = WILDCARD_ENDPOINT,
-    .frame_flags_mask  = 0,
-    .frame_flags_value = 0,
-    .direction         = Direction::ServerToClient,
-    .fn                = { .zcl_fn = fz_backlight_off_on },
-    .user_config       = nullptr,
-};
+// Task 58: backlight_mode is read from 0x5000 (tuyaBacklightSwitch, z2m tuyaFz.backlight_mode_off_on, lib/tuya.ts:3972-3980), the attribute it is written to
+// below; the old reader took 0x8001 (tuyaBacklightMode = the indicator_mode attribute of p26flek3).
 constexpr ::zhc::generic::ZclWriteLookup kBacklightLut[] = { {"OFF", 0}, {"ON", 1} };
 constexpr ::zhc::generic::ZclWriteSpec kSpecBacklight{"backlight_mode", 0x5000, 0x30, 0, kBacklightLut, 2};
 constexpr TzConverter kTzBacklightOffOn{
@@ -71,7 +43,7 @@ const FzConverter* const kFz[] = {
     &::zhc::generic::kFzOnOff,
     &::zhc::tuya::kFzTuyaPowerOnBehavior2,   // z2m tuyaFz.power_on_behavior_2: read where it is written (W6-H3 fix 3, N-1)
     &::zhc::tuya::kFzTuyaSwitchType,
-    &kFzBacklightOffOn,
+    &::zhc::tuya::kFzTuyaBacklightSwitch,
 };
 const TzConverter* const kTz[] = {
     &::zhc::generic::kTzOnOff,
@@ -117,7 +89,7 @@ const FzConverter* const kFzP26[] = {
     &::zhc::generic::kFzOnOff,
     &::zhc::tuya::kFzTuyaPowerOnBehavior2,   // z2m tuyaFz.power_on_behavior_2: read where it is written (W6-H3 fix 3, N-1)
     &::zhc::tuya::kFzTuyaSwitchType,
-    &kFzBacklightOffOn,
+    &::zhc::tuya::kFzTuyaBacklightSwitch,
     &::zhc::tuya::kFzTuyaIndicatorMode,
 };
 const TzConverter* const kTzP26[] = {

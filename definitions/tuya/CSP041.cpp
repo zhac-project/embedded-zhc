@@ -19,7 +19,8 @@ constexpr Expose kExposes[] = {
     {"state", ExposeType::Binary, Access::StateSet, nullptr, "On/off state of the switch", nullptr, 0, ExposeCategory::State},
 };
 static constexpr const auto& kBindings = ::zhc::shared_tables::kTbl_BindingSpec_0d40f059ad9f;
-static constexpr const auto& kReports = ::zhc::shared_tables::kTbl_ReportingSpec_bf89a45b9e68;
+// Task 58: z2m m.onOff configure = reporting.onOff {min 0, max 65000 (MAX), change 1} (modernExtend.ts:633-637, TIME_LOOKUP :116-128), not {0, 3600, 0}.
+constexpr ReportingSpec kReports[] = { {1, 0x0006, 0x0000, 0x10, 0, 65000, 1, 0} };
 }  // namespace
 
 extern const PreparedDefinition kDef_CSP041{

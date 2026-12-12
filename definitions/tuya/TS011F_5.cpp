@@ -85,6 +85,8 @@ constexpr WhiteLabel kWhiteLabels[] = {
 };
 static constexpr const auto& kBindings = ::zhc::shared_tables::kTbl_BindingSpec_a6e5571256c0;
 static constexpr const auto& kEndpoints = ::zhc::shared_tables::kTbl_EndpointLabel_56ea6603e5af;
+// Task 58 (z2m tuya.ts:20398 multiEndpointSkip ["power_outage_memory"]; tuyaFz.child_lock returns the bare key, lib/tuya.ts:3999-4008): both stay unsuffixed.
+constexpr const char* kSkip[] = { "power_outage_memory", "child_lock" };
 }  // namespace
 
 extern const PreparedDefinition kDef_TS011F_5{
@@ -101,6 +103,7 @@ extern const PreparedDefinition kDef_TS011F_5{
     .config_steps=::zhc::tuya::kConfigStepsTuyaMagicPacket,
     .config_steps_count=::zhc::tuya::kConfigStepsTuyaMagicPacketCount,
     .endpoint_map=kEndpoints, .endpoint_map_count=sizeof(kEndpoints)/sizeof(kEndpoints[0]),
+    .endpoint_skip_keys=kSkip, .endpoint_skip_keys_count=sizeof(kSkip)/sizeof(kSkip[0]),
     .power_source_when_unknown=0x01,
 };
 

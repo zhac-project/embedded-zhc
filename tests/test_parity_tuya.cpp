@@ -15987,6 +15987,82 @@ void t57_dp_switches() {
     }
 }
 
+// ── Task 58: switches (2) — ZCL switches and modules ─────────────────────────────────────────────────────────────────────────────────────
+// z2m tuya.ts:9769 (TS0001: tuyaFz.backlight_mode_off_on reads 0x5000 tuyaBacklightSwitch, lib/tuya.ts:3972-3980), :14812 (TS0012: tuyaOnOff endpoints left / right, endpoint
+// {left: 1, right: 2}; power_on_behavior / backlight_mode bare), :20382 (TS011F_5: multiEndpointSkip ["power_outage_memory"] :20398, tuyaFz.child_lock bare), :7222 (CSP041:
+// m.onOff configure = bind genOnOff + reporting onOff {min 0, max 65000, change 1}, modernExtend.ts:633-637).
+DispatchResult t58_zcl_ep(const PreparedDefinition& d, std::uint16_t cluster, const Bytes& frame, std::uint8_t ep, RuntimeContext& ctx) {
+    InboundApsFrame raw{};
+    raw.cluster_id = cluster; raw.src_endpoint = ep; raw.dst_endpoint = 1; raw.linkquality = 200;
+    raw.data = std::span<const std::uint8_t>(frame.data(), frame.size());
+    DecodedMessage msg{};
+    if (!decode_frame(raw, {}, msg)) { check(false, "t58: frame decodes"); return {}; }
+    return dispatch_from_zigbee(msg, {}, d, raw, ctx);
+}
+void t58_zcl_switches() {
+    RuntimeContext& ctx = test_ctx();
+    {   // TS0001 _TZ3000_bzzgvet0 / _TZ3000_p26flek3: backlight_mode from 0x5000, never from the indicator attribute 0x8001
+        for (const char* m : {"_TZ3000_bzzgvet0", "_TZ3000_p26flek3"}) {
+            const PreparedDefinition* d = resolve("TS0001", m);
+            char what[200];
+            std::snprintf(what, sizeof what, "t58: TS0001 %s resolves", m);
+            check(d != nullptr && std::strcmp(d->model, "TS0001") == 0, what);
+            if (!d) continue;
+            DispatchResult r = zcl(*d, 0x0006, t38_report(0x5000, 0x10, {1}), ctx);
+            std::snprintf(what, sizeof what, "t58: TS0001 %s attr 0x5000 = 1 -> backlight_mode true (z2m lib/tuya.ts:3972-3980)", m);
+            check(b_is(r, "backlight_mode", true), what);
+            r = zcl(*d, 0x0006, t38_report(0x5000, 0x10, {0}), ctx);
+            std::snprintf(what, sizeof what, "t58: TS0001 %s attr 0x5000 = 0 -> backlight_mode false", m);
+            check(b_is(r, "backlight_mode", false), what);
+            r = zcl(*d, 0x0006, t38_report(0x8001, 0x30, {2}), ctx);
+            std::snprintf(what, sizeof what, "t58: TS0001 %s attr 0x8001 (tuyaBacklightMode / indicator) publishes no backlight_mode", m);
+            check(!has(r, "backlight_mode"), what);
+        }
+        const PreparedDefinition* p = resolve("TS0001", "_TZ3000_p26flek3");
+        if (p) check(s_is(zcl(*p, 0x0006, t38_report(0x8001, 0x30, {2}), ctx), "indicator_mode", "on/off"), "t58: TS0001 p26flek3 attr 0x8001 = 2 -> indicator_mode on/off");
+    }
+    {   // TS0012: left / right
+        const char* who = "t58 TS0012";
+        const PreparedDefinition* d = resolve("TS0012", "_TZ3000_whatever");
+        check(d != nullptr && std::strcmp(d->model, "TS0012") == 0, "t58: TS0012 resolves");
+        if (d) {
+            DispatchResult r1 = t58_zcl_ep(*d, 0x0006, t38_report(0x0000, 0x10, {1}), 1, ctx);
+            DispatchResult r2 = t58_zcl_ep(*d, 0x0006, t38_report(0x0000, 0x10, {0}), 2, ctx);
+            check(has(r1, "state_left") && !has(r1, "state_right") && !has(r1, "state"), "t58: TS0012 ep1 onOff -> state_left only (z2m endpoint left: 1)");
+            check(has(r2, "state_right") && !has(r2, "state_left") && !has(r2, "state"), "t58: TS0012 ep2 onOff -> state_right only (z2m endpoint right: 2)");
+            t49_expose(*d, who, "state_left", ExposeType::Binary, Access::StateSet);
+            t49_expose(*d, who, "state_right", ExposeType::Binary, Access::StateSet);
+            check(find_expose(*d, "state") == nullptr, "t58: TS0012 has no bare `state` expose");
+            check(d->endpoint_map_count == 2 && d->endpoint_skip_keys_count == 2, "t58: TS0012 endpoint map {left, right} and bare power_on_behavior / backlight_mode");
+            Rec rec; bool resolved = false;
+            t11_configure("TS0012", "_TZ3000_whatever", rec, resolved);
+            check(resolved && t11_magic_reads(rec) == 1, "t58: TS0012 configure sends the magic packet once (z2m tuya.configureMagicPacket, tuya.ts:14834)");
+        }
+    }
+    {   // TS011F_5: bare power_outage_memory / child_lock
+        const PreparedDefinition* d = resolve("TS011F", "_TZ3000_cfnprab5");
+        check(d != nullptr && std::strcmp(d->model, "TS011F_5") == 0, "t58: TS011F_5 resolves");
+        if (d) {
+            DispatchResult r = t58_zcl_ep(*d, 0x0006, t38_report(0x8002, 0x30, {2}), 1, ctx);
+            check(s_is(r, "power_outage_memory", "restore") && !has(r, "power_outage_memory_l1"), "t58: TS011F_5 0x8002 = 2 -> power_outage_memory restore, unsuffixed (z2m :20398)");
+            r = t58_zcl_ep(*d, 0x0006, t38_report(0x8000, 0x10, {1}), 1, ctx);
+            check(b_is(r, "child_lock", true) && !has(r, "child_lock_l1"), "t58: TS011F_5 0x8000 = 1 -> child_lock true, unsuffixed (z2m lib/tuya.ts:3999-4008)");
+            r = t58_zcl_ep(*d, 0x0006, t38_report(0x0000, 0x10, {1}), 3, ctx);
+            check(has(r, "state_l3"), "t58: TS011F_5 ep3 onOff still -> state_l3");
+        }
+    }
+    {   // CSP041: bind genOnOff + report onOff {0, 65000, 1}
+        const PreparedDefinition* d = resolve("TS0011", "_TZ3000_uaa34g7v");
+        check(d != nullptr && std::strcmp(d->model, "CSP041") == 0, "t58: CSP041 resolves");
+        if (d) {
+            check(d->bindings_count == 1 && d->bindings[0].endpoint == 1 && d->bindings[0].cluster_id == 0x0006, "t58: CSP041 binds genOnOff on endpoint 1 (z2m m.onOff)");
+            check(d->reports_count == 1 && d->reports[0].endpoint == 1 && d->reports[0].cluster_id == 0x0006 && d->reports[0].attr_id == 0x0000 && d->reports[0].attr_type == 0x10 &&
+                  d->reports[0].min_interval == 0 && d->reports[0].max_interval == 65000 && d->reports[0].reportable_change == 1,
+                  "t58: CSP041 reports onOff {min 0, max 65000, change 1} (modernExtend.ts:633-637)");
+        }
+    }
+}
+
 }  // namespace
 
 int main() {
@@ -16058,6 +16134,7 @@ int main() {
     t56_radars();
     t53_fix1();
     t57_dp_switches();
+    t58_zcl_switches();
     if (g_failures) { std::printf("%d check(s) failed\n", g_failures); return 1; }
     std::printf("zhc_parity_tuya_tests: all checks passed\n");
     return 0;

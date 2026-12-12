@@ -1432,9 +1432,10 @@ void w2_c_ts011f_5() {
     Report s; s.u8(0x0000, 0x10, 1);
     check(r_bool(dispatch(d, 0x0006, 5, s.span()), "state_l5", true), "TS011F_5 EP5 onOff -> state_l5 (endpoint l5: 5)");
     Report p; p.u8(0x8002, 0x30, 2);
-    check(r_str(dispatch(d, 0x0006, 1, p.span()), "power_outage_memory_l1", "restore"), "TS011F_5 0x8002 2 -> power_outage_memory restore");
+    // Task 58: was "power_outage_memory_l1" — z2m publishes both bare (tuya.ts:20398 multiEndpointSkip, lib/tuya.ts:3999-4008).
+    check(r_str(dispatch(d, 0x0006, 1, p.span()), "power_outage_memory", "restore"), "TS011F_5 0x8002 2 -> power_outage_memory restore");
     Report c; c.u8(0x8000, 0x10, 0);
-    check(r_bool(dispatch(d, 0x0006, 1, c.span()), "child_lock_l1", false), "TS011F_5 0x8000 0 -> child_lock UNLOCK");
+    check(r_bool(dispatch(d, 0x0006, 1, c.span()), "child_lock", false), "TS011F_5 0x8000 0 -> child_lock UNLOCK");   // Task 58: was "child_lock_l1" (same z2m lines)
     check(is_write(encode(d, "power_outage_memory", str("on")), 0x0006, 0x8002, 0x30, 1) &&
           w2_c_tz_on_ep(d, "power_outage_memory", 1), "TS011F_5 power_outage_memory on -> 0x8002 1 on EP1 only (#13611)");
     check(w2_c_is_countdown(encode(d, "countdown", w2_c_int(300)), 300), "TS011F_5 countdown 300 -> onWithTimedOff");
