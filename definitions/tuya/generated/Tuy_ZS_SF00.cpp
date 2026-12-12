@@ -1,7 +1,7 @@
 // SPDX-FileCopyrightText: 2025-2026 Evgenij Cjura and project contributors
 // SPDX-License-Identifier: Apache-2.0
 // Tier 3: Arteco ZS-SF00 soil fertility sensor (Arteco / A89G12C), z2m tuya.ts:29430-29488 (tuyaBase({dp: true}), meta.tuyaDatapoints).
-// Was a generated min stub (a `state` / `battery` / `voltage` list, genOnOff / genPowerCfg binds) that decoded no datapoint.
+// Was a generated min stub (a `state` / `battery` / `voltage` list, no bind) that decoded no datapoint.
 //   DP3 soil_moisture, DP5 temperature /10, DP14 battery, DP101 humidity, DP102 illuminance, DP103 soil_sampling, DP104 soil_calibration,
 //   DP105 humidity_calibration, DP106 illuminance_calibration, DP107 temperature_calibration /10, DP110 soil_warning,
 //   DP111 water_warning {none 0, alarm 1}, DP112 soil_fertility, DP114 soil_fertility_warning_setting, DP115 soil_fertility_warning {none, alarm}.

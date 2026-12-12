@@ -1,8 +1,8 @@
 // SPDX-FileCopyrightText: 2025-2026 Evgenij Cjura and project contributors
 // SPDX-License-Identifier: Apache-2.0
 // Tier 3: Excellux DHT0001 / DHTA001 temperature and humidity sensor (Excellux / DHT0001, DHTA001), z2m tuya.ts:29870-29953
-// (tuyaBase({dp: true}), meta.tuyaDatapoints). Was a generated min stub (a `state` / `battery` / `voltage` list, genOnOff / genPowerCfg
-// binds) that decoded no datapoint.
+// (tuyaBase({dp: true}), meta.tuyaDatapoints). Was a generated min stub (a `state` / `battery` / `voltage` list, no bind) that
+// decoded no datapoint.
 //   DP4 battery, DP5 temperature /100, DP101 sampling_interval, DP114 temperature_calibration /100, DP115 / DP116 temperature_v0_set /
 //   _v1_set /100, DP117 temperature_warning {none 0, low 1, high 2}, DP118 humidity /100, DP119 humidity_calibration /100,
 //   DP120 / DP121 humidity_v0_set / _v1_set /100, DP122 humidity_warning. Seven settings are writable. Binds nothing.

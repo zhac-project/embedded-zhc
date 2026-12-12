@@ -1,8 +1,8 @@
 // SPDX-FileCopyrightText: 2025-2026 Evgenij Cjura and project contributors
 // SPDX-License-Identifier: Apache-2.0
 // Tier 3: Excellux ZG-105NTH temperature and humidity sensor with probe (Excellux / NTCHT01, NTCHT02, NTCHT03), z2m tuya.ts:29955-30082
-// (tuyaBase({dp: true}), meta.tuyaDatapoints). Was a generated min stub (a `state` / `battery` / `voltage` list, genOnOff / genPowerCfg
-// binds) that decoded no datapoint.
+// (tuyaBase({dp: true}), meta.tuyaDatapoints). Was a generated min stub (a `state` / `battery` / `voltage` list, no bind) that
+// decoded no datapoint.
 //   DP1 probe_temperature /10, DP4 battery, DP5 temperature /100, DP101 sampling_interval, DP108 probe_temperature_calibration /10,
 //   DP109 / DP110 probe_temperature_v0_set / _v1_set /10, DP112 probe_temperature_warning, DP114 temperature_calibration /100,
 //   DP115 / DP116 temperature_v0_set / _v1_set /100, DP117 temperature_warning, DP118 humidity /100, DP119 humidity_calibration /100,

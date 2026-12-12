@@ -1,7 +1,7 @@
 // SPDX-FileCopyrightText: 2025-2026 Evgenij Cjura and project contributors
 // SPDX-License-Identifier: Apache-2.0
 // Tier 3: Excellux ZG-103V vibration sensor (Excellux / VABRATE), z2m tuya.ts:30226-30248 (tuyaBase({dp: true}), meta.tuyaDatapoints).
-// Was a generated min stub (a `state` / `battery` / `voltage` list, genOnOff / genPowerCfg binds) that decoded no datapoint.
+// Was a generated min stub (a `state` / `battery` / `voltage` list, no bind) that decoded no datapoint.
 //   DP3 vibration (raw: a bool datapoint), DP4 battery (raw), DP6 vibration_sensitivity (raw, 0..50, writable). Binds nothing.
 // z2m-source: tuya.ts #ZG-103V.
 #include "definitions/tuya/_shared.hpp"

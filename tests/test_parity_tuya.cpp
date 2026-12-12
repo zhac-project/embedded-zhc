@@ -194,8 +194,8 @@
 // `(value > 0x2000 ? value - 0xffff : value) / 10` (0xFFF6 -> -0.9). Expected values: scripts/t37_z2m_vectors.js (z2m's own converters; task-37-z2m-vectors.txt).
 // Task 38: sensor stubs graduated (SYNTHESIS S4 #7, #32, #37, #39, #44-#46, #48). S-LUX-ZB (tuya.ts:7282, legacy.fromZigbee.SLUXZB lib/legacy.ts:4009-4028; was a
 // "body presence + fall detector"), TS0601_pir (:17792), ZPIR-10 (:24522; was an HCHO + CO2 combo), SZT06 V2.0 (:22992), ZS-SF00 (:29430), DHT0001 (:29870),
-// ZG-105NTH (:29955), ZG-103V (:30226): each was a stub that decoded no datapoint (a `state` / `battery` / `voltage` list and a genOnOff bind on devices that
-// speak none of that). The datapoint rows, exposes, binds, white labels and writes are z2m's; the expected values come from z2m's own converters run through
+// ZG-105NTH (:29955), ZG-103V (:30226): each was a stub that decoded no datapoint: S-LUX-ZB and ZPIR-10 listed only `state` (and bound genOnOff), the PIR sensors and
+// SZT06 listed `state` / `battery` / `voltage` (and bound 0xEF00, SZT06 genPowerCfg too), the four Excellux / Arteco stubs listed the same and bound nothing. The datapoint rows, exposes, binds, white labels and writes are z2m's; the expected values come from z2m's own converters run through
 // the oracle bundle (scripts/t38_z2m_vectors.js, output task-38-z2m-vectors.txt) and the exposes from z2m_oracle/z2m_exposes.json (scripts/t38_exposes_inc.py).
 #include <algorithm>
 #include <cctype>
@@ -2309,7 +2309,7 @@ const T11Pair kT11Gap[] = {
     {"TS0601", "_TZ3000_uim07oem"},  // kDefGen__TZ3000_uim07oem -> z2m tuya:TS0601_switch
     {"TS0601", "_TZE200_2dpplnsn"},  // kDefGen__TZE200_2dpplnsn -> z2m tuya:HT-10
     {"TS0601", "_TZE200_f1pvdgoh"},  // kDefTS0601_pir -> z2m tuya:TS0601_pir
-    {"TS0601", "_TZE200_ghynnvos"},  // kDefTS0601_pir -> z2m tuya:TS0601_pir
+    {"TS0601", "_TZE200_ghynnvos"},  // kDefTS0601_pir_ghynnvos -> z2m tuya:TS0601_pir
     {"TS0601", "_TZE200_me6wtiqs"},  // kDefTS0601_pir -> z2m tuya:TS0601_pir
     {"TS0601", "_TZE200_wv90ladg"},  // kDefGen__TZE200_wv90ladg -> z2m tuya:HT-08
     {"TS0601", "_TZE200_xby0s3ta"},  // kDefGen__TZE200_xby0s3ta -> z2m tuya:TS0601_thermostat
@@ -10997,10 +10997,13 @@ bool t38_words(const Expose& e, const char* csv) {
 }
 
 // The definition lists exactly z2m's exposes (same keys, types, access, units, bounds, words), nothing else.
-void t38_exposes_of(const PreparedDefinition& d, const char* who, const char* model) {
+// `hidden`: a key z2m's list leaves out for this device (its exposes are a function of the manufacturer, tuya.ts:17799-17806): the oracle rows minus that
+// key, and the definition must not list it.
+void t38_exposes_of(const PreparedDefinition& d, const char* who, const char* model, const char* hidden = nullptr) {
     std::size_t rows = 0;
     for (const T38Expose& x : kT38Exposes) {
         if (std::strcmp(x.model, model) != 0) continue;
+        if (hidden && std::strcmp(x.key, hidden) == 0) continue;
         ++rows;
         char what[260];
         std::snprintf(what, sizeof what, "t38_exposes: %s lists %s (%s, access %u)", who, x.key, x.type, x.access);
@@ -11022,19 +11025,24 @@ void t38_exposes_of(const PreparedDefinition& d, const char* who, const char* mo
     char what[200];
     std::snprintf(what, sizeof what, "t38_exposes: %s lists exactly z2m's %zu exposes (found %zu)", who, rows, static_cast<std::size_t>(d.exposes_count));
     check(rows > 0 && d.exposes_count == rows, what);
+    if (hidden) {
+        std::snprintf(what, sizeof what, "t38_exposes: %s does not list %s (z2m hides it on this manufacturer)", who, hidden);
+        check(find_expose(d, hidden) == nullptr, what);
+    }
     // z2m: e.battery() is a diagnostic 0..100 %.
+    if (hidden && std::strcmp(hidden, "battery") == 0) return;
     const Expose* b = find_expose(d, "battery");
     std::snprintf(what, sizeof what, "t38_exposes: %s battery is a diagnostic 0..100", who);
     check(b && b->category == ExposeCategory::Diagnostic && b->value_min == 0 && b->value_max == 100, what);
 }
 
-struct T38Def { const char* model; const char* vendor; const char* mid; const char* mfr; bool magic; };
+struct T38Def { const char* model; const char* vendor; const char* mid; const char* mfr; bool magic; const char* hidden = nullptr; };
 const T38Def kT38Defs[] = {
     {"S-LUX-ZB", "Tuya", "TS0601", "_TZE200_pisltm67", false},
     {"S-LUX-ZB", "Tuya", "isltm67", "_TYST11_pisltm67", false},
     {"TS0601_pir", "Tuya", "TS0601", "_TZE200_f1pvdgoh", true},
     {"TS0601_pir", "Tuya", "TS0601", "_TZE200_me6wtiqs", true},
-    {"TS0601_pir", "Tuya", "TS0601", "_TZE200_ghynnvos", true},
+    {"TS0601_pir", "Tuya", "TS0601", "_TZE200_ghynnvos", true, "battery"},   // z2m: no battery expose on the Conecto COZIGPMS (tuya.ts:17799-17806)
     {"TS0601_pir", "Tuya", "?B", "_TZE200_f1pvdgoh", true},   // z2m `\u0000B`: the hub renders a leading NUL as `?`
     {"ZPIR-10", "Tuya", "TS0601", "_TZE200_ppuj1vem", true},
     {"SZT06 V2.0", "Tuya", "TS0601", "_TZ3000_kkerjand", false},
@@ -11050,9 +11058,7 @@ const T38Def kT38Defs[] = {
 // Identity (model and vendor as z2m), the magic packet (tuyaBase({dp: true}) sends it, S-LUX-ZB and SZT06 have none: legacy fromZigbee / modern extends
 // without tuyaBase), no phantom `state` / `voltage` exposes, no genOnOff bind, and the exposes of the model once.
 void t38_identity() {
-    std::set<std::string> done;
-    const PreparedDefinition* first[16] = {};
-    std::size_t n = 0;
+    std::map<std::string, const PreparedDefinition*> first;   // model (+ the key hidden on it) -> its definition
     for (const T38Def& f : kT38Defs) {
         char who[100], what[260];
         std::snprintf(who, sizeof who, "%s (%s / %s)", f.model, f.mid, f.mfr);
@@ -11075,14 +11081,14 @@ void t38_identity() {
             std::snprintf(what, sizeof what, "t38_identity: %s has no phantom `voltage` expose and binds / reports nothing (z2m binds nothing)", who);
             check(!find_expose(*d, "voltage") && !bound_to(*d, 0x0001) && d->reports_count == 0, what);
         }
-        if (done.insert(f.model).second) {
-            first[n++] = d;
-            t38_exposes_of(*d, f.model, f.model);
+        const std::string key = std::string(f.model) + "/" + (f.hidden ? f.hidden : "");
+        const auto it = first.find(key);
+        if (it == first.end()) {
+            first[key] = d;
+            t38_exposes_of(*d, f.model, f.model, f.hidden);
         } else {
             std::snprintf(what, sizeof what, "t38_identity: %s is the same definition as the first fingerprint of %s", who, f.model);
-            bool same = false;
-            for (std::size_t i = 0; i < n; ++i) same |= first[i] == d;
-            check(same, what);
+            check(it->second == d, what);
         }
     }
     // The stub and the wrong device they were: no definition carries the old names.
@@ -11144,20 +11150,29 @@ void t38_presence(const PreparedDefinition& d, const char* who) {
 }
 
 void t38_pir_zpir() {
-    const PreparedDefinition* ids[] = {resolve("TS0601", "_TZE200_f1pvdgoh"), resolve("TS0601", "_TZE200_me6wtiqs"), resolve("TS0601", "_TZE200_ghynnvos"),
-                                       resolve("?B", "_TZE200_f1pvdgoh")};
-    const char* names[] = {"TS0601_pir _TZE200_f1pvdgoh", "TS0601_pir _TZE200_me6wtiqs", "TS0601_pir _TZE200_ghynnvos", "TS0601_pir ?B / _TZE200_f1pvdgoh"};
-    for (int i = 0; i < 4; ++i) {
+    // `_TZE200_ghynnvos` (Conecto COZIGPMS) has a definition of its own: z2m lists no battery expose for it (tuya.ts:17799-17806; scripts/t38_z2m_vectors.js
+    // prints the lists per manufacturer) but decodes DP4 for every manufacturer.
+    const PreparedDefinition* ids[] = {resolve("TS0601", "_TZE200_f1pvdgoh"), resolve("TS0601", "_TZE200_me6wtiqs"), resolve("?B", "_TZE200_f1pvdgoh")};
+    const char* names[] = {"TS0601_pir _TZE200_f1pvdgoh", "TS0601_pir _TZE200_me6wtiqs", "TS0601_pir ?B / _TZE200_f1pvdgoh"};
+    for (int i = 0; i < 3; ++i) {
         if (!ids[i]) { check(false, "t38_pir: resolves"); continue; }
         t38_presence(*ids[i], names[i]);
         char what[160];
-        std::snprintf(what, sizeof what, "t38_pir: %s is one definition with the other three", names[i]);
+        std::snprintf(what, sizeof what, "t38_pir: %s is one definition with the other ids that list battery", names[i]);
         check(ids[i] == ids[0], what);
     }
+    const PreparedDefinition* g = resolve("TS0601", "_TZE200_ghynnvos");
+    if (!g) check(false, "t38_pir: _TZE200_ghynnvos resolves");
+    else {
+        t38_presence(*g, "TS0601_pir _TZE200_ghynnvos");
+        check(g != ids[0] && is(g, "TS0601_pir"), "t38_pir: _TZE200_ghynnvos is its own TS0601_pir definition (no battery expose)");
+        check(find_expose(*g, "battery") == nullptr && find_expose(*g, "occupancy") && find_expose(*g, "illuminance") && g->exposes_count == 2,
+              "t38_pir: _TZE200_ghynnvos lists occupancy and illuminance only, as z2m");
+        check(t33_has(g, "Conecto", "COZIGPMS"), "t38_pir: _TZE200_ghynnvos keeps the white label Conecto COZIGPMS");
+    }
     // z2m's white labels of the model (tuya.ts:17811-17814): Immax 07527L (_TZE200_me6wtiqs), Conecto COZIGPMS (_TZE200_ghynnvos).
-    check(t33_has(ids[0], "Immax", "07527L") && t33_has(ids[0], "Conecto", "COZIGPMS"), "t38_pir: white labels Immax 07527L and Conecto COZIGPMS");
-    // z2m lists battery for every id but _TZE200_ghynnvos (a function of the device): the hub lists the superset and still decodes DP4 for all.
-    check(find_expose(*ids[0], "battery") != nullptr, "t38_pir: battery is listed (the superset: z2m hides it on _TZE200_ghynnvos only)");
+    check(t33_has(ids[0], "Immax", "07527L"), "t38_pir: white label Immax 07527L");
+    check(find_expose(*ids[0], "battery") != nullptr, "t38_pir: the other ids list battery");
     if (const PreparedDefinition* z = resolve("TS0601", "_TZE200_ppuj1vem")) t38_presence(*z, "ZPIR-10 _TZE200_ppuj1vem");
     else check(false, "t38_zpir: resolves");
 }

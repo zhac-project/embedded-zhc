@@ -841,6 +841,7 @@ extern const PreparedDefinition kDefTS0601_switch_1g;
 extern const PreparedDefinition kDefTS0601_switch_2g;
 extern const PreparedDefinition kDefTS0601_switch_4g;
 extern const PreparedDefinition kDefTS0601_pir;
+extern const PreparedDefinition kDefTS0601_pir_ghynnvos;
 extern const PreparedDefinition kDefTS0601_th_sensor_1;
 extern const PreparedDefinition kDefTS0601_th_sensor_zl;
 extern const PreparedDefinition kDefTS0601_illuminance_xfy;
@@ -2094,6 +2095,7 @@ extern const PreparedDefinition* const kTuyaRegistry[] = {
     &kDefTS0601_switch_2g,
     &kDefTS0601_switch_4g,
     &kDefTS0601_pir,
+    &kDefTS0601_pir_ghynnvos,
     &kDefTS0601_th_sensor_1,
     &kDefTS0601_th_sensor_zl,
     &kDefTS0601_illuminance_xfy,
