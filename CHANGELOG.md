@@ -335,9 +335,12 @@ The detail entries below name every key.
   shows `system_mode` heat for the four presets, and the read-only values are read only with units. **Breaking:** THAH202001 `window_open` is `true` / `false` (open = true) instead of `OPEN` / `CLOSE`. **TV02-Zigbee**
   `preset` reads auto, manual, holiday as Zigbee2MQTT and writes holiday as 3 (`_TZE200_mudxchsu` as 2: it has its own definition now); **Breaking:** the old words `schedule` and `away` are gone. **PO-THCO-EAU** shows `battery`
   (the datapoint counts 50 to 150, Zigbee2MQTT publishes it minus 50).
-
-**Behaviour copied from Zigbee2MQTT that may surprise.** These follow Zigbee2MQTT exactly, quirks included:
-
+- **Tuya wall thermostats follow Zigbee2MQTT (presets, running state, working day).** **ZWT07** (`_TZE200_g9a3awaj`) shows `running_state` (idle, heat). **Tervix `_TZE284_6kijc7nd`** lists the eight settings it
+  already decoded: `factory_reset`, `humidity_control`, `window_open_detection_time` / `_temp` / `window_open_delay_time`, `switch_sensitivity`, `floor_temp_protection`, `floor_low_protection`, and `temperature_correction`
+  has its -9 to 9 bounds. **Tervix 119710** `backlight` is an on / off switch; **Breaking:** it is `true` / `false` now, not the words `ON` / `OFF`. **ZWT198 / ZWT100-BH** (nine ids) gain `preset` (manual, auto, temporary_manual:
+  `_TZE204_lzriup1j` and `_TZE204_gops3slb` count manual first, the others auto first) and `working_day` (disabled, 6-1, 5-2, 7; `_TZE200_viy9ihs7` numbers 6-1 and 5-2 the other way round), each as that device's
+  Zigbee2MQTT definition. **BOT-R9V-ZB** shows `valve_state` (open, close) and `running_state` (heat, idle) from its one valve datapoint. **L2-T-F-MF** shows and sets `child_lock` (locked, unlocked).
+  **ZG-WK-DA-Wh-Zigbee** shows and sets `preset` (manual, auto) and `local_temperature_calibration`, and shows `running_state`.
 - Gluon ST001 `system_mode`: only `"off"` powers it off; **any other value, `false`, `0` and `"OFF"`
   included, powers it on**.
 - On / off settings on Zigbee2MQTT's plain binary converter (Aqara `flip_indicator_light` and `button_lock`,

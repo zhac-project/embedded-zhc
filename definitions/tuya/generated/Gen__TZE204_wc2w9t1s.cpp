@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // Auto-generated from z2m devices/tuya.ts (fingerprint TS0601 / _TZE204_wc2w9t1s).
 #include "definitions/tuya/_shared.hpp"
+#include "definitions/tuya/dp_extra.hpp"
 #include "definitions/tuya/raw_write.hpp"
 #include "definitions/tuya/extend.hpp"
 #include "definitions/_shared_tables/tables_tuya.hpp"
@@ -9,6 +10,9 @@ namespace zhc::devices::tuya {
 namespace {
 
 static constexpr const auto& kEnum__TZE204_wc2w9t1s_preset_dp2 = ::zhc::shared_tables::kTbl_TuyaEnumEntry_5eccfabae18d;
+
+constexpr ::zhc::tuya::TuyaEnumEntry kEnum__TZE204_wc2w9t1s_valve_dp36[] = { { 0, "close" }, { 1, "open" } };
+constexpr ::zhc::tuya::TuyaEnumEntry kEnum__TZE204_wc2w9t1s_running_dp36[] = { { 0, "idle" }, { 1, "heat" } };
 
 constexpr ::zhc::tuya::TuyaDpMapEntry kEntries__TZE204_wc2w9t1s[] = {
     { 1, "system_mode", ::zhc::TuyaDpType::Bool, 1, ::zhc::shared_tables::kTbl_TuyaEnumEntry_c6300a48af75, 2, ::zhc::tuya::kTuyaDpFlagBoolEnum },
@@ -19,6 +23,9 @@ constexpr ::zhc::tuya::TuyaDpMapEntry kEntries__TZE204_wc2w9t1s[] = {
     { 19, "max_temperature_limit", ::zhc::TuyaDpType::Numeric, 10, nullptr, 0, 0 },
     { 24, "local_temperature", ::zhc::TuyaDpType::Numeric, 10, nullptr, 0, 0 },
     { 40, "child_lock", ::zhc::TuyaDpType::Bool, 1, nullptr, 0, 0 },
+    // z2m tuya.ts:29631-29641 `[36, null, from: v => ({valve_state: open|close, running_state: heat|idle})]`: one boolean datapoint, two keys (read only).
+    { 36, "valve_state", ::zhc::TuyaDpType::Bool, 1, kEnum__TZE204_wc2w9t1s_valve_dp36, 2, ::zhc::tuya::kTuyaDpFlagBoolEnum | ::zhc::tuya::kTuyaDpFlagDecodeOnly },
+    { 36, "running_state", ::zhc::TuyaDpType::Bool, 1, kEnum__TZE204_wc2w9t1s_running_dp36, 2, ::zhc::tuya::kTuyaDpFlagBoolEnum | ::zhc::tuya::kTuyaDpFlagDecodeOnly },
     ::zhc::tuya::dp::schedule_day(65, "schedule_monday", 6, 1),
     ::zhc::tuya::dp::schedule_day(66, "schedule_tuesday", 6, 2),
     ::zhc::tuya::dp::schedule_day(67, "schedule_wednesday", 6, 3),

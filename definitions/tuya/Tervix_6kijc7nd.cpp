@@ -84,7 +84,16 @@ constexpr Expose kExp[] = {
     {"child_lock",               ExposeType::Binary,  Access::StateSet, nullptr, "Child lock", nullptr, 0},
     {"humidity",                 ExposeType::Numeric, Access::State,    "%",  nullptr, nullptr, 0},
     {"upper_temp",               ExposeType::Numeric, Access::StateSet, "°C", "Upper temperature limit", nullptr, 0, ExposeCategory::State, 350, 950, 5, 1},
-    {"temperature_correction",   ExposeType::Numeric, Access::StateSet, "°C", "Temperature correction", nullptr, 0},
+    {"temperature_correction",   ExposeType::Numeric, Access::StateSet, "°C", "Temperature calibration adjustment.", nullptr, 0, ExposeCategory::State, -9, 9, 1},
+    // z2m tuya.ts:15615-15682: the eight settings whose datapoint rows were already here.
+    {"factory_reset",              ExposeType::Binary,  Access::StateSet, nullptr, "WARNING: Restores the device to factory settings. All configurations will be lost.", nullptr, 0},
+    {"humidity_control",           ExposeType::Binary,  Access::StateSet, nullptr, "Controls the humidity protection feature.", nullptr, 0},
+    {"window_open_detection_time", ExposeType::Numeric, Access::StateSet, "min", "Window open detection threshold in minutes.", nullptr, 0, ExposeCategory::State, 2, 30, 1},
+    {"window_open_detection_temp", ExposeType::Numeric, Access::StateSet, "°C", "Temperature threshold for window open detection.", nullptr, 0, ExposeCategory::State, 2, 4, 0},
+    {"window_open_delay_time",     ExposeType::Numeric, Access::StateSet, "min", "Delay time for triggering window open detection (minutes).", nullptr, 0, ExposeCategory::State, 10, 60, 1},
+    {"switch_sensitivity",         ExposeType::Numeric, Access::StateSet, "°C", "Temperature difference threshold to trigger switching.", nullptr, 0, ExposeCategory::State, 5, 50, 5, 1},
+    {"floor_temp_protection",      ExposeType::Numeric, Access::StateSet, "°C", "Maximum allowed floor temperature for protection.", nullptr, 0, ExposeCategory::State, 50, 600, 5, 1},
+    {"floor_low_protection",       ExposeType::Numeric, Access::StateSet, "°C", "Minimum allowed floor temperature for protection.", nullptr, 0, ExposeCategory::State, 100, 300, 5, 1},
 };
 constexpr const char* kM[] = { "TS0601" };
 constexpr const char* kN[] = { "_TZE284_6kijc7nd", "_TZE204_6kijc7nd" };

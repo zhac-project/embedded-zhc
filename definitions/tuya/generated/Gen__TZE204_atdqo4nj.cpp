@@ -2,16 +2,26 @@
 // SPDX-License-Identifier: Apache-2.0
 // Auto-generated from z2m devices/tuya.ts (fingerprint TS0601 / _TZE204_atdqo4nj).
 #include "definitions/tuya/_shared.hpp"
+#include "definitions/tuya/dp.hpp"
+#include "definitions/tuya/dp_extra.hpp"
 #include "definitions/tuya/extend.hpp"
 #include "definitions/_shared_tables/tables_tuya.hpp"
 namespace zhc::devices::tuya {
 namespace {
+
+constexpr ::zhc::tuya::TuyaEnumEntry kEnum__TZE204_atdqo4nj_preset_dp4[] = { { 0, "manual" }, { 1, "auto" } };
 
 constexpr ::zhc::tuya::TuyaDpMapEntry kEntries__TZE204_atdqo4nj[] = {
     { 1, "system_mode", ::zhc::TuyaDpType::Bool, 1, ::zhc::shared_tables::kTbl_TuyaEnumEntry_c6300a48af75, 2, ::zhc::tuya::kTuyaDpFlagBoolEnum },
     { 2, "current_heating_setpoint", ::zhc::TuyaDpType::Numeric, 10, nullptr, 0, 0 },
     { 3, "local_temperature", ::zhc::TuyaDpType::Numeric, 10, nullptr, 0, 0 },
     { 9, "child_lock", ::zhc::TuyaDpType::Bool, 1, nullptr, 0, 0 },
+    // z2m tuya.ts:26112-26128: DP4 preset lookup({manual: 0, auto: 1}) and DP102 running_state lookup({heat: 0, idle: 1}) are plain numbers (a value or an enum report), DP19 calibration raw.
+    { 4, "preset", ::zhc::TuyaDpType::Enum, 1, kEnum__TZE204_atdqo4nj_preset_dp4, 2, 0 },
+    ::zhc::tuya::dp::lookup_twin(4, "preset", kEnum__TZE204_atdqo4nj_preset_dp4, 2, ::zhc::TuyaDpType::Numeric),
+    { 19, "local_temperature_calibration", ::zhc::TuyaDpType::Numeric, 1, nullptr, 0, 0 },
+    { 102, "running_state", ::zhc::TuyaDpType::Enum, 1, ::zhc::shared_tables::kTbl_TuyaEnumEntry_0ec3430de470, 2, 0 },
+    ::zhc::tuya::dp::lookup_twin(102, "running_state", ::zhc::shared_tables::kTbl_TuyaEnumEntry_0ec3430de470, 2, ::zhc::TuyaDpType::Numeric),
 };
 constexpr ::zhc::tuya::TuyaDatapointMap kMap__TZE204_atdqo4nj{ kEntries__TZE204_atdqo4nj, sizeof(kEntries__TZE204_atdqo4nj)/sizeof(kEntries__TZE204_atdqo4nj[0]) };
 constexpr FzConverter kFzDp__TZE204_atdqo4nj{

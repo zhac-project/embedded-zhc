@@ -17,14 +17,14 @@ namespace zhc::devices::tuya {
 namespace {
 static constexpr const auto& kSystemMode = ::zhc::shared_tables::kTbl_TuyaEnumEntry_c6300a48af75;
 static constexpr const auto& kPreset = ::zhc::shared_tables::kTbl_TuyaEnumEntry_974c1cb01525;
-static constexpr const auto& kOnOffWords = ::zhc::shared_tables::kTbl_TuyaEnumEntry_64c830a7c845;
+constexpr ::zhc::tuya::TuyaEnumEntry kBacklightOn[] = { { 1, "true" } };
 static constexpr const auto& kWindowState = ::zhc::shared_tables::kTbl_TuyaEnumEntry_33a3b3036e6e;
 static constexpr const auto& kRunningState = ::zhc::shared_tables::kTbl_TuyaEnumEntry_7b4cd53a1427;
 struct cfg {
     static constexpr ::zhc::tuya::TuyaDpMapEntry e[] = {
         { 1, "system_mode", ::zhc::TuyaDpType::Bool, 1, kSystemMode, 2, ::zhc::tuya::kTuyaDpFlagBoolEnum },
         ::zhc::tuya::dp::enum_lookup(2, "preset", kPreset, 2),
-        ::zhc::tuya::dp::enum_lookup(3, "backlight", kOnOffWords, 2),
+        { 3, "backlight", ::zhc::TuyaDpType::Enum, 1, kBacklightOn, 1, ::zhc::tuya::kTuyaDpFlagEnumBool },   // z2m e.binary("backlight", STATE_SET, "ON", "OFF") over lookup({OFF: enum 0, ON: enum 1})
         ::zhc::tuya::dp::numeric(8, "humidity", 1),
         ::zhc::tuya::dp::numeric(9, "battery", 1),
         ::zhc::tuya::dp::numeric(16, "local_temperature", 10),
@@ -60,7 +60,6 @@ using FX = ::zhc::tuya::factory::TuyaRw<cfg>;
 constexpr const char* kSystemModeOpts[] = { "off", "heat" };
 constexpr const char* kRunningStateOpts[] = { "idle", "heat" };
 constexpr const char* kPresetOpts[] = { "manual", "program" };
-constexpr const char* kOnOffOpts[] = { "ON", "OFF" };
 constexpr const char* kWindowStateOpts[] = { "close", "open" };
 constexpr Expose kExp[] = {
     {"local_temperature", ExposeType::Numeric, Access::State, "°C", nullptr, nullptr, 0},
@@ -72,7 +71,7 @@ constexpr Expose kExp[] = {
     {"humidity", ExposeType::Numeric, Access::State, "%", nullptr, nullptr, 0},
     {"battery", ExposeType::Numeric, Access::State, "%", nullptr, nullptr, 0},
     {"child_lock", ExposeType::Binary, Access::StateSet, nullptr, nullptr, nullptr, 0, ExposeCategory::Config},
-    {"backlight", ExposeType::Enum, Access::StateSet, nullptr, "Display backlight", kOnOffOpts, 2},
+    {"backlight", ExposeType::Binary, Access::StateSet, nullptr, "Display backlight", nullptr, 0},
     {"window_state", ExposeType::Enum, Access::State, nullptr, "Window state", kWindowStateOpts, 2},
     {"window_detection", ExposeType::Binary, Access::StateSet, nullptr, "Open window detection", nullptr, 0},
     {"frost_protection", ExposeType::Binary, Access::StateSet, nullptr, "Frost protection", nullptr, 0},

@@ -2,6 +2,8 @@
 // SPDX-License-Identifier: Apache-2.0
 // Auto-generated from z2m devices/tuya.ts (fingerprint TS0601 / _TZE200_g9a3awaj).
 #include "definitions/tuya/_shared.hpp"
+#include "definitions/tuya/dp.hpp"
+#include "definitions/tuya/dp_extra.hpp"
 #include "definitions/tuya/extend.hpp"
 #include "definitions/_shared_tables/tables_tuya.hpp"
 namespace zhc::devices::tuya {
@@ -18,6 +20,9 @@ constexpr ::zhc::tuya::TuyaDpMapEntry kEntries__TZE200_g9a3awaj[] = {
     { 16, "current_heating_setpoint", ::zhc::TuyaDpType::Numeric, 10, nullptr, 0, 0 },
     { 24, "local_temperature", ::zhc::TuyaDpType::Numeric, 10, nullptr, 0, 0 },
     { 10, "frost", ::zhc::TuyaDpType::Bool, 1, nullptr, 0, 0 },
+    // z2m tuya.ts:15569 `[36, "running_state", lookup({heat: 1, idle: 0})]`: plain numbers, read from a value or an enum datapoint.
+    ::zhc::tuya::dp::numeric_lookup(36, "running_state", ::zhc::shared_tables::kTbl_TuyaEnumEntry_7b4cd53a1427, 2),
+    ::zhc::tuya::dp::lookup_twin(36, "running_state", ::zhc::shared_tables::kTbl_TuyaEnumEntry_7b4cd53a1427, 2, ::zhc::TuyaDpType::Enum),
 };
 constexpr ::zhc::tuya::TuyaDatapointMap kMap__TZE200_g9a3awaj{ kEntries__TZE200_g9a3awaj, sizeof(kEntries__TZE200_g9a3awaj)/sizeof(kEntries__TZE200_g9a3awaj[0]) };
 constexpr FzConverter kFzDp__TZE200_g9a3awaj{

@@ -14453,6 +14453,187 @@ void t46_all() {
     t46_po_thco();
 }
 
+
+// ── Task 47: thermostats (3) — wall thermostats (Beok, Avatto, Tervix, Moes-style) ──────────────────────────────────────────────────────────
+// z2m tuya.ts:15544 (ZWT07), :15578 (_TZE284_6kijc7nd), :15757 (119710), :15924 (BOT-R15W), :15992-16140 (ZWT198/ZWT100-BH), :16143 (TGM50-ZB), :29567 (BOT-R9V-ZB),
+// :26354 (XZ-AKT101), :26097 (ZG-WK-DA-Wh-Zigbee), :30624 (L2-T-F-MF). Expected values: scripts/t46_z2m_vectors.js (task-46-48-z2m-vectors.txt).
+// A plain-number lookup (z2m `lookup({heat: 0, idle: 1})`) is read from a value or an enum datapoint and written as an ENUM datapoint here (PROGRESS.md Task 39 ruling).
+void t47_system_mode(const PreparedDefinition& d, const char* who) {
+    t46_rows(d, who, {{1, kT42Bool, {0}, "system_mode", 's', 0, "off"}, {1, kT42Bool, {1}, "system_mode", 's', 0, "heat"}});
+    t45_wr(d, who, "system_mode", str("heat"), 1, 0x01, {1});
+    t45_wr(d, who, "system_mode", str("off"), 1, 0x01, {0});
+    t45_no(d, who, "system_mode", str("auto"), "z2m: Key 'auto' not found in [heat, off]");
+}
+
+void t47_zwt07() {
+    const char* who = "t47 ZWT07";
+    const PreparedDefinition* d = t46_def("_TZE200_g9a3awaj", who);
+    if (!d) return;
+    t47_system_mode(*d, who);
+    t46_rows(*d, who, {
+        {36, kT42Enum, {0}, "running_state", 's', 0, "idle"}, {36, kT42Enum, {1}, "running_state", 's', 0, "heat"},
+        {36, kT42Value, t42_i32(0), "running_state", 's', 0, "idle"}, {36, kT42Value, t42_i32(1), "running_state", 's', 0, "heat"},
+    });
+    const Expose* rs = find_expose(*d, "running_state");
+    check(rs && rs->access == Access::State && t38_words(*rs, "idle,heat"), "t47: ZWT07 running_state [idle, heat] read only (tuya.ts:15553)");
+}
+
+// _TZE284_6kijc7nd: the eight exposes z2m lists on top of the fourteen (key, type, access, unit, min, max, step).
+struct T47Exp { const char* key; ExposeType type; Access access; const char* unit; double min, max, step; };
+void t47_tervix() {
+    const PreparedDefinition* d = t46_def("_TZE284_6kijc7nd", "t47 Tervix");
+    if (!d) return;
+    const T47Exp want[] = {
+        {"factory_reset", ExposeType::Binary, Access::StateSet, nullptr, 0, 0, 0},
+        {"humidity_control", ExposeType::Binary, Access::StateSet, nullptr, 0, 0, 0},
+        {"window_open_detection_time", ExposeType::Numeric, Access::StateSet, "min", 2, 30, 1},
+        {"window_open_detection_temp", ExposeType::Numeric, Access::StateSet, "°C", 2, 4, 0},
+        {"window_open_delay_time", ExposeType::Numeric, Access::StateSet, "min", 10, 60, 1},
+        {"switch_sensitivity", ExposeType::Numeric, Access::StateSet, "°C", 0.5, 5, 0.5},
+        {"floor_temp_protection", ExposeType::Numeric, Access::StateSet, "°C", 5, 60, 0.5},
+        {"floor_low_protection", ExposeType::Numeric, Access::StateSet, "°C", 10, 30, 0.5},
+        {"temperature_correction", ExposeType::Numeric, Access::StateSet, "°C", -9, 9, 1},
+    };
+    for (const T47Exp& w : want) {
+        const Expose* e = find_expose(*d, w.key);
+        char what[200];
+        std::snprintf(what, sizeof what, "t47: _TZE284_6kijc7nd lists %s (z2m tuya.ts:15615-15682)", w.key);
+        bool ok = e && e->type == w.type && e->access == w.access && ((w.unit == nullptr) == (e->unit == nullptr)) && (!w.unit || std::strcmp(w.unit, e->unit) == 0);
+        if (ok && w.type == ExposeType::Numeric) ok = approx(expose_min(*e), w.min, 1e-9) && approx(expose_max(*e), w.max, 1e-9) && approx(expose_step(*e), w.step, 1e-9);
+        check(ok, what);
+    }
+    const char* who = "t47 Tervix";
+    t46_rows(*d, who, {{39, kT42Bool, {1}, "factory_reset", 'b', 1, nullptr}, {107, kT42Bool, {1}, "humidity_control", 'b', 1, nullptr},
+                       {106, kT42Value, t42_i32(20), "window_open_delay_time", 'f', 20, nullptr}, {102, kT42Value, t42_i32(450), "floor_temp_protection", 'f', 45, nullptr}});
+    t45_wr(*d, who, "floor_low_protection", real(22.5f), 103, 0x02, t42_i32(225));
+}
+
+// 119710: `backlight` is a Binary (z2m e.binary("backlight", STATE_SET, "ON", "OFF")), the datapoint an enum {0 OFF, 1 ON}.
+void t47_119710() {
+    const char* who = "t47 119710";
+    const PreparedDefinition* d = t46_def("_TZE284_xr5yfele", who);
+    if (!d) return;
+    const Expose* e = find_expose(*d, "backlight");
+    check(e && e->type == ExposeType::Binary && e->access == Access::StateSet, "t47: 119710 backlight is a Binary StateSet expose (tuya.ts:15777)");
+    t46_rows(*d, who, {{3, kT42Enum, {1}, "backlight", 'b', 1, nullptr}, {3, kT42Enum, {0}, "backlight", 'b', 0, nullptr}});
+    t45_wr(*d, who, "backlight", bval(true), 3, 0x04, {1});
+    t45_wr(*d, who, "backlight", bval(false), 3, 0x04, {0});
+    t45_wr(*d, who, "backlight", str("ON"), 3, 0x04, {1});
+    t45_wr(*d, who, "backlight", str("OFF"), 3, 0x04, {0});
+}
+
+// ZWT198 / ZWT100-BH (z2m tuya.ts:16051-16106): DP4 preset and DP104 working_day per manufacturer.
+void t47_zwt198() {
+    struct M { const char* mfr; bool manual_first; bool viy; };
+    const M ms[] = {{"_TZE200_viy9ihs7", false, true}, {"_TZE204_lzriup1j", true, false}, {"_TZE204_xnbkhhdr", false, false}, {"_TZE284_xnbkhhdr", false, false},
+                    {"_TZE204_oh8y8pv8", false, false}, {"_TZE204_gops3slb", true, false}, {"_TZE284_gops3slb", false, false}, {"_TZE284_zjhoqbrd", false, false},
+                    {"_TZE204_zjhoqbrd", false, false}};
+    for (const M& m : ms) {
+        const PreparedDefinition* d = t46_def(m.mfr, "ZWT198");
+        if (!d) continue;
+        char who[96];
+        std::snprintf(who, sizeof who, "t47 ZWT198 %s", m.mfr);
+        t47_system_mode(*d, who);
+        const char* a = m.manual_first ? "manual" : "auto";
+        const char* b = m.manual_first ? "auto" : "manual";
+        t46_rows(*d, who, {
+            {4, kT42Enum, {0}, "preset", 's', 0, a}, {4, kT42Enum, {1}, "preset", 's', 0, b}, {4, kT42Enum, {2}, "preset", 's', 0, "temporary_manual"},
+            {4, kT42Enum, {3}, "preset", 'n', 0, nullptr},
+            {104, kT42Enum, {0}, "working_day", 's', 0, "disabled"}, {104, kT42Enum, {1}, "working_day", 's', 0, m.viy ? "6-1" : "5-2"},
+            {104, kT42Enum, {2}, "working_day", 's', 0, m.viy ? "5-2" : "6-1"}, {104, kT42Enum, {3}, "working_day", 's', 0, "7"},
+            {104, kT42Enum, {4}, "working_day", 'n', 0, nullptr},
+        });
+        t45_wr(*d, who, "preset", str("auto"), 4, 0x04, {static_cast<std::uint8_t>(m.manual_first ? 1 : 0)});
+        t45_wr(*d, who, "preset", str("manual"), 4, 0x04, {static_cast<std::uint8_t>(m.manual_first ? 0 : 1)});
+        t45_wr(*d, who, "preset", str("temporary_manual"), 4, 0x04, {2});
+        t45_no(*d, who, "preset", str("foo"), "z2m: Key 'foo' not found");
+        t45_wr(*d, who, "working_day", str("disabled"), 104, 0x04, {0});
+        t45_wr(*d, who, "working_day", str("6-1"), 104, 0x04, {static_cast<std::uint8_t>(m.viy ? 1 : 2)});
+        t45_wr(*d, who, "working_day", str("5-2"), 104, 0x04, {static_cast<std::uint8_t>(m.viy ? 2 : 1)});
+        t45_wr(*d, who, "working_day", str("7"), 104, 0x04, {3});
+        const Expose* p = find_expose(*d, "preset");
+        const Expose* w = find_expose(*d, "working_day");
+        char what[160];
+        std::snprintf(what, sizeof what, "t47: %s lists preset [manual, auto, temporary_manual] and working_day [disabled, 6-1, 5-2, 7] (tuya.ts:16003-16010)", m.mfr);
+        check(p && p->access == Access::StateSet && t38_words(*p, "manual,auto,temporary_manual") && w && w->access == Access::StateSet && t38_words(*w, "disabled,6-1,5-2,7"), what);
+    }
+}
+
+// TGM50-ZB (3 definitions) and BOT-R15W: DP1 system_mode [off, heat].
+void t47_system_mode_defs() {
+    for (const char* m : {"_TZE204_mwomyz5n", "_TZE204_cvub6xbb", "_TZE284_cvub6xbb"}) {
+        const PreparedDefinition* d = t46_def(m, "TGM50-ZB");
+        if (d) t47_system_mode(*d, "t47 TGM50-ZB");
+    }
+    const PreparedDefinition* d = t46_def("_TZE284_agcxaw3f", "BOT-R15W");
+    if (d) {
+        t47_system_mode(*d, "t47 BOT-R15W");
+        const Expose* sm = find_expose(*d, "system_mode");
+        check(sm && sm->type == ExposeType::Enum && sm->access == Access::StateSet && t38_words(*sm, "off,heat"), "t47: BOT-R15W system_mode [off, heat] StateSet (tuya.ts:15936)");
+    }
+}
+
+// BOT-R9V-ZB: DP36 is valve_state + running_state at once.
+void t47_bot_r9v() {
+    const char* who = "t47 BOT-R9V-ZB";
+    const PreparedDefinition* d = t46_def("_TZE204_wc2w9t1s", who);
+    if (!d) return;
+    t47_system_mode(*d, who);
+    t46_rows(*d, who, {
+        {36, kT42Bool, {1}, "valve_state", 's', 0, "open"}, {36, kT42Bool, {1}, "running_state", 's', 0, "heat"},
+        {36, kT42Bool, {0}, "valve_state", 's', 0, "close"}, {36, kT42Bool, {0}, "running_state", 's', 0, "idle"},
+    });
+    const Expose* v = find_expose(*d, "valve_state");
+    check(v && v->type == ExposeType::Enum && v->access == Access::State && t38_words(*v, "open,close"), "t47: BOT-R9V-ZB valve_state [open, close] read only (tuya.ts:29606)");
+}
+
+// L2-T-F-MF: DP39 child_lock bool <-> unlocked / locked.
+void t47_l2() {
+    const char* who = "t47 L2-T-F-MF";
+    const PreparedDefinition* d = t46_def("_TZE284_4vbj3fxh", who);
+    if (!d) return;
+    t46_rows(*d, who, {{39, kT42Bool, {0}, "child_lock", 's', 0, "unlocked"}, {39, kT42Bool, {1}, "child_lock", 's', 0, "locked"}});
+    t45_wr(*d, who, "child_lock", str("locked"), 39, 0x01, {1});
+    t45_wr(*d, who, "child_lock", str("unlocked"), 39, 0x01, {0});
+    t45_no(*d, who, "child_lock", str("foo"), "z2m: Key 'foo' not found");
+}
+
+// XZ-AKT101 DP1 air_switch is a Bool datapoint; ZG-WK-DA-Wh-Zigbee DP1 / DP4 / DP19 / DP102.
+void t47_ac_wall() {
+    const PreparedDefinition* x = t46_def("_TZE200_1drr8tab", "XZ-AKT101");
+    if (x) {
+        t46_rows(*x, "t47 XZ-AKT101", {{1, kT42Bool, {1}, "air_switch", 'b', 1, nullptr}, {1, kT42Bool, {0}, "air_switch", 'b', 0, nullptr}});
+        t45_wr(*x, "t47 XZ-AKT101", "air_switch", bval(true), 1, 0x01, {1});
+        t45_wr(*x, "t47 XZ-AKT101", "air_switch", bval(false), 1, 0x01, {0});
+    }
+    const char* who = "t47 ZG-WK-DA-Wh-Zigbee";
+    const PreparedDefinition* d = t46_def("_TZE204_atdqo4nj", who);
+    if (!d) return;
+    t47_system_mode(*d, who);
+    t46_rows(*d, who, {
+        {4, kT42Enum, {0}, "preset", 's', 0, "manual"}, {4, kT42Enum, {1}, "preset", 's', 0, "auto"},
+        {4, kT42Value, t42_i32(0), "preset", 's', 0, "manual"}, {4, kT42Value, t42_i32(1), "preset", 's', 0, "auto"},
+        {102, kT42Enum, {0}, "running_state", 's', 0, "heat"}, {102, kT42Enum, {1}, "running_state", 's', 0, "idle"},
+        {102, kT42Value, t42_i32(0), "running_state", 's', 0, "heat"}, {102, kT42Value, t42_i32(1), "running_state", 's', 0, "idle"},
+        {19, kT42Value, t42_i32(3), "local_temperature_calibration", 'f', 3, nullptr}, {19, kT42Value, t42_i32(-3), "local_temperature_calibration", 'f', -3, nullptr},
+    });
+    t45_wr(*d, who, "preset", str("manual"), 4, 0x04, {0});
+    t45_wr(*d, who, "preset", str("auto"), 4, 0x04, {1});
+    t45_wr(*d, who, "local_temperature_calibration", real(-3.0f), 19, 0x02, t42_i32(-3));
+}
+
+void t47_all() {
+    t47_zwt07();
+    t47_tervix();
+    t47_119710();
+    t47_zwt198();
+    t47_system_mode_defs();
+    t47_bot_r9v();
+    t47_l2();
+    t47_ac_wall();
+}
+
+
 }  // namespace
 
 int main() {
@@ -14512,6 +14693,7 @@ int main() {
     t44_radar_repoints();
     t45_thermostats();
     t46_all();
+    t47_all();
     if (g_failures) { std::printf("%d check(s) failed\n", g_failures); return 1; }
     std::printf("zhc_parity_tuya_tests: all checks passed\n");
     return 0;

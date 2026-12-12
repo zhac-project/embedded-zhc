@@ -1514,7 +1514,7 @@ constexpr ::zhc::tuya::TuyaDpMapEntry kTbl_TuyaDpMapEntry_babfe4ba171a[14] = {
 };
 // ZWT198 / ZWT100-BH (z2m tuya.ts:15992): the table above with DP109 as the two halves of ZWT198_schedule (raw_write.hpp). _TZE284_aaeaifez (AVATTO ZWT100,
 // avatto.ts:674, another converter set) shares the table above and keeps its plain Raw rows.
-constexpr ::zhc::tuya::TuyaDpMapEntry kTbl_ZWT198_TuyaDpMapEntry[15] = {
+constexpr ::zhc::tuya::TuyaDpMapEntry kTbl_ZWT198_TuyaDpMapEntry[17] = {
     { 1, "system_mode", ::zhc::TuyaDpType::Bool, 1, ::zhc::shared_tables::kTbl_TuyaEnumEntry_c6300a48af75, 2, ::zhc::tuya::kTuyaDpFlagBoolEnum },
     { 2, "current_heating_setpoint", ::zhc::TuyaDpType::Numeric, 10, nullptr, 0, 0 },
     { 3, "local_temperature", ::zhc::TuyaDpType::Numeric, 10, nullptr, 0, 0 },
@@ -1530,6 +1530,31 @@ constexpr ::zhc::tuya::TuyaDpMapEntry kTbl_ZWT198_TuyaDpMapEntry[15] = {
     ::zhc::tuya::dp::schedule_zwt198(109, "schedule_weekday", false),
     ::zhc::tuya::dp::schedule_zwt198(109, "schedule_holiday", true),
     { 110, "backlight_mode", ::zhc::TuyaDpType::Enum, 1, ::zhc::shared_tables::kTbl_TuyaEnumEntry_0ca95426924a, sizeof(::zhc::shared_tables::kTbl_TuyaEnumEntry_0ca95426924a)/sizeof(::zhc::shared_tables::kTbl_TuyaEnumEntry_0ca95426924a[0]) },
+    // z2m tuya.ts:16051-16106: DP4 preset and DP104 working_day per manufacturer. This table = every id but _TZE204_lzriup1j / _TZE204_gops3slb (their preset is manual first,
+    // kTbl_ZWT198_manual_first_TuyaDpMapEntry) and _TZE200_viy9ihs7 (its own definition: working_day 6-1 = 1).
+    { 4, "preset", ::zhc::TuyaDpType::Enum, 1, ::zhc::shared_tables::kTbl_TuyaEnumEntry_ZWT198_preset_auto, 3 },
+    { 104, "working_day", ::zhc::TuyaDpType::Enum, 1, ::zhc::shared_tables::kTbl_TuyaEnumEntry_ZWT198_working_day, 4 },
+};
+constexpr ::zhc::tuya::TuyaDpMapEntry kTbl_ZWT198_manual_first_TuyaDpMapEntry[17] = {
+    { 1, "system_mode", ::zhc::TuyaDpType::Bool, 1, ::zhc::shared_tables::kTbl_TuyaEnumEntry_c6300a48af75, 2, ::zhc::tuya::kTuyaDpFlagBoolEnum },
+    { 2, "current_heating_setpoint", ::zhc::TuyaDpType::Numeric, 10, nullptr, 0, 0 },
+    { 3, "local_temperature", ::zhc::TuyaDpType::Numeric, 10, nullptr, 0, 0 },
+    { 9, "child_lock", ::zhc::TuyaDpType::Bool, 1, nullptr, 0, 0 },
+    { 11, "faultalarm", ::zhc::TuyaDpType::Numeric, 1, nullptr, 0, 0 },
+    { 15, "max_temperature_limit", ::zhc::TuyaDpType::Numeric, 10, nullptr, 0, 0 },
+    { 19, "local_temperature_calibration", ::zhc::TuyaDpType::Numeric, 10, nullptr, 0, 0 },
+    { 101, "running_state", ::zhc::TuyaDpType::Enum, 1, ::zhc::shared_tables::kTbl_TuyaEnumEntry_2cce4939179a, sizeof(::zhc::shared_tables::kTbl_TuyaEnumEntry_2cce4939179a)/sizeof(::zhc::shared_tables::kTbl_TuyaEnumEntry_2cce4939179a[0]) },
+    { 102, "frost_protection", ::zhc::TuyaDpType::Bool, 1, nullptr, 0, 0 },
+    { 103, "factory_reset", ::zhc::TuyaDpType::Bool, 1, nullptr, 0, 0 },
+    { 106, "sensor", ::zhc::TuyaDpType::Enum, 1, ::zhc::shared_tables::kTbl_TuyaEnumEntry_ff5c4fc27184, sizeof(::zhc::shared_tables::kTbl_TuyaEnumEntry_ff5c4fc27184)/sizeof(::zhc::shared_tables::kTbl_TuyaEnumEntry_ff5c4fc27184[0]) },
+    { 107, "deadzone_temperature", ::zhc::TuyaDpType::Numeric, 10, nullptr, 0, 0 },
+    ::zhc::tuya::dp::schedule_zwt198(109, "schedule_weekday", false),
+    ::zhc::tuya::dp::schedule_zwt198(109, "schedule_holiday", true),
+    { 110, "backlight_mode", ::zhc::TuyaDpType::Enum, 1, ::zhc::shared_tables::kTbl_TuyaEnumEntry_0ca95426924a, sizeof(::zhc::shared_tables::kTbl_TuyaEnumEntry_0ca95426924a)/sizeof(::zhc::shared_tables::kTbl_TuyaEnumEntry_0ca95426924a[0]) },
+    // z2m tuya.ts:16051-16106: DP4 preset and DP104 working_day per manufacturer. The two ids with manual first; _TZE204_lzriup1j / _TZE204_gops3slb (their preset is manual first,
+    // the rest: kTbl_ZWT198_TuyaDpMapEntry.
+    { 4, "preset", ::zhc::TuyaDpType::Enum, 1, ::zhc::shared_tables::kTbl_TuyaEnumEntry_ZWT198_preset_manual, 3 },
+    { 104, "working_day", ::zhc::TuyaDpType::Enum, 1, ::zhc::shared_tables::kTbl_TuyaEnumEntry_ZWT198_working_day, 4 },
 };
 constexpr ::zhc::tuya::TuyaDpMapEntry kTbl_TuyaDpMapEntry_bad52e5dc511[3] = {
     { 111, "ac_frequency", ::zhc::TuyaDpType::Numeric, 100, nullptr, 0, 0 },
@@ -3256,6 +3281,9 @@ constexpr ::zhc::tuya::TuyaEnumEntry kTbl_TuyaEnumEntry_thermostat1_system_mode[
 constexpr ::zhc::tuya::TuyaEnumEntry kTbl_TuyaEnumEntry_TV02_preset[4] = {
     { 0, "auto" }, { 1, "manual" }, { 3, "holiday" }, { 2, "holiday" },   // z2m tv02Preset: holiday writes enum 3; 2 reads holiday too (last row = the fallback word)
 };
+constexpr ::zhc::tuya::TuyaEnumEntry kTbl_TuyaEnumEntry_ZWT198_preset_auto[3] = { { 0, "auto" }, { 1, "manual" }, { 2, "temporary_manual" } };
+constexpr ::zhc::tuya::TuyaEnumEntry kTbl_TuyaEnumEntry_ZWT198_preset_manual[3] = { { 0, "manual" }, { 1, "auto" }, { 2, "temporary_manual" } };
+constexpr ::zhc::tuya::TuyaEnumEntry kTbl_TuyaEnumEntry_ZWT198_working_day[4] = { { 0, "disabled" }, { 2, "6-1" }, { 1, "5-2" }, { 3, "7" } };   // _TZE200_viy9ihs7: 6-1 = 1, 5-2 = 2
 constexpr ::zhc::tuya::TuyaEnumEntry kTbl_TuyaEnumEntry_TV02_system_mode[2] = {
     { 0, "heat" },
     { 1, "off" },
