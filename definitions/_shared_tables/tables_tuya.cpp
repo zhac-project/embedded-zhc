@@ -137,7 +137,7 @@ constexpr ::zhc::tuya::TuyaDpMapEntry kTbl_TuyaDpMapEntry_0c797f4282e6[3] = {
     { 15, "indicate_light",    ::zhc::TuyaDpType::Enum, 1,
        ::zhc::shared_tables::kTbl_TuyaEnumEntry_52462a6b55ae, sizeof(::zhc::shared_tables::kTbl_TuyaEnumEntry_52462a6b55ae)/sizeof(::zhc::shared_tables::kTbl_TuyaEnumEntry_52462a6b55ae[0]), 0 },
 };
-constexpr ::zhc::tuya::TuyaDpMapEntry kTbl_TuyaDpMapEntry_0d76ccfcae67[19] = {
+constexpr ::zhc::tuya::TuyaDpMapEntry kTbl_TuyaDpMapEntry_0d76ccfcae67[21] = {
     ::zhc::tuya::dp::phase_variant2_with_phase(6, &::zhc::tuya::kTuyaPhaseKeysA),
     ::zhc::tuya::dp::phase_variant2_with_phase(7, &::zhc::tuya::kTuyaPhaseKeysB),
     ::zhc::tuya::dp::phase_variant2_with_phase(8, &::zhc::tuya::kTuyaPhaseKeysC),
@@ -157,6 +157,8 @@ constexpr ::zhc::tuya::TuyaDpMapEntry kTbl_TuyaDpMapEntry_0d76ccfcae67[19] = {
     { 118, "temperature_threshold", ::zhc::TuyaDpType::Numeric, 10, nullptr, 0, 0 },
     { 119, "over_power_threshold", ::zhc::TuyaDpType::Numeric, 1, nullptr, 0, 0 },
     { 131, "temperature", ::zhc::TuyaDpType::Numeric, 10, nullptr, 0, 0 },
+    ::zhc::tuya::dp::ignored(3),   // z2m `[3, null, null]` (tuya.ts:23817, TOQCB2-80): Monthly, but sends data only after request
+    ::zhc::tuya::dp::ignored(4),   // z2m `[4, null, null]` (tuya.ts:23818, TOQCB2-80): Dayly, but sends data only after request
 };
 constexpr ::zhc::tuya::TuyaDpMapEntry kTbl_TuyaDpMapEntry_0de239fca441[6] = {
     { 1, "gas", ::zhc::TuyaDpType::Bool, 1, nullptr, 0, ::zhc::tuya::kTuyaDpFlagInvertBool },
@@ -417,7 +419,7 @@ constexpr ::zhc::tuya::TuyaDpMapEntry kTbl_TuyaDpMapEntry_2ebb114c9115[8] = {
     { 14, "power_on_behavior", ::zhc::TuyaDpType::Enum, 1, ::zhc::shared_tables::kTbl_TuyaEnumEntry_e6908795ae10, sizeof(::zhc::shared_tables::kTbl_TuyaEnumEntry_e6908795ae10)/sizeof(::zhc::shared_tables::kTbl_TuyaEnumEntry_e6908795ae10[0]) },
     { 15, "indicator_mode", ::zhc::TuyaDpType::Enum, 1, ::zhc::shared_tables::kTbl_TuyaEnumEntry_42b386f73abc, sizeof(::zhc::shared_tables::kTbl_TuyaEnumEntry_42b386f73abc)/sizeof(::zhc::shared_tables::kTbl_TuyaEnumEntry_42b386f73abc[0]) },
 };
-constexpr ::zhc::tuya::TuyaDpMapEntry kTbl_TuyaDpMapEntry_2ec3714321f3[7] = {
+constexpr ::zhc::tuya::TuyaDpMapEntry kTbl_TuyaDpMapEntry_2ec3714321f3[14] = {
     ::zhc::tuya::dp::phase_variant2(6, &::zhc::tuya::kTuyaPhaseKeysPlain),
     { 1, "energy", ::zhc::TuyaDpType::Numeric, 100, nullptr, 0, 0 },
     { 2, "produced_energy", ::zhc::TuyaDpType::Numeric, 100, nullptr, 0, 0 },
@@ -425,6 +427,13 @@ constexpr ::zhc::tuya::TuyaDpMapEntry kTbl_TuyaDpMapEntry_2ec3714321f3[7] = {
     { 17, nullptr, ::zhc::TuyaDpType::Raw, 1, nullptr, 0, 0, 0.0f, &::zhc::tuya::tuya_dp_expand_threshold8, nullptr },
     { 18, "meter_id", ::zhc::TuyaDpType::Numeric, 1, nullptr, 0, 0 },
     { 20, "clear_fault", ::zhc::TuyaDpType::Bool, 1, nullptr, 0, 0 },
+    ::zhc::tuya::dp::ignored(3),   // z2m `[3, null, null]` (tuya.ts:14623, TS0601_din_3): Monthly, but sends data only after request
+    ::zhc::tuya::dp::ignored(4),   // z2m `[4, null, null]` (tuya.ts:14624, TS0601_din_3): Dayly, but sends data only after request
+    ::zhc::tuya::dp::ignored(11),   // z2m `[11, null, null]` (tuya.ts:14637, TS0601_din_3): Frozen - strange function, in native app - nothing is clear
+    ::zhc::tuya::dp::ignored(21),   // z2m `[21, null, null]` (tuya.ts:14642, TS0601_din_3): Forward Energy T1 - don't know what this
+    ::zhc::tuya::dp::ignored(22),   // z2m `[22, null, null]` (tuya.ts:14643, TS0601_din_3): Forward Energy T2 - don't know what this
+    ::zhc::tuya::dp::ignored(23),   // z2m `[23, null, null]` (tuya.ts:14644, TS0601_din_3): Forward Energy T3 - don't know what this
+    ::zhc::tuya::dp::ignored(24),   // z2m `[24, null, null]` (tuya.ts:14645, TS0601_din_3): Forward Energy T4 - don't know what this
 };
 constexpr ::zhc::tuya::TuyaDpMapEntry kTbl_TuyaDpMapEntry_2fff4380edb7[3] = {
     { 1, "action", ::zhc::TuyaDpType::Enum, 1, ::zhc::shared_tables::kTbl_TuyaEnumEntry_bc3a765e749e, sizeof(::zhc::shared_tables::kTbl_TuyaEnumEntry_bc3a765e749e)/sizeof(::zhc::shared_tables::kTbl_TuyaEnumEntry_bc3a765e749e[0]) },
@@ -724,6 +733,23 @@ constexpr ::zhc::tuya::TuyaDpMapEntry kTbl_TuyaDpMapEntry_5ce6a67725b1[9] = {
     { 117, "static_dwell_alarm", ::zhc::TuyaDpType::Numeric, 1, nullptr, 0, 0 },
     { 118, "fall_sensitivity", ::zhc::TuyaDpType::Numeric, 1, nullptr, 0, 0 },
 };
+constexpr ::zhc::tuya::TuyaDpMapEntry kTbl_TuyaDpMapEntry_MIR_HE200_TY_S27[15] = {
+    { 1, "presence", ::zhc::TuyaDpType::Bool, 1, nullptr, 0, 0 },
+    { 2, "radar_sensitivity", ::zhc::TuyaDpType::Numeric, 1, nullptr, 0, 0 },
+    { 102, "occupancy", ::zhc::TuyaDpType::Bool, 1, nullptr, 0, 0 },
+    { 103, "illuminance", ::zhc::TuyaDpType::Numeric, 1, nullptr, 0, 0 },
+    { 105, "tumble_switch", ::zhc::TuyaDpType::Numeric, 1, nullptr, 0, 0 },
+    { 106, "tumble_alarm_time", ::zhc::TuyaDpType::Numeric, 1, nullptr, 0, 0 },
+    { 115, "motion_speed", ::zhc::TuyaDpType::Numeric, 1, nullptr, 0, 0 },
+    { 117, "static_dwell_alarm", ::zhc::TuyaDpType::Numeric, 1, nullptr, 0, 0 },
+    { 118, "fall_sensitivity", ::zhc::TuyaDpType::Numeric, 1, nullptr, 0, 0 },
+    ::zhc::tuya::dp::ignored(104),   // z2m `[104, null, null]` (tuya.ts:16676, MIR-HE200-TY): detection_flag_code
+    ::zhc::tuya::dp::ignored(107),   // z2m `[107, null, null]` (tuya.ts:16677, MIR-HE200-TY): radar_check_end_code
+    ::zhc::tuya::dp::ignored(108),   // z2m `[108, null, null]` (tuya.ts:16678, MIR-HE200-TY): radar_check_start_code
+    ::zhc::tuya::dp::ignored(109),   // z2m `[109, null, null]` (tuya.ts:16679, MIR-HE200-TY): hw_version_code
+    ::zhc::tuya::dp::ignored(110),   // z2m `[110, null, null]` (tuya.ts:16680, MIR-HE200-TY): sw_version_code
+    ::zhc::tuya::dp::ignored(111),   // z2m `[111, null, null]` (tuya.ts:16681, MIR-HE200-TY): radar_id_code
+};
 constexpr ::zhc::tuya::TuyaDpMapEntry kTbl_TuyaDpMapEntry_5e33b25a345f[26] = {
     { 2, "preset", ::zhc::TuyaDpType::Enum, 1, ::zhc::shared_tables::kTbl_TuyaEnumEntry_a88e89a0e568, sizeof(::zhc::shared_tables::kTbl_TuyaEnumEntry_a88e89a0e568)/sizeof(::zhc::shared_tables::kTbl_TuyaEnumEntry_a88e89a0e568[0]) },
     { 8, "humidity", ::zhc::TuyaDpType::Numeric, 1, nullptr, 0, 0 },
@@ -772,13 +798,20 @@ constexpr ::zhc::tuya::TuyaDpMapEntry kTbl_TuyaDpMapEntry_5f3b81f32d11[8] = {
     { 102, "fading_time", ::zhc::TuyaDpType::Numeric, 10, nullptr, 0, 0 },
     { 101, "detection_delay", ::zhc::TuyaDpType::Numeric, 10, nullptr, 0, 0 },
 };
-constexpr ::zhc::tuya::TuyaDpMapEntry kTbl_TuyaDpMapEntry_607a86aad407[6] = {
+constexpr ::zhc::tuya::TuyaDpMapEntry kTbl_TuyaDpMapEntry_607a86aad407[13] = {
     ::zhc::tuya::dp::phase_variant2(6, &::zhc::tuya::kTuyaPhaseKeysPlain),
     { 1, "energy", ::zhc::TuyaDpType::Numeric, 100, nullptr, 0, 0 },
     { 16, "state", ::zhc::TuyaDpType::Bool, 1, nullptr, 0, 0 },
     { 17, nullptr, ::zhc::TuyaDpType::Raw, 1, nullptr, 0, 0, 0.0f, &::zhc::tuya::tuya_dp_expand_threshold8, nullptr },
     { 18, "meter_id", ::zhc::TuyaDpType::Numeric, 1, nullptr, 0, 0 },
     { 20, "clear_fault", ::zhc::TuyaDpType::Bool, 1, nullptr, 0, 0 },
+    ::zhc::tuya::dp::ignored(3),   // z2m `[3, null, null]` (tuya.ts:22966, EA4161C-BI): Monthly, but sends data only after request
+    ::zhc::tuya::dp::ignored(4),   // z2m `[4, null, null]` (tuya.ts:22967, EA4161C-BI): Dayly, but sends data only after request
+    ::zhc::tuya::dp::ignored(11),   // z2m `[11, null, null]` (tuya.ts:22980, EA4161C-BI): Frozen - strange function, in native app - nothing is clear
+    ::zhc::tuya::dp::ignored(21),   // z2m `[21, null, null]` (tuya.ts:22985, EA4161C-BI): Forward Energy T1 - don't know what this
+    ::zhc::tuya::dp::ignored(22),   // z2m `[22, null, null]` (tuya.ts:22986, EA4161C-BI): Forward Energy T2 - don't know what this
+    ::zhc::tuya::dp::ignored(23),   // z2m `[23, null, null]` (tuya.ts:22987, EA4161C-BI): Forward Energy T3 - don't know what this
+    ::zhc::tuya::dp::ignored(24),   // z2m `[24, null, null]` (tuya.ts:22988, EA4161C-BI): Forward Energy T4 - don't know what this
 };
 // SDM01 V2 readings of the twelve datapoints that mean something else on a V2 unit (z2m sdm01Variant, tuya.ts:19676-19692): the V1 reading is
 // the row's own key / divisor. A V2 unit is told by its first V2-only datapoint (dp_extra.hpp tuya_dp_expand_sdm01_variant).
@@ -908,7 +941,7 @@ constexpr ::zhc::tuya::TuyaDpMapEntry kTbl_TuyaDpMapEntry_6a80a3162e56[13] = {
     { 107, "temperature_delta", ::zhc::TuyaDpType::Numeric, 10, nullptr, 0, 0 },
     { 110, "backlight_mode", ::zhc::TuyaDpType::Enum, 1, ::zhc::shared_tables::kTbl_TuyaEnumEntry_2f9884ab2966, sizeof(::zhc::shared_tables::kTbl_TuyaEnumEntry_2f9884ab2966)/sizeof(::zhc::shared_tables::kTbl_TuyaEnumEntry_2f9884ab2966[0]) },
 };
-constexpr ::zhc::tuya::TuyaDpMapEntry kTbl_TuyaDpMapEntry_6c068d4fd8fd[11] = {
+constexpr ::zhc::tuya::TuyaDpMapEntry kTbl_TuyaDpMapEntry_6c068d4fd8fd[13] = {
     ::zhc::tuya::dp::phase_variant1(6, &::zhc::tuya::kTuyaPhaseKeysPlain),
     { 1, "energy", ::zhc::TuyaDpType::Numeric, 100, nullptr, 0, 0 },
     { 16, "state", ::zhc::TuyaDpType::Bool, 1, nullptr, 0, 0 },
@@ -920,6 +953,8 @@ constexpr ::zhc::tuya::TuyaDpMapEntry kTbl_TuyaDpMapEntry_6c068d4fd8fd[11] = {
     { 110, "power_reactive", ::zhc::TuyaDpType::Numeric, 1, nullptr, 0, 0 },
     { 111, "power_factor", ::zhc::TuyaDpType::Numeric, 10, nullptr, 0, 0 },
     ::zhc::tuya::dp::fault_bitmap(9, "faults", &::zhc::tuya::kTuyaCircuitBreakerFaultTable),   // z2m circuitBreakerFaults (tuya.ts:14160)
+    ::zhc::tuya::dp::ignored(17),   // z2m `[17, null, null]` (tuya.ts:14162, TS0601_din_1): Alarm set1 - value seems garbage "AAAAAAAAAAAAAABkAAEOAACqAAAAAAAKAAAAAAAA"
+    ::zhc::tuya::dp::ignored(18),   // z2m `[18, null, null]` (tuya.ts:14163, TS0601_din_1): 18 - Alarm set2 - value seems garbage "AAUAZAAFAB4APAAAAAAAAAA="
 };
 constexpr ::zhc::tuya::TuyaDpMapEntry kTbl_TuyaDpMapEntry_6c460c2ef7ce[4] = {
     { 1, "state", ::zhc::TuyaDpType::Bool, 1, nullptr, 0, 0 },

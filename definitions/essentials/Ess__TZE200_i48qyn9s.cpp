@@ -20,6 +20,7 @@
 //
 // z2m-source: devices/essentials.ts #_TZE200_i48qyn9s.
 #include "definitions/tuya/_shared.hpp"
+#include "definitions/tuya/dp.hpp"
 #include "definitions/tuya/extend.hpp"
 #include "definitions/_shared_tables/tables.hpp"
 #include "definitions/_shared_tables/tables_tuya.hpp"
@@ -47,6 +48,10 @@ constexpr ::zhc::tuya::TuyaDpMapEntry kEntries__TZE200_i48qyn9s[] = {
     { 107, "window_open", ::zhc::TuyaDpType::Bool, 1, kEnum__TZE200_i48qyn9s_window_open_dp107, sizeof(kEnum__TZE200_i48qyn9s_window_open_dp107)/sizeof(kEnum__TZE200_i48qyn9s_window_open_dp107[0]), ::zhc::tuya::kTuyaDpFlagBoolEnum },
     { 116, "open_window_temperature", ::zhc::TuyaDpType::Numeric, 2, nullptr, 0, 0 },
     { 117, "detect_window_time_minute", ::zhc::TuyaDpType::Numeric, 1, nullptr, 0, 0 },
+    ::zhc::tuya::dp::ignored(106),   // z2m `[106, null, null]` (essentials.ts:123, _TZE200_i48qyn9s): TODO rapid heating
+    ::zhc::tuya::dp::ignored(108),   // z2m `[108, null, null]` (essentials.ts:125, _TZE200_i48qyn9s): TODO hibernate
+    ::zhc::tuya::dp::ignored(118),   // z2m `[118, null, null]` (essentials.ts:128, _TZE200_i48qyn9s): TODO rapidHeatCntdownTimer
+    ::zhc::tuya::dp::ignored(119),   // z2m `[119, null, null]` (essentials.ts:129, _TZE200_i48qyn9s): TODO tempControl
 };
 constexpr ::zhc::tuya::TuyaDatapointMap kMap__TZE200_i48qyn9s{ kEntries__TZE200_i48qyn9s, sizeof(kEntries__TZE200_i48qyn9s)/sizeof(kEntries__TZE200_i48qyn9s[0]) };
 constexpr FzConverter kFzDp__TZE200_i48qyn9s{

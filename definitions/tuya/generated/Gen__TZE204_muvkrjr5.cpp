@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // Auto-generated from z2m devices/tuya.ts (fingerprint TS0601 / _TZE204_muvkrjr5).
 #include "definitions/tuya/_shared.hpp"
+#include "definitions/tuya/dp.hpp"
 #include "definitions/tuya/extend.hpp"
 namespace zhc::devices::tuya {
 namespace {
@@ -13,8 +14,9 @@ constexpr ::zhc::tuya::TuyaDpMapEntry kEntries__TZE204_muvkrjr5[] = {
     { 19, "target_distance", ::zhc::TuyaDpType::Numeric, 1, nullptr, 0, 0 },
     { 101, "indicator", ::zhc::TuyaDpType::Bool, 1, nullptr, 0, 0 },
     { 103, "fading_time", ::zhc::TuyaDpType::Numeric, 1, nullptr, 0, 0 },
+    ::zhc::tuya::dp::ignored(102),   // z2m `[102, null, null]` (tuya.ts:22367, SZR07U): toggle to enable presence notifications in app is ignored
 };
-constexpr ::zhc::tuya::TuyaDatapointMap kMap__TZE204_muvkrjr5{ kEntries__TZE204_muvkrjr5, 6 };
+constexpr ::zhc::tuya::TuyaDatapointMap kMap__TZE204_muvkrjr5{ kEntries__TZE204_muvkrjr5, sizeof(kEntries__TZE204_muvkrjr5)/sizeof(kEntries__TZE204_muvkrjr5[0]) };
 constexpr FzConverter kFzDp__TZE204_muvkrjr5{
     .family            = FrameFamily::TuyaDp,
     .cluster           = "manuSpecificTuya",

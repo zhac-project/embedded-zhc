@@ -184,6 +184,9 @@
 // configure, never over a reported value); a configure that assigns it always (m.forcePowerSource, `device.powerSource = "Mains (single
 // phase)"` in the definition's own configure) is `power_source_override`. The table of tests/test_parity_tuya_t34_power_source.inc
 // (scripts/power_source.py, from a run of every z2m definition's configure) pins one fingerprint per definition.
+//
+// Task 36: ignored datapoints and explicit expose lists (details at the t36_ section: z2m `[dp, null, null]` rows, the lists of the definitions that had
+// `.exposes = nullptr`, the TS0601_rcbo read side and its power_on_behavior sendData write).
 #include <algorithm>
 #include <cctype>
 #include <cmath>
@@ -5829,7 +5832,12 @@ void t22_rcbo_write() {
     t22_expose(*d, "energy", ExposeType::Numeric, Access::State, 0, 0, "kWh", who);
     t22_expose(*d, "temperature", ExposeType::Numeric, Access::State, 0, 0, "°C", who);
     // Every expose the list names has a reader or a writer behind it (a StateSet / State key is decoded by this definition's fz or written by its tz).
-    check(!find_expose(*d, "power_on_behavior"), "t22_rcbo_write: power_on_behavior is not listed: it writes, but the hub does not read it back yet");
+    // Task 36 read the datapoint back (DP27, lib/legacy.ts:2774-2781), so z2m's expose is listed now: e.enum("power_on_behavior", ea.STATE_SET, ["off", "on", "previous"]), tuya.ts:16907.
+    // (This line said `!find_expose(*d, "power_on_behavior")` while the hub did not read it back.)
+    {
+        const Expose* pb = find_expose(*d, "power_on_behavior");
+        check(pb && pb->type == ExposeType::Enum && pb->access == Access::StateSet && pb->enum_count == 3, "t22_rcbo_write: power_on_behavior is the StateSet Enum off / on / previous (it is read back since Task 36)");
+    }
 }
 
 void t22_rcbo_pulses() {
@@ -10374,6 +10382,325 @@ void t35_all() {
     t35_label_sweep();
 }
 
+// ── Task 36: ignored datapoints and explicit expose lists (S27, S28) ──────────────────────────────────────────────────────────────────────
+// z2m `[dp, null, null]` (tuya.ts:5122, :11882, :12086, :14162-14576, :16517, :16676-16681, :17307, :22367, :22966-22988, :23817, :26448; essentials.ts:123-129;
+// movesmart.ts:58; nous.ts:478, :539) claims a datapoint and publishes nothing. The hub must consume it silently (no `dp_<id>` key) AND count the frame as
+// handled: a frame no converter takes goes to the Diagnostics ring and raises a ZCL_RAW event (Task 30). `dp::ignored(<id>)` rows do both; the table of
+// tests/test_parity_tuya_t36_ignored.inc is every z2m row on every fingerprint of its definition (scripts/ignored_dps.py).
+// Explicit expose lists (S28): the definitions whose `.exposes` was nullptr (the hub derived a list from the datapoint map: access guessed by key name, no
+// bounds, no units, keys z2m does not expose) now list z2m's own exposes (oracle: name, type, access, unit, min / max / step, enum values) for the keys they
+// have a converter for; tests/test_parity_tuya_t36_exposes.inc (scripts/t36_explicit_exposes.py). TS0601_rcbo (tuya.ts:16892, lib/legacy.ts:2718-2829 fz,
+// :6606-6640 tz; expected values scripts/t36_z2m_vectors.js, task-36-z2m-vectors.txt): the read side (alarm, power_on_behavior, power_l1..3, energy_consumed,
+// meter_number, voltage_rms, current_average, trip "clear" with every ON, lib/legacy.ts:2731) and power_on_behavior written as sendData 0x04.
+#include "test_parity_tuya_t36_ignored.inc"
+#include "test_parity_tuya_t36_exposes.inc"
+
+int g_t36_unhandled = 0;
+void t36_unhandled_cb(const InboundApsFrame&, const PreparedDefinition*, RuntimeContext&) { ++g_t36_unhandled; }
+RuntimeContext& t36_ctx() { RuntimeContext& c = test_ctx(); c.unhandled = &t36_unhandled_cb; return c; }
+
+struct T36Wire { std::uint8_t type; Bytes data; };
+const T36Wire kT36Wires[] = { {0x02, {0, 0, 0, 1}}, {0x01, {1}}, {0x04, {1}}, {0x00, {1, 2, 3, 4, 5}}, {0x03, {'a', 'b'}}, {0x05, {1}} };
+
+// A frame with only the ignored datapoint: matched (handled, not on the unhandled hook), no key at all, no dp_<id>.
+void t36_ignored() {
+    check(sizeof(kT36Ign) / sizeof(kT36Ign[0]) >= 130, "t36_ignored: the generated table has its rows");
+    for (const T36IgnRow& r : kT36Ign) {
+        char what[300];
+        const PreparedDefinition* d = resolve(r.model_id, r.manufacturer);
+        if (!d) { std::snprintf(what, sizeof what, "t36_ignored: %s / %s resolves", r.model_id, r.manufacturer); check(false, what); continue; }
+        int bad = 0;
+        for (const T36Wire& w : kT36Wires) {
+            RuntimeContext& ctx = t36_ctx();
+            const int before = g_t36_unhandled;
+            const DispatchResult res = tuya_report(*d, static_cast<std::uint8_t>(r.dp), w.type, w.data, ctx);
+            char key[16];
+            std::snprintf(key, sizeof key, "dp_%d", r.dp);
+            const bool ok = res.any_matched && res.merged.count == 0 && !has(res, key) && g_t36_unhandled == before;
+            if (!ok) {
+                ++bad;
+                std::printf("  t36_ignored: %s / %s (%s) DP%d wire 0x%02x: matched %d, keys %u, dp_ key %d, unhandled hook %d\n", r.model_id, r.manufacturer, d->model, r.dp,
+                            w.type, res.any_matched, static_cast<unsigned>(res.merged.count), has(res, key), g_t36_unhandled - before);
+            }
+        }
+        std::snprintf(what, sizeof what, "t36_ignored: %s / %s DP%d (z2m %s %s:%d) is consumed silently and counts as handled", r.model_id, r.manufacturer, r.dp, r.z2m_model,
+                      r.z2m_file, r.line);
+        check(bad == 0, what);
+    }
+}
+
+// The rows next to the new ones still decode, and a datapoint z2m does not ignore still surfaces as dp_<id> where the definition has no row for it.
+void t36_ignored_siblings() {
+    struct Real { const char* mid; const char* mfr; std::uint8_t dp; std::uint8_t type; Bytes data; const char* key; double want; };
+    const Real rows[] = {
+        {"TS0601", "_TZE200_bkkmqmyo", 1, 0x02, {0, 0, 0x30, 0x39}, "energy", 123.45},         // din_1 (shared table, in place)
+        {"TS0601", "_TZE200_lsanae15", 1, 0x02, {0, 0, 0x30, 0x39}, "energy", 123.45},         // din_2
+        {"TS0601", "_TZE204_l6llgoxq", 1, 0x02, {0, 0, 0x30, 0x39}, "energy", 123.45},         // EA4161C-BI (same table as din_2)
+        {"TS0601", "_TZE200_rhblgy0z", 1, 0x02, {0, 0, 0x30, 0x39}, "energy", 123.45},         // din_3
+        {"TS0601", "_TZE204_lyqazpe6", 131, 0x02, {0, 0, 0, 253}, "temperature", 25.3},        // TOQCB2-80
+        {"TS0601", "_TZE284_9xstqowh", 131, 0x02, {0, 0, 0, 253}, "temperature", 25.3},        // TOQCB2-80 (another user of the table)
+        {"TS0601", "_TZE200_jkbljri7", 103, 0x02, {0, 0, 0, 42}, "illuminance", 42.0},         // MIR-HE200-TY (a copy of the table)
+        {"TS0601", "_TZE204_jcwbwckh", 1, 0x02, {0, 0, 0x30, 0x39}, "energy", 123.45},         // ZBN-JT-63
+    };
+    for (const Real& r : rows) {
+        const PreparedDefinition* d = resolve(r.mid, r.mfr);
+        char what[200];
+        std::snprintf(what, sizeof what, "t36_ignored_siblings: %s / %s DP%u still decodes %s", r.mid, r.mfr, static_cast<unsigned>(r.dp), r.key);
+        check(d && approx(f_of(tuya_report(*d, r.dp, r.type, r.data, t36_ctx()), r.key), r.want, 0.001), what);
+    }
+    // A datapoint z2m does not ignore is not swallowed: DP250 has no row anywhere here, so it still shows as dp_250.
+    for (const char* mfr : {"_TZE200_bkkmqmyo", "_TZE200_lsanae15", "_TZE200_rhblgy0z", "_TZE204_lyqazpe6", "_TZE200_jkbljri7", "_TZE204_jcwbwckh", "_TZE204_m64smti7"}) {
+        const PreparedDefinition* d = resolve("TS0601", mfr);
+        char what[160];
+        std::snprintf(what, sizeof what, "t36_ignored_siblings: %s DP250 is still reported as dp_250", mfr);
+        check(d && has(tuya_report(*d, 250, 0x02, {0, 0, 0, 7}, t36_ctx()), "dp_250"), what);
+    }
+    // ZY-ZHPS01-24G (_TZE204_bvfld3xc) shared the MIR-HE200-TY table; it has its own list of datapoints (z2m tuya.ts:16687) and keeps the old table: DP104 is
+    // not ignored there (it is no `[104, null, null]` of its z2m definition), so it still surfaces.
+    if (const PreparedDefinition* d = resolve("TS0601", "_TZE204_bvfld3xc"))
+        check(has(tuya_report(*d, 104, 0x02, {0, 0, 0, 1}, t36_ctx()), "dp_104"), "t36_ignored_siblings: _TZE204_bvfld3xc (old MIR table, left alone) still shows DP104 as dp_104");
+    else check(false, "t36_ignored_siblings: _TZE204_bvfld3xc resolves");
+}
+
+// ── explicit expose lists ─────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+std::vector<std::string> t36_split(const char* s) {
+    std::vector<std::string> out;
+    if (!s || !*s) return out;
+    std::string cur;
+    for (const char* p = s; ; ++p) {
+        if (*p == '|' || *p == '\0') { out.push_back(cur); cur.clear(); if (!*p) break; }
+        else cur += *p;
+    }
+    return out;
+}
+
+bool t36_same(double a, double b) { return std::fabs(a - b) <= 1e-9 * std::max(1.0, std::fabs(b)); }
+
+// The expose row as z2m's oracle has it: type, access, unit, bounds, enum values in z2m's order.
+bool t36_row_ok(const T36ExpRow& r, const Expose& x, char* why, std::size_t cap) {
+    auto fail = [&](const char* m) { std::snprintf(why, cap, "%s", m); return false; };
+    static constexpr ExposeType kT[] = {ExposeType::Numeric, ExposeType::Enum, ExposeType::Binary, ExposeType::String};
+    static constexpr Access kA[] = {Access::State, Access::Set, Access::StateSet};
+    if (x.type != kT[r.type]) return fail("type");
+    if (x.access != kA[r.access - 1]) return fail("access");
+    if ((r.unit == nullptr) != (x.unit == nullptr) || (r.unit && std::strcmp(r.unit, x.unit) != 0)) return fail("unit");
+    if (std::isnan(r.min) || std::isnan(r.max)) {
+        if (x.value_max > x.value_min) return fail("bounds set where z2m has none");
+    } else if (!t36_same(expose_min(x), r.min) || !t36_same(expose_max(x), r.max)) return fail("min / max");
+    if (std::isnan(r.step) ? x.value_step != 0 : !t36_same(expose_step(x), r.step)) return fail("step");
+    const std::vector<std::string> vals = t36_split(r.values);
+    if (x.enum_count != vals.size()) return fail("enum value count");
+    for (std::size_t i = 0; i < vals.size(); ++i)
+        if (!x.enum_values || std::strcmp(x.enum_values[i], vals[i].c_str()) != 0) return fail("enum value");
+    return true;
+}
+
+void t36_expose_rows() {
+    std::map<std::string, std::size_t> per_def;             // "model id|manufacturer" -> rows of the table
+    for (const T36ExpRow& r : kT36Exp) ++per_def[std::string(r.model_id) + "|" + r.manufacturer];
+    check(per_def.size() >= 12 && sizeof(kT36Exp) / sizeof(kT36Exp[0]) >= 170, "t36_expose_rows: the generated table has its rows");
+    for (const T36ExpRow& r : kT36Exp) {
+        char what[300], why[80] = "";
+        const PreparedDefinition* d = resolve(r.model_id, r.manufacturer);
+        std::snprintf(what, sizeof what, "t36_expose_rows: %s / %s `%s` is z2m's expose", r.model_id, r.manufacturer, r.key);
+        const Expose* x = d && d->exposes && d->exposes_count ? find_expose(*d, r.key) : nullptr;
+        if (!x) { check(false, what); continue; }
+        const bool ok = t36_row_ok(r, *x, why, sizeof why);
+        if (!ok) std::printf("  t36_expose_rows: %s / %s `%s`: %s differs\n", r.model_id, r.manufacturer, r.key, why);
+        check(ok, what);
+    }
+    // No other key: every key the derived list had that z2m does not expose is gone (Task 36 lists them in the CHANGELOG), nothing else was added.
+    std::set<std::string> done;
+    for (const T36ExpRow& r : kT36Exp) {
+        const std::string id = std::string(r.model_id) + "|" + r.manufacturer;
+        if (!done.insert(id).second) continue;
+        const PreparedDefinition* d = resolve(r.model_id, r.manufacturer);
+        char what[200];
+        std::snprintf(what, sizeof what, "t36_expose_rows: %s / %s lists exactly the %zu keys of the table", r.model_id, r.manufacturer, per_def[id]);
+        check(d && d->exposes_count == per_def[id], what);
+    }
+}
+
+// Every listed key has a converter behind it: a report of its datapoint publishes it, an Enum shows exactly z2m's words, a writable one takes a write.
+void t36_expose_converters() {
+    for (const T36ExpRow& r : kT36Exp) {
+        if (r.wire == 0) continue;                           // a schedule: Tasks 23 / 24 pin its codec
+        const PreparedDefinition* d = resolve(r.model_id, r.manufacturer);
+        if (!d) continue;                                    // reported by t36_expose_rows
+        char what[260];
+        const std::uint8_t dp = static_cast<std::uint8_t>(r.dp);
+        if (r.type == 1) {                                   // Enum: the words a datapoint value shows are z2m's, and every z2m word is one of them
+            std::set<std::string> shown;
+            for (unsigned raw = 0; raw < (r.wire == 1 ? 2u : 16u); ++raw) {
+                const DispatchResult res = r.wire == 1 ? tuya_report(*d, dp, 0x01, {static_cast<std::uint8_t>(raw)}, t36_ctx())
+                                                       : tuya_report(*d, dp, 0x04, {static_cast<std::uint8_t>(raw)}, t36_ctx());
+                const Value* v = res.merged.find(r.key);
+                if (v && v->type == ValueType::StringRef && v->str) shown.insert(v->str);
+            }
+            const std::vector<std::string> vals = t36_split(r.values);
+            bool same = shown.size() == vals.size();
+            for (const std::string& s : vals) same = same && shown.count(s) == 1;
+            if (!same) { std::printf("  t36_expose_converters: %s / %s `%s` shows:", r.model_id, r.manufacturer, r.key); for (const std::string& s : shown) std::printf(" %s", s.c_str()); std::printf("\n"); }
+            std::snprintf(what, sizeof what, "t36_expose_converters: %s / %s `%s` (DP%d) shows exactly z2m's words", r.model_id, r.manufacturer, r.key, r.dp);
+            check(same, what);
+        } else {
+            const T36Wire w = r.wire == 1 ? T36Wire{0x01, {1}} : T36Wire{0x02, {0, 0, 0, 21}};
+            std::snprintf(what, sizeof what, "t36_expose_converters: %s / %s `%s` (DP%d) is published when the datapoint reports", r.model_id, r.manufacturer, r.key, r.dp);
+            check(has(tuya_report(*d, dp, w.type, w.data, t36_ctx()), r.key), what);
+        }
+        if (r.access & 2) {                                  // writable: some value goes out as a datapoint frame
+            RuntimeContext& ctx = t36_ctx();
+            bool wrote = false;
+            if (r.type == 2) wrote = encode(*d, r.key, bval(true), ctx).ok;
+            else if (r.type == 0) {
+                const double mid = std::isnan(r.min) ? 21.0 : r.min + (std::isnan(r.step) || r.step <= 0 ? 0.0 : std::floor((r.max - r.min) / r.step / 2.0) * r.step);
+                wrote = encode(*d, r.key, real(static_cast<float>(mid)), ctx).ok || encode(*d, r.key, ival(static_cast<std::int64_t>(mid)), ctx).ok;
+            } else {
+                for (const std::string& s : t36_split(r.values)) wrote = wrote || encode(*d, r.key, str(ctx.alloc_str(s.c_str(), s.size())), ctx).ok;
+            }
+            std::snprintf(what, sizeof what, "t36_expose_converters: %s / %s `%s` is writable in z2m and takes a write", r.model_id, r.manufacturer, r.key);
+            check(wrote, what);
+        }
+    }
+}
+
+// What the explicit lists named in the task say, and the keys that left the list (z2m does not expose them; the decode stays).
+void t36_expose_named() {
+    char what[240];
+    auto row = [&](const char* mid, const char* mfr, const char* key) -> const Expose* {
+        const PreparedDefinition* d = resolve(mid, mfr);
+        return d && d->exposes_count ? find_expose(*d, key) : nullptr;
+    };
+    // XFY-CGQ-ZIGB: illuminance is a read-only sensor in lx (tuya.ts:17064-17069), the brightness class too.
+    for (const char* mfr : {"_TZE200_yi4jtqq1", "_TZE200_khx7nnka", "_TZE204_khx7nnka"}) {
+        const Expose* x = row("TS0601", mfr, "illuminance");
+        std::snprintf(what, sizeof what, "t36_expose_named: XFY-CGQ-ZIGB %s illuminance is State, unit lx", mfr);
+        check(x && x->access == Access::State && x->unit && std::strcmp(x->unit, "lx") == 0, what);
+        const Expose* b = row("TS0601", mfr, "brightness_state");
+        std::snprintf(what, sizeof what, "t36_expose_named: XFY-CGQ-ZIGB %s brightness_state is a State Enum low / middle / high / strong", mfr);
+        check(b && b->access == Access::State && b->type == ExposeType::Enum && b->enum_count == 4, what);
+    }
+    // TR-M3Z _TZE204_eekpf0ft: system_mode read-only (Task 31 carry: it was settable until this list), the error expose, calibration -9.5..9.5 step 0.5 (Task 15 carry).
+    const Expose* sm = row("TS0601", "_TZE204_eekpf0ft", "system_mode");
+    check(sm && sm->access == Access::State && sm->type == ExposeType::Enum && sm->enum_count == 2, "t36_expose_named: TR-M3Z _TZE204 system_mode is a State Enum off / heat (tuya.ts:25726)");
+    const Expose* er = row("TS0601", "_TZE204_eekpf0ft", "error");
+    check(er && er->access == Access::State && er->type == ExposeType::Numeric, "t36_expose_named: TR-M3Z _TZE204 exposes `error` (State Numeric, tuya.ts:25769)");
+    t35_raw("TS0601", "_TZE204_eekpf0ft", "local_temperature_calibration", -95, 95, 5, 1, "t36_expose_named: TR-M3Z _TZE204 calibration -9.5..9.5 step 0.5");
+    t35_raw("TS0601", "_TZE204_vjpaih9f", "local_temperature_calibration", -95, 95, 5, 1, "t36_expose_named: thermostat_14 _TZE204 calibration -9.5..9.5 step 0.5");
+    t35_raw("TS0601", "_TZE204_mpbki2zm", "local_temperature_calibration", -90, 90, 5, 1, "t36_expose_named: TYBAC-006 calibration -9..9 step 0.5");
+    t35_raw("TS0601", "_TZE200_viy9ihs7", "local_temperature_calibration", -99, 99, 1, 1, "t36_expose_named: ZWT198 _TZE200_viy9ihs7 calibration -9.9..9.9 step 0.1");
+    // thermostat_14 keeps battery_low (DP35 `battery_low`, errorOrBatteryLow) and the error expose is listed (tuya.ts:28465-).
+    check(row("TS0601", "_TZE204_vjpaih9f", "battery_low") && row("TS0601", "_TZE204_vjpaih9f", "error"), "t36_expose_named: thermostat_14 _TZE204 lists battery_low and error");
+
+    // Keys that left the lists: not exposed by z2m, still decoded.
+    struct Gone { const char* mfr; const char* key; std::uint8_t dp; std::uint8_t type; Bytes data; const char* why; };
+    const Gone gone[] = {
+        {"_TZE200_viy9ihs7", "faultalarm", 11, 0x02, {0, 0, 0, 1}, "ZWT198 DP11 `faultalarm` (tuya.ts:16072, raw, not in the exposes :15999-16033)"},
+        {"_TZE284_khah2lkr", "system_mode", 125, 0x01, {1}, "TE-1Z DP125 `system_mode` (tuya.ts:23346; the expose is commented out :23255)"},
+        {"_TZE284_khah2lkr", "temperature_return_difference", 110, 0x02, {0, 0, 0, 5}, "TE-1Z DP110 (tuya.ts:23324, raw, no expose)"},
+        {"_TZE204_eekpf0ft", "fault_alarm", 35, 0x01, {1}, "TR-M3Z DP35 `fault_alarm` (tuya.ts:25815; the exposes are `error` :25769 and battery_low :25720)"},
+    };
+    for (const Gone& g : gone) {
+        const PreparedDefinition* d = resolve("TS0601", g.mfr);
+        std::snprintf(what, sizeof what, "t36_expose_named: %s: %s is not in the expose list and is still published", g.mfr, g.why);
+        check(d && !row("TS0601", g.mfr, g.key) && has(tuya_report(*d, g.dp, g.type, g.data, t36_ctx()), g.key), what);
+    }
+}
+
+// ── TS0601_rcbo ───────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+void t36_rcbo() {
+    for (const char* mfr : {"_TZE200_hkdl5fmv", "_TZE284_hkdl5fmv"}) {
+        const PreparedDefinition* d = resolve("TS0601", mfr);
+        char what[200];
+        std::snprintf(what, sizeof what, "t36_rcbo: %s resolves", mfr);
+        check(d != nullptr, what);
+        if (!d) continue;
+        auto W = [&](const char* s) { std::snprintf(what, sizeof what, "t36_rcbo: %s %s", mfr, s); return what; };
+        // fz hoch_din, z2m's own output (task-36-z2m-vectors.txt).
+        const DispatchResult on = tuya_report(*d, 1, 0x01, {1}, t36_ctx());
+        check(b_is(on, "state", true) && s_is(on, "trip", "clear"), W("DP1 true -> state ON and trip \"clear\""));
+        const DispatchResult off = tuya_report(*d, 1, 0x01, {0}, t36_ctx());
+        check(b_is(off, "state", false) && !has(off, "trip"), W("DP1 false -> state OFF, no trip key"));
+        struct Alarm { std::uint8_t v; const char* word; };
+        for (const Alarm a : {Alarm{0, "clear"}, Alarm{1, "over voltage threshold"}, Alarm{2, "under voltage threshold"}, Alarm{4, "over current threshold"},
+                              Alarm{8, "over temperature threshold"}, Alarm{10, "over leakage current threshold"}, Alarm{16, "trip test"}, Alarm{128, "safety lock"}}) {
+            std::snprintf(what, sizeof what, "t36_rcbo: %s DP26 %u -> alarm \"%s\"", mfr, static_cast<unsigned>(a.v), a.word);
+            check(s_is(tuya_report(*d, 26, 0x04, {a.v}, t36_ctx()), "alarm", a.word), what);
+        }
+        check(!has(tuya_report(*d, 26, 0x04, {3}, t36_ctx()), "alarm") && !has(tuya_report(*d, 26, 0x04, {255}, t36_ctx()), "alarm"), W("DP26 a code z2m's lookup lacks publishes no alarm"));
+        check(s_is(tuya_report(*d, 26, 0x02, {0, 0, 0, 8}, t36_ctx()), "alarm", "over temperature threshold") && s_is(tuya_report(*d, 26, 0x05, {128}, t36_ctx()), "alarm", "safety lock"),
+              W("DP26 as a value (4 bytes) or a bitmap reads the same"));
+        check(!has(tuya_report(*d, 26, 0x04, {4}, t36_ctx()), "dp_26"), W("DP26 does not surface as dp_26"));
+        for (unsigned v = 0; v < 3; ++v) {
+            static constexpr const char* kPob[] = {"off", "on", "previous"};
+            std::snprintf(what, sizeof what, "t36_rcbo: %s DP27 %u -> power_on_behavior \"%s\"", mfr, v, kPob[v]);
+            check(s_is(tuya_report(*d, 27, 0x04, {static_cast<std::uint8_t>(v)}, t36_ctx()), "power_on_behavior", kPob[v]), what);
+        }
+        check(!has(tuya_report(*d, 27, 0x04, {3}, t36_ctx()), "power_on_behavior"), W("DP27 3 publishes nothing (z2m's lookup has no 3)"));
+        const Bytes p3 = {0x00, 0x08, 0xFC}, p6 = {0x00, 0x08, 0xFC, 0x00, 0x00, 0x64}, p9 = {0x00, 0x08, 0xFC, 0x00, 0x00, 0x64, 0x00, 0x01, 0x2C},
+                    p12 = {0x00, 0x08, 0xFC, 0x00, 0x00, 0x64, 0x00, 0x01, 0x2C, 0x00, 0x02, 0x58};
+        const DispatchResult w3 = tuya_report(*d, 103, 0x00, p3, t36_ctx()), w6 = tuya_report(*d, 103, 0x00, p6, t36_ctx()), w9 = tuya_report(*d, 103, 0x00, p9, t36_ctx()),
+                             w12 = tuya_report(*d, 103, 0x00, p12, t36_ctx());
+        check(approx(f_of(w3, "power"), 230.0) && !has(w3, "power_l1"), W("DP103 3 bytes -> power 230, no phase"));
+        check(approx(f_of(w6, "power"), 230.0) && approx(f_of(w6, "power_l1"), 10.0) && !has(w6, "power_l2"), W("DP103 6 bytes -> power 230, power_l1 10"));
+        check(approx(f_of(w9, "power_l1"), 10.0) && approx(f_of(w9, "power_l2"), 30.0) && !has(w9, "power_l3"), W("DP103 9 bytes -> power_l1 10, power_l2 30"));
+        check(approx(f_of(w12, "power_l1"), 10.0) && approx(f_of(w12, "power_l2"), 30.0) && approx(f_of(w12, "power_l3"), 60.0), W("DP103 12 bytes -> power_l1 10, power_l2 30, power_l3 60"));
+        const DispatchResult e = tuya_report(*d, 113, 0x02, {0, 0, 0x30, 0x39}, t36_ctx());
+        check(approx(f_of(e, "energy_consumed"), 123.45) && approx(f_of(e, "energy"), 123.45), W("DP113 12345 -> energy_consumed 123.45 and energy 123.45"));
+        check(approx(f_of(tuya_report(*d, 113, 0x02, {0, 0, 0, 0}, t36_ctx()), "energy_consumed"), 0.0), W("DP113 0 -> energy_consumed 0"));
+        check(s_is(tuya_report(*d, 114, 0x03, {' ', ' ', '1', '2', '3', '4', '5', '6', '7', '8', ' '}, t36_ctx()), "meter_number", "12345678") &&
+              s_is(tuya_report(*d, 114, 0x03, {'A', 'B', '1', '2'}, t36_ctx()), "meter_number", "AB12"), W("DP114 string -> meter_number, trimmed"));
+        check(approx(f_of(tuya_report(*d, 118, 0x00, {0x08, 0xFC}, t36_ctx()), "voltage_rms"), 230.0) && approx(f_of(tuya_report(*d, 118, 0x00, {0x09, 0x60}, t36_ctx()), "voltage_rms"), 240.0),
+              W("DP118 -> voltage_rms (be16 / 10)"));
+        check(approx(f_of(tuya_report(*d, 119, 0x00, {0x00, 0x01, 0x2C}, t36_ctx()), "current_average"), 0.3) && approx(f_of(tuya_report(*d, 119, 0x00, {0x00, 0x00, 0x64}, t36_ctx()), "current_average"), 0.1),
+              W("DP119 -> current_average (bytes 1-2 / 1000, as z2m)"));
+        // The older keys are untouched.
+        check(b_is(tuya_report(*d, 29, 0x01, {1}, t36_ctx()), "child_lock", true) && approx(f_of(tuya_report(*d, 101, 0x00, {0x08, 0xFC}, t36_ctx()), "voltage"), 230.0) &&
+              approx(f_of(tuya_report(*d, 102, 0x00, {0x00, 0x01, 0x2C}, t36_ctx()), "current"), 0.3), W("child_lock / voltage / current still decode"));
+        // Writes: power_on_behavior goes out as command sendData 0x04 (lib/legacy.ts:6626), the others as dataRequest 0x00.
+        RuntimeContext& ctx = t36_ctx();
+        const char* const pob[] = {"off", "on", "previous"};
+        for (unsigned v = 0; v < 3; ++v) {
+            std::snprintf(what, sizeof what, "t36_rcbo: %s write power_on_behavior %s -> sendData DP27 enum %u", mfr, pob[v], v);
+            bytes_are(encode(*d, "power_on_behavior", str(pob[v]), ctx), {0x01, 0x00, 0x04, 0x00, 0x01, 0x1B, 0x04, 0x00, 0x01, static_cast<std::uint8_t>(v)}, what);
+        }
+        bytes_are(encode(*d, "state", str("ON"), ctx), {0x01, 0x00, 0x00, 0x00, 0x01, 0x01, 0x01, 0x00, 0x01, 0x01}, W("write state ON -> dataRequest 0x00 DP1 bool 1"));
+        bytes_are(encode(*d, "child_lock", bval(false), ctx), {0x01, 0x00, 0x00, 0x00, 0x01, 0x1D, 0x01, 0x00, 0x01, 0x00}, W("write child_lock OFF -> dataRequest 0x00 DP29 bool 0"));
+        bytes_are(encode(*d, "countdown_timer", ival(600), ctx), {0x01, 0x00, 0x00, 0x00, 0x01, 0x09, 0x02, 0x00, 0x04, 0x00, 0x00, 0x02, 0x58}, W("write countdown_timer 600 -> dataRequest 0x00 DP9 value 600"));
+        check(!encode(*d, "power_on_behavior", str("sometimes"), ctx).ok, W("write power_on_behavior with a word z2m's lookup lacks sends nothing"));
+        // The explicit list was extended, not replaced: Task 22's keys are all still there, and z2m's other read-side keys are new.
+        for (const char* k : {"state", "child_lock", "countdown_timer", "voltage", "current", "power", "energy", "temperature", "trip", "clear_device_data", "self_test_auto_days",
+                              "self_test_auto_hours", "self_test_auto", "self_test", "over_temperature_threshold", "over_temperature_trip", "over_temperature_alarm", "over_voltage_threshold",
+                              "over_voltage_trip", "over_voltage_alarm", "under_voltage_threshold", "under_voltage_trip", "under_voltage_alarm", "over_current_threshold", "over_current_trip",
+                              "over_current_alarm", "over_leakage_current_threshold", "over_leakage_current_trip", "over_leakage_current_alarm"}) {
+            std::snprintf(what, sizeof what, "t36_rcbo: %s keeps the expose `%s` of Task 22", mfr, k);
+            check(find_expose(*d, k) != nullptr, what);
+        }
+        struct NewX { const char* key; ExposeType type; Access access; const char* unit; };
+        for (const NewX& n : {NewX{"meter_number", ExposeType::String, Access::State, nullptr}, NewX{"alarm", ExposeType::String, Access::State, nullptr},
+                              NewX{"power_on_behavior", ExposeType::Enum, Access::StateSet, nullptr}, NewX{"voltage_rms", ExposeType::Numeric, Access::State, "V"},
+                              NewX{"current_average", ExposeType::Numeric, Access::State, "A"}, NewX{"power_l1", ExposeType::Numeric, Access::State, "W"},
+                              NewX{"power_l2", ExposeType::Numeric, Access::State, "W"}, NewX{"power_l3", ExposeType::Numeric, Access::State, "W"},
+                              NewX{"energy_consumed", ExposeType::Numeric, Access::State, "kWh"}}) {
+            const Expose* x = find_expose(*d, n.key);
+            std::snprintf(what, sizeof what, "t36_rcbo: %s exposes `%s` as z2m does (tuya.ts:16899-16925)", mfr, n.key);
+            check(x && x->type == n.type && x->access == n.access && ((n.unit == nullptr) == (x->unit == nullptr)) && (!n.unit || std::strcmp(n.unit, x->unit) == 0), what);
+        }
+        const Expose* pb = find_expose(*d, "power_on_behavior");
+        check(pb && pb->enum_count == 3 && std::strcmp(pb->enum_values[0], "off") == 0 && std::strcmp(pb->enum_values[1], "on") == 0 && std::strcmp(pb->enum_values[2], "previous") == 0,
+              W("power_on_behavior is the Enum off / on / previous"));
+    }
+}
+
+void t36_all() {
+    t36_ignored();
+    t36_ignored_siblings();
+    t36_expose_rows();
+    t36_expose_converters();
+    t36_expose_named();
+    t36_rcbo();
+}
+
 }  // namespace
 
 int main() {
@@ -10422,6 +10749,7 @@ int main() {
     t33_all();
     t34_all();
     t35_all();
+    t36_all();
     if (g_failures) { std::printf("%d check(s) failed\n", g_failures); return 1; }
     std::printf("zhc_parity_tuya_tests: all checks passed\n");
     return 0;

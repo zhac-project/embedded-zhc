@@ -25,7 +25,11 @@ constexpr ::zhc::tuya::TuyaDpMapEntry kEntries__TZE204_wbhaespm[] = {
     ::zhc::tuya::dp::threshold_3(18, &::zhc::tuya::kTuyaThreshold3),
     { 21, "leakage_test", ::zhc::TuyaDpType::Bool, 1, nullptr, 0, 0 },
     { 102, "temperature", ::zhc::TuyaDpType::Numeric, 10, nullptr, 0, 0 },
-    ::zhc::tuya::dp::fault_bitmap(9, "faults", &::zhc::tuya::kTuyaCircuitBreakerFaultTable),   // z2m circuitBreakerFaults (tuya.ts:14344)
+    ::zhc::tuya::dp::fault_bitmap(9, "faults", &::zhc::tuya::kTuyaCircuitBreakerFaultTable),   // z2m circuitBreakerFaults (tuya.ts:14344),
+    ::zhc::tuya::dp::ignored(12),   // z2m `[12, null, null]` (tuya.ts:14508, ZXB3-125)
+    ::zhc::tuya::dp::ignored(13),   // z2m `[13, null, null]` (tuya.ts:14509, ZXB3-125)
+    ::zhc::tuya::dp::ignored(14),   // z2m `[14, null, null]` (tuya.ts:14510, ZXB3-125)
+    ::zhc::tuya::dp::ignored(15),   // z2m `[15, null, null]` (tuya.ts:14511, ZXB3-125)
 };
 constexpr ::zhc::tuya::TuyaDatapointMap kMap__TZE204_wbhaespm{ kEntries__TZE204_wbhaespm, sizeof(kEntries__TZE204_wbhaespm)/sizeof(kEntries__TZE204_wbhaespm[0]) };
 constexpr FzConverter kFzDp__TZE204_wbhaespm{

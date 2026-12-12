@@ -69,13 +69,29 @@ constexpr TzConverter kTzDp__TZE284_khah2lkr{
 const TzConverter* const kTz__TZE284_khah2lkr[] = { &kTzDp__TZE284_khah2lkr };
 constexpr const char* kM__TZE284_khah2lkr[] = { "TS0601" };
 constexpr const char* kN__TZE284_khah2lkr[] = { "_TZE284_khah2lkr" };
+// Exposes: z2m's own list (tuya.ts #TE-1Z), the keys this definition has a converter for (Task 36).
+constexpr Expose kExposes_TZE284_khah2lkr[] = {
+    { "state", ExposeType::Binary, Access::StateSet, nullptr, nullptr, nullptr, 0 },
+    { "current_heating_setpoint", ExposeType::Numeric, Access::StateSet, "°C", nullptr, nullptr, 0, ExposeCategory::State, 50, 350, 5, 1 },
+    { "local_temperature_calibration", ExposeType::Numeric, Access::StateSet, "°C", nullptr, nullptr, 0, ExposeCategory::State, -9, 9, 1 },
+    { "local_temperature", ExposeType::Numeric, Access::State, "°C", nullptr, nullptr, 0 },
+    { "child_lock", ExposeType::Binary, Access::StateSet, nullptr, nullptr, nullptr, 0 },
+    { "high_temperature_protection_state", ExposeType::Binary, Access::StateSet, nullptr, nullptr, nullptr, 0 },
+    { "low_temperature_protection_state", ExposeType::Binary, Access::StateSet, nullptr, nullptr, nullptr, 0 },
+    { "high_temperature_protection_setting", ExposeType::Numeric, Access::StateSet, "°C", nullptr, nullptr, 0, ExposeCategory::State, 20, 70, 0 },
+    { "low_temperature_protection_setting", ExposeType::Numeric, Access::StateSet, "°C", nullptr, nullptr, 0, ExposeCategory::State, 1, 10, 0 },
+    { "temperature_sensor", ExposeType::Numeric, Access::State, "°C", nullptr, nullptr, 0 },
+    { "deadzone_temperature", ExposeType::Numeric, Access::StateSet, "°C", nullptr, nullptr, 0, ExposeCategory::State, 1, 9, 1 },
+    { "max_temperature", ExposeType::Numeric, Access::StateSet, "°C", nullptr, nullptr, 0, ExposeCategory::State, 20, 70, 0 },
+    { "error_status", ExposeType::Numeric, Access::State, nullptr, nullptr, nullptr, 0 },
+};
 }  // namespace
 extern const PreparedDefinition kDef__TZE284_khah2lkr{
     .zigbee_models=kM__TZE284_khah2lkr,.zigbee_models_count=1,
     .manufacturer_name_prefix=nullptr,
     .manufacturer_names=kN__TZE284_khah2lkr,.manufacturer_names_count=1,
     .model="TE-1Z",.vendor="Tuya",
-    .meta=nullptr,.exposes=nullptr,.exposes_count=0,
+    .meta=nullptr,.exposes=kExposes_TZE284_khah2lkr,.exposes_count=sizeof(kExposes_TZE284_khah2lkr)/sizeof(kExposes_TZE284_khah2lkr[0]),
     .white_labels=nullptr,.white_labels_count=0,
     .from_zigbee=kFz__TZE284_khah2lkr,
     .from_zigbee_count=sizeof(kFz__TZE284_khah2lkr)/sizeof(kFz__TZE284_khah2lkr[0]),

@@ -78,6 +78,27 @@ constexpr TzConverter kTzDp__TZE200_viy9ihs7{
 const TzConverter* const kTz__TZE200_viy9ihs7[] = { &kTzDp__TZE200_viy9ihs7 };
 constexpr const char* kM__TZE200_viy9ihs7[] = { "TS0601" };
 constexpr const char* kN__TZE200_viy9ihs7[] = { "_TZE200_viy9ihs7" };
+// Exposes: z2m's own list (tuya.ts #ZWT198/ZWT100-BH), the keys this definition has a converter for (Task 36).
+constexpr const char* kExposeOpts_TZE200_viy9ihs7_sensor[] = {"internal", "external", "both"};
+constexpr const char* kExposeOpts_TZE200_viy9ihs7_system_mode[] = {"off", "heat"};
+constexpr const char* kExposeOpts_TZE200_viy9ihs7_running_state[] = {"idle", "heat"};
+constexpr const char* kExposeOpts_TZE200_viy9ihs7_backlight_mode[] = {"off", "low", "medium", "high"};
+constexpr Expose kExposes_TZE200_viy9ihs7[] = {
+    { "factory_reset", ExposeType::Binary, Access::StateSet, nullptr, nullptr, nullptr, 0 },
+    { "child_lock", ExposeType::Binary, Access::StateSet, nullptr, nullptr, nullptr, 0 },
+    { "sensor", ExposeType::Enum, Access::StateSet, nullptr, nullptr, kExposeOpts_TZE200_viy9ihs7_sensor, 3 },
+    { "system_mode", ExposeType::Enum, Access::StateSet, nullptr, nullptr, kExposeOpts_TZE200_viy9ihs7_system_mode, 2 },
+    { "current_heating_setpoint", ExposeType::Numeric, Access::StateSet, "°C", nullptr, nullptr, 0, ExposeCategory::State, 50, 350, 5, 1 },
+    { "running_state", ExposeType::Enum, Access::State, nullptr, nullptr, kExposeOpts_TZE200_viy9ihs7_running_state, 2 },
+    { "local_temperature", ExposeType::Numeric, Access::State, "°C", nullptr, nullptr, 0 },
+    { "local_temperature_calibration", ExposeType::Numeric, Access::StateSet, "°C", nullptr, nullptr, 0, ExposeCategory::State, -99, 99, 1, 1 },
+    { "frost_protection", ExposeType::Binary, Access::StateSet, nullptr, nullptr, nullptr, 0 },
+    { "max_temperature_limit", ExposeType::Numeric, Access::StateSet, "°C", nullptr, nullptr, 0, ExposeCategory::State, 150, 900, 5, 1 },
+    { "deadzone_temperature", ExposeType::Numeric, Access::StateSet, "°C", nullptr, nullptr, 0, ExposeCategory::State, 1, 100, 1, 1 },
+    { "backlight_mode", ExposeType::Enum, Access::StateSet, nullptr, nullptr, kExposeOpts_TZE200_viy9ihs7_backlight_mode, 4 },
+    { "schedule_weekday", ExposeType::String, Access::StateSet, nullptr, "Workdays (6 times `hh:mm/cc.c°C`)", nullptr, 0 },
+    { "schedule_holiday", ExposeType::String, Access::StateSet, nullptr, "Holidays (2 times `hh:mm/cc.c°C)`", nullptr, 0 },
+};
 }  // namespace
 
 static constexpr const auto& kWhiteLabels_Gen_TZE200_viy9ihs7 = ::zhc::shared_tables::kTbl_WhiteLabel_4e5c2c145bc8;
@@ -86,7 +107,7 @@ extern const PreparedDefinition kDef__TZE200_viy9ihs7{
     .manufacturer_name_prefix=nullptr,
     .manufacturer_names=kN__TZE200_viy9ihs7,.manufacturer_names_count=1,
     .model="ZWT198/ZWT100-BH",.vendor="Tuya",
-    .meta=nullptr,.exposes=nullptr,.exposes_count=0,
+    .meta=nullptr,.exposes=kExposes_TZE200_viy9ihs7,.exposes_count=sizeof(kExposes_TZE200_viy9ihs7)/sizeof(kExposes_TZE200_viy9ihs7[0]),
     .white_labels=kWhiteLabels_Gen_TZE200_viy9ihs7, .white_labels_count=sizeof(kWhiteLabels_Gen_TZE200_viy9ihs7)/sizeof(kWhiteLabels_Gen_TZE200_viy9ihs7[0]),
     .from_zigbee=kFz__TZE200_viy9ihs7,
     .from_zigbee_count=sizeof(kFz__TZE200_viy9ihs7)/sizeof(kFz__TZE200_viy9ihs7[0]),

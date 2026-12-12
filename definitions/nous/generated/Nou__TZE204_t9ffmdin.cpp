@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // Auto-generated from z2m devices/nous.ts (fingerprint TS0601 / _TZE204_t9ffmdin).
 #include "definitions/tuya/_shared.hpp"
+#include "definitions/tuya/dp.hpp"
 #include "definitions/tuya/extend.hpp"
 #include "definitions/_shared_tables/tables.hpp"
 namespace zhc::devices::nous {
@@ -31,8 +32,9 @@ constexpr ::zhc::tuya::TuyaDpMapEntry kEntries__TZE204_t9ffmdin[] = {
     { 124, "overcurrent_threshold_time", ::zhc::TuyaDpType::Numeric, 1, nullptr, 0, 0 },
     { 125, "lost_flow_threshold_time", ::zhc::TuyaDpType::Numeric, 1, nullptr, 0, 0 },
     { 126, "alarm_set_3", ::zhc::TuyaDpType::Numeric, 1, nullptr, 0, 0 },
+    ::zhc::tuya::dp::ignored(101),   // z2m `[101, null, null]` (nous.ts:478, D5Z): something deprecated
 };
-constexpr ::zhc::tuya::TuyaDatapointMap kMap__TZE204_t9ffmdin{ kEntries__TZE204_t9ffmdin, 23 };
+constexpr ::zhc::tuya::TuyaDatapointMap kMap__TZE204_t9ffmdin{ kEntries__TZE204_t9ffmdin, sizeof(kEntries__TZE204_t9ffmdin)/sizeof(kEntries__TZE204_t9ffmdin[0]) };
 constexpr FzConverter kFzDp__TZE204_t9ffmdin{
     .family            = FrameFamily::TuyaDp,
     .cluster           = "manuSpecificTuya",

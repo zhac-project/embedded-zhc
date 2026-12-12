@@ -65,13 +65,36 @@ constexpr TzConverter kTzDp__TZE204_mpbki2zm{
 const TzConverter* const kTz__TZE204_mpbki2zm[] = { &::zhc::tuya::Calibration4096<27>::tz, &kTzDp__TZE204_mpbki2zm };
 constexpr const char* kM__TZE204_mpbki2zm[] = { "TS0601" };
 constexpr const char* kN__TZE204_mpbki2zm[] = { "_TZE204_mpbki2zm", "_TZE204_qujphad5" };
+// Exposes: z2m's own list (tuya.ts #TYBAC-006), the keys this definition has a converter for (Task 36).
+constexpr const char* kExposeOpts_TZE204_mpbki2zm_fan_mode[] = {"low", "medium", "high", "auto"};
+constexpr Expose kExposes_TZE204_mpbki2zm[] = {
+    { "local_temperature", ExposeType::Numeric, Access::State, "°C", nullptr, nullptr, 0 },
+    { "current_heating_setpoint", ExposeType::Numeric, Access::StateSet, "°C", nullptr, nullptr, 0, ExposeCategory::State, 50, 350, 5, 1 },
+    { "fan_mode", ExposeType::Enum, Access::StateSet, nullptr, nullptr, kExposeOpts_TZE204_mpbki2zm_fan_mode, 4 },
+    { "local_temperature_calibration", ExposeType::Numeric, Access::StateSet, "°C", nullptr, nullptr, 0, ExposeCategory::State, -90, 90, 5, 1 },
+    { "child_lock", ExposeType::Binary, Access::StateSet, nullptr, nullptr, nullptr, 0 },
+    { "min_temperature", ExposeType::Numeric, Access::StateSet, "°C", nullptr, nullptr, 0, ExposeCategory::State, 5, 15, 0 },
+    { "max_temperature", ExposeType::Numeric, Access::StateSet, "°C", nullptr, nullptr, 0, ExposeCategory::State, 15, 45, 0 },
+    { "eco_mode", ExposeType::Binary, Access::StateSet, nullptr, nullptr, nullptr, 0 },
+    { "max_temperature_limit", ExposeType::Numeric, Access::StateSet, "°C", nullptr, nullptr, 0, ExposeCategory::State, 15, 30, 0 },
+    { "min_temperature_limit", ExposeType::Numeric, Access::StateSet, "°C", nullptr, nullptr, 0, ExposeCategory::State, 15, 30, 0 },
+    { "deadzone_temperature", ExposeType::Numeric, Access::StateSet, "°C", nullptr, nullptr, 0, ExposeCategory::State, 0, 5, 1 },
+    { "manual_mode", ExposeType::Binary, Access::StateSet, nullptr, nullptr, nullptr, 0 },
+    { "schedule_monday", ExposeType::String, Access::StateSet, nullptr, "Schedule for monday, example: \"HH:MM/C HH:MM/C HH:MM/C HH:MM/C\"", nullptr, 0 },
+    { "schedule_tuesday", ExposeType::String, Access::StateSet, nullptr, "Schedule for tuesday, example: \"HH:MM/C HH:MM/C HH:MM/C HH:MM/C\"", nullptr, 0 },
+    { "schedule_wednesday", ExposeType::String, Access::StateSet, nullptr, "Schedule for wednesday, example: \"HH:MM/C HH:MM/C HH:MM/C HH:MM/C\"", nullptr, 0 },
+    { "schedule_thursday", ExposeType::String, Access::StateSet, nullptr, "Schedule for thursday, example: \"HH:MM/C HH:MM/C HH:MM/C HH:MM/C\"", nullptr, 0 },
+    { "schedule_friday", ExposeType::String, Access::StateSet, nullptr, "Schedule for friday, example: \"HH:MM/C HH:MM/C HH:MM/C HH:MM/C\"", nullptr, 0 },
+    { "schedule_saturday", ExposeType::String, Access::StateSet, nullptr, "Schedule for saturday, example: \"HH:MM/C HH:MM/C HH:MM/C HH:MM/C\"", nullptr, 0 },
+    { "schedule_sunday", ExposeType::String, Access::StateSet, nullptr, "Schedule for sunday, example: \"HH:MM/C HH:MM/C HH:MM/C HH:MM/C\"", nullptr, 0 },
+};
 }  // namespace
 extern const PreparedDefinition kDef__TZE204_mpbki2zm{
     .zigbee_models=kM__TZE204_mpbki2zm,.zigbee_models_count=1,
     .manufacturer_name_prefix=nullptr,
     .manufacturer_names=kN__TZE204_mpbki2zm,.manufacturer_names_count=sizeof(kN__TZE204_mpbki2zm)/sizeof(kN__TZE204_mpbki2zm[0]),
     .model="TYBAC-006",.vendor="Tuya",
-    .meta=nullptr,.exposes=nullptr,.exposes_count=0,
+    .meta=nullptr,.exposes=kExposes_TZE204_mpbki2zm,.exposes_count=sizeof(kExposes_TZE204_mpbki2zm)/sizeof(kExposes_TZE204_mpbki2zm[0]),
     .white_labels=nullptr,.white_labels_count=0,
     .from_zigbee=kFz__TZE204_mpbki2zm,
     .from_zigbee_count=sizeof(kFz__TZE204_mpbki2zm)/sizeof(kFz__TZE204_mpbki2zm[0]),

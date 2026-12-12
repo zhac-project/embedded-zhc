@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // Auto-generated from z2m devices/tuya.ts (fingerprint TS0601 / _TZE204_jcwbwckh).
 #include "definitions/tuya/_shared.hpp"
+#include "definitions/tuya/dp.hpp"
 #include "definitions/tuya/extend.hpp"
 namespace zhc::devices::tuya {
 namespace {
@@ -9,8 +10,10 @@ namespace {
 constexpr ::zhc::tuya::TuyaDpMapEntry kEntries__TZE204_jcwbwckh[] = {
     { 1, "energy", ::zhc::TuyaDpType::Numeric, 100, nullptr, 0, 0 },
     { 16, "state", ::zhc::TuyaDpType::Bool, 1, nullptr, 0, 0 },
+    ::zhc::tuya::dp::ignored(3),   // z2m `[3, null, null]` (tuya.ts:26448, ZBN-JT-63)
+    ::zhc::tuya::dp::ignored(4),   // z2m `[4, null, null]` (tuya.ts:26449, ZBN-JT-63)
 };
-constexpr ::zhc::tuya::TuyaDatapointMap kMap__TZE204_jcwbwckh{ kEntries__TZE204_jcwbwckh, 2 };
+constexpr ::zhc::tuya::TuyaDatapointMap kMap__TZE204_jcwbwckh{ kEntries__TZE204_jcwbwckh, sizeof(kEntries__TZE204_jcwbwckh)/sizeof(kEntries__TZE204_jcwbwckh[0]) };
 constexpr FzConverter kFzDp__TZE204_jcwbwckh{
     .family            = FrameFamily::TuyaDp,
     .cluster           = "manuSpecificTuya",

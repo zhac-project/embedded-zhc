@@ -102,13 +102,45 @@ constexpr TzConverter kTzDp__TZE284_nbv4tdaz{
 const TzConverter* const kTz__TZE284_nbv4tdaz[] = { &kTzDp__TZE284_nbv4tdaz };
 constexpr const char* kM__TZE284_nbv4tdaz[] = { "TS0601" };
 constexpr const char* kN__TZE284_nbv4tdaz[] = { "_TZE284_nbv4tdaz" };
+// Exposes: z2m's own list (tuya.ts #AR331Pro), the keys this definition has a converter for (Task 36).
+constexpr const char* kExposeOpts_TZE284_nbv4tdaz_preset[] = {"auto", "manual", "holiday", "comfort", "eco", "standby"};
+constexpr const char* kExposeOpts_TZE284_nbv4tdaz_running_state[] = {"idle", "heat"};
+constexpr const char* kExposeOpts_TZE284_nbv4tdaz_window_open[] = {"open", "closed"};
+constexpr const char* kExposeOpts_TZE284_nbv4tdaz_valve_state[] = {"open", "close"};
+constexpr Expose kExposes_TZE284_nbv4tdaz[] = {
+    { "battery", ExposeType::Numeric, Access::State, "%", nullptr, nullptr, 0, ExposeCategory::Diagnostic, 0, 100, 0 },
+    { "battery_status", ExposeType::Numeric, Access::State, nullptr, nullptr, nullptr, 0 },
+    { "preheat", ExposeType::Binary, Access::State, nullptr, nullptr, nullptr, 0 },
+    { "preset", ExposeType::Enum, Access::StateSet, nullptr, nullptr, kExposeOpts_TZE284_nbv4tdaz_preset, 6 },
+    { "local_temperature_calibration", ExposeType::Numeric, Access::StateSet, "°C", nullptr, nullptr, 0, ExposeCategory::State, -70, 70, 5, 1 },
+    { "running_state", ExposeType::Enum, Access::State, nullptr, nullptr, kExposeOpts_TZE284_nbv4tdaz_running_state, 2 },
+    { "summer_mode", ExposeType::Binary, Access::StateSet, nullptr, nullptr, nullptr, 0 },
+    { "eco_temperature", ExposeType::Numeric, Access::StateSet, "°C", nullptr, nullptr, 0, ExposeCategory::State, 50, 200, 5, 1 },
+    { "comfort_temperature", ExposeType::Numeric, Access::StateSet, "°C", nullptr, nullptr, 0, ExposeCategory::State, 50, 400, 5, 1 },
+    { "frost_protection_temperature", ExposeType::Numeric, Access::StateSet, "°C", nullptr, nullptr, 0, ExposeCategory::State, 0, 150, 5, 1 },
+    { "boost_heating", ExposeType::Binary, Access::StateSet, nullptr, nullptr, nullptr, 0 },
+    { "window_detection", ExposeType::Binary, Access::StateSet, nullptr, nullptr, nullptr, 0 },
+    { "window_open", ExposeType::Enum, Access::State, nullptr, nullptr, kExposeOpts_TZE284_nbv4tdaz_window_open, 2 },
+    { "window_temp", ExposeType::Numeric, Access::StateSet, "°C", nullptr, nullptr, 0, ExposeCategory::State, 50, 400, 5, 1 },
+    { "valve_state", ExposeType::Enum, Access::State, nullptr, nullptr, kExposeOpts_TZE284_nbv4tdaz_valve_state, 2 },
+    { "fault_code", ExposeType::Numeric, Access::State, nullptr, nullptr, nullptr, 0 },
+    { "display_brightness", ExposeType::Numeric, Access::StateSet, nullptr, nullptr, nullptr, 0, ExposeCategory::State, 1, 7, 1 },
+    { "override_active", ExposeType::Binary, Access::StateSet, nullptr, nullptr, nullptr, 0 },
+    { "schedule_monday", ExposeType::String, Access::StateSet, nullptr, "Schedule for monday, example: \"HH:MM/C HH:MM/C HH:MM/C HH:MM/C HH:MM/C HH:MM/C HH:MM/C HH:MM/C\"", nullptr, 0 },
+    { "schedule_tuesday", ExposeType::String, Access::StateSet, nullptr, "Schedule for tuesday, example: \"HH:MM/C HH:MM/C HH:MM/C HH:MM/C HH:MM/C HH:MM/C HH:MM/C HH:MM/C\"", nullptr, 0 },
+    { "schedule_wednesday", ExposeType::String, Access::StateSet, nullptr, "Schedule for wednesday, example: \"HH:MM/C HH:MM/C HH:MM/C HH:MM/C HH:MM/C HH:MM/C HH:MM/C HH:MM/C\"", nullptr, 0 },
+    { "schedule_thursday", ExposeType::String, Access::StateSet, nullptr, "Schedule for thursday, example: \"HH:MM/C HH:MM/C HH:MM/C HH:MM/C HH:MM/C HH:MM/C HH:MM/C HH:MM/C\"", nullptr, 0 },
+    { "schedule_friday", ExposeType::String, Access::StateSet, nullptr, "Schedule for friday, example: \"HH:MM/C HH:MM/C HH:MM/C HH:MM/C HH:MM/C HH:MM/C HH:MM/C HH:MM/C\"", nullptr, 0 },
+    { "schedule_saturday", ExposeType::String, Access::StateSet, nullptr, "Schedule for saturday, example: \"HH:MM/C HH:MM/C HH:MM/C HH:MM/C HH:MM/C HH:MM/C HH:MM/C HH:MM/C\"", nullptr, 0 },
+    { "schedule_sunday", ExposeType::String, Access::StateSet, nullptr, "Schedule for sunday, example: \"HH:MM/C HH:MM/C HH:MM/C HH:MM/C HH:MM/C HH:MM/C HH:MM/C HH:MM/C\"", nullptr, 0 },
+};
 }  // namespace
 extern const PreparedDefinition kDef__TZE284_nbv4tdaz{
     .zigbee_models=kM__TZE284_nbv4tdaz,.zigbee_models_count=1,
     .manufacturer_name_prefix=nullptr,
     .manufacturer_names=kN__TZE284_nbv4tdaz,.manufacturer_names_count=1,
     .model="AR331Pro",.vendor="Tuya",
-    .meta=nullptr,.exposes=nullptr,.exposes_count=0,
+    .meta=nullptr,.exposes=kExposes_TZE284_nbv4tdaz,.exposes_count=sizeof(kExposes_TZE284_nbv4tdaz)/sizeof(kExposes_TZE284_nbv4tdaz[0]),
     .white_labels=nullptr,.white_labels_count=0,
     .from_zigbee=kFz__TZE284_nbv4tdaz,
     .from_zigbee_count=sizeof(kFz__TZE284_nbv4tdaz)/sizeof(kFz__TZE284_nbv4tdaz[0]),

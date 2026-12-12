@@ -76,13 +76,31 @@ constexpr TzConverter kTzDp__TZE284_agcxaw3f{
 const TzConverter* const kTz__TZE284_agcxaw3f[] = { &kTzDp__TZE284_agcxaw3f };
 constexpr const char* kM__TZE284_agcxaw3f[] = { "TS0601" };
 constexpr const char* kN__TZE284_agcxaw3f[] = { "_TZE284_agcxaw3f" };
+// Exposes: z2m's own list (tuya.ts #BOT-R15W), the keys this definition has a converter for (Task 36).
+constexpr const char* kExposeOpts_TZE284_agcxaw3f_system_mode[] = {"off", "heat"};
+constexpr const char* kExposeOpts_TZE284_agcxaw3f_preset[] = {"manual", "auto", "mixed", "away"};
+constexpr const char* kExposeOpts_TZE284_agcxaw3f_running_state[] = {"idle", "heat"};
+constexpr Expose kExposes_TZE284_agcxaw3f[] = {
+    { "child_lock", ExposeType::Binary, Access::StateSet, nullptr, nullptr, nullptr, 0 },
+    { "system_mode", ExposeType::Enum, Access::StateSet, nullptr, nullptr, kExposeOpts_TZE284_agcxaw3f_system_mode, 2 },
+    { "preset", ExposeType::Enum, Access::StateSet, nullptr, nullptr, kExposeOpts_TZE284_agcxaw3f_preset, 4 },
+    { "current_heating_setpoint", ExposeType::Numeric, Access::StateSet, "°C", nullptr, nullptr, 0, ExposeCategory::State, 50, 350, 5, 1 },
+    { "running_state", ExposeType::Enum, Access::State, nullptr, nullptr, kExposeOpts_TZE284_agcxaw3f_running_state, 2 },
+    { "local_temperature", ExposeType::Numeric, Access::State, "°C", nullptr, nullptr, 0 },
+    { "local_temperature_calibration", ExposeType::Numeric, Access::StateSet, "°C", nullptr, nullptr, 0, ExposeCategory::State, -99, 99, 1, 1 },
+    { "frost_protection", ExposeType::Binary, Access::StateSet, nullptr, nullptr, nullptr, 0 },
+    { "max_temperature_limit", ExposeType::Numeric, Access::StateSet, "°C", nullptr, nullptr, 0, ExposeCategory::State, 150, 900, 5, 1 },
+    { "temperature_delta", ExposeType::Numeric, Access::StateSet, "°C", nullptr, nullptr, 0, ExposeCategory::State, 5, 100, 5, 1 },
+    { "factory_reset", ExposeType::Binary, Access::StateSet, nullptr, nullptr, nullptr, 0 },
+    { "battery", ExposeType::Numeric, Access::State, "%", nullptr, nullptr, 0, ExposeCategory::Diagnostic, 0, 100, 0 },
+};
 }  // namespace
 extern const PreparedDefinition kDef__TZE284_agcxaw3f{
     .zigbee_models=kM__TZE284_agcxaw3f,.zigbee_models_count=1,
     .manufacturer_name_prefix=nullptr,
     .manufacturer_names=kN__TZE284_agcxaw3f,.manufacturer_names_count=1,
     .model="BOT-R15W",.vendor="Tuya",
-    .meta=nullptr,.exposes=nullptr,.exposes_count=0,
+    .meta=nullptr,.exposes=kExposes_TZE284_agcxaw3f,.exposes_count=sizeof(kExposes_TZE284_agcxaw3f)/sizeof(kExposes_TZE284_agcxaw3f[0]),
     .white_labels=nullptr,.white_labels_count=0,
     .from_zigbee=kFz__TZE284_agcxaw3f,
     .from_zigbee_count=sizeof(kFz__TZE284_agcxaw3f)/sizeof(kFz__TZE284_agcxaw3f[0]),

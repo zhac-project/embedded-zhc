@@ -5,17 +5,16 @@
 // (e.g. voltage = bytes[0:2] big-endian / 10) that the declarative DP map
 // cannot express, so this is a hand-written fz that byte-slices them.
 // Core readings — state, voltage, current, power, temperature, energy,
-// child_lock, countdown_timer, trip — and the packed protection settings (DP109 leakage + self
-// test, DP110 over / under voltage, DP111 over current, DP112 over temperature: z2m legacy fz
-// `hoch_din`, lib/legacy.ts:2793-2830; the rest of the z2m exposes (alarm, power_on_behavior
-// read-back, power_l1..3, energy_consumed, meter_number, voltage_rms, current_average) are not
-// decoded yet).
+// child_lock, countdown_timer, trip, alarm (DP26), power_on_behavior (DP27), power_l1..3 (DP103), energy_consumed
+// (DP113), meter_number (DP114), voltage_rms (DP118), current_average (DP119) — and the packed protection settings (DP109
+// leakage + self test, DP110 over / under voltage, DP111 over current, DP112 over temperature): z2m legacy fz `hoch_din`,
+// lib/legacy.ts:2718-2829.
 //
-// WRITE path (z2m `legacy.toZigbee.hoch_din`): the four round-trippable
-// scalar DPs are wired through the generic Tuya-DP writer
-// (`tz_tuya_datapoints`, manuSpecificTuya 0xEF00 cmd setData):
-//   state(DP1, bool)  child_lock(DP29, bool)
-//   countdown_timer(DP9, value)  power_on_behavior(DP27, enum off/on/previous)
+// WRITE path (z2m `legacy.toZigbee.hoch_din`): the three plain scalar DPs are wired through the generic Tuya-DP writer
+// (`tz_tuya_datapoints`, manuSpecificTuya 0xEF00 cmd setData / dataRequest 0x00):
+//   state(DP1, bool)  child_lock(DP29, bool)  countdown_timer(DP9, value)
+// power_on_behavior (DP27, enum off/on/previous) goes out as command sendData 0x04 like the threshold records
+// (`sendDataPointEnum(entity, hochRelayStatus, lookup[value], "sendData")`, lib/legacy.ts:6626): its row is in kRcboRows.
 // The momentary command DPs go out as z2m sends them (command sendData 0x04, lib/legacy.ts:6606-6640):
 //   trip "clear" -> DP116 bool true (the hub never trips the breaker: "trip" sends nothing, as in z2m)
 //   clear_device_data -> DP115 bool true (erases the energy data: only "" / "clear" is taken)
@@ -31,6 +30,7 @@
 #include "definitions/tuya/factories.hpp"
 #include "definitions/tuya/raw_write.hpp"
 #include "definitions/tuya/send_data.hpp"
+#include <cctype>
 #include <cstdint>
 #include <cstring>
 #include <span>
@@ -44,7 +44,7 @@ bool fz_hoch_din(std::span<const TuyaDpRecord> dps,
                  const DecodedMessage&,
                  const FzConverter&,
                  const PreparedDefinition&,
-                 RuntimeContext&,
+                 RuntimeContext& ctx,
                  FixedPayload<ZHC_FIXED_PAYLOAD_CAP>& out) {
     bool any = false;
     auto be = [](std::span<const std::uint8_t> b) -> std::int64_t {
@@ -60,14 +60,38 @@ bool fz_hoch_din(std::span<const TuyaDpRecord> dps,
     for (const auto& r : dps) {
         const auto b = r.value;
         switch (r.dp_id) {
-            case 1:   if (!b.empty()) putB("state", b[b.size()-1] != 0); break;        // relay
+            case 1:   // relay: z2m also publishes trip "clear" with every ON (lib/legacy.ts:2731-2733)
+                if (!b.empty()) { const bool on = b[b.size()-1] != 0; putB("state", on); if (on) putS("trip", "clear"); }
+                break;
+            case 26: {   // hochFaultCode lookup (lib/legacy.ts:2782-2794): a value it does not name publishes nothing
+                static constexpr struct { std::int64_t code; const char* text; } kAlarm[] = {
+                    {0, "clear"}, {1, "over voltage threshold"}, {2, "under voltage threshold"}, {4, "over current threshold"},
+                    {8, "over temperature threshold"}, {10, "over leakage current threshold"}, {16, "trip test"}, {128, "safety lock"} };
+                const std::int64_t v = be(b);
+                for (const auto& a : kAlarm) if (a.code == v) { putS("alarm", a.text); break; }
+                break;
+            }
             case 9:   putI("countdown_timer", be(b)); break;                            // DP9
             case 29:  if (!b.empty()) putB("child_lock", b[b.size()-1] != 0); break;    // DP29
             case 101: if (b.size() >= 2) putF("voltage", static_cast<float>((b[1] | (b[0] << 8))) / 10.0f); break;
             case 102: if (b.size() >= 3) putF("current", static_cast<float>((b[2] | (b[1] << 8))) / 1000.0f); break;
-            case 103: if (b.size() >= 3) putF("power",   static_cast<float>((b[2] | (b[1] << 8))) / 10.0f); break;
+            case 103:   // power; the longer records add the phases (z2m: length > 3 / > 6 / > 9; a payload cut short of its record publishes nothing)
+                if (b.size() >= 3) putF("power",   static_cast<float>((b[2] | (b[1] << 8))) / 10.0f);
+                if (b.size() >= 6)  putF("power_l1", static_cast<float>((b[5] | (b[4] << 8))) / 10.0f);
+                if (b.size() >= 9)  putF("power_l2", static_cast<float>((b[8] | (b[7] << 8))) / 10.0f);
+                if (b.size() >= 12) putF("power_l3", static_cast<float>((b[11] | (b[10] << 8))) / 10.0f);
+                break;
             case 105: putI("temperature", be(b)); break;                                // DP105
-            case 113: putF("energy", static_cast<float>(be(b)) / 100.0f); break;        // DP113 /100 kWh
+            case 113: putF("energy", static_cast<float>(be(b)) / 100.0f); putF("energy_consumed", static_cast<float>(be(b)) / 100.0f); break;   // DP113 /100 kWh
+            case 114: {   // hochEquipmentNumberType: the string, trimmed (lib/legacy.ts:2795-2797)
+                std::size_t a = 0, e = b.size();
+                while (a < e && std::isspace(b[a])) ++a;
+                while (e > a && std::isspace(b[e - 1])) --e;
+                if (const char* s = ctx.alloc_str(reinterpret_cast<const char*>(b.data()) + a, e - a)) putS("meter_number", s);
+                break;
+            }
+            case 118: if (b.size() >= 2) putF("voltage_rms", static_cast<float>((b[1] | (b[0] << 8))) / 10.0f); break;       // hochHistoricalVoltage
+            case 119: if (b.size() >= 3) putF("current_average", static_cast<float>((b[2] | (b[1] << 8))) / 1000.0f); break;  // hochHistoricalCurrent (z2m reads bytes 1-2)
             case 116: if (!b.empty()) putS("trip", b[b.size()-1] != 0 ? "trip" : "clear"); break;   // hochLocking
             default: break;
         }
@@ -90,7 +114,10 @@ constexpr FzConverter kFzHoch{
 };
 
 // The packed settings DP109-112 decode through their rows (raw_write.cpp); the same rows route the threshold writes.
+// power_on_behavior (DP27 enum, off / on / previous) is read back through its row and written as sendData with them.
+static constexpr const auto& kPowerOnBehaviorLut = ::zhc::shared_tables::kTbl_TuyaEnumEntry_e6908795ae10;
 constexpr ::zhc::tuya::TuyaDpMapEntry kRcboRows[] = {
+    ::zhc::tuya::dp::enum_lookup(27, "power_on_behavior", kPowerOnBehaviorLut, 3),   // lib/legacy.ts:2774-2781 fz, :6626 tz (sendData)
     ::zhc::tuya::dp::rcbo_settings(109),   // leakage + self test
     ::zhc::tuya::dp::rcbo_settings(110),   // over / under voltage
     ::zhc::tuya::dp::rcbo_settings(111),   // over current
@@ -113,15 +140,10 @@ constexpr FzConverter kFzHochRcbo{
 const FzConverter* const kFz[]={ &::zhc::tuya::kFzTuyaMcuSyncTime, &kFzHoch, &kFzHochRcbo };
 
 // ── Write path ─────────────────────────────────────────────────────
-// z2m `lib/legacy.ts` `dataPoints.hochRelayStatus = 27` →
-// power_on_behavior with lookup {off:0, on:1, previous:2}.
-static constexpr const auto& kPowerOnBehaviorLut = ::zhc::shared_tables::kTbl_TuyaEnumEntry_e6908795ae10;
 constexpr ::zhc::tuya::TuyaDpMapEntry kWriteEntries[] = {
     ::zhc::tuya::dp::binary(1, "state"),                 // sendDataPointBool DP1
     ::zhc::tuya::dp::numeric(9, "countdown_timer"),      // sendDataPointValue DP9
     ::zhc::tuya::dp::binary(29, "child_lock"),           // sendDataPointBool DP29
-    ::zhc::tuya::dp::enum_lookup(27, "power_on_behavior",
-                                 kPowerOnBehaviorLut, 3),// sendDataPointEnum DP27
 };
 constexpr ::zhc::tuya::TuyaDatapointMap kWriteMap{ kWriteEntries,
     sizeof(kWriteEntries) / sizeof(kWriteEntries[0]) };
@@ -168,6 +190,7 @@ const TzConverter* const kTz[] = { &kTzHochTrip, &kTzHochClear, &kTzHochRcbo, &k
 constexpr const char* kTripVals[]  = { "trip", "clear" };
 constexpr const char* kClearVals[] = { "clear" };
 constexpr const char* kTestVals[]  = { "test", "clear" };
+constexpr const char* kPowerOnVals[] = { "off", "on", "previous" };
 constexpr Expose kExposes[] = {
     // What the definition already decoded and wrote (tuya.ts:16903-16920).
     { "state", ExposeType::Binary, Access::StateSet, nullptr, "State", nullptr, 0 },
@@ -178,6 +201,16 @@ constexpr Expose kExposes[] = {
     { "power", ExposeType::Numeric, Access::State, "W", nullptr, nullptr, 0 },
     { "energy", ExposeType::Numeric, Access::State, "kWh", nullptr, nullptr, 0 },
     { "temperature", ExposeType::Numeric, Access::State, "°C", nullptr, nullptr, 0 },
+    // The read side Task 36 added (tuya.ts:16903-16925; lib/legacy.ts:2718-2829).
+    { "meter_number", ExposeType::String, Access::State, nullptr, "Meter number", nullptr, 0 },
+    { "alarm", ExposeType::String, Access::State, nullptr, "Alarm text", nullptr, 0 },
+    { "power_on_behavior", ExposeType::Enum, Access::StateSet, nullptr, "Power on behavior", kPowerOnVals, 3 },
+    { "voltage_rms", ExposeType::Numeric, Access::State, "V", "Voltage RMS", nullptr, 0 },
+    { "current_average", ExposeType::Numeric, Access::State, "A", "Current average", nullptr, 0 },
+    { "power_l1", ExposeType::Numeric, Access::State, "W", "Instantaneous measured power on phase 1", nullptr, 0 },
+    { "power_l2", ExposeType::Numeric, Access::State, "W", "Instantaneous measured power on phase 2", nullptr, 0 },
+    { "power_l3", ExposeType::Numeric, Access::State, "W", "Instantaneous measured power on phase 3", nullptr, 0 },
+    { "energy_consumed", ExposeType::Numeric, Access::State, "kWh", "Consumed energy", nullptr, 0 },
     { "trip", ExposeType::Enum, Access::StateSet, nullptr, "Trip", kTripVals, 2 },
     { "clear_device_data", ExposeType::Enum, Access::Set, nullptr, "Clear device data", kClearVals, 1 },
     { "self_test_auto_days",  ExposeType::Numeric, Access::State, "d", "Days between automatic self tests", nullptr, 0 },

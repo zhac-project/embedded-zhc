@@ -62,13 +62,34 @@ constexpr TzConverter kTzDp__TZE204_mwomyz5n{
 const TzConverter* const kTz__TZE204_mwomyz5n[] = { &kTzDp__TZE204_mwomyz5n };
 constexpr const char* kM__TZE204_mwomyz5n[] = { "TS0601" };
 constexpr const char* kN__TZE204_mwomyz5n[] = { "_TZE204_mwomyz5n" };
+// Exposes: z2m's own list (tuya.ts #TGM50-ZB), the keys this definition has a converter for (Task 36).
+constexpr const char* kExposeOpts_TZE204_mwomyz5n_sensor[] = {"internal", "external", "both"};
+constexpr const char* kExposeOpts_TZE204_mwomyz5n_system_mode[] = {"off", "heat"};
+constexpr const char* kExposeOpts_TZE204_mwomyz5n_preset[] = {"manual", "auto", "eco"};
+constexpr const char* kExposeOpts_TZE204_mwomyz5n_running_state[] = {"idle", "heat"};
+constexpr const char* kExposeOpts_TZE204_mwomyz5n_backlight_mode[] = {"off", "always_low", "always_mid", "always_high"};
+constexpr Expose kExposes_TZE204_mwomyz5n[] = {
+    { "child_lock", ExposeType::Binary, Access::StateSet, nullptr, nullptr, nullptr, 0 },
+    { "sensor", ExposeType::Enum, Access::StateSet, nullptr, nullptr, kExposeOpts_TZE204_mwomyz5n_sensor, 3 },
+    { "system_mode", ExposeType::Enum, Access::StateSet, nullptr, nullptr, kExposeOpts_TZE204_mwomyz5n_system_mode, 2 },
+    { "preset", ExposeType::Enum, Access::StateSet, nullptr, nullptr, kExposeOpts_TZE204_mwomyz5n_preset, 3 },
+    { "current_heating_setpoint", ExposeType::Numeric, Access::StateSet, "°C", nullptr, nullptr, 0, ExposeCategory::State, 50, 350, 5, 1 },
+    { "running_state", ExposeType::Enum, Access::State, nullptr, nullptr, kExposeOpts_TZE204_mwomyz5n_running_state, 2 },
+    { "local_temperature", ExposeType::Numeric, Access::State, "°C", nullptr, nullptr, 0 },
+    { "local_temperature_calibration", ExposeType::Numeric, Access::StateSet, "°C", nullptr, nullptr, 0, ExposeCategory::State, -99, 99, 1, 1 },
+    { "backlight_mode", ExposeType::Enum, Access::StateSet, nullptr, nullptr, kExposeOpts_TZE204_mwomyz5n_backlight_mode, 4 },
+    { "frost_protection", ExposeType::Binary, Access::StateSet, nullptr, nullptr, nullptr, 0 },
+    { "max_temperature_limit", ExposeType::Numeric, Access::StateSet, "°C", nullptr, nullptr, 0, ExposeCategory::State, 150, 900, 5, 1 },
+    { "temperature_delta", ExposeType::Numeric, Access::StateSet, "°C", nullptr, nullptr, 0, ExposeCategory::State, 5, 100, 5, 1 },
+    { "factory_reset", ExposeType::Binary, Access::StateSet, nullptr, nullptr, nullptr, 0 },
+};
 }  // namespace
 extern const PreparedDefinition kDef__TZE204_mwomyz5n{
     .zigbee_models=kM__TZE204_mwomyz5n,.zigbee_models_count=1,
     .manufacturer_name_prefix=nullptr,
     .manufacturer_names=kN__TZE204_mwomyz5n,.manufacturer_names_count=1,
     .model="TGM50-ZB",.vendor="Tuya",
-    .meta=nullptr,.exposes=nullptr,.exposes_count=0,
+    .meta=nullptr,.exposes=kExposes_TZE204_mwomyz5n,.exposes_count=sizeof(kExposes_TZE204_mwomyz5n)/sizeof(kExposes_TZE204_mwomyz5n[0]),
     .white_labels=nullptr,.white_labels_count=0,
     .from_zigbee=kFz__TZE204_mwomyz5n,
     .from_zigbee_count=sizeof(kFz__TZE204_mwomyz5n)/sizeof(kFz__TZE204_mwomyz5n[0]),

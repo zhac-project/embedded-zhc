@@ -97,8 +97,11 @@ void test_power_on_behavior_enum() {
     Value v{}; v.type = ValueType::StringRef; v.str = "previous";
     auto r = dispatch_to_zigbee(def, "power_on_behavior", v, ctx, frame);
     assert(r.ok);
+    // Tuya round Task 36: z2m sends it as command sendData (0x04), not dataRequest (0x00):
+    // sendDataPointEnum(entity, hochRelayStatus, lookup[value], "sendData"), lib/legacy.ts:6626.
+    assert(r.command_id == 0x04);
     const std::uint8_t want[] = {
-        0x01, 0x00, 0x00, 0x00, 0x01,
+        0x01, 0x00, 0x04, 0x00, 0x01,
         0x1B,                          // dp_id = 27 (hochRelayStatus)
         0x04,                          // type Enum (u8)
         0x00, 0x01,                    // len = 1

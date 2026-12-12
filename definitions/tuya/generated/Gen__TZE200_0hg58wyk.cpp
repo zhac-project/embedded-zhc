@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // Auto-generated from z2m devices/tuya.ts (fingerprint TS0601 / _TZE200_0hg58wyk).
 #include "definitions/tuya/_shared.hpp"
+#include "definitions/tuya/dp.hpp"
 #include "definitions/tuya/raw_write.hpp"
 #include "definitions/tuya/extend.hpp"
 #include "definitions/_shared_tables/tables_tuya.hpp"
@@ -32,6 +33,7 @@ constexpr ::zhc::tuya::TuyaDpMapEntry kEntries__TZE200_0hg58wyk[] = {
     ::zhc::tuya::dp::schedule_day(105, "schedule_friday", 4, 0),
     ::zhc::tuya::dp::schedule_day(106, "schedule_saturday", 4, 0),
     ::zhc::tuya::dp::schedule_day(107, "schedule_sunday", 4, 0),
+    ::zhc::tuya::dp::ignored(3),   // z2m `[3, null, null]` (tuya.ts:12086, TS0601_thermostat_2): TODO: Unknown DP
 };
 constexpr ::zhc::tuya::TuyaDatapointMap kMap__TZE200_0hg58wyk{ kEntries__TZE200_0hg58wyk, sizeof(kEntries__TZE200_0hg58wyk)/sizeof(kEntries__TZE200_0hg58wyk[0]) };
 constexpr FzConverter kFzDp__TZE200_0hg58wyk{
