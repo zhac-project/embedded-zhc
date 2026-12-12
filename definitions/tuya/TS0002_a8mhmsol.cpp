@@ -110,6 +110,7 @@ extern const PreparedDefinition kDef_TS0002_a8mhmsol{
     .config_steps=::zhc::tuya::kConfigStepsTuyaMagicPacket,
     .config_steps_count=::zhc::tuya::kConfigStepsTuyaMagicPacketCount,
     .endpoint_map=kEndpoints, .endpoint_map_count=sizeof(kEndpoints)/sizeof(kEndpoints[0]),
+    .power_source_when_unknown=0x01,
 };
 
 }  // namespace zhc::devices::tuya

@@ -64,6 +64,7 @@ extern const PreparedDefinition kDef_TS0001_switch_1_gang{
     .bindings=kBindings, .bindings_count=sizeof(kBindings)/sizeof(kBindings[0]),
     .config_steps=::zhc::tuya::kConfigStepsTuyaMagicPacket,
     .config_steps_count=::zhc::tuya::kConfigStepsTuyaMagicPacketCount,
+    .power_source_when_unknown=0x01,
 };
 extern const PreparedDefinition kDef_TS0001_switch_1_gang_v2{
     .zigbee_models=kModels, .zigbee_models_count=sizeof(kModels)/sizeof(kModels[0]),
@@ -78,6 +79,7 @@ extern const PreparedDefinition kDef_TS0001_switch_1_gang_v2{
     .bindings=kBindings, .bindings_count=sizeof(kBindings)/sizeof(kBindings[0]),
     .config_steps=::zhc::tuya::kConfigStepsTuyaMagicPacket,
     .config_steps_count=::zhc::tuya::kConfigStepsTuyaMagicPacketCount,
+    .power_source_when_unknown=0x01,
 };
 extern const PreparedDefinition kDef_TS0001_switch_1_gang_v3{
     .zigbee_models=kModels, .zigbee_models_count=sizeof(kModels)/sizeof(kModels[0]),
@@ -92,5 +94,6 @@ extern const PreparedDefinition kDef_TS0001_switch_1_gang_v3{
     .bindings=kBindings, .bindings_count=sizeof(kBindings)/sizeof(kBindings[0]),
     .config_steps=::zhc::tuya::kConfigStepsTuyaMagicPacket,
     .config_steps_count=::zhc::tuya::kConfigStepsTuyaMagicPacketCount,
+    .power_source_when_unknown=0x01,
 };
 }  // namespace zhc::devices::tuya

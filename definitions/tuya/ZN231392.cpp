@@ -77,7 +77,7 @@ constexpr const char* kManusTS0011[]  = { "_TYZB01_rifa0wlb" };
         .reports=::zhc::tuya::kReportsOnOff_1ep,                                          \
         .reports_count=::zhc::tuya::kReportsOnOff_1ep_count,                              \
         .config_steps=kConfigSteps,                                                       \
-        .config_steps_count=sizeof(kConfigSteps)/sizeof(kConfigSteps[0]),                 \
+        .config_steps_count=sizeof(kConfigSteps)/sizeof(kConfigSteps[0]), .power_source_when_unknown=0x01,                 \
     };
 ZHC_ZN231392_DEF(kDefZN231392_TS011F, kModelsTS011F, kManusTS011F)
 ZHC_ZN231392_DEF(kDefZN231392_TS0001, kModelsTS0001, kManusTS0001)

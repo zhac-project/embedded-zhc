@@ -83,6 +83,7 @@ extern const PreparedDefinition kDefGen__TZ3218_7fiyo3kv{
     .to_zigbee_count=sizeof(kTz__TZ3218_7fiyo3kv)/sizeof(kTz__TZ3218_7fiyo3kv[0]),
     .configure=::zhc::tuya::extend::tuya_base_configure(),
     .on_event=nullptr,
+    .power_source_when_unknown=0x01,
     .tuya_legacy_datapoints = true,   // z2m: legacy Tuya fz, no datapoint retransmit filter (W6-H2)
 };
 }  // namespace zhc::devices::tuya

@@ -43,7 +43,7 @@ static constexpr const auto& kBindings = ::zhc::shared_tables::kTbl_BindingSpec_
         .config_steps=::zhc::tuya::kConfigStepsTuyaMagicPacket, \
         .config_steps_count=::zhc::tuya::kConfigStepsTuyaMagicPacketCount, \
         .endpoint_map=kEndpoints, .endpoint_map_count=sizeof(kEndpoints)/sizeof(kEndpoints[0]), \
-        .endpoint_skip_keys=skip_, .endpoint_skip_keys_count=skip_count_, \
+        .endpoint_skip_keys=skip_, .endpoint_skip_keys_count=skip_count_, .power_source_when_unknown=0x01, \
     };
 DEF_TW_03(kDef_TW_03, kManus, kExposes, nullptr, 0)
 #undef DEF_TW_03

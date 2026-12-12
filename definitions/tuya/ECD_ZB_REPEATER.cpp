@@ -45,5 +45,6 @@ extern const PreparedDefinition kDef_ECD_ZB_REPEATER{
     .to_zigbee=kTz, .to_zigbee_count=sizeof(kTz)/sizeof(kTz[0]),
     .configure=nullptr, .on_event=nullptr,
     .config_steps=::zhc::generic::kConfigReadLightColor, .config_steps_count=::zhc::generic::kConfigReadLightColorCount,
+    .power_source_when_unknown=0x01,
 };
 }  // namespace zhc::devices::tuya

@@ -46,5 +46,6 @@ extern const PreparedDefinition kDefTS0111{
     .to_zigbee=kTz,.to_zigbee_count=sizeof(kTz)/sizeof(kTz[0]),
     .configure=nullptr,.on_event=nullptr,
 .bindings=kAutoBindings,.bindings_count=sizeof(kAutoBindings)/sizeof(kAutoBindings[0]),
+.power_source_when_unknown=0x01,
 };
 }

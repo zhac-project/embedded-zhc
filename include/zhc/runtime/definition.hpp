@@ -463,6 +463,16 @@ struct ZHC_PACKED_TABLE PreparedDefinition {
     // ignores cmd 0x00. Shares the byte of `tuya_query_on_configure`.
     bool                 tuya_accepts_data_request : 1 = false;
 
+    // z2m `configureSetPowerSourceWhenUnknown(powerSource)` (lib/utils.ts:761), reached through m.battery() with
+    // reporting, m.onOff() with configureReporting, m.light(), tuya.modernExtend.tuyaLight / tuyaOnOff: the configure
+    // gives the device this power source only when it has none. The hub applies it after a successful configure and only
+    // while the device reported none (Basic 0x0007 unread or 0); a reported value, and a def's always-wins
+    // `power_source_override`, are never touched. ZCL powerSource code: 0 = none, 0x01 mains (single phase), 0x03
+    // battery. Two bits, in the byte of the two flags above: sizeof(PreparedDefinition) is unchanged (108 on the
+    // 32-bit layout, 184 on a 64-bit host), where a plain byte would cost 4 per definition. Not 0x02 / 0x04..: tuya.ts
+    // never sets those, and the field cannot hold them.
+    std::uint8_t         power_source_when_unknown : 2 = 0;
+
     // Hub-side meter polling for devices that never report their meter
     // (z2m `electricityMeasurementPoll`). OR of kMeterPoll* bits; 0 = no
     // polling. The hub owns the interval (z2m default 60 s), polls devices

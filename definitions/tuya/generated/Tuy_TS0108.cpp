@@ -53,6 +53,7 @@ extern const PreparedDefinition kDef_TS0108{
     .config_steps_count=::zhc::tuya::kConfigStepsTuyaMagicPacketCount,
     .endpoint_map=kEndpoints_TS0108, .endpoint_map_count=sizeof(kEndpoints_TS0108)/sizeof(kEndpoints_TS0108[0]),
     .endpoint_skip_keys=kSkip_TS0108, .endpoint_skip_keys_count=sizeof(kSkip_TS0108)/sizeof(kSkip_TS0108[0]),
+    .power_source_when_unknown=0x01,
 };
 
 }  // namespace zhc::devices::tuya

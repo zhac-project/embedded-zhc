@@ -48,6 +48,7 @@ extern const PreparedDefinition kDef_IH_K009{
 .bindings=kAutoBindings,.bindings_count=sizeof(kAutoBindings)/sizeof(kAutoBindings[0]),
     .reports=kReports_IH_K009, .reports_count=sizeof(kReports_IH_K009)/sizeof(kReports_IH_K009[0]),
     .config_steps=::zhc::generic::kConfigReadBatteryPctVolt, .config_steps_count=::zhc::generic::kConfigReadBatteryPctCount,
+    .power_source_when_unknown=0x03,
 };
 
 }  // namespace zhc::devices::tuya

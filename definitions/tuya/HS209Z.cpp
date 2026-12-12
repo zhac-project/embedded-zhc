@@ -70,6 +70,7 @@ extern const PreparedDefinition kDef_HS209Z{
     .configure=::zhc::tuya::extend::tuya_base_configure(),.on_event=nullptr,
     .bindings=kBindings,.bindings_count=1,
     .reports=kReports,.reports_count=1,
+    .power_source_when_unknown=0x03,
     .fingerprints=kAnyManu_kDef_HS209Z, .fingerprints_count=sizeof(kAnyManu_kDef_HS209Z)/sizeof(kAnyManu_kDef_HS209Z[0]),
     .tuya_legacy_datapoints = true,   // z2m: legacy Tuya fz, no datapoint retransmit filter (W6-H2)
 };

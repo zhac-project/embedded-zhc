@@ -74,7 +74,7 @@ constexpr WhiteLabel kWhiteLabels[] = {
         .config_steps=::zhc::tuya::kConfigStepsTuyaMagicPacket, \
         .config_steps_count=::zhc::tuya::kConfigStepsTuyaMagicPacketCount, \
         .endpoint_map=kEndpoints, .endpoint_map_count=sizeof(kEndpoints)/sizeof(kEndpoints[0]), \
-        .endpoint_skip_keys=skip_, .endpoint_skip_keys_count=skip_count_, \
+        .endpoint_skip_keys=skip_, .endpoint_skip_keys_count=skip_count_, .power_source_when_unknown=0x01, \
     };
 DEF_TS0002_POWER(kDef_TS0002_power, kManus, kExposes, kSkip, sizeof(kSkip) / sizeof(kSkip[0]))
 #undef DEF_TS0002_POWER

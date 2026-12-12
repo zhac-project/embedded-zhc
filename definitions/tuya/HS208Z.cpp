@@ -106,6 +106,7 @@ extern const PreparedDefinition kDef_HS208Z{
     .configure=::zhc::tuya::extend::tuya_base_configure(),.on_event=nullptr,
     .bindings=kBindings,.bindings_count=1,
     .reports=kReports,.reports_count=1,
+    .power_source_when_unknown=0x03,
     .fingerprints=kAnyManu_kDef_HS208Z, .fingerprints_count=sizeof(kAnyManu_kDef_HS208Z)/sizeof(kAnyManu_kDef_HS208Z[0]),
 };
 

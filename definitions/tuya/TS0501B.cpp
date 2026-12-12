@@ -48,6 +48,7 @@ extern const PreparedDefinition kDefTS0501B{
     .configure=nullptr,.on_event=nullptr,
     .config_steps=::zhc::generic::kConfigReadLightColor,
     .config_steps_count=::zhc::generic::kConfigReadLightColorCount,
+    .power_source_when_unknown=0x01,
 };
 
 extern const PreparedDefinition kDefTS0501B_moveToLevel{

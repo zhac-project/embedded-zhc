@@ -131,6 +131,7 @@ extern const PreparedDefinition kDefTS011F_okaz9tjs{
     .reports=nullptr,.reports_count=0,
     .config_steps=kConfigSteps,
     .config_steps_count=sizeof(kConfigSteps)/sizeof(kConfigSteps[0]),
+    .power_source_when_unknown=0x01,
     // Never reports 0x0B04/0x0702 even bound (owner's hub, 3 days, zero
     // metering frames) and must not get configureReporting (#29034), so
     // the hub reads the meter itself. z2m's TS011F_plug_1 has no poll;
@@ -152,6 +153,7 @@ extern const PreparedDefinition kDefTS011F{
 .bindings=kBindings,.bindings_count=sizeof(kBindings)/sizeof(kBindings[0]),
 .reports=::zhc::tuya::kReportsPlugVIPE_1ep,
 .reports_count=::zhc::tuya::kReportsPlugVIPE_1ep_count,
+.power_source_when_unknown=0x01,
     // No meter_poll here: this def has no manufacturer filter, so it
     // catches every TS011F without a more specific def (units that already
     // report via kReportsPlugVIPE_1ep, whitelabels with other divisors, and

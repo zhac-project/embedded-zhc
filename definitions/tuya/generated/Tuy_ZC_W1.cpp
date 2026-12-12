@@ -52,6 +52,7 @@ extern const PreparedDefinition kDef_ZC_W1{
     .configure=nullptr, .on_event=nullptr,
 .bindings=kAutoBindings,.bindings_count=sizeof(kAutoBindings)/sizeof(kAutoBindings[0]),
     .reports=kReports_ZC_W1, .reports_count=sizeof(kReports_ZC_W1)/sizeof(kReports_ZC_W1[0]),
+    .power_source_when_unknown=0x03,
     .fingerprints=kFingerprints, .fingerprints_count=sizeof(kFingerprints)/sizeof(kFingerprints[0]),
 };
 

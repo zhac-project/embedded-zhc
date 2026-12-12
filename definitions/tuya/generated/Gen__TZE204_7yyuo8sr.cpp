@@ -77,6 +77,7 @@ extern const PreparedDefinition kDefGen__TZE204_7yyuo8sr{
     .to_zigbee_count=sizeof(kTz__TZE204_7yyuo8sr)/sizeof(kTz__TZE204_7yyuo8sr[0]),
     .configure=::zhc::tuya::extend::tuya_base_configure(),
     .on_event=nullptr,
+    .power_source_override=0x01,
     .tuya_query_on_configure=true,   // z2m tuyaBase({queryOnConfigure: true})
 };
 }  // namespace zhc::devices::tuya

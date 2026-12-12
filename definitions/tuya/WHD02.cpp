@@ -57,6 +57,7 @@ extern const PreparedDefinition kDef_WHD02{
     .reports=::zhc::tuya::kReportsOnOff_1ep, .reports_count=::zhc::tuya::kReportsOnOff_1ep_count,
     .config_steps=::zhc::tuya::kConfigStepsTuyaMagicPacket,
     .config_steps_count=::zhc::tuya::kConfigStepsTuyaMagicPacketCount,
+    .power_source_when_unknown=0x01,
     .fingerprints=kFp, .fingerprints_count=sizeof(kFp)/sizeof(kFp[0]),
 };
 

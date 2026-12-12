@@ -58,6 +58,7 @@ extern const PreparedDefinition kDef_AY301Z_2CH{
     .endpoint_map_count = sizeof(kEndpoints_AY301Z_2CH)/sizeof(kEndpoints_AY301Z_2CH[0]),
     .endpoint_skip_keys = kSkipKeys_AY301Z_2CH,
     .endpoint_skip_keys_count = sizeof(kSkipKeys_AY301Z_2CH)/sizeof(kSkipKeys_AY301Z_2CH[0]),
+    .power_source_when_unknown=0x01,
 };
 
 }  // namespace zhc::devices::tuya

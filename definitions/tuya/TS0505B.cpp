@@ -209,6 +209,7 @@ extern const PreparedDefinition kDefTS0505B{
     .reports=nullptr,.reports_count=0,
     .config_steps=::zhc::generic::kConfigReadLightColor,
     .config_steps_count=::zhc::generic::kConfigReadLightColorCount,
+    .power_source_when_unknown=0x01,
 };
 
 static constexpr const auto& kWL_kDefTS0505B_moveToLevel = ::zhc::tuya::z2m_white_labels::kTS0505B_1;
@@ -227,6 +228,7 @@ extern const PreparedDefinition kDefTS0505B_moveToLevel{
     .reports=nullptr,.reports_count=0,
     .config_steps=::zhc::generic::kConfigReadLightColor,
     .config_steps_count=::zhc::generic::kConfigReadLightColorCount,
+    .power_source_when_unknown=0x01,
 };
 
 // ── Skydance WZ5_dim_2 ──────────────────────────────────────────────────────
@@ -464,5 +466,6 @@ extern const PreparedDefinition kDef_WZ5_dim_2{
     .reports=nullptr,.reports_count=0,
     .config_steps=::zhc::generic::kConfigReadLightColor,
     .config_steps_count=::zhc::generic::kConfigReadLightColorCount,
+    .power_source_when_unknown=0x01,
 };
 }

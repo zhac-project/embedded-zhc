@@ -34,5 +34,6 @@ extern const PreparedDefinition kDefSM0001{
     .to_zigbee=kTz,.to_zigbee_count=sizeof(kTz)/sizeof(kTz[0]),
     .configure=::zhc::tuya::extend::magic_packet(),.on_event=nullptr,
     .bindings=kBindings,.bindings_count=sizeof(kBindings)/sizeof(kBindings[0]),
+    .power_source_when_unknown=0x01,
 };
 }

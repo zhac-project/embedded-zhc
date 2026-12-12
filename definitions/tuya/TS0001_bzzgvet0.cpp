@@ -109,6 +109,7 @@ extern const PreparedDefinition kDef_TS0001_bzzgvet0{
     .configure=nullptr, .on_event=nullptr,
     .bindings=kBindings, .bindings_count=sizeof(kBindings)/sizeof(kBindings[0]),
     .reports=::zhc::tuya::kReportsOnOff_1ep, .reports_count=::zhc::tuya::kReportsOnOff_1ep_count,
+    .power_source_when_unknown=0x01,
 };
 
 namespace {
@@ -214,6 +215,7 @@ extern const PreparedDefinition kDef_TS0001_udl7uyd2{
     .bindings=kBindings, .bindings_count=sizeof(kBindings)/sizeof(kBindings[0]),
     .config_steps=::zhc::tuya::kConfigStepsTuyaMagicPacket,
     .config_steps_count=::zhc::tuya::kConfigStepsTuyaMagicPacketCount,
+    .power_source_when_unknown=0x01,
 };
 
 }  // namespace zhc::devices::tuya

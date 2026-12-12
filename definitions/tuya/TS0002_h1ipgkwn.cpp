@@ -44,5 +44,6 @@ extern const PreparedDefinition kDef_TS0002_h1ipgkwn{
     .bindings=kBindings, .bindings_count=sizeof(kBindings)/sizeof(kBindings[0]),
     .reports=kReports, .reports_count=sizeof(kReports)/sizeof(kReports[0]),
     .endpoint_map=kEndpoints, .endpoint_map_count=sizeof(kEndpoints)/sizeof(kEndpoints[0]),
+    .power_source_when_unknown=0x01,
 };
 }  // namespace zhc::devices::tuya

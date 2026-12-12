@@ -79,5 +79,6 @@ extern const PreparedDefinition kDefTS004F{
     .bindings_optional_count=3,
     .reports=kReports,.reports_count=sizeof(kReports)/sizeof(kReports[0]),
     .config_steps=kSteps,.config_steps_count=sizeof(kSteps)/sizeof(kSteps[0]),
+    .power_source_when_unknown=0x03,
 };
 }

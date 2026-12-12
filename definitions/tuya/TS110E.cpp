@@ -86,5 +86,6 @@ extern const PreparedDefinition kDefTS110E_1gang_1{
     .configure=nullptr,.on_event=nullptr,
     .config_steps=::zhc::tuya::kConfigStepsTuyaMagicPacket,
     .config_steps_count=::zhc::tuya::kConfigStepsTuyaMagicPacketCount,
+    .power_source_when_unknown=0x01,
 };
 }

@@ -63,5 +63,6 @@ extern const PreparedDefinition kDefGen_TS0115{
     .config_steps=kStepsGen_TS0115,.config_steps_count=sizeof(kStepsGen_TS0115)/sizeof(kStepsGen_TS0115[0]),
     .endpoint_map=kEndpointsGen_TS0115,.endpoint_map_count=sizeof(kEndpointsGen_TS0115)/sizeof(kEndpointsGen_TS0115[0]),
     .endpoint_skip_keys=kSkipGen_TS0115,.endpoint_skip_keys_count=sizeof(kSkipGen_TS0115)/sizeof(kSkipGen_TS0115[0]),
+    .power_source_when_unknown=0x01,
 };
 }  // namespace zhc::devices::tuya

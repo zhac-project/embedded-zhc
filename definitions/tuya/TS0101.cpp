@@ -36,5 +36,6 @@ extern const PreparedDefinition kDefTS0101{
 .bindings=kAutoBindings,.bindings_count=sizeof(kAutoBindings)/sizeof(kAutoBindings[0]),
     // z2m TS0101 configure: reporting.onOff(EP1). 1-gang socket.
     .reports=::zhc::tuya::kReportsOnOff_1ep,.reports_count=::zhc::tuya::kReportsOnOff_1ep_count,
+    .power_source_when_unknown=0x01,
 };
 }

@@ -211,6 +211,7 @@ extern const PreparedDefinition kDefTS0502B{
     .reports=kReports_TS0502B,.reports_count=sizeof(kReports_TS0502B)/sizeof(kReports_TS0502B[0]),
     .config_steps=kConfigSteps_TS0502B,
     .config_steps_count=sizeof(kConfigSteps_TS0502B)/sizeof(kConfigSteps_TS0502B[0]),
+    .power_source_when_unknown=0x01,
     .configure_first=true,
 };
 
@@ -231,6 +232,7 @@ extern const PreparedDefinition kDefTS0502B_v2{
     .reports=kReports_TS0502B,.reports_count=sizeof(kReports_TS0502B)/sizeof(kReports_TS0502B[0]),
     .config_steps=kConfigSteps_TS0502B,
     .config_steps_count=sizeof(kConfigSteps_TS0502B)/sizeof(kConfigSteps_TS0502B[0]),
+    .power_source_when_unknown=0x01,
     .configure_first=true,
 };
 
@@ -251,6 +253,7 @@ extern const PreparedDefinition kDefTS0502B_rf{
     .reports=kReports_TS0502B,.reports_count=sizeof(kReports_TS0502B)/sizeof(kReports_TS0502B[0]),
     .config_steps=kConfigSteps_TS0502B,
     .config_steps_count=sizeof(kConfigSteps_TS0502B)/sizeof(kConfigSteps_TS0502B[0]),
+    .power_source_when_unknown=0x01,
     .configure_first=true,
 };
 }

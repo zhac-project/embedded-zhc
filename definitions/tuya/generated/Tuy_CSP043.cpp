@@ -32,6 +32,7 @@ extern const PreparedDefinition kDef_CSP043{
     .to_zigbee=kTz_CSP043, .to_zigbee_count=sizeof(kTz_CSP043)/sizeof(kTz_CSP043[0]),
     .configure=nullptr, .on_event=nullptr,
 .bindings=kAutoBindings,.bindings_count=sizeof(kAutoBindings)/sizeof(kAutoBindings[0]),
+.power_source_when_unknown=0x01,
 };
 
 }  // namespace zhc::devices::tuya

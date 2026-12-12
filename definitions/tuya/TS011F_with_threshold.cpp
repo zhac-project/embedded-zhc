@@ -237,6 +237,7 @@ extern const PreparedDefinition kDef_TS011F_with_threshold{
     .bindings=kBindings, .bindings_count=sizeof(kBindings)/sizeof(kBindings[0]),
     .reports=kReports, .reports_count=sizeof(kReports)/sizeof(kReports[0]),
     .config_steps=kSteps, .config_steps_count=sizeof(kSteps)/sizeof(kSteps[0]),
+    .power_source_when_unknown=0x01,
 };
 extern const PreparedDefinition kDef_TS011F_with_threshold_v2{
     .zigbee_models=kModels, .zigbee_models_count=sizeof(kModels)/sizeof(kModels[0]),
@@ -251,5 +252,6 @@ extern const PreparedDefinition kDef_TS011F_with_threshold_v2{
     .bindings=kBindings, .bindings_count=sizeof(kBindings)/sizeof(kBindings[0]),
     .reports=kReports, .reports_count=sizeof(kReports)/sizeof(kReports[0]),
     .config_steps=kSteps, .config_steps_count=sizeof(kSteps)/sizeof(kSteps[0]),
+    .power_source_when_unknown=0x01,
 };
 }  // namespace zhc::devices::tuya

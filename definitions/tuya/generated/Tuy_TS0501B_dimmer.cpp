@@ -67,6 +67,7 @@ extern const PreparedDefinition kDef_TS0501B_dimmer{
     .bindings=kBinds, .bindings_count=sizeof(kBinds)/sizeof(kBinds[0]),
     .reports=kReports, .reports_count=sizeof(kReports)/sizeof(kReports[0]),
     .config_steps=kSteps, .config_steps_count=sizeof(kSteps)/sizeof(kSteps[0]),
+    .power_source_when_unknown=0x01,
 };
 
 }  // namespace zhc::devices::tuya

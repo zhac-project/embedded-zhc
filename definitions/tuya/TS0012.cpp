@@ -43,5 +43,6 @@ extern const PreparedDefinition kDefTS0012{
 .bindings=kAutoBindings,.bindings_count=sizeof(kAutoBindings)/sizeof(kAutoBindings[0]),
     // z2m TS0012 configure: reporting.onOff(EP1)+reporting.onOff(EP2). 2-gang.
     .reports=::zhc::tuya::kReportsOnOff_2ep,.reports_count=::zhc::tuya::kReportsOnOff_2ep_count,
+    .power_source_override=0x01,
 };
 }

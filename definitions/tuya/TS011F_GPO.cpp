@@ -96,6 +96,7 @@ extern const PreparedDefinition kDef_TS011F_GPO{
     .config_steps_count=::zhc::tuya::kConfigStepsTuyaMagicPacketCount,
     .endpoint_map=kEndpoints, .endpoint_map_count=sizeof(kEndpoints)/sizeof(kEndpoints[0]),
     .endpoint_skip_keys=kSkip, .endpoint_skip_keys_count=sizeof(kSkip)/sizeof(kSkip[0]),
+    .power_source_when_unknown=0x01,
 };
 
 }  // namespace zhc::devices::tuya

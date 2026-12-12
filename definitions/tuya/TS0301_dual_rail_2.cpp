@@ -128,5 +128,6 @@ extern const PreparedDefinition kDef_TS0301_dual_rail_2{
     .configure=nullptr, .on_event=nullptr,
     .bindings=kBindings, .bindings_count=sizeof(kBindings)/sizeof(kBindings[0]),
     .reports=kReports, .reports_count=sizeof(kReports)/sizeof(kReports[0]),
+    .power_source_when_unknown=0x03,
 };
 }  // namespace zhc::devices::tuya

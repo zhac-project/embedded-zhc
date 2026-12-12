@@ -84,6 +84,7 @@ extern const PreparedDefinition kDefTS0505B_hs{
     // Kept from the TS0505B def it resolved to before (kReportsLightRGBCCT_1ep).
     .reports=::zhc::tuya::kReportsLightRGBCCT_1ep,
     .reports_count=::zhc::tuya::kReportsLightRGBCCT_1ep_count,
+    .power_source_when_unknown=0x01,
 };
 
 extern const PreparedDefinition kDefTS0503B_hs{
@@ -97,5 +98,6 @@ extern const PreparedDefinition kDefTS0503B_hs{
     .to_zigbee=kTzRgb,.to_zigbee_count=sizeof(kTzRgb)/sizeof(kTzRgb[0]),
     .configure=nullptr,.on_event=nullptr,
     .bindings=kBindings,.bindings_count=sizeof(kBindings)/sizeof(kBindings[0]),
+    .power_source_when_unknown=0x01,
 };
 }  // namespace zhc::devices::tuya

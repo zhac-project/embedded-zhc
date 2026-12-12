@@ -538,6 +538,7 @@ extern const PreparedDefinition kDef_TS0505A_led{
     .to_zigbee=kTzLed, .to_zigbee_count=sizeof(kTzLed)/sizeof(kTzLed[0]),
     .configure=nullptr, .on_event=nullptr,
     .config_steps=kConfigReadLightColor, .config_steps_count=kConfigReadLightColorCount,
+    .power_source_when_unknown=0x01,
 };
 
 // Every TS0503A that is not _TZ3000_obacbukl (kDefTS0503A): model-only, so it takes the other manufacturers (Pass 2).
@@ -552,5 +553,6 @@ extern const PreparedDefinition kDefTYZS1L{
     .to_zigbee=kTzTyzs1l, .to_zigbee_count=sizeof(kTzTyzs1l)/sizeof(kTzTyzs1l[0]),
     .configure=nullptr, .on_event=nullptr,
     .config_steps=kConfigReadLightColor, .config_steps_count=kConfigReadLightColorCount,
+    .power_source_when_unknown=0x01,
 };
 }  // namespace zhc::devices::tuya

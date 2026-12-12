@@ -8,7 +8,8 @@
 //   m.battery() (modernExtend.ts:393-520): the expose `battery` only (no voltage), fz genPowerCfg, bind genPowerCfg, report
 //   batteryPercentageRemaining {1 h, MAX, 10}, read of it. The definition declares it, so the hub supplement (zhc_adapter_fallback.cpp
 //   base_handles_cluster: a bind, a decoder or an expose named battery / voltage) leaves genPowerCfg alone and adds no `voltage`.
-//   Not ported: the power source "Battery" when unknown (Task 34, with the other power-source cases).
+//   The power source "Battery" when unknown: `power_source_when_unknown` 0x03 (Task 34; the battery extend comes first, so m.light()'s
+//   "Mains (single phase)" never finds it unknown).
 #include "definitions/_generic/_shared.hpp"
 #include "definitions/_generic/light.hpp"
 #include "definitions/tuya/_shared.hpp"
@@ -55,5 +56,6 @@ extern const PreparedDefinition kDefGen_TS0901{
     .bindings=kBindings,.bindings_count=sizeof(kBindings)/sizeof(kBindings[0]),
     .reports=kReports,.reports_count=sizeof(kReports)/sizeof(kReports[0]),
     .config_steps=kReads,.config_steps_count=sizeof(kReads)/sizeof(kReads[0]),
+    .power_source_when_unknown=0x03,
 };
 }

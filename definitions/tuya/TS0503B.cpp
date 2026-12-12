@@ -47,5 +47,6 @@ extern const PreparedDefinition kDefTS0503B{
     .reports=nullptr,.reports_count=0,
     .config_steps=::zhc::generic::kConfigReadLightColor,
     .config_steps_count=::zhc::generic::kConfigReadLightColorCount,
+    .power_source_when_unknown=0x01,
 };
 }

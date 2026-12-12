@@ -72,5 +72,6 @@ extern const PreparedDefinition kDefGen__TZE204_wskr3up8{
     .to_zigbee=kTz__TZE204_wskr3up8,
     .to_zigbee_count=sizeof(kTz__TZE204_wskr3up8)/sizeof(kTz__TZE204_wskr3up8[0]),
     .configure=::zhc::tuya::extend::tuya_base_configure(),
-    .on_event=nullptr };
+    .on_event=nullptr,
+    .power_source_override=0x01 };
 }  // namespace zhc::devices::tuya

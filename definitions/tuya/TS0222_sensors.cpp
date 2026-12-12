@@ -61,7 +61,7 @@ constexpr WhiteLabel kWlLight[] = { {"Moes", "ZSS-QT-LS-C"} };
 }  // namespace
 
 #define CNT(a) sizeof(a) / sizeof(a[0])
-#define TS0222_DEF(var, mdl, fp, exp, fz, wl, wln, bind, rep)                                               \
+#define TS0222_DEF(var, mdl, fp, exp, fz, wl, wln, bind, rep, ps)                                           \
     extern const PreparedDefinition var{                                                                    \
         .zigbee_models = kModelTs0222, .zigbee_models_count = 1, .manufacturer_name_prefix = nullptr,        \
         .manufacturer_names = fp, .manufacturer_names_count = CNT(fp), .model = mdl, .vendor = "Tuya",      \
@@ -70,13 +70,15 @@ constexpr WhiteLabel kWlLight[] = { {"Moes", "ZSS-QT-LS-C"} };
         .to_zigbee_count = 0, .configure = nullptr, .on_event = nullptr, .bindings = bind,                  \
         .bindings_count = CNT(bind), .reports = rep, .reports_count = CNT(rep),                             \
         .config_steps = ::zhc::tuya::kConfigStepsTuyaMagicPacket,                                           \
-        .config_steps_count = ::zhc::tuya::kConfigStepsTuyaMagicPacketCount, };
+        .config_steps_count = ::zhc::tuya::kConfigStepsTuyaMagicPacketCount,                                \
+        .power_source_when_unknown = ps, };
 TS0222_DEF(kDefTS0222_temperature_humidity, "TS0222_temperature_humidity", kManuTh, kExpTh, kFzTh, kWlTh, 1,
-           kBindLux, kRepLux)
-TS0222_DEF(kDefTS0222_light, "TS0222_light", kManuLight, kExpLight, kFzLight, kWlLight, 1, kBindLux, kRepLux)
-TS0222_DEF(kDefTHE01860A, "THE01860A", kManuThe, kExpTh, kFzThe, nullptr, 0, kBindLux, kRepLux)
+           kBindLux, kRepLux, 0)
+TS0222_DEF(kDefTS0222_light, "TS0222_light", kManuLight, kExpLight, kFzLight, kWlLight, 1, kBindLux, kRepLux, 0)
+TS0222_DEF(kDefTHE01860A, "THE01860A", kManuThe, kExpTh, kFzThe, nullptr, 0, kBindLux, kRepLux, 0)
+// z2m tuya.ts:16283: m.illuminance() + m.battery() -> "Battery" when unknown (the other three set none).
 TS0222_DEF(kDefTS0222_solar_light, "TS0222_solar_light", kManuSolar, kExpSolar, kFzLight, nullptr, 0, kBindSolar,
-           kRepSolar)
+           kRepSolar, 0x03)
 #undef TS0222_DEF
 #undef CNT
 

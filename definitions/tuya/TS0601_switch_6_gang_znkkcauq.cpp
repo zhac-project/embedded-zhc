@@ -85,5 +85,6 @@ extern const PreparedDefinition kDef_TS0601_switch_6_gang_znkkcauq{
     .to_zigbee=kTz__TZE284_znkkcauq,
     .to_zigbee_count=sizeof(kTz__TZE284_znkkcauq)/sizeof(kTz__TZE284_znkkcauq[0]),
     .configure=::zhc::tuya::extend::tuya_base_configure(),
-    .on_event=nullptr };
+    .on_event=nullptr,
+    .power_source_override=0x01 };
 }  // namespace zhc::devices::tuya

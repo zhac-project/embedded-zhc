@@ -72,6 +72,7 @@ extern const PreparedDefinition kDefGen__TZ3000_7ysdnebc{
     .config_steps=kReads,.config_steps_count=sizeof(kReads)/sizeof(kReads[0]),
     .endpoint_map=kEndpoints,.endpoint_map_count=sizeof(kEndpoints)/sizeof(kEndpoints[0]),
     .endpoint_skip_keys=kSkip,.endpoint_skip_keys_count=sizeof(kSkip)/sizeof(kSkip[0]),
+    .power_source_when_unknown=0x01,
     .configure_first=true,
 };
 }

@@ -177,6 +177,13 @@
 // (index.ts:513). A definition that two z2m definitions reach gets the union; a definition split off a white-label manufacturer (SEDEA eTH730
 // `_TZ3000_lqmvrwa2`, Elivco LSPA9 `_TZ3000_okaz9tjs`, ...) gets the list of the z2m definition that names the manufacturer. The table of
 // tests/test_parity_tuya_t33_white_labels.inc (scripts/white_labels.py, from z2m's own whiteLabel lists) pins one fingerprint per definition.
+//
+// Task 34: power source "when unknown" (lib/utils.ts:761-768 configureSetPowerSourceWhenUnknown; modernExtend.ts:340 forcePowerSource,
+// :517 battery() with reporting, :656 onOff() with configureReporting, :1454 light(); lib/tuya.ts:5099 tuyaLight, :5338 tuyaOnOff). A z2m
+// configure that gives the device a power source only while it has none is `power_source_when_unknown` (the hub applies it after a successful
+// configure, never over a reported value); a configure that assigns it always (m.forcePowerSource, `device.powerSource = "Mains (single
+// phase)"` in the definition's own configure) is `power_source_override`. The table of tests/test_parity_tuya_t34_power_source.inc
+// (scripts/power_source.py, from a run of every z2m definition's configure) pins one fingerprint per definition.
 #include <algorithm>
 #include <cctype>
 #include <cmath>
@@ -9928,6 +9935,92 @@ void t33_all() {
     t33_split_defs();
 }
 
+#include "test_parity_tuya_t34_power_source.inc"
+
+// The field shares the byte of the two Tuya flags: the 32-bit layout is packed with no tail padding, a plain byte would cost 4 per definition
+// (~22 KB over ~5,500). 184 is the 64-bit host's size (108 on riscv32, checked with riscv32-esp-elf-g++ -mstrict-align).
+static_assert(sizeof(void*) != 8 || sizeof(PreparedDefinition) == 184, "PreparedDefinition grew: keep power_source_when_unknown in the flags byte");
+static_assert(offsetof(PreparedDefinition, meter_poll) - offsetof(PreparedDefinition, tuya_time_start) == 2,
+              "tuya_time_start, the flags byte, meter_poll: the new field must not take a byte of its own");
+
+// (model id, manufacturer) -> the definition has this when-unknown code and this always-wins override.
+void t34_expect(const char* label, const char* model_id, const char* manufacturer, std::uint8_t when_unknown, std::uint8_t force) {
+    const PreparedDefinition* d = resolve(model_id, manufacturer);
+    char w[240];
+    std::snprintf(w, sizeof w, "t34_power_source: %s (%s/%s) when_unknown %#04x override %#04x", label, model_id, manufacturer ? manufacturer : "-", when_unknown, force);
+    check(d && d->power_source_when_unknown == when_unknown && d->power_source_override == force, w);
+}
+
+void t34_power_source() {
+    // tuya.modernExtend.tuyaOnOff (lib/tuya.ts:5338) -> "Mains (single phase)" when unknown: TS011F_plug_1 (tuya.ts:13519), by its own
+    // fingerprint and by the owner's Elivco LSPA9 (_TZ3000_okaz9tjs, a white label of plug_1).
+    t34_expect("TS011F_plug_1", "TS011F", "_TZ3008_tary5dvv", 0x01, 0);
+    t34_expect("TS011F_plug_1 (LSPA9)", "TS011F", "_TZ3000_okaz9tjs", 0x01, 0);
+    // m.battery() with its default percentage reporting (modernExtend.ts:517) -> "Battery": IH-K009 (tuya.ts:8883), TS0222_solar_light (:16283,
+    // m.illuminance() + m.battery(), a macro-built definition), TS0901 (:26090, m.battery() + m.light(): the battery extend runs first, so the
+    // light's "Mains (single phase)" no longer finds the power source unknown).
+    t34_expect("IH-K009", "TS0201", "_TZ3000_dowj6gyi", 0x03, 0);
+    t34_expect("TS0222_solar_light", "TS0222", "_TZ3000_j6adk9id", 0x03, 0);
+    t34_expect("TS0901", "TS0901", nullptr, 0x03, 0);
+    // m.onOff() (modernExtend.ts:656) in a macro-built definition: TS0002_basic (tuya.ts, tuyaOnOff); TS0001 serves one fingerprint of the
+    // Scimagic 1-ZB-WSD too (tuyaBase only, no power source) and keeps the Tuya TS0001 value (S4 stray, a later task repoints it).
+    t34_expect("TS0002_basic", "TS0002", "_TZ3000_01gpyda5", 0x01, 0);
+    t34_expect("TS0001", "TS0001", nullptr, 0x01, 0);
+    t34_expect("TS0001 / Scimagic stray", "TS0001", "_TZE21C_i2ij4rb3", 0x01, 0);
+    // m.forcePowerSource({powerSource: "Mains (single phase)"}): always wins, so the override and no when-unknown value. TS0601_cover_8
+    // (tuya.ts:10772), ZM25TQ (:10834), TS0012_switch_module (:14857), TS0013_switch_module (:14919, macro), AY-601ZL (:14958), ME201WZ
+    // (:24897), TLC2206 (:24945), 872WZ (:24977).
+    t34_expect("TS0601_cover_8", "TS0601", "_TZE200_g5xqosu7", 0, 0x01);
+    t34_expect("ZM25TQ", "TS0601", "_TZE200_fzo2pocs", 0, 0x01);
+    t34_expect("TS0012_switch_module", "TS0012", nullptr, 0, 0x01);
+    t34_expect("TS0013_switch_module", "TS0013", "_TZ3000_ypgri8yz", 0, 0x01);
+    t34_expect("AY-601ZL", "AY-601ZL", nullptr, 0, 0x01);
+    t34_expect("ME201WZ", "TS0601", "_TZE284_kyyu8rbj", 0, 0x01);
+    t34_expect("TLC2206", "TS0601", "_TZE200_lvkk0hdg", 0, 0x01);
+    t34_expect("872WZ", "TS0601", "_TZE204_7yyuo8sr", 0, 0x01);
+    // `device.powerSource = "Mains (single phase)"` in the definition's own configure (tuya.ts:14787-14806 TS0011 / TS0012 family,
+    // :18670 / :18698) is the same always-wins assignment: TS0011 keeps its override.
+    t34_expect("TS0011", "TS0011", nullptr, 0, 0x01);
+    // tuyaBase({dp: true}) alone (CTL-Mini-DTP-TYZ/AC, tuya.ts:2780) sets nothing.
+    t34_expect("CTL-Mini-DTP-TYZ/AC", "TS0601", "_TZE284_5qfrnbqs", 0, 0);
+    // The field holds the codes the z2m side uses and nothing wider: 2 bits, 0x01 and 0x03.
+    PreparedDefinition x{};
+    x.power_source_when_unknown = 0x03;
+    check(x.power_source_when_unknown == 0x03 && !x.tuya_query_on_configure && !x.tuya_accepts_data_request && x.meter_poll == 0,
+          "t34_power_source: 0x03 fits the 2-bit field without touching the Tuya flags of its byte");
+    x.tuya_query_on_configure = true; x.tuya_accepts_data_request = true;
+    check(x.power_source_when_unknown == 0x03 && x.tuya_query_on_configure && x.tuya_accepts_data_request,
+          "t34_power_source: the flags of the byte do not disturb the field");
+}
+
+// Every row of the generated table: the fingerprint resolves to a definition with z2m's outcome; a def never has both fields.
+void t34_table() {
+    constexpr std::size_t kRows = sizeof(kT34Rows) / sizeof(kT34Rows[0]);
+    check(kRows >= 150, "t34_table: the generated table has its rows");
+    for (const T34Row& r : kT34Rows) {
+        const PreparedDefinition* d = resolve(r.model_id, r.manufacturer);
+        char w[300];
+        std::snprintf(w, sizeof w, "t34_table: %s/%s (z2m %s) when_unknown %#04x override %#04x", r.model_id, r.manufacturer ? r.manufacturer : "-", r.z2m_model, r.when_unknown, r.force);
+        check(d && d->power_source_when_unknown == r.when_unknown && d->power_source_override == r.force, w);
+    }
+    // The when-unknown value is only ever one z2m uses (0x01, 0x03), and a definition with an always-wins override has none of its own.
+    int bad = 0;
+    for (std::size_t i = 0; i < devices::tuya::kTuyaRegistryCount; ++i) {
+        const PreparedDefinition* d = devices::tuya::kTuyaRegistry[i];
+        if (!d) continue;
+        const unsigned wu = d->power_source_when_unknown;
+        if (wu == 0x02 || (d->power_source_override && wu)) {
+            if (++bad <= 5) std::printf("  t34: %s / %s: when_unknown %u with override %u\n", d->vendor, d->model, wu, (unsigned)d->power_source_override);
+        }
+    }
+    check(bad == 0, "t34_table: no Tuya definition has an impossible code or both a when-unknown value and an override");
+}
+
+void t34_all() {
+    t34_power_source();
+    t34_table();
+}
+
 }  // namespace
 
 int main() {
@@ -9974,6 +10067,7 @@ int main() {
     t31_all();
     t32_all();
     t33_all();
+    t34_all();
     if (g_failures) { std::printf("%d check(s) failed\n", g_failures); return 1; }
     std::printf("zhc_parity_tuya_tests: all checks passed\n");
     return 0;

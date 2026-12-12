@@ -132,6 +132,7 @@ extern const PreparedDefinition kDef_TS0505B_2{
     .to_zigbee=kTzTuyaLight, .to_zigbee_count=sizeof(kTzTuyaLight)/sizeof(kTzTuyaLight[0]),
     .configure=nullptr, .on_event=nullptr,
     .config_steps=kConfigReadLightColor, .config_steps_count=kConfigReadLightColorCount,
+    .power_source_when_unknown=0x01,
 };
 
 extern const PreparedDefinition kDef_TS0505B_3{
@@ -145,6 +146,7 @@ extern const PreparedDefinition kDef_TS0505B_3{
     .to_zigbee=kTz3, .to_zigbee_count=sizeof(kTz3)/sizeof(kTz3[0]),
     .configure=nullptr, .on_event=nullptr,
     .config_steps=kConfigReadLightColor, .config_steps_count=kConfigReadLightColorCount,
+    .power_source_when_unknown=0x01,
 };
 
 extern const PreparedDefinition kDef_CK_BL702_AL_01_1{
@@ -158,6 +160,7 @@ extern const PreparedDefinition kDef_CK_BL702_AL_01_1{
     .to_zigbee=kTzCk, .to_zigbee_count=sizeof(kTzCk)/sizeof(kTzCk[0]),
     .configure=nullptr, .on_event=nullptr,
     .config_steps=kConfigReadLightColor, .config_steps_count=kConfigReadLightColorCount,
+    .power_source_when_unknown=0x01,
 };
 
 extern const PreparedDefinition kDef_GKZ_LB431RGBCW_E26{
@@ -171,6 +174,7 @@ extern const PreparedDefinition kDef_GKZ_LB431RGBCW_E26{
     .to_zigbee=kTzTuyaLight, .to_zigbee_count=sizeof(kTzTuyaLight)/sizeof(kTzTuyaLight[0]),
     .configure=nullptr, .on_event=nullptr,
     .config_steps=kConfigGkz, .config_steps_count=sizeof(kConfigGkz)/sizeof(kConfigGkz[0]),
+    .power_source_when_unknown=0x01,
 };
 
 extern const PreparedDefinition kDef_CK_BL702_AL_01{
@@ -184,5 +188,6 @@ extern const PreparedDefinition kDef_CK_BL702_AL_01{
     .to_zigbee=kTzCk7009, .to_zigbee_count=sizeof(kTzCk7009)/sizeof(kTzCk7009[0]),
     .configure=nullptr, .on_event=nullptr,
     .config_steps=kConfigReadLightColor, .config_steps_count=kConfigReadLightColorCount,
+    .power_source_when_unknown=0x01,
 };
 }  // namespace zhc::devices::tuya

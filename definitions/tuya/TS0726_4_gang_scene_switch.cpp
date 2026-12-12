@@ -87,6 +87,7 @@ extern const PreparedDefinition kDef_TS0726_4_gang_scene_switch{
     .config_steps_count=::zhc::tuya::kConfigStepsTuyaMagicPacketCount,
     .endpoint_map=kEndpoints, .endpoint_map_count=sizeof(kEndpoints)/sizeof(kEndpoints[0]),
     .endpoint_skip_keys=kSkip, .endpoint_skip_keys_count=sizeof(kSkip)/sizeof(kSkip[0]),
+    .power_source_when_unknown=0x01,
 };
 extern const PreparedDefinition kDef_TS0726_4_gang_scene_switch_v2{
     .zigbee_models=kModels, .zigbee_models_count=sizeof(kModels)/sizeof(kModels[0]),
@@ -103,5 +104,6 @@ extern const PreparedDefinition kDef_TS0726_4_gang_scene_switch_v2{
     .config_steps_count=::zhc::tuya::kConfigStepsTuyaMagicPacketCount,
     .endpoint_map=kEndpoints, .endpoint_map_count=sizeof(kEndpoints)/sizeof(kEndpoints[0]),
     .endpoint_skip_keys=kSkip_v2, .endpoint_skip_keys_count=sizeof(kSkip_v2)/sizeof(kSkip_v2[0]),
+    .power_source_when_unknown=0x01,
 };
 }  // namespace zhc::devices::tuya

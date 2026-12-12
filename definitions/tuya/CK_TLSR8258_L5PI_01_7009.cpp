@@ -53,6 +53,7 @@ extern const PreparedDefinition kDef_CK_TLSR8258_L5PI_01_7009{
     .bindings=nullptr, .bindings_count=0,
     .reports=nullptr, .reports_count=0,
     .config_steps=::zhc::generic::kConfigReadLightColor, .config_steps_count=::zhc::generic::kConfigReadLightColorCount,
+    .power_source_when_unknown=0x01,
 };
 
 }  // namespace zhc::devices::tuya

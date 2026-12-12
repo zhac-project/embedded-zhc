@@ -47,5 +47,6 @@ extern const PreparedDefinition kDefGen__TZ3000_kz1anoi8{
     .reports=kZ2mReports,
     .reports_count=sizeof(kZ2mReports)/sizeof(kZ2mReports[0]),
     .config_steps=kZ2mReads, .config_steps_count=sizeof(kZ2mReads)/sizeof(kZ2mReads[0]),
+    .power_source_when_unknown=0x03,
 };
 }
