@@ -22,7 +22,7 @@ struct cfg { static constexpr ::zhc::tuya::TuyaDpMapEntry e[]={
     ::zhc::tuya::dp::temperature_legacy_sign(1,"temperature"),     // DP1 /10, legacy sign quirk
     ::zhc::tuya::dp::numeric(2,"humidity",1),                      // DP2 raw
     ::zhc::tuya::dp::enum_lookup(3,"battery_level",kBattLvl_th1,3),// DP3
-    { 3, "battery_low", ::zhc::TuyaDpType::Enum, 1, kBattLow_th1, 1, ::zhc::tuya::kTuyaDpFlagEnumBool },   // DP3 === 0
+    { 3, "battery_low", ::zhc::TuyaDpType::Enum, 1, kBattLow_th1, 1, ::zhc::tuya::kTuyaDpFlagEnumBool | ::zhc::tuya::kTuyaDpFlagDecodeOnly },   // DP3 === 0, twin of battery_level: decode only
     ::zhc::tuya::dp::numeric(4,"battery",1)};                      // DP4 %
     static constexpr ::zhc::tuya::TuyaDatapointMap dp_map{e,sizeof(e)/sizeof(e[0])}; };
 // _TZE200_bjawzodf / _TZE200_zl1kmjqx: humidity / 10.
@@ -30,7 +30,7 @@ struct cfgZl { static constexpr ::zhc::tuya::TuyaDpMapEntry e[]={
     ::zhc::tuya::dp::temperature_legacy_sign(1,"temperature"),     // DP1 /10, legacy sign quirk
     ::zhc::tuya::dp::numeric(2,"humidity",10),                     // DP2 /10
     ::zhc::tuya::dp::enum_lookup(3,"battery_level",kBattLvl_th1,3),// DP3
-    { 3, "battery_low", ::zhc::TuyaDpType::Enum, 1, kBattLow_th1, 1, ::zhc::tuya::kTuyaDpFlagEnumBool },   // DP3 === 0
+    { 3, "battery_low", ::zhc::TuyaDpType::Enum, 1, kBattLow_th1, 1, ::zhc::tuya::kTuyaDpFlagEnumBool | ::zhc::tuya::kTuyaDpFlagDecodeOnly },   // DP3 === 0, twin of battery_level: decode only
     ::zhc::tuya::dp::numeric(4,"battery",1)};                      // DP4 %
     static constexpr ::zhc::tuya::TuyaDatapointMap dp_map{e,sizeof(e)/sizeof(e[0])}; };
 using FX=::zhc::tuya::factory::TuyaOnOff<cfg>;

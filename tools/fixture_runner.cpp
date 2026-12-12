@@ -379,6 +379,10 @@ std::string diff_one(const std::string& key,
                      const zhc::json::Value& want,
                      const zhc::FixedPayload<ZHC_FIXED_PAYLOAD_CAP>& merged) {
     const zhc::Value* got = merged.find(key.c_str());
+    // `null` expects the key to be ABSENT (a definition that does not map the datapoint publishes nothing under it).
+    if (want.kind == zhc::json::Kind::Null) {
+        return got ? "want=(absent) got=" + format_value(*got) : std::string{};
+    }
     if (!got) {
         std::string w;
         if      (want.is_string()) w = "\"" + want.as_string() + "\"";
@@ -440,20 +444,39 @@ struct ReplayOutcome {
     std::string first_failure;
 };
 
+// True when `d` is the definition the hub resolves for (one of its model ids, `manu`): the full match order of find_definition
+// run over `d` alone, so manufacturer names, prefixes and twin ids count exactly as in the hub.
+bool def_matches_manufacturer(const zhc::PreparedDefinition& d, const char* manu) {
+    const zhc::PreparedDefinition* one[] = {&d};
+    const std::span<const zhc::PreparedDefinition* const> view(one, 1);
+    for (std::size_t i = 0; i < d.zigbee_models_count; ++i) {
+        if (zhc::find_definition(d.zigbee_models[i], manu, view) == &d) return true;
+    }
+    return false;
+}
+
 const zhc::PreparedDefinition* find_by_model_or_fingerprint(
     const Fixture& fx,
     const std::vector<const zhc::PreparedDefinition*>& reg) {
     // First try exact `.model = fx.model` — fixtures for hand-authored
     // devices carry the human-readable device model, not the wire
-    // modelIdentifier. Fall back to `find_definition` which walks
+    // modelIdentifier. Several definitions can share one `.model` (z2m
+    // names one model for many fingerprints; TS0601_soil): a fixture that
+    // names a manufacturer takes the one that manufacturer resolves to,
+    // and only when none does, the first with that model, as before.
+    // Fall back to `find_definition` which walks
     // zigbee_models + manufacturer discriminators.
-    for (const auto* d : reg) {
-        if (d && d->model && fx.model == d->model) return d;
-    }
-    std::span<const zhc::PreparedDefinition* const> view(
-        reg.data(), reg.size());
     const char* manu = fx.manufacturer_name.empty() ? nullptr
                                                      : fx.manufacturer_name.c_str();
+    const zhc::PreparedDefinition* first_exact = nullptr;
+    for (const auto* d : reg) {
+        if (!d || !d->model || fx.model != d->model) continue;
+        if (!first_exact) first_exact = d;
+        if (!manu || def_matches_manufacturer(*d, manu)) return d;
+    }
+    if (first_exact) return first_exact;
+    std::span<const zhc::PreparedDefinition* const> view(
+        reg.data(), reg.size());
     return zhc::find_definition(fx.model.c_str(), manu, view);
 }
 

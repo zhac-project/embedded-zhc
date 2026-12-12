@@ -10789,6 +10789,22 @@ void t37_th_sensors() {
         const DispatchResult c = tuya_report(*d, 18, 0x02, t37_num(2000), test_ctx());
         const DispatchResult v = tuya_report(*d, 19, 0x02, t37_num(2322), test_ctx());
         check(!has(s, "state") && !has(c, "current") && !has(v, "voltage"), what);
+        // battery_low is the decode-only twin of the battery_level row (z2m: toZigbee [], tuya.ts:4458): the row carries the flag, and a write of it
+        // sends nothing (the definition has no datapoint writer at all).
+        bool twin_flag = false;
+        for (std::size_t i = 0; i < d->from_zigbee_count; ++i) {
+            const FzConverter* fz = d->from_zigbee[i];
+            if (!fz || fz->family != FrameFamily::TuyaDp || fz->fn.tuya_fn != &tuya::fz_tuya_datapoints || !fz->user_config) continue;
+            const auto* map = static_cast<const tuya::TuyaDatapointMap*>(fz->user_config);
+            for (std::uint8_t k = 0; k < map->count; ++k)
+                if (map->entries[k].out_key && std::strcmp(map->entries[k].out_key, "battery_low") == 0)
+                    twin_flag = (map->entries[k].flags & tuya::kTuyaDpFlagDecodeOnly) != 0;
+        }
+        std::snprintf(what, sizeof what, "t37_th_sensors: %s DP3 battery_low row is flagged decode-only", who);
+        check(twin_flag, what);
+        std::snprintf(what, sizeof what, "t37_th_sensors: %s refuses a write of battery_low (the DP3 twin row is decode only)", who);
+        check(!encode(*d, "battery_low", bval(true), test_ctx()).ok && !encode(*d, "battery_low", bval(false), test_ctx()).ok &&
+              !encode(*d, "battery_low", str("low"), test_ctx()).ok && !encode(*d, "battery_low", uval(0), test_ctx()).ok, what);
         // Exposes (tuya.ts:4460-4476): z2m's own, battery 0..100 as diagnostic, no on / off.
         std::snprintf(what, sizeof what, "t37_th_sensors: %s exposes temperature, humidity, battery, battery_low, battery_level", who);
         const Expose* bat = find_expose(*d, "battery");

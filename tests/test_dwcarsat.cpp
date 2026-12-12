@@ -286,6 +286,7 @@ static void test_air_quality_default_dps() {
     assert(result.merged.find("pm25") == nullptr);
     // one shared def claims the 5 fingerprints of z2m's TS0601_air_quality_sensor that take the default branch (tuya.ts:4881-4889: 8ygsuhe1, the
     // _TZE200 / _TZE204 pairs of c2fmom5z and yvx5lh6k); ogkdpgy2 / 3ejwxpmu (the CO2 sensors, tuya.ts:5013, :5022) and ryfmq5rl have their own
+    // definitions
     assert(devices::tuya::kDefTS0601_air_quality.manufacturer_names_count == 5);
 }
 
