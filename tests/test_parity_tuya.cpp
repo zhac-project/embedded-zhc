@@ -13760,10 +13760,10 @@ void t44_zy_m100_24gv3() {
     const PreparedDefinition* gk = resolve("TS0601", "_TZE200_gkfbdvyx");
     const Expose* gmin = gk ? find_expose(*gk, "detection_distance_min") : nullptr;
     check(gk && gk != d && gmin && approx(expose_max(*gmin), 6.0, 1e-9) && approx(expose_step(*gmin), 0.5, 1e-9), "t44_zy_m100_24gv3: _TZE200_gkfbdvyx keeps its own range (0..6 step 0.5)");
-    // Table d0e5eb599306: the one the gkfbdvyx definitions read (8 rows: DP2, 3, 4, 9, 101, 102, 103, 105).
+    // Table d0e5eb599306: the one the gkfbdvyx definitions read (9 rows: DP1 state / presence, DP2, 3, 4, 9, 101, 102, 103, 105).
     const tuya::TuyaDatapointMap* mine = dp_map_of(*d);
     const tuya::TuyaDatapointMap* gmap = gk ? dp_map_of(*gk) : nullptr;
-    check(mine && gmap && mine->entries == gmap->entries && mine->count == 8, "t44_zy_m100_24gv3: _TZE200_ya4ft0w4 reads table d0e5eb599306, the one _TZE200_gkfbdvyx reads (8 rows)");
+    check(mine && gmap && mine->entries == gmap->entries && mine->count == 9, "t44_zy_m100_24gv3: _TZE200_ya4ft0w4 reads table d0e5eb599306, the one _TZE200_gkfbdvyx reads (9 rows: DP1, 2, 3, 4, 9, 101, 102, 103, 105)");
     t44_common(*d, who, 0);
     const T42Dec rows[] = {
         {2, kT42Value, t42_i32(5), "move_sensitivity", 'f', 5, nullptr}, {2, kT42Value, t42_i32(10), "move_sensitivity", 'f', 10, nullptr},
@@ -13790,7 +13790,44 @@ void t44_zy_m100_24gv3() {
         {"detection_distance_max", real(0.75f), 4, 0x02, t42_i32(75)}, {"detection_distance_max", real(4.5f), 4, 0x02, t42_i32(450)},
         {"illuminance", real(1), 103, 0x02, t42_i32(1)},
     });
-    // Not here (Task 55): DP1 -> state / presence and the "0 is dropped" sensitivities of z2m's ZY-M100-24GV3.
+    // DP1 -> state / presence: t44_zy_m100_dp1. Not here (Task 55): the "0 is dropped" sensitivities of z2m's ZY-M100-24GV3.
+}
+
+// ── ZY-M100-24GV3 DP1 (z2m tuya.ts:21251-21275, Task 55's DP1 part pulled forward) ───────────────────────────────────────────────────────────
+// ONE datapoint feeds two keys (task-44-z2m-vectors.txt "DP1 enum / value / bool"): 0 -> state none + presence false, 1 -> presence + true, 2 -> move + true, any other
+// number -> none + false; an enum or a value datapoint is read, a boolean or raw one gives none + false in z2m. The old stub read a boolean DP1 as `presence`, so a
+// boolean report is read here as 0 / 1 (a deviation that keeps what that device did). Read only: z2m's row has no key, the writes of `state` / `presence` are "No datapoint
+// defined". The table d0e5eb599306 serves exactly the four ids below (the two ya4ft0w4 and the two gkfbdvyx definitions), all ZY-M100-24GV3.
+void t44_zy_m100_dp1() {
+    for (const char* mfr : {"_TZE200_ya4ft0w4", "_TZE204_ya4ft0w4", "_TZE200_gkfbdvyx", "_TZE204_gkfbdvyx"}) {
+        char who[96];
+        std::snprintf(who, sizeof who, "t44 ZY-M100-24GV3 DP1 %s", mfr);
+        const PreparedDefinition* d = resolve("TS0601", mfr);
+        if (!d) { check(false, "t44_zy_m100_dp1: the id resolves"); continue; }
+        const T42Dec rows[] = {
+            {1, kT42Enum, {0}, "state", 's', 0, "none"}, {1, kT42Enum, {0}, "presence", 'b', 0, nullptr},
+            {1, kT42Enum, {1}, "state", 's', 0, "presence"}, {1, kT42Enum, {1}, "presence", 'b', 1, nullptr},
+            {1, kT42Enum, {2}, "state", 's', 0, "move"}, {1, kT42Enum, {2}, "presence", 'b', 1, nullptr},
+            {1, kT42Enum, {3}, "state", 's', 0, "none"}, {1, kT42Enum, {3}, "presence", 'b', 0, nullptr},
+            {1, kT42Value, t42_i32(0), "state", 's', 0, "none"}, {1, kT42Value, t42_i32(0), "presence", 'b', 0, nullptr},
+            {1, kT42Value, t42_i32(1), "state", 's', 0, "presence"}, {1, kT42Value, t42_i32(1), "presence", 'b', 1, nullptr},
+            {1, kT42Value, t42_i32(2), "state", 's', 0, "move"}, {1, kT42Value, t42_i32(2), "presence", 'b', 1, nullptr},
+            {1, kT42Value, t42_i32(3), "state", 's', 0, "none"}, {1, kT42Value, t42_i32(3), "presence", 'b', 0, nullptr},
+            // The old stub's boolean DP1 (deviation from z2m, which gives none / false for a boolean).
+            {1, kT42Bool, {1}, "presence", 'b', 1, nullptr}, {1, kT42Bool, {1}, "state", 's', 0, "presence"},
+            {1, kT42Bool, {0}, "presence", 'b', 0, nullptr}, {1, kT42Bool, {0}, "state", 's', 0, "none"},
+        };
+        t42_decode_rows(*d, who, rows, sizeof(rows) / sizeof(rows[0]));
+        char what[200];
+        std::snprintf(what, sizeof what, "t44_zy_m100_dp1: %s DP1 gives exactly state and presence, each once", who);
+        const DispatchResult r = tuya_report(*d, 1, kT42Enum, {1}, test_ctx());
+        check(r.any_matched && r.merged.count == 2 && has(r, "state") && has(r, "presence"), what);
+        t44_refused(*d, who, "state", str("presence"), "z2m: No datapoint defined for 'state'");
+        t44_refused(*d, who, "presence", bval(true), "z2m: No datapoint defined for 'presence'");
+        // The other datapoints did not move.
+        const T42Dec others[] = {{3, kT42Value, t42_i32(75), "detection_distance_min", 'f', 0.75, nullptr}, {9, kT42Value, t42_i32(25), "distance", 'f', 2.5, nullptr}};
+        t42_decode_rows(*d, who, others, sizeof(others) / sizeof(others[0]));
+    }
 }
 
 // ── ZG-205Z: _TZE204_dapwryy7 ───────────────────────────────────────────────────────────────────────────────────────────────────────────────
@@ -13903,6 +13940,7 @@ void t44_radar_repoints() {
     t44_zhps();
     t44_yxzbrb58();
     t44_zy_m100_24gv3();
+    t44_zy_m100_dp1();
     t44_zg205z();
     t44_zg301a();
     t44_stubs_gone();

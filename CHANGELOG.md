@@ -309,10 +309,9 @@ The detail entries below name every key.
   model `TS0601_radar_v4` → `YXZBRB58`; `_TZE204_oqtpvx51` already was one) published `presence` from datapoint 112, `radar_sensitivity` from 9, `target_distance` from 19 and `illuminance` from 104 and listed
   only a switch `state`: **`state` is gone** and the four keys now come from Zigbee2MQTT's datapoints (1, 2, 105 and 101); it also has `minimum_range` and `maximum_range` (0 to 10 m, step 0.1),
   `detection_delay` (0 to 10 s, step 0.1), `fading_time` (0 to 1500 s) and `radar_scene` (default, bathroom, bedroom, sleeping, unknown), all settable. **ZY-M100-24GV3** (`_TZE200_ya4ft0w4`, model
-  `TS0601_radar_v2` → `ZY-M100-24GV3`, the same definition as `_TZE204_ya4ft0w4`): **`presence` and `radar_sensitivity` are gone** and the switch `state` is now Zigbee2MQTT's `state` (none, presence, move); `distance` now comes from datapoint 9 (in tenths of a
+  `TS0601_radar_v2` → `ZY-M100-24GV3`, the same definition as `_TZE204_ya4ft0w4`): **`radar_sensitivity` is gone** (it is `move_sensitivity` now); `presence` stays and the switch `state` is now Zigbee2MQTT's `state` (none, presence, move), both read from datapoint 1 on every ZY-M100-24GV3 id; `distance` now comes from datapoint 9 (in tenths of a
   metre, it was datapoint 101 in hundredths) and `illuminance` from 103; new: `move_sensitivity`, `presence_sensitivity`, `presence_timeout`, `find_switch` and `detection_distance_min` (0 to 8.25 m) /
-  `_max` (0.75 to 9 m, steps of 0.75), all settable. Not done yet: datapoint 1 (`state` and `presence`) of the ZY-M100-24GV3 is not read on any of its ids, so `_TZE200_ya4ft0w4` shows no presence and an empty `state` until that
-  entry follows. **ZG-205Z** (model `TS0601_hires_radar` → `ZG-205Z`) listed a switch `state`: **`state`, `radar_sensitivity`, `detection_range_max`, `detection_delay` and `fading_time` are gone**; it now has
+  `_max` (0.75 to 9 m, steps of 0.75), all settable. **ZG-205Z** (model `TS0601_hires_radar` → `ZG-205Z`) listed a switch `state`: **`state`, `radar_sensitivity`, `detection_range_max`, `detection_delay` and `fading_time` are gone**; it now has
   `presence` and `presence_state` (none, presence, peaceful, small_movement, large_movement) from datapoint 1, `target_distance` (0 to 10 m, step 0.01), `illuminance`, `indicator`, `none_delay_time` (0 to 28800 s),
   six detection distances (move, small move and breath, max and min, 0.01 m steps) and three sensitivities (0 to 10). **ZG-301A** (vendor Tuya → Excellux) listed `state`, `battery` and `voltage`, which the
   device does not send: **`battery` and `voltage` are gone**; it now has `presence_state` (NONE, PRESENCE), `state` (the light trigger, settable), `battery_value` (percent), `illuminance`, `bright_value` (5 to 100),
@@ -355,6 +354,8 @@ The detail entries below name every key.
   `brightness_state` the device reports outside off / low / medium / high is ignored instead of repeating the last value.
 - Tuya ZY-ZHPS01-24G: `presence` is true only for a report of 0 (a number or a raw byte; a report typed as a boolean never counts, as in Zigbee2MQTT). `restore_factory_setting` ON sends a boolean (Zigbee2MQTT sends the
   text, which the device cannot use). The 60 second `dis_current` query is fixed (Zigbee2MQTT's `measurement_poll_interval` option is not offered).
+- Tuya ZY-M100-24GV3 (all four ids): datapoint 1 gives `state` none / presence / move and `presence` (true for presence and move); any other number is none / false. A datapoint 1 sent as a boolean is read as 0 / 1
+  (Zigbee2MQTT gives none / false for it; the placeholder this definition replaced read it as presence).
 
 **Schneider EER53000 (Wiser radiator valve, EH-ZB-VACT).** The valve listens only for a few seconds after it
 reports, so its settings are kept and sent when it next reports, from the hub's endpoint 11, as Zigbee2MQTT

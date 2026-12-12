@@ -11,7 +11,7 @@ namespace zhc::devices::tuya {
 namespace {
 
 static constexpr const auto& kEntries__TZE204_ya4ft0w4 = ::zhc::shared_tables::kTbl_TuyaDpMapEntry_d0e5eb599306;
-constexpr ::zhc::tuya::TuyaDatapointMap kMap__TZE204_ya4ft0w4{ kEntries__TZE204_ya4ft0w4, 8 };
+constexpr ::zhc::tuya::TuyaDatapointMap kMap__TZE204_ya4ft0w4{ kEntries__TZE204_ya4ft0w4, sizeof(kEntries__TZE204_ya4ft0w4)/sizeof(kEntries__TZE204_ya4ft0w4[0]) };
 constexpr FzConverter kFzDp__TZE204_ya4ft0w4{
     .family            = FrameFamily::TuyaDp,
     .cluster           = "manuSpecificTuya",

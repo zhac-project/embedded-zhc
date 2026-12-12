@@ -24,6 +24,7 @@
 //     = the value as reported (the converter's own publish({error: v})) and, when `key` is not null, `key` = (value === 1)
 //     (a row whose z2m key is null — thermostat_3 / _5, THAH202001 — publishes `error` only). A boolean-typed report is
 //     read as true = 1 (z2m's strict === 1 would call a boolean true "not low"; the old Bool row read it as set).
+//   dp::none_presence_move(dp) — z2m ZY-M100-24GV3 DP1: one enum / value datapoint feeding `state` {none, presence, move} and `presence` (see below). Read only.
 //   dp::power_signed(dp, key, divisor) — z2m valueConverter.power (lib/tuya.ts:1901-1907): `v > 0x0fffffff ? (0x1999999c - v) * -1 : v`,
 //     a meter that exports counts the negative power from 0x1999999c upwards (z2m#18603). Decode only (z2m's power has no `to`).
 //   dp::sdm01_variant(dp, v1_key, v1_divisor, &v2) / dp::sdm01_v2_only(dp, key, divisor) — the SDM01 unit generations (devices/tuya.ts:
@@ -94,6 +95,8 @@ bool tuya_dp_expand_static_label(const TuyaDpMapEntry& e, const Value& raw, Runt
                                  FixedPayload<ZHC_FIXED_PAYLOAD_CAP>& out);
 bool tuya_dp_expand_error_or_battery_low(const TuyaDpMapEntry& e, const Value& raw, RuntimeContext& ctx,
                                          FixedPayload<ZHC_FIXED_PAYLOAD_CAP>& out);
+bool tuya_dp_expand_none_presence_move(const TuyaDpMapEntry& e, const Value& raw, RuntimeContext& ctx,
+                                       FixedPayload<ZHC_FIXED_PAYLOAD_CAP>& out);
 
 // ── system_mode from a power datapoint and a mode datapoint ──────────
 //
@@ -242,6 +245,13 @@ constexpr TuyaDpMapEntry system_mode_mode(const TuyaSystemModeCfg& cfg) {
 // a hub-derived expose list and a write of `key` see: the old `fault_alarm` / `battery_low` Bool row.
 constexpr TuyaDpMapEntry error_or_battery_low(std::uint8_t dp_id, const char* key) {
     return { dp_id, key, TuyaDpType::Bool, 1, nullptr, 0, 0, 0.0f, &tuya_dp_expand_error_or_battery_low, nullptr };
+}
+
+// z2m ZY-M100-24GV3 DP1 (tuya.ts:21251-21275): `[1, null, {from: (v) => ...}]`, one datapoint, two keys: 0 -> state "none" + presence false, 1 -> "presence" + true,
+// 2 -> "move" + true, any other number -> "none" + false. An enum or a value datapoint is read; a boolean datapoint is read as 0 / 1 (z2m gives none / false for it;
+// the stub this definition replaced read it as presence, so it is kept). Read only: the row has no key, a write of `state` / `presence` finds no datapoint.
+constexpr TuyaDpMapEntry none_presence_move(std::uint8_t dp_id) {
+    return { dp_id, nullptr, TuyaDpType::Raw, 1, nullptr, 0, 0, 0.0f, &tuya_dp_expand_none_presence_move, nullptr };
 }
 
 // z2m `[dp, key, valueConverter.power]` (tuya.ts:18154, :18193, :26084-26085): signed power. Read only.

@@ -1808,7 +1808,8 @@ constexpr ::zhc::tuya::TuyaDpMapEntry kTbl_TuyaDpMapEntry_cf09267fccb4[25] = {
     { 153, "mode", ::zhc::TuyaDpType::Enum, 1, ::zhc::shared_tables::kTbl_TuyaEnumEntry_9c7a3f9bf3f9, sizeof(::zhc::shared_tables::kTbl_TuyaEnumEntry_9c7a3f9bf3f9)/sizeof(::zhc::shared_tables::kTbl_TuyaEnumEntry_9c7a3f9bf3f9[0]) },
     { 154, "switch_deviation_eco", ::zhc::TuyaDpType::Numeric, 10, nullptr, 0, 0 },
 };
-constexpr ::zhc::tuya::TuyaDpMapEntry kTbl_TuyaDpMapEntry_d0e5eb599306[8] = {
+constexpr ::zhc::tuya::TuyaDpMapEntry kTbl_TuyaDpMapEntry_d0e5eb599306[9] = {
+    ::zhc::tuya::dp::none_presence_move(1),   // z2m ZY-M100-24GV3 DP1 -> state + presence (Task 44, tuya.ts:21251-21275)
     { 2, "move_sensitivity", ::zhc::TuyaDpType::Numeric, 1, nullptr, 0, 0 },
     { 3, "detection_distance_min", ::zhc::TuyaDpType::Numeric, 100, nullptr, 0, 0 },
     { 4, "detection_distance_max", ::zhc::TuyaDpType::Numeric, 100, nullptr, 0, 0 },

@@ -96,6 +96,20 @@ bool tuya_dp_expand_static_label(const TuyaDpMapEntry& e, const Value&, RuntimeC
     return true;
 }
 
+bool tuya_dp_expand_none_presence_move(const TuyaDpMapEntry&, const Value& raw, RuntimeContext&,
+                                       FixedPayload<ZHC_FIXED_PAYLOAD_CAP>& out) {
+    std::int64_t n;
+    if (raw.type == ValueType::Uint)      n = raw.u > 3 ? 3 : static_cast<std::int64_t>(raw.u);   // anything above 2 is "none" / false
+    else if (raw.type == ValueType::Int)  n = raw.i;
+    else if (raw.type == ValueType::Bool) n = raw.b ? 1 : 0;
+    else return false;
+    Value state{}; state.type = ValueType::StringRef; state.str = n == 1 ? "presence" : n == 2 ? "move" : "none";
+    Value presence{}; presence.type = ValueType::Bool; presence.b = n == 1 || n == 2;
+    out.put("state", state);
+    out.put("presence", presence);
+    return true;
+}
+
 bool tuya_dp_expand_error_or_battery_low(const TuyaDpMapEntry& e, const Value& raw, RuntimeContext&,
                                          FixedPayload<ZHC_FIXED_PAYLOAD_CAP>& out) {
     std::int64_t n;
