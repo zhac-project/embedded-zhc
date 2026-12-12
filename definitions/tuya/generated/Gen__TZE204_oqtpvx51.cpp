@@ -5,6 +5,7 @@
 // one `state` expose, a genOnOff bind, no writer); z2m lists it with `_TZE204_oqtpvx51` on this table.
 // z2m-source: tuya.ts #YXZBRB58.
 #include "definitions/tuya/_shared.hpp"
+#include "definitions/tuya/dp_extra.hpp"
 #include "definitions/tuya/extend.hpp"
 namespace zhc::devices::tuya {
 namespace {
@@ -18,7 +19,7 @@ constexpr ::zhc::tuya::TuyaEnumEntry kEnum__TZE204_oqtpvx51_radar_scene_dp104[] 
 };
 
 constexpr ::zhc::tuya::TuyaDpMapEntry kEntries__TZE204_oqtpvx51[] = {
-    { 1, "presence", ::zhc::TuyaDpType::Bool, 1, nullptr, 0, 0 },
+    { 1, "presence", ::zhc::TuyaDpType::Bool, 1, nullptr, 0, ::zhc::tuya::kTuyaDpFlagDecodeOnly },   // z2m trueFalse1 has no `to`: a write finds no datapoint
     { 2, "radar_sensitivity", ::zhc::TuyaDpType::Numeric, 1, nullptr, 0, 0 },
     { 3, "minimum_range", ::zhc::TuyaDpType::Numeric, 100, nullptr, 0, 0 },
     { 4, "maximum_range", ::zhc::TuyaDpType::Numeric, 100, nullptr, 0, 0 },

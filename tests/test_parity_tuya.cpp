@@ -13741,6 +13741,14 @@ void t44_yxzbrb58() {
         {"radar_scene", str("sleeping"), 104, 0x04, {3}}, {"radar_scene", str("unknown"), 104, 0x04, {4}},
     });
     t44_refused(*d, who, "radar_scene", str("foo"), "z2m: Key 'foo' not found");
+    // DP1 `presence` is z2m's trueFalse1 (a `from` only): a write of it is "No datapoint defined for 'presence'", on both ids (oracle: write presence true).
+    for (const char* mfr : {"_TZE204_oqtpvx51", "_TZE204_sooucan5"}) {
+        const PreparedDefinition* x = resolve("TS0601", mfr);
+        char w[96];
+        std::snprintf(w, sizeof w, "t44 YXZBRB58 %s", mfr);
+        if (x) t44_refused(*x, w, "presence", bval(true), "z2m: No datapoint defined for 'presence'");
+        else check(false, "t44_yxzbrb58: the id resolves");
+    }
     // The stub had no writer at all; the oqtpvx51 definition is the one z2m's table is pinned on, so both ids behave alike.
     check(d->to_zigbee_count == 1 && d->to_zigbee_count == oq->to_zigbee_count && d->from_zigbee_count == oq->from_zigbee_count, "t44_yxzbrb58: both ids have the datapoint reader and writer");
 }

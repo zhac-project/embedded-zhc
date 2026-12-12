@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // Tier 3: Tuya ZY-M100-24GV3 24 GHz radar (TS0601 / _TZE204_ya4ft0w4 and _TZE200_ya4ft0w4), z2m tuya.ts:21180-21297 (tuyaBase({dp: true})); the two ids share
 // the ranges 0..8.25 / 0.75..9 step 0.75 (tuya.ts:21228-21245). `_TZE200_ya4ft0w4` (SYNTHESIS S4 #35) sat on a stub (TS0601_radar_v2: DP1 presence, DP2 radar_sensitivity,
-// DP101 distance, DP104 illuminance, one `state` expose, a genOnOff bind, no writer). Not here yet: z2m's DP1 rows (state / presence) and the zero-dropping sensitivities.
+// DP101 distance, DP104 illuminance, one `state` expose, a genOnOff bind, no writer). DP1 (state / presence) is in the table (dp::none_presence_move). Not here yet (Task 55): the zero-dropping sensitivities (DP2 / DP102).
 // z2m-source: tuya.ts #ZY-M100-24GV3.
 #include "definitions/tuya/_shared.hpp"
 #include "definitions/tuya/extend.hpp"
