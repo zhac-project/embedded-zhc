@@ -28,13 +28,13 @@ struct cfg { static constexpr ::zhc::tuya::TuyaDpMapEntry e[]={
 using FX=::zhc::tuya::factory::TuyaRw<cfg>;
 constexpr const char* kM[]={"TS0601"};
 constexpr const char* kN[]={"_TZE200_byzdayie","_TZE200_fsb6zw01","_TZE200_ewxhg6o9"};   // z2m's order
-// e.switch().setAccess("state", STATE_SET), e.voltage(), e.power(), e.current(), e.energy() (tuya.ts:14660).
+// e.switch().setAccess("state", STATE_SET), e.voltage(), e.power(), e.current(), e.energy() (tuya.ts:14660), with z2m's descriptions.
 constexpr Expose kExp[] = {
-    {"state", ExposeType::Binary, Access::StateSet, nullptr, nullptr, nullptr, 0},
-    {"voltage", ExposeType::Numeric, Access::State, "V", nullptr, nullptr, 0},
-    {"power", ExposeType::Numeric, Access::State, "W", nullptr, nullptr, 0},
-    {"current", ExposeType::Numeric, Access::State, "A", nullptr, nullptr, 0},
-    {"energy", ExposeType::Numeric, Access::State, "kWh", nullptr, nullptr, 0},
+    {"state", ExposeType::Binary, Access::StateSet, nullptr, "On/off state of the switch", nullptr, 0},
+    {"voltage", ExposeType::Numeric, Access::State, "V", "Measured electrical potential value", nullptr, 0},
+    {"power", ExposeType::Numeric, Access::State, "W", "Instantaneous measured power", nullptr, 0},
+    {"current", ExposeType::Numeric, Access::State, "A", "Instantaneous measured electrical current", nullptr, 0},
+    {"energy", ExposeType::Numeric, Access::State, "kWh", "Sum of consumed energy", nullptr, 0},
 };
 }
 // z2m configure: reporting.bind(device.getEndpoint(1), ["genOnOff"]).

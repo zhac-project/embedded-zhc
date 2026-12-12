@@ -40,15 +40,15 @@ using FX = ::zhc::tuya::factory::TuyaRw<cfg>;
 constexpr const char* kOptsLightType[] = { "led", "incandescent", "halogen" };
 constexpr const char* kOptsPowerOn[]   = { "off", "previous", "on" };       // e.power_on_behavior() lists them in this order
 constexpr const char* kOptsBacklight[] = { "off", "normal", "inverted" };
-// z2m's own list and order (tuya.ts:6858-6864): lightBrightness (state + brightness 0..254), countdown 0..43200 s, light_type, power_on_behavior,
-// backlight_mode.
+// z2m's own list, order and descriptions (tuya.ts:6858-6864; lib/tuya.ts lightBrightness / countdown / lightType / backlightModeOffNormalInverted,
+// lib/exposes.ts power_on_behavior): lightBrightness (state + brightness 0..254), countdown 0..43200 s, light_type, power_on_behavior, backlight_mode.
 constexpr Expose kExp[] = {
-    {"state", ExposeType::Binary, Access::StateSet, nullptr, nullptr, nullptr, 0},
-    {"brightness", ExposeType::Numeric, Access::StateSet, nullptr, nullptr, nullptr, 0, ExposeCategory::State, 0, 254, 0},
-    {"countdown", ExposeType::Numeric, Access::StateSet, "s", nullptr, nullptr, 0, ExposeCategory::State, 0, 43200, 1},
-    {"light_type", ExposeType::Enum, Access::StateSet, nullptr, nullptr, kOptsLightType, 3},
-    {"power_on_behavior", ExposeType::Enum, Access::StateSet, nullptr, nullptr, kOptsPowerOn, 3, ExposeCategory::Config},
-    {"backlight_mode", ExposeType::Enum, Access::StateSet, nullptr, nullptr, kOptsBacklight, 3, ExposeCategory::Config},
+    {"state", ExposeType::Binary, Access::StateSet, nullptr, "On/off state of this light", nullptr, 0},
+    {"brightness", ExposeType::Numeric, Access::StateSet, nullptr, "Brightness of this light", nullptr, 0, ExposeCategory::State, 0, 254, 0},
+    {"countdown", ExposeType::Numeric, Access::StateSet, "s", "Toggle the device after a set duration (one time action)", nullptr, 0, ExposeCategory::State, 0, 43200, 1},
+    {"light_type", ExposeType::Enum, Access::StateSet, nullptr, "Type of light attached to the device", kOptsLightType, 3},
+    {"power_on_behavior", ExposeType::Enum, Access::StateSet, nullptr, "Controls the behavior when the device is powered on after power loss", kOptsPowerOn, 3, ExposeCategory::Config},
+    {"backlight_mode", ExposeType::Enum, Access::StateSet, nullptr, "Mode of the backlight", kOptsBacklight, 3, ExposeCategory::Config},
 };
 constexpr const char* kM[] = { "TS0601" };
 constexpr const char* kN[] = { "_TZE200_whpb9yts" };

@@ -44,7 +44,7 @@ constexpr const char* kModeBoth[] = { "heating", "cooling" };                   
 constexpr const char* kModeAll[]  = { "heating", "dehumidify", "cooling", "wet" };             // `_TZE21C_i2ij4rb3`
 // z2m's own lists and order (tuya.ts:26607-26689); steps of 0.5 / 0.1 are value_decimals 1 (bounds and step count in tenths).
 constexpr Expose kExpDohbhb5k[] = {
-    {"state", ExposeType::Binary, Access::StateSet, nullptr, nullptr, nullptr, 0},
+    {"state", ExposeType::Binary, Access::StateSet, nullptr, "On/off state of the switch", nullptr, 0},
     {"temperature", ExposeType::Numeric, Access::State, "\xc2\xb0""C", "Measured temperature value", nullptr, 0},
     {"temperature_calibration", ExposeType::Numeric, Access::StateSet, "\xc2\xb0""C", "Temperature calibration", nullptr, 0, ExposeCategory::State, -100, 100, 5, 1},
     {"auto_work", ExposeType::Binary, Access::StateSet, nullptr, "Auto work mode", nullptr, 0},
@@ -55,7 +55,7 @@ constexpr Expose kExpDohbhb5k[] = {
     {"delay_time", ExposeType::Numeric, Access::StateSet, "minute", "Switch delay time", nullptr, 0, ExposeCategory::State, 0, 10, 1},
 };
 constexpr Expose kExpI2ij4rb3[] = {
-    {"state", ExposeType::Binary, Access::StateSet, nullptr, nullptr, nullptr, 0},
+    {"state", ExposeType::Binary, Access::StateSet, nullptr, "On/off state of the switch", nullptr, 0},
     {"temperature", ExposeType::Numeric, Access::State, "\xc2\xb0""C", "Measured temperature value", nullptr, 0},
     {"humidity", ExposeType::Numeric, Access::State, "%", "Measured relative humidity", nullptr, 0},
     {"temperature_calibration", ExposeType::Numeric, Access::StateSet, "\xc2\xb0""C", "Temperature calibration", nullptr, 0, ExposeCategory::State, -100, 100, 5, 1},

@@ -217,11 +217,11 @@ The detail entries below name every key.
   (Moes MS-105B) was a read-only 2 gang switch (`state_l1` from datapoint 1, `state_l2` from datapoint 2, model `TS0601_e3oitdyu`); it is a 2 gang dimmer, model `TS0601_dimmer_2`:
   `state_l2` now follows datapoint 7 (datapoint 2 is `brightness_l1`), and `brightness_lN`, `min_brightness_lN`, `max_brightness_lN`, `countdown_lN`, `power_on_behavior` and
   `backlight_mode` are new and settable. **`_TZE200_oisqyl4o`** was an outdoor light sensor (`illuminance`, `battery`, `tamper`, model `TS0601_light_sensor`),
-  **`_TZ3000_uim07oem`** a placeholder with `state`, `battery` and `voltage` that decoded nothing (model `TS0601__TZ3000_uim07oem`) and **`_TZE200_7deq70b8`** a read-only 3 gang switch
+  **`_TZ3000_uim07oem`** a placeholder that read only the Zigbee on / off and battery reports (`state`, `battery`, `voltage`, no datapoints; model `TS0601__TZ3000_uim07oem`) and **`_TZE200_7deq70b8`** a read-only 3 gang switch
   (model `TS0601_switch_3gang`, which also claimed the model id `ZG-302Z3`): all three are the Zigbee2MQTT 4 gang switch, model `TS0601_switch`, with settable
-  `state_l1` to `state_l4`; `illuminance`, `battery`, `tamper`, `state` and `voltage` are gone from them, and a device that reports the model id `ZG-302Z3` from
+  `state_l1` to `state_l4`; `illuminance`, `battery`, `tamper`, `state` and `voltage` are gone from them (a `_TZ3000_uim07oem` unit that reports only through the Zigbee on / off cluster no longer shows `state`, as in Zigbee2MQTT, which reads the datapoints only), and a device that reports the model id `ZG-302Z3` from
   `_TZE200_7deq70b8` is now the TS0013 switch, as in Zigbee2MQTT. Every `TS0601_switch` device (also `_TZE200_js3mgbjb`, `_TZE204_ptaqh9tk`, `qnazj70`, `kjintbl`) now binds the
-  on / off cluster on endpoint 1 when it is configured, and on endpoints 2 to 4 where it has them, as Zigbee2MQTT does. **`_TZE200_fsb6zw01`** was a 4 gang switch
+  on / off cluster on endpoint 1 when it is configured, and on endpoints 2 to 4 where it has them, as Zigbee2MQTT does; the Tuya magic packet goes out before the binds, so a refused bind cannot withhold it. **`_TZE200_fsb6zw01`** was a 4 gang switch
   (`state_l1` to `state_l4`, model `TS0601_switch_4g`); it is the DDS238-2 energy meter, model `TS0601_din`, with `state`, `voltage`, `power`, `current` and `energy` (the other two TS0601_din
   devices, `_TZE200_byzdayie` and `_TZE200_ewxhg6o9`, now list the four readings too; they were decoded before but not listed). **1-ZB-WSD** (Scimagic temperature and humidity switch):
   `_TZE21C_dohbhb5k` was a battery stub (`state`, `battery`, `voltage`, model `TYONOFFTS`) and `_TZE21C_i2ij4rb3` the plain TS0001 on / off switch (`state`, `power_on_behavior`); both are the thermostat / hygrostat, vendor Tuya to Scimagic, model `1-ZB-WSD`: `state`, `temperature`, `temperature_calibration`, `temperature_target`, `temperature_range`,

@@ -26,7 +26,10 @@ struct cfg { static constexpr ::zhc::tuya::TuyaDpMapEntry e[]={
 using FX=::zhc::tuya::factory::TuyaRw<cfg>;
 constexpr const char* kM[]={"TS0601"};
 constexpr const char* kN[]={"_TZE200_oisqyl4o","_TZ3000_uim07oem","_TZE200_js3mgbjb","_TZE200_7deq70b8","_TZE204_ptaqh9tk"};   // z2m's order
-static constexpr const auto& kBinds = ::zhc::shared_tables::kTbl_BindingSpec_226d2c4285c2;   // genOnOff on endpoints 1..4
+// genOnOff on endpoints 1..4. z2m binds endpoint 1 always and 2 / 3 / 4 only `if (device.getEndpoint(N))`; the hub has no endpoint list at this
+// point, so the three extra binds are sent unconditionally. They are the optional rows (`.bindings_optional_count = 3`): a refusal does not abort the
+// configure, but a one-endpoint unit (every known TS0601_switch maps l1..l4 to endpoint 1) fails each of them fast, three refused requests per configure.
+static constexpr const auto& kBinds = ::zhc::shared_tables::kTbl_BindingSpec_226d2c4285c2;
 static constexpr const auto& kExp = ::zhc::shared_tables::kTbl_Expose_a6fde0811e74;
 }
 // z2m zigbeeModel ids, any manufacturer (FingerprintPair with no manufacturer, W6-T1).
@@ -43,6 +46,9 @@ extern const PreparedDefinition kDefTS0601_switch_4g{
     .bindings=kBinds,.bindings_count=sizeof(kBinds)/sizeof(kBinds[0]),.bindings_optional_count=3,
     .fingerprints=kAnyManu_kDefTS0601_switch_4g, .fingerprints_count=sizeof(kAnyManu_kDefTS0601_switch_4g)/sizeof(kAnyManu_kDefTS0601_switch_4g[0]),
     .tuya_legacy_datapoints = true,   // z2m: legacy Tuya fz, no datapoint retransmit filter (W6-H2)
+    // z2m sends the magic packet first and binds afterwards (tuya.ts:7458-7459): `configure` runs before the binds (as TS0502B.cpp), so a refused
+    // endpoint 1 bind cannot withhold it (the default order runs it last, and only when every mandatory bind went through).
+    .configure_first = true,
 };
 
 }  // namespace zhc::devices::tuya

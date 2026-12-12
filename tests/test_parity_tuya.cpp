@@ -11372,6 +11372,47 @@ bool t39_label(const PreparedDefinition& d, const char* vendor, const char* mode
     return false;
 }
 
+// z2m's description of every expose of `tag` that has one (tests/test_parity_tuya_t39_exposes.inc, kT39Descs), word for word.
+void t39_descriptions(const PreparedDefinition& d, const char* who, const char* tag) {
+    std::size_t rows = 0;
+    for (const T39Desc& x : kT39Descs) {
+        if (std::strcmp(x.model, tag) != 0) continue;
+        ++rows;
+        const Expose* e = find_expose(d, x.key);
+        char what[260];
+        std::snprintf(what, sizeof what, "t39_descriptions: %s %s reads \"%s\" (z2m)", who, x.key, x.desc);
+        check(e && e->description && std::strcmp(e->description, x.desc) == 0, what);
+    }
+    char what[160];
+    std::snprintf(what, sizeof what, "t39_descriptions: %s has z2m descriptions to compare with", who);
+    check(rows > 0, what);
+}
+
+// z2m's TS0601_switch configure sends the magic packet FIRST and binds afterwards (tuya.ts:7457-7463), so a refused bind cannot withhold it:
+// every fingerprint, every genOnOff bind refused, the packet is read once and before the first bind (the sequence is r b ..., never b ... r).
+std::vector<char> g_t39_ev;
+bool t39_ev_bind(std::uint16_t, std::uint8_t, std::uint16_t) { g_t39_ev.push_back('b'); return false; }
+bool t39_ev_read(std::uint16_t, std::uint8_t ep, std::uint16_t cl, const std::uint8_t*, std::uint8_t, std::uint16_t) {
+    if (cl == 0x0000 && ep == 1) g_t39_ev.push_back('r');
+    return true;
+}
+void t39_magic_first(const char* mid, const char* mfr) {
+    const PreparedDefinition* d = resolve(mid, mfr);
+    char what[260];
+    std::snprintf(what, sizeof what, "t39_magic_first: %s / %s resolves", mid, mfr);
+    check(d != nullptr, what);
+    if (!d) return;
+    RuntimeContext& ctx = test_ctx();
+    const auto b = ctx.configure_bind; const auto r = ctx.configure_read;
+    ctx.configure_bind = t39_ev_bind; ctx.configure_read = t39_ev_read;
+    g_t39_ev.clear();
+    run_configure(*d, ctx);
+    ctx.configure_bind = b; ctx.configure_read = r;
+    const std::string seq(g_t39_ev.begin(), g_t39_ev.end());
+    std::snprintf(what, sizeof what, "t39_magic_first: %s / %s sends the magic packet once, before the first bind, though every bind is refused (z2m tuya.ts:7458; got \"%s\")", mid, mfr, seq.c_str());
+    check(!seq.empty() && seq[0] == 'r' && std::count(seq.begin(), seq.end(), 'r') == 1 && std::count(seq.begin(), seq.end(), 'b') >= 1, what);
+}
+
 // The hub's configure of a device with this fingerprint: `magic` reads of the Tuya magic packet (z2m: tuyaBase / tuyaMagicPacket /
 // configureMagicPacket = 1, none = 0) and exactly the binds in `want` (endpoint, cluster), in order, every bind accepted.
 void t39_configure(const char* who, const char* mid, const char* mfr, int magic, std::initializer_list<std::pair<int, int>> want) {
@@ -11464,6 +11505,7 @@ void t39_dimmer_1() {
     t39_enum_write(*d, who, "backlight_mode", "inverted", 21, 2);
     check(t39_unknown_key(*d, "illuminance") && t39_unknown_key(*d, "battery"), "t39_dimmer_1: no writer for the sensor's old keys");
     t39_exposes_of(*d, who, "TS0601_dimmer_1_gang_2/_TZE200_whpb9yts");
+    t39_descriptions(*d, who, "TS0601_dimmer_1_gang_2/_TZE200_whpb9yts");
     t39_configure(who, "TS0601", "_TZE200_whpb9yts", 1, {});   // tuyaBase({dp: true}): the magic packet, no bind
     check(d->power_source_when_unknown == 0 && d->power_source_override == 0, "t39_dimmer_1: z2m's configure sets no power source");
     check(named("TS0601_illum") == nullptr, "t39_dimmer_1: no definition is called TS0601_illum any more");
@@ -11557,6 +11599,9 @@ void t39_switch() {
     // the zigbeeModel ids z2m lists next to the fingerprints
     check(resolve("qnazj70", "_TZE200_anything") == ref && resolve("kjintbl", "_TZE200_anything") == ref, "t39_switch: qnazj70 / kjintbl are TS0601_switch (tuya.ts:7440)");
     t39_exposes_of(*ref, who, "TS0601_switch/_TZE200_7deq70b8");
+    for (const char* mfr : {"_TZE200_oisqyl4o", "_TZ3000_uim07oem", "_TZE200_js3mgbjb", "_TZE200_7deq70b8", "_TZE204_ptaqh9tk"}) t39_magic_first("TS0601", mfr);
+    t39_magic_first("qnazj70", "_TZE200_anything");
+    t39_magic_first("kjintbl", "_TZE200_anything");
     // The 3-gang definition and its stray model id: z2m's ZG-302Z3 is TS0013's (tuya.ts:14872).
     const PreparedDefinition* stray = resolve("ZG-302Z3", "_TZE200_7deq70b8");
     check(is(stray, "TS0013") && stray == resolve("ZG-302Z3", "HOBEIAN"), "t39_switch: ZG-302Z3 from `_TZE200_7deq70b8` is TS0013, as from any other manufacturer (tuya.ts:14872)");
@@ -11596,6 +11641,7 @@ void t39_din() {
     t39_bool_write(*d, who, "state", true, 1);
     t39_bool_write(*d, who, "state", false, 1);
     t39_exposes_of(*d, who, "TS0601_din/_TZE200_fsb6zw01");
+    t39_descriptions(*d, who, "TS0601_din/_TZE200_fsb6zw01");
     check(t39_unknown_key(*d, "state_l3"), "t39_din: no writer for state_l3 any more");
     t39_configure(who, "TS0601", "_TZE200_fsb6zw01", 0, {{1, 0x0006}});   // a legacy definition: no tuyaBase, only the genOnOff bind
     check(!t11_has_stub(*d) && !t11_has_step(*d) && d->tuya_legacy_datapoints, "t39_din: legacy handler, no magic packet");
@@ -11667,6 +11713,8 @@ void t39_wsd() {
     t39_wsd_one(*b, "1-ZB-WSD (_TZE21C_i2ij4rb3)");
     t39_exposes_of(*a, "1-ZB-WSD (_TZE21C_dohbhb5k)", "1-ZB-WSD/_TZE21C_dohbhb5k");
     t39_exposes_of(*b, "1-ZB-WSD (_TZE21C_i2ij4rb3)", "1-ZB-WSD/_TZE21C_i2ij4rb3");
+    t39_descriptions(*a, "1-ZB-WSD (_TZE21C_dohbhb5k)", "1-ZB-WSD/_TZE21C_dohbhb5k");
+    t39_descriptions(*b, "1-ZB-WSD (_TZE21C_i2ij4rb3)", "1-ZB-WSD/_TZE21C_i2ij4rb3");
     check(!find_expose(*a, "humidity") && find_expose(*b, "humidity"), "t39_wsd: humidity is listed only on _TZE21C_i2ij4rb3 (tuya.ts:26611)");
     t39_configure("1-ZB-WSD", "TS0001", "_TZE21C_dohbhb5k", 1, {});
     t39_configure("1-ZB-WSD", "TS0001", "_TZE21C_i2ij4rb3", 1, {});
