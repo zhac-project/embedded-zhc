@@ -1453,7 +1453,8 @@ bool tuya_dp_expand_holiday_ar331pro(const TuyaDpMapEntry& e, const Value& raw, 
         const std::uint32_t days = secs / 86400u, rem = secs % 86400u;
         long y = 0; unsigned mo = 0, d = 0;
         civil_from_days(static_cast<long>(days), y, mo, d);
-        const int w = std::snprintf(tmp + off, sizeof tmp - off, "%s%ld/%02u/%02u %02u:%02u", i ? " | " : "", y, mo, d, rem / 3600u, (rem % 3600u) / 60u);
+        const int w = std::snprintf(tmp + off, sizeof tmp - off, "%s%ld/%02u/%02u %02u:%02u", i ? " | " : "", y, mo, d,
+                                     static_cast<unsigned>(rem / 3600u), static_cast<unsigned>((rem % 3600u) / 60u));
         if (w <= 0 || static_cast<std::size_t>(w) >= sizeof tmp - off) return false;
         off += static_cast<std::size_t>(w);
     }
