@@ -2186,7 +2186,7 @@ constexpr ::zhc::tuya::TuyaDpMapEntry kTbl_TuyaDpMapEntry_ee7dc96b20e6[6] = {
     { 101, "illuminance_raw", ::zhc::TuyaDpType::Numeric, 1, nullptr, 0, 0 },
     { 102, "illuminance_average_20min", ::zhc::TuyaDpType::Numeric, 1, nullptr, 0, 0 },
     { 103, "illuminance_maximum_today", ::zhc::TuyaDpType::Numeric, 1, nullptr, 0, 0 },
-    { 104, "cleaning_reminder", ::zhc::TuyaDpType::Bool, 1, nullptr, 0, ::zhc::tuya::kTuyaDpFlagInvertBool },
+    { 104, "cleaning_reminder", ::zhc::TuyaDpType::Bool, 1, nullptr, 0, 0 },   // z2m trueFalse1 (tuya.ts:6227): v === 1, not inverted (Task 54)
     { 105, "rain_intensity", ::zhc::TuyaDpType::Numeric, 1, nullptr, 0, 0 },
 };
 constexpr ::zhc::tuya::TuyaDpMapEntry kTbl_TuyaDpMapEntry_eecd392c4de3[23] = {

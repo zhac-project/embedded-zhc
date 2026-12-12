@@ -6,11 +6,13 @@
 #include "definitions/_shared_tables/tables.hpp"
 #include "definitions/_shared_tables/tables_tuya.hpp"
 #include "definitions/tuya/white_labels_z2m.hpp"
+#include "definitions/tuya/water_quality.hpp"
 namespace zhc::devices::tuya {
 namespace {
 
-static constexpr const auto& kEntries__TZE200_d9mzkhoq = ::zhc::shared_tables::kTbl_TuyaDpMapEntry_f4675065f4ef;
-constexpr ::zhc::tuya::TuyaDatapointMap kMap__TZE200_d9mzkhoq{ kEntries__TZE200_d9mzkhoq, 16 };
+// z2m tuya.ts:22138 BLE-YL01: the shared 16 rows + DP10 `ph` (water_quality.hpp, Task 54).
+static constexpr const auto& kEntries__TZE200_d9mzkhoq = ::zhc::tuya::kBleYl01Rows;
+constexpr ::zhc::tuya::TuyaDatapointMap kMap__TZE200_d9mzkhoq{ kEntries__TZE200_d9mzkhoq, sizeof(kEntries__TZE200_d9mzkhoq)/sizeof(kEntries__TZE200_d9mzkhoq[0]) };
 constexpr FzConverter kFzDp__TZE200_d9mzkhoq{
     .family            = FrameFamily::TuyaDp,
     .cluster           = "manuSpecificTuya",

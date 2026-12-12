@@ -3,19 +3,22 @@
 // Auto-generated from z2m devices/tuya.ts (fingerprint TS0601 / _TZE284_mxujdmxo).
 #include "definitions/tuya/_shared.hpp"
 #include "definitions/tuya/extend.hpp"
+#include "definitions/tuya/dp_extra.hpp"
 #include "definitions/_shared_tables/tables_tuya.hpp"
 #include "definitions/tuya/white_labels_z2m.hpp"
 namespace zhc::devices::tuya {
 namespace {
 
+constexpr ::zhc::tuya::TuyaEnumEntry kPumpMode[] = { {1, "supply"}, {0, "drainage"} };
+constexpr ::zhc::tuya::TuyaEnumEntry kPumpControl[] = { {1, "auto"}, {0, "manual"} };
 static constexpr const auto& kEnum__TZE284_mxujdmxo_liquid_state_dp1 = ::zhc::shared_tables::kTbl_TuyaEnumEntry_50f6d5e329f4;
 
 constexpr ::zhc::tuya::TuyaDpMapEntry kEntries__TZE284_mxujdmxo[] = {
     { 1, "liquid_state", ::zhc::TuyaDpType::Enum, 1, kEnum__TZE284_mxujdmxo_liquid_state_dp1, sizeof(kEnum__TZE284_mxujdmxo_liquid_state_dp1)/sizeof(kEnum__TZE284_mxujdmxo_liquid_state_dp1[0]) },
     { 2, "liquid_depth", ::zhc::TuyaDpType::Numeric, 100, nullptr, 0, 0 },
-    { 5, "power_level", ::zhc::TuyaDpType::Numeric, 10, nullptr, 0, 0 },
+    { 5, "voltage", ::zhc::TuyaDpType::Numeric, 10, nullptr, 0, 0 },   // z2m tuya.ts:24923 `voltage` (divideBy10); was `power_level`, a key z2m never publishes (Task 54)
     { 7, "max_set", ::zhc::TuyaDpType::Numeric, 1, nullptr, 0, 0 },
-    { 8, "mini_set", ::zhc::TuyaDpType::Numeric, 1, nullptr, 0, 0 },
+    { 8, "min_set", ::zhc::TuyaDpType::Numeric, 1, nullptr, 0, 0 },
     { 21, "liquid_depth_max", ::zhc::TuyaDpType::Numeric, 100, nullptr, 0, 0 },
     { 19, "installation_height", ::zhc::TuyaDpType::Numeric, 100, nullptr, 0, 0 },   // same ME201WZ def upstream
     // Firmware ME201Z.x: depth on DP114, settings on DP115 / DP116 (z2m v26.133.0).
@@ -25,6 +28,12 @@ constexpr ::zhc::tuya::TuyaDpMapEntry kEntries__TZE284_mxujdmxo[] = {
     { 116, "liquid_depth_max", ::zhc::TuyaDpType::Numeric, 100, nullptr, 0, 0 },
     { 22, "liquid_level_percent", ::zhc::TuyaDpType::Numeric, 1, nullptr, 0, 0 },
     { 103, "version", ::zhc::TuyaDpType::Numeric, 1, nullptr, 0, 0 },
+    // z2m tuya.ts:24929-24936 (Task 54): DP24 relay_switch onOff, DP101 pump_mode {supply: true, drainage: false}, DP102 pump_control
+    // {auto: true, manual: false} (Bool datapoints), DP103 version raw (a text datapoint).
+    { 24, "relay_switch", ::zhc::TuyaDpType::Bool, 1, nullptr, 0, 0 },
+    { 101, "pump_mode", ::zhc::TuyaDpType::Bool, 1, kPumpMode, sizeof(kPumpMode)/sizeof(kPumpMode[0]), ::zhc::tuya::kTuyaDpFlagBoolEnum },
+    { 102, "pump_control", ::zhc::TuyaDpType::Bool, 1, kPumpControl, sizeof(kPumpControl)/sizeof(kPumpControl[0]), ::zhc::tuya::kTuyaDpFlagBoolEnum },
+    ::zhc::tuya::dp::text(103, "version"),
 };
 constexpr ::zhc::tuya::TuyaDatapointMap kMap__TZE284_mxujdmxo{ kEntries__TZE284_mxujdmxo, sizeof(kEntries__TZE284_mxujdmxo)/sizeof(kEntries__TZE284_mxujdmxo[0]) };
 constexpr FzConverter kFzDp__TZE284_mxujdmxo{

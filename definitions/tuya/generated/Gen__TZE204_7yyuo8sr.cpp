@@ -3,6 +3,7 @@
 // Auto-generated from z2m devices/tuya.ts (fingerprint TS0601 / _TZE204_7yyuo8sr).
 #include "definitions/tuya/_shared.hpp"
 #include "definitions/tuya/extend.hpp"
+#include "definitions/tuya/dp_extra.hpp"
 #include "definitions/_shared_tables/tables.hpp"
 #include "definitions/_shared_tables/tables_tuya.hpp"
 namespace zhc::devices::tuya {
@@ -15,11 +16,16 @@ constexpr ::zhc::tuya::TuyaDpMapEntry kEntries__TZE204_7yyuo8sr[] = {
     { 2, "liquid_depth", ::zhc::TuyaDpType::Numeric, 100, nullptr, 0, 0 },
     { 22, "liquid_level_percent", ::zhc::TuyaDpType::Numeric, 1, nullptr, 0, 0 },
     { 7, "max_set", ::zhc::TuyaDpType::Numeric, 1, nullptr, 0, 0 },
-    { 8, "mini_set", ::zhc::TuyaDpType::Numeric, 1, nullptr, 0, 0 },
+    { 8, "min_set", ::zhc::TuyaDpType::Numeric, 1, nullptr, 0, 0 },
     { 19, "installation_height", ::zhc::TuyaDpType::Numeric, 100, nullptr, 0, 0 },
     { 21, "liquid_depth_max", ::zhc::TuyaDpType::Numeric, 100, nullptr, 0, 0 },
+    // z2m tuya.ts:25004-25008 (Task 54): DP9 silent_mode onOff (a Bool datapoint), DP27 `alarm_time` raw. z2m EXPOSES `alarm_duration` (1..60 min) but maps the
+    // datapoint to `alarm_time`, so there the expose is dead and a write of it throws; a second row on DP27 keeps the expose working here.
+    { 9, "silent_mode", ::zhc::TuyaDpType::Bool, 1, nullptr, 0, 0 },
+    { 27, "alarm_time", ::zhc::TuyaDpType::Numeric, 1, nullptr, 0, 0 },
+    { 27, "alarm_duration", ::zhc::TuyaDpType::Numeric, 1, nullptr, 0, 0 },
 };
-constexpr ::zhc::tuya::TuyaDatapointMap kMap__TZE204_7yyuo8sr{ kEntries__TZE204_7yyuo8sr, 7 };
+constexpr ::zhc::tuya::TuyaDatapointMap kMap__TZE204_7yyuo8sr{ kEntries__TZE204_7yyuo8sr, sizeof(kEntries__TZE204_7yyuo8sr)/sizeof(kEntries__TZE204_7yyuo8sr[0]) };
 constexpr FzConverter kFzDp__TZE204_7yyuo8sr{
     .family            = FrameFamily::TuyaDp,
     .cluster           = "manuSpecificTuya",

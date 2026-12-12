@@ -3,8 +3,13 @@
 // Auto-generated from z2m devices/tuya.ts (fingerprint TS0601 / _TZE284_6teua268).
 #include "definitions/tuya/_shared.hpp"
 #include "definitions/tuya/extend.hpp"
+#include "definitions/tuya/dp_extra.hpp"
 namespace zhc::devices::tuya {
 namespace {
+
+// z2m tuya.ts:5323-5331 `[101, "opening_state", lookup({open: 0, closed: 1, tilted: 2})]`: a plain-number lookup, so a value datapoint and an enum
+// datapoint both read (value row first, enum twin decode-only; Q4 / Task 16 rule). Task 54.
+constexpr ::zhc::tuya::TuyaEnumEntry kOpeningState[] = { {0, "open"}, {1, "closed"}, {2, "tilted"} };
 
 constexpr ::zhc::tuya::TuyaDpMapEntry kEntries__TZE284_6teua268[] = {
     { 16, "alarm_state", ::zhc::TuyaDpType::Bool, 1, nullptr, 0, 0 },
@@ -19,8 +24,10 @@ constexpr ::zhc::tuya::TuyaDpMapEntry kEntries__TZE284_6teua268[] = {
     { 105, "transmission_power", ::zhc::TuyaDpType::Numeric, 1, nullptr, 0, 0 },
     { 111, "magnetic_status", ::zhc::TuyaDpType::Bool, 1, nullptr, 0, 0 },
     { 2, "battery", ::zhc::TuyaDpType::Numeric, 1, nullptr, 0, 0 },
+    ::zhc::tuya::dp::numeric_lookup(101, "opening_state", kOpeningState, sizeof(kOpeningState)/sizeof(kOpeningState[0])),
+    ::zhc::tuya::dp::lookup_twin(101, "opening_state", kOpeningState, sizeof(kOpeningState)/sizeof(kOpeningState[0]), ::zhc::TuyaDpType::Enum),
 };
-constexpr ::zhc::tuya::TuyaDatapointMap kMap__TZE284_6teua268{ kEntries__TZE284_6teua268, 12 };
+constexpr ::zhc::tuya::TuyaDatapointMap kMap__TZE284_6teua268{ kEntries__TZE284_6teua268, sizeof(kEntries__TZE284_6teua268)/sizeof(kEntries__TZE284_6teua268[0]) };
 constexpr FzConverter kFzDp__TZE284_6teua268{
     .family            = FrameFamily::TuyaDp,
     .cluster           = "manuSpecificTuya",

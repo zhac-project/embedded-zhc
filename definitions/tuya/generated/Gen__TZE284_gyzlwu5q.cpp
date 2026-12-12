@@ -8,6 +8,8 @@
 namespace zhc::devices::tuya {
 namespace {
 
+// z2m tuya.ts:28622 `[9, "self_test", lookup({checking: 0, check_success: 1, check_failure: 2})]`: plain-number lookup (Task 54, twin rule of Task 16).
+constexpr ::zhc::tuya::TuyaEnumEntry kSelfTest__TZE284_gyzlwu5q[] = { {0, "checking"}, {1, "check_success"}, {2, "check_failure"} };
 static constexpr const auto& kEnum__TZE284_gyzlwu5q_battery_state_dp14 = ::zhc::shared_tables::kTbl_TuyaEnumEntry_9fac48f0fe21;
 
 constexpr ::zhc::tuya::TuyaDpMapEntry kEntries__TZE284_gyzlwu5q[] = {
@@ -15,6 +17,8 @@ constexpr ::zhc::tuya::TuyaDpMapEntry kEntries__TZE284_gyzlwu5q[] = {
     { 14, "battery_state", ::zhc::TuyaDpType::Enum, 1, kEnum__TZE284_gyzlwu5q_battery_state_dp14, sizeof(kEnum__TZE284_gyzlwu5q_battery_state_dp14)/sizeof(kEnum__TZE284_gyzlwu5q_battery_state_dp14[0]) },
     // z2m valueConverter.batteryState is a plain-number lookup (tuya.ts:28623): a value datapoint reads too.
     ::zhc::tuya::dp::lookup_twin(14, "battery_state", kEnum__TZE284_gyzlwu5q_battery_state_dp14, sizeof(kEnum__TZE284_gyzlwu5q_battery_state_dp14)/sizeof(kEnum__TZE284_gyzlwu5q_battery_state_dp14[0]), ::zhc::TuyaDpType::Numeric),
+    ::zhc::tuya::dp::numeric_lookup(9, "self_test", kSelfTest__TZE284_gyzlwu5q, sizeof(kSelfTest__TZE284_gyzlwu5q)/sizeof(kSelfTest__TZE284_gyzlwu5q[0])),
+    ::zhc::tuya::dp::lookup_twin(9, "self_test", kSelfTest__TZE284_gyzlwu5q, sizeof(kSelfTest__TZE284_gyzlwu5q)/sizeof(kSelfTest__TZE284_gyzlwu5q[0]), ::zhc::TuyaDpType::Enum),
     { 16, "silence", ::zhc::TuyaDpType::Bool, 1, nullptr, 0, 0 },
     { 23, "temperature", ::zhc::TuyaDpType::Numeric, 10, nullptr, 0, 0 },
     { 24, "humidity", ::zhc::TuyaDpType::Numeric, 1, nullptr, 0, 0 },
@@ -51,7 +55,8 @@ constexpr const char* kM__TZE284_gyzlwu5q[] = { "TS0601" };
 constexpr const char* kN__TZE284_gyzlwu5q[] = { "_TZE284_gyzlwu5q" };
 // --- auto-generated exposes by zhac-tools/emit/emit_exposes.py (26.105.0) ---
 constexpr const char* kAutoOpts__TZE284_gyzlwu5q_3[] = {"low", "medium", "high"};
-constexpr const char* kAutoOpts__TZE284_gyzlwu5q_4[] = {"Checking", "Check success", "Check failure"};
+// The words the converter publishes (z2m's own expose lists "Checking" / "Check success" / "Check failure", which its converter never sends).
+constexpr const char* kAutoOpts__TZE284_gyzlwu5q_4[] = {"checking", "check_success", "check_failure"};
 constexpr const char* kAutoOpts__TZE284_gyzlwu5q_5[] = {"ON"};
 constexpr Expose kAutoExposes__TZE284_gyzlwu5q[] = {
     {"smoke", ExposeType::Binary, Access::State, nullptr, nullptr, nullptr, 0},

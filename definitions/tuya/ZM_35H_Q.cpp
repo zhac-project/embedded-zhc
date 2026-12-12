@@ -3,19 +3,27 @@
 // Tier 2: Tuya ZM-35H-Q — PIR motion sensor.
 // z2m-source: tuya.ts #ZM-35H-Q
 //   fz ias_occupancy_alarm_1 + battery + fzLocal.ZM35HQ_attr; tz tzLocal.ZM35HQ_attr; configure: magic packet.
-// Not ported: legacy ZM35HQ_battery (z2m's legacy voltage → percentage curve; battery % comes from
-// batteryPercentageRemaining), m.quirkCheckinInterval.
+// Task 54: legacy fz ZM35HQ_battery (lib/legacy.ts:1225-1236): manuSpecificTuya DP4 -> `battery` (raw %), next to the genPowerCfg battery.
+// Not ported: m.quirkCheckinInterval (the hub has its own battery availability rule).
 #include "definitions/_generic/_shared.hpp"
 #include "definitions/tuya/_shared.hpp"
 #include "definitions/tuya/zm35hq.hpp"
+#include "definitions/tuya/dp.hpp"
 #include "definitions/_shared_tables/tables.hpp"
 namespace zhc::devices::tuya {
 namespace {
+constexpr ::zhc::tuya::TuyaDpMapEntry kDpEntries[] = { ::zhc::tuya::dp::numeric(4, "battery") };
+constexpr ::zhc::tuya::TuyaDatapointMap kDpMap{ kDpEntries, sizeof(kDpEntries)/sizeof(kDpEntries[0]) };
+constexpr FzConverter kFzDp{ .family = FrameFamily::TuyaDp, .cluster = "manuSpecificTuya",
+    .type_mask = type_bit(MessageType::Command), .command_id = WILDCARD_CMD_ID, .attr_id = WILDCARD_ATTR_ID,
+    .endpoint = WILDCARD_ENDPOINT, .frame_flags_mask = 0, .frame_flags_value = 0, .direction = Direction::ServerToClient,
+    .fn = { .tuya_fn = &::zhc::tuya::fz_tuya_datapoints }, .user_config = &kDpMap };
 const FzConverter* const kFz[] = {
     &::zhc::generic::kFzIasMotionAlarm,
     &::zhc::generic::kFzIasOccupancyAlarm1Report,   // fzLocal.ZM35HQ_attr's zoneStatus branch
     &::zhc::generic::kFzBattery,
     &::zhc::generic::kFzIasZoneConfig,
+    &kFzDp,
 };
 static constexpr const auto& kTz = ::zhc::shared_tables::kTbl_TzPtr_0563d594bd9d;
 constexpr const char* kEnum0[] = { "low", "medium", "high" };

@@ -15471,6 +15471,138 @@ void t53_motion() {
     t53_zg101k();
 }
 
+// ---------------------------------------------------------------------------------------------------------------------------------------------
+// Task 54: sensors (3) - window, rain, pool water quality and tank level sensors. Expected values: scripts/t54_56_z2m_vectors.js (z2m's own
+// converters; output in task-54-56-z2m-vectors.txt). Senoro.Win v2 DP101 `opening_state` (tuya.ts:5323), RB-SRAIN01 DP104 `cleaning_reminder`
+// trueFalse1 (:6227), BLE-YL01 DP10 `ph` (:22243), 228WZH DP9 `self_test` (:28622), ME201WZ / 872WZ `min_set` (:24925, :25003) + settings, ZM-35H-Q DP4.
+
+void t54_senoro() {
+    const char* who = "t54 Senoro.Win v2";
+    const PreparedDefinition* d = t46_def("_TZE284_6teua268", who);
+    if (!d) return;
+    // plain-number lookup {open 0, closed 1, tilted 2}: a value datapoint and an enum datapoint read, anything else publishes nothing
+    t46_rows(*d, who, {
+        {101, kT42Enum, {0}, "opening_state", 's', 0, "open"}, {101, kT42Value, t42_i32(0), "opening_state", 's', 0, "open"},
+        {101, kT42Enum, {1}, "opening_state", 's', 0, "closed"}, {101, kT42Value, t42_i32(1), "opening_state", 's', 0, "closed"},
+        {101, kT42Enum, {2}, "opening_state", 's', 0, "tilted"}, {101, kT42Value, t42_i32(2), "opening_state", 's', 0, "tilted"},
+        {101, kT42Enum, {3}, "opening_state", 'n', 0, nullptr}, {101, kT42Value, t42_i32(3), "opening_state", 'n', 0, nullptr},
+        {101, kT42Value, t42_i32(2), "dp_101", 'n', 0, nullptr},
+    });
+    t49_expose(*d, who, "opening_state", ExposeType::Enum, Access::State, "open,closed,tilted");
+}
+
+void t54_rb_srain01() {
+    // z2m trueFalse1: `v === 1` (tuya.ts:6227) - not inverted; both fingerprints of the model
+    for (const char* m : {"_TZ3210_p68kms0l", "_TZ3210_tgvtvdoc"}) {
+        const PreparedDefinition* d = resolve("TS0207", m);
+        check(d != nullptr, "t54: RB-SRAIN01 resolves");
+        if (!d) continue;
+        const char* who = "t54 RB-SRAIN01";
+        t46_rows(*d, who, {
+            {104, kT42Value, t42_i32(1), "cleaning_reminder", 'b', 1, nullptr}, {104, kT42Value, t42_i32(0), "cleaning_reminder", 'b', 0, nullptr},
+            {104, kT42Enum, {1}, "cleaning_reminder", 'b', 1, nullptr}, {104, kT42Enum, {0}, "cleaning_reminder", 'b', 0, nullptr},
+            // a bool-typed datapoint: z2m's `true === 1` is false (a JS quirk); the wire type of the real device is unknown, ZHAC reads 1 as true
+            {104, kT42Bool, {1}, "cleaning_reminder", 'b', 1, nullptr}, {104, kT42Bool, {0}, "cleaning_reminder", 'b', 0, nullptr},
+            {105, kT42Value, t42_i32(37), "rain_intensity", 'f', 37, nullptr},
+        });
+    }
+}
+
+void t54_ble_yl01() {
+    for (const char* m : {"_TZE200_v1jqz5cy", "_TZE200_d9mzkhoq"}) {
+        const char* who = "t54 BLE-YL01";
+        const PreparedDefinition* d = t46_def(m, who);
+        if (!d) continue;
+        // z2m tuya.ts:22243-22252: `v > 99 ? v / 100 : v / 10`
+        t46_rows(*d, who, {
+            {10, kT42Value, t42_i32(720), "ph", 'f', 7.2, nullptr}, {10, kT42Value, t42_i32(72), "ph", 'f', 7.2, nullptr},
+            {10, kT42Value, t42_i32(99), "ph", 'f', 9.9, nullptr}, {10, kT42Value, t42_i32(100), "ph", 'f', 1.0, nullptr},
+            {10, kT42Value, t42_i32(101), "ph", 'f', 1.01, nullptr}, {10, kT42Value, t42_i32(0), "ph", 'f', 0.0, nullptr},
+            {10, kT42Value, t42_i32(1400), "ph", 'f', 14.0, nullptr},
+            {1, kT42Value, t42_i32(300), "tds", 'f', 300, nullptr}, {2, kT42Value, t42_i32(251), "temperature", 'f', 25.1, nullptr},
+            {117, kT42Value, t42_i32(12), "salinity", 'f', 12, nullptr},
+        });
+        t45_no(*d, who, "ph", uval(7), "z2m ph is read only");
+        t49_expose(*d, who, "ph", ExposeType::Numeric, Access::State);
+    }
+}
+
+void t54_228wzh() {
+    const char* who = "t54 228WZH";
+    const PreparedDefinition* d = t46_def("_TZE284_gyzlwu5q", who);
+    if (!d) return;
+    // z2m lookup({checking: 0, check_success: 1, check_failure: 2}), a plain-number lookup: a value and an enum datapoint both read
+    t46_rows(*d, who, {
+        {9, kT42Enum, {0}, "self_test", 's', 0, "checking"}, {9, kT42Value, t42_i32(0), "self_test", 's', 0, "checking"},
+        {9, kT42Enum, {1}, "self_test", 's', 0, "check_success"}, {9, kT42Value, t42_i32(1), "self_test", 's', 0, "check_success"},
+        {9, kT42Enum, {2}, "self_test", 's', 0, "check_failure"}, {9, kT42Value, t42_i32(2), "self_test", 's', 0, "check_failure"},
+        {9, kT42Enum, {3}, "self_test", 'n', 0, nullptr}, {9, kT42Value, t42_i32(3), "self_test", 'n', 0, nullptr},
+        {14, kT42Enum, {1}, "battery_state", 's', 0, "medium"},
+    });
+    t49_expose(*d, who, "self_test", ExposeType::Enum, Access::State, "checking,check_success,check_failure");
+}
+
+void t54_me201wz() {
+    for (const char* m : {"_TZE284_kyyu8rbj", "_TZE284_mxujdmxo"}) {
+        const char* who = "t54 ME201WZ";
+        const PreparedDefinition* d = t46_def(m, who);
+        if (!d) continue;
+        t46_rows(*d, who, {
+            {8, kT42Value, t42_i32(20), "min_set", 'f', 20, nullptr}, {8, kT42Value, t42_i32(20), "mini_set", 'n', 0, nullptr},
+            {5, kT42Value, t42_i32(33), "voltage", 'f', 3.3, nullptr}, {5, kT42Value, t42_i32(33), "power_level", 'n', 0, nullptr},
+            {24, kT42Bool, {1}, "relay_switch", 'b', 1, nullptr}, {24, kT42Bool, {0}, "relay_switch", 'b', 0, nullptr},
+            {101, kT42Bool, {1}, "pump_mode", 's', 0, "supply"}, {101, kT42Bool, {0}, "pump_mode", 's', 0, "drainage"},
+            {102, kT42Bool, {1}, "pump_control", 's', 0, "auto"}, {102, kT42Bool, {0}, "pump_control", 's', 0, "manual"},
+        });
+        check(has(tuya_report(*d, 103, 3, {'V', '1'}, test_ctx()), "version"), "t54: ME201WZ DP103 string -> version (z2m raw, a text expose)");
+        // the writes z2m sends (vectors): min_set 20 -> DP8 value, relay_switch ON -> DP24 bool 1, pump_mode supply -> DP101 bool 1 ...
+        t45_wr(*d, who, "min_set", uval(20), 8, 0x02, t42_i32(20));
+        t45_wr(*d, who, "relay_switch", str("ON"), 24, 0x01, {1});
+        t45_wr(*d, who, "relay_switch", str("OFF"), 24, 0x01, {0});
+        t45_wr(*d, who, "pump_mode", str("supply"), 101, 0x01, {1});
+        t45_wr(*d, who, "pump_mode", str("drainage"), 101, 0x01, {0});
+        t45_wr(*d, who, "pump_control", str("auto"), 102, 0x01, {1});
+        t45_wr(*d, who, "pump_control", str("manual"), 102, 0x01, {0});
+        t49_expose(*d, who, "min_set", ExposeType::Numeric, Access::StateSet);
+    }
+}
+
+void t54_872wz() {
+    const char* who = "t54 872WZ";
+    const PreparedDefinition* d = t46_def("_TZE204_7yyuo8sr", who);
+    if (!d) return;
+    t46_rows(*d, who, {
+        {8, kT42Value, t42_i32(20), "min_set", 'f', 20, nullptr}, {8, kT42Value, t42_i32(20), "mini_set", 'n', 0, nullptr},
+        {27, kT42Value, t42_i32(15), "alarm_time", 'f', 15, nullptr},
+        {9, kT42Bool, {1}, "silent_mode", 'b', 1, nullptr}, {9, kT42Bool, {0}, "silent_mode", 'b', 0, nullptr},
+    });
+    t45_wr(*d, who, "min_set", uval(20), 8, 0x02, t42_i32(20));
+    t45_wr(*d, who, "silent_mode", str("ON"), 9, 0x01, {1});
+    t45_wr(*d, who, "silent_mode", str("OFF"), 9, 0x01, {0});
+    t45_wr(*d, who, "alarm_time", uval(15), 27, 0x02, t42_i32(15));
+    // z2m exposes `alarm_duration` (1..60 min) but its row is `alarm_time`: the expose is dead there; here a second row on DP27 feeds it
+    t46_rows(*d, who, {{27, kT42Value, t42_i32(15), "alarm_duration", 'f', 15, nullptr}});
+    t45_wr(*d, who, "alarm_duration", uval(15), 27, 0x02, t42_i32(15));
+}
+
+void t54_zm35hq() {
+    const PreparedDefinition* d = resolve("TS0202", "_TZ3040_fwxuzcf4");
+    check(d != nullptr && std::strcmp(d->model, "ZM-35H-Q") == 0, "t54: ZM-35H-Q resolves");
+    if (!d) return;
+    // legacy fz ZM35HQ_battery (lib/legacy.ts:1225): manuSpecificTuya DP4 -> battery, the raw value
+    t46_rows(*d, "t54 ZM-35H-Q", {{4, kT42Value, t42_i32(77), "battery", 'f', 77, nullptr}, {4, kT42Value, t42_i32(0), "battery", 'f', 0, nullptr}});
+}
+
+void t54_sensors() {
+    t54_senoro();
+    t54_rb_srain01();
+    t54_ble_yl01();
+    t54_228wzh();
+    t54_me201wz();
+    t54_872wz();
+    t54_zm35hq();
+}
+
 }  // namespace
 
 int main() {
@@ -15537,6 +15669,7 @@ int main() {
     t51_meters();
     t52_th_env();
     t53_motion();
+    t54_sensors();
     if (g_failures) { std::printf("%d check(s) failed\n", g_failures); return 1; }
     std::printf("zhc_parity_tuya_tests: all checks passed\n");
     return 0;
