@@ -3,6 +3,7 @@
 // Auto-generated from z2m devices/tuya.ts (fingerprint TS0601 / _TZE200_mfamvsdb).
 #include "definitions/tuya/_shared.hpp"
 #include "definitions/tuya/extend.hpp"
+#include "definitions/tuya/dp_extra.hpp"
 #include "definitions/_shared_tables/tables_tuya.hpp"
 namespace zhc::devices::tuya {
 namespace {
@@ -20,12 +21,18 @@ constexpr ::zhc::tuya::TuyaDpMapEntry kEntries__TZE200_mfamvsdb[] = {
     { 2, "action", ::zhc::TuyaDpType::Enum, 1, kEnum__TZE200_mfamvsdb_action_dp2, sizeof(kEnum__TZE200_mfamvsdb_action_dp2)/sizeof(kEnum__TZE200_mfamvsdb_action_dp2[0]) },
     { 3, "action", ::zhc::TuyaDpType::Enum, 1, kEnum__TZE200_mfamvsdb_action_dp3, sizeof(kEnum__TZE200_mfamvsdb_action_dp3)/sizeof(kEnum__TZE200_mfamvsdb_action_dp3[0]) },
     { 4, "action", ::zhc::TuyaDpType::Enum, 1, kEnum__TZE200_mfamvsdb_action_dp4, sizeof(kEnum__TZE200_mfamvsdb_action_dp4)/sizeof(kEnum__TZE200_mfamvsdb_action_dp4[0]) },
-    { 108, "vibration", ::zhc::TuyaDpType::Bool, 1, nullptr, 0, 0 },
-    { 107, "approach", ::zhc::TuyaDpType::Bool, 1, nullptr, 0, 0 },
-    { 106, "illumination", ::zhc::TuyaDpType::Bool, 1, nullptr, 0, 0 },
-    { 105, "backlight", ::zhc::TuyaDpType::Bool, 1, nullptr, 0, 0 },
+    // z2m tuya.ts:4513-4548 dpBinary({type: tuya.dataTypes.enum, valueOn: ["ON", 1], valueOff: ["OFF", 0]}): a write is an ENUM datapoint (type 4) 1 / 0, as
+    // a Binary expose; the decode-only Bool row after each keeps a boolean-typed report readable (z2m getDataValue takes any wire type).
+    { 108, "vibration", ::zhc::TuyaDpType::Enum, 1, ::zhc::shared_tables::kTbl_TuyaEnumEntry_df7101932ca2, 1, ::zhc::tuya::kTuyaDpFlagEnumBool },
+    { 108, "vibration", ::zhc::TuyaDpType::Bool, 1, nullptr, 0, ::zhc::tuya::kTuyaDpFlagDecodeOnly },
+    { 107, "approach", ::zhc::TuyaDpType::Enum, 1, ::zhc::shared_tables::kTbl_TuyaEnumEntry_df7101932ca2, 1, ::zhc::tuya::kTuyaDpFlagEnumBool },
+    { 107, "approach", ::zhc::TuyaDpType::Bool, 1, nullptr, 0, ::zhc::tuya::kTuyaDpFlagDecodeOnly },
+    { 106, "illumination", ::zhc::TuyaDpType::Enum, 1, ::zhc::shared_tables::kTbl_TuyaEnumEntry_df7101932ca2, 1, ::zhc::tuya::kTuyaDpFlagEnumBool },
+    { 106, "illumination", ::zhc::TuyaDpType::Bool, 1, nullptr, 0, ::zhc::tuya::kTuyaDpFlagDecodeOnly },
+    { 105, "backlight", ::zhc::TuyaDpType::Enum, 1, ::zhc::shared_tables::kTbl_TuyaEnumEntry_df7101932ca2, 1, ::zhc::tuya::kTuyaDpFlagEnumBool },
+    { 105, "backlight", ::zhc::TuyaDpType::Bool, 1, nullptr, 0, ::zhc::tuya::kTuyaDpFlagDecodeOnly },
 };
-constexpr ::zhc::tuya::TuyaDatapointMap kMap__TZE200_mfamvsdb{ kEntries__TZE200_mfamvsdb, 8 };
+constexpr ::zhc::tuya::TuyaDatapointMap kMap__TZE200_mfamvsdb{ kEntries__TZE200_mfamvsdb, sizeof(kEntries__TZE200_mfamvsdb) / sizeof(kEntries__TZE200_mfamvsdb[0]) };
 constexpr FzConverter kFzDp__TZE200_mfamvsdb{
     .family            = FrameFamily::TuyaDp,
     .cluster           = "manuSpecificTuya",

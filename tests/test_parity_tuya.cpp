@@ -16387,6 +16387,101 @@ void t60_lights() {
     }
 }
 
+// ── Task 61: scene knobs and panels ──────────────────────────────────────────────────────────────────────────────────────────────────────────
+// SS9600ZB (tuya.ts:17082-17108, legacy.fromZigbee.tuya_remote lib/legacy.ts:2965-2983): DP1..6 click 0/1/2 -> action `<n>_single|double|hold`, DP10 battery.
+// F00MB00-04-1 (tuya.ts:4505-4548): the four dpBinary settings are enum datapoints (type 4, 1 / 0). TS0601_smart_scene_knob (tuya.ts:1606-1659, :596-606):
+// bind_all_* = four Raw DP102 frames (expected bytes from zhac-tools/parity/tuya_2026_12_11/scripts/t61_knob_vectors.js), assign_button_1 / set_base_group_id
+// state only.
+Bytes t61_hex(const char* h) {
+    Bytes b;
+    for (std::size_t i = 0; h[i] && h[i + 1]; i += 2) b.push_back(static_cast<std::uint8_t>(std::strtol(std::string(h + i, 2).c_str(), nullptr, 16)));
+    return b;
+}
+void t61_knobs() {
+    {
+        const char* who = "t61 SS9600ZB";
+        const PreparedDefinition* d = t46_def("_TZE200_2m38mh6k", who);
+        if (d) {
+            check(std::strcmp(d->model, "SS9600ZB") == 0 && std::strcmp(d->vendor, "Tuya") == 0, "t61: SS9600ZB model and vendor");
+            t46_rows(*d, who, {
+                {1, kT42Enum, {0}, "action", 's', 0, "1_single"}, {1, kT42Enum, {1}, "action", 's', 0, "1_double"}, {1, kT42Enum, {2}, "action", 's', 0, "1_hold"},
+                {2, kT42Enum, {0}, "action", 's', 0, "2_single"}, {3, kT42Enum, {1}, "action", 's', 0, "3_double"}, {4, kT42Enum, {2}, "action", 's', 0, "4_hold"},
+                {5, kT42Enum, {0}, "action", 's', 0, "5_single"}, {6, kT42Enum, {1}, "action", 's', 0, "6_double"}, {6, kT42Value, t42_i32(2), "action", 's', 0, "6_hold"},
+                {6, kT42Value, t42_i32(0), "action", 's', 0, "6_single"}, {4, kT42Enum, {3}, "action", 'n', 0, nullptr},
+                {10, kT42Value, t42_i32(77), "battery", 'f', 77, nullptr}, {10, kT42Value, t42_i32(0), "battery", 'f', 0, nullptr},
+            });
+            for (int dp : {1, 2, 3, 4, 5, 6, 10}) {
+                const DispatchResult r = tuya_report(*d, static_cast<std::uint8_t>(dp), dp == 10 ? kT42Value : kT42Enum, dp == 10 ? t42_i32(50) : Bytes{0}, test_ctx());
+                char what[160];
+                std::snprintf(what, sizeof what, "t61: SS9600ZB DP%d publishes no phantom `state` / `voltage` and no raw dp_N key", dp);
+                check(!has(r, "state") && !has(r, "voltage") && !has(r, "dp_1") && !has(r, "dp_10") && r.merged.count == 1, what);
+            }
+            check(find_expose(*d, "state") == nullptr && find_expose(*d, "voltage") == nullptr, "t61: SS9600ZB lists no `state` / `voltage` (z2m: battery + action only)");
+            const Expose* a = find_expose(*d, "action");
+            check(find_expose(*d, "battery") != nullptr && a && a->enum_count == 18, "t61: SS9600ZB lists battery and the 18 actions");
+            check(d->bindings_count == 0 && d->to_zigbee_count == 0 && d->tuya_legacy_datapoints, "t61: SS9600ZB binds nothing, has no writer, legacy datapoints (z2m: no toZigbee, no tuyaBase)");
+            t45_no(*d, who, "state", str("ON"), "z2m: toZigbee is empty");
+        }
+    }
+    {
+        const char* who = "t61 F00MB00-04-1";
+        const PreparedDefinition* d = t46_def("_TZE200_mfamvsdb", who);
+        if (d) {
+            struct S { const char* key; std::uint8_t dp; };
+            for (const S& s : {S{"vibration", 108}, S{"approach", 107}, S{"illumination", 106}, S{"backlight", 105}}) {
+                t45_wr(*d, who, s.key, bval(true), s.dp, 0x04, {1});
+                t45_wr(*d, who, s.key, bval(false), s.dp, 0x04, {0});
+                t45_wr(*d, who, s.key, str("ON"), s.dp, 0x04, {1});
+                t46_rows(*d, who, {{s.dp, kT42Enum, {1}, s.key, 'b', 1, nullptr}, {s.dp, kT42Enum, {0}, s.key, 'b', 0, nullptr},
+                                   {s.dp, kT42Bool, {1}, s.key, 'b', 1, nullptr}});
+            }
+            t46_rows(*d, who, {{1, kT42Enum, {0}, "action", 's', 0, "scene_1"}, {4, kT42Enum, {0}, "action", 's', 0, "scene_4"}});
+        }
+    }
+    {
+        const char* who = "t61 TS0601_smart_scene_knob";
+        const PreparedDefinition* d = t46_def("_TZE284_nj7sfid2", who);
+        if (d) {
+            struct B { const char* key; int frame; const char* hex; };
+            const B rows[] = {
+        {"bind_all_scene", 0, "0100000010660000130101015363656e652031000000000001ffffff"},
+        {"bind_all_scene", 1, "0100000011660000130101015363656e6520320000000000ff02ffff"},
+        {"bind_all_scene", 2, "0100000012660000130101015363656e6520330000000000ffff03ff"},
+        {"bind_all_scene", 3, "0100000013660000130101015363656e6520340000000000ffffff04"},
+        {"bind_all_light", 0, "0100000010660000130101034c696768742031000000000001ffffff"},
+        {"bind_all_light", 1, "0100000011660000130101034c6967687420320000000000ff02ffff"},
+        {"bind_all_light", 2, "0100000012660000130101034c6967687420330000000000ffff03ff"},
+        {"bind_all_light", 3, "0100000013660000130101034c6967687420340000000000ffffff04"},
+        {"bind_all_curtain", 0, "0100000010660000130101044375727461696e203100000001ffffff"},
+        {"bind_all_curtain", 1, "0100000011660000130101044375727461696e2032000000ff02ffff"},
+        {"bind_all_curtain", 2, "0100000012660000130101044375727461696e2033000000ffff03ff"},
+        {"bind_all_curtain", 3, "0100000013660000130101044375727461696e2034000000ffffff04"},
+            };
+            for (const B& b : rows) {
+                RuntimeContext& c = t21_ctx({});
+                (void)encode_n(*d, b.key, str("bind"), c, 0);
+                const Enc3 e = encode_n(*d, b.key, str("bind"), c, static_cast<std::uint8_t>(b.frame));
+                char what[200];
+                std::snprintf(what, sizeof what, "t61: %s frame %d is the z2m DP102 Raw frame", b.key, b.frame);
+                bytes_are(e, t61_hex(b.hex), what);
+                std::snprintf(what, sizeof what, "t61: %s frame %d waits 500 ms before it (z2m utils.sleep(500))", b.key, b.frame);
+                check(e.ok && e.gap == (b.frame == 0 ? 0 : 500), what);
+            }
+            for (const char* k : {"bind_all_scene", "bind_all_light", "bind_all_curtain"}) {
+                const Enc3 e0 = encode_n(*d, k, str("bind"), t21_ctx({}), 0);
+                check(e0.ok && e0.before == 0 && e0.after == 3, "t61: bind_all_* is four frames (main + 3 after)");
+            }
+            Enc e = encode(*d, "assign_button_1", str("assign"), t21_ctx({}));
+            check(e.ok && e.frame.empty(), "t61: assign_button_1 is a state-only write (no frame)");
+            e = encode(*d, "set_base_group_id", uval(65000), t21_ctx({}));
+            check(e.ok && e.frame.empty(), "t61: set_base_group_id 65000 is a state-only write");
+            check(!encode(*d, "set_base_group_id", uval(0), t21_ctx({})).ok && !encode(*d, "set_base_group_id", uval(65001), t21_ctx({})).ok,
+                  "t61: set_base_group_id outside 1..65000 is refused (z2m drops it)");
+            t46_rows(*d, who, {{1, kT42Enum, {0}, "action", 's', 0, "scene_1"}, {3, kT42Value, t42_i32(5), "action", 's', 0, "scene_3"}});
+        }
+    }
+}
+
 }  // namespace
 
 int main() {
@@ -16463,6 +16558,7 @@ int main() {
     t59_covers();
     t58_inching();
     t60_lights();
+    t61_knobs();
     if (g_failures) { std::printf("%d check(s) failed\n", g_failures); return 1; }
     std::printf("zhc_parity_tuya_tests: all checks passed\n");
     return 0;

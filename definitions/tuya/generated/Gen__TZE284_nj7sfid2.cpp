@@ -6,6 +6,13 @@
 #include "definitions/tuya/_shared.hpp"
 #include "definitions/tuya/extend.hpp"
 #include "definitions/tuya/dp_extra.hpp"
+#include "zhc/runtime/state_only.hpp"
+
+#include <cstdio>
+#include <cstdlib>
+#include <cstring>
+#include <span>
+#include <string_view>
 namespace zhc::devices::tuya {
 namespace {
 
@@ -43,7 +50,61 @@ constexpr TzConverter kTzDp__TZE284_nj7sfid2{
     .fn          = &::zhc::tuya::tz_tuya_datapoints,
     .user_config = &kMap__TZE284_nj7sfid2,
 };
-const TzConverter* const kTz__TZE284_nj7sfid2[] = { &kTzDp__TZE284_nj7sfid2 };
+// z2m tzLocal.TS0601_smart_scene_knob_bind_all (tuya.ts:1606-1639, bindSlotTS0601SmartSceneKnob :596-606): four Raw DP102 writes, one per slot 1..4, 500 ms
+// apart, transaction number 0x10 + slot - 1, payload [0x01, 0x01, mode, 12-byte name "<Scene|Light|Curtain> <slot>" (zero padded), 4-byte suffix: ff ff ff ff
+// with the slot number at index slot - 1]. Frame 0 is slot 1, frames 1..3 the others (tz_frames_after = 3, tz_gap_ms = 500 before each of them).
+// The value written is not read (z2m: any). z2m's extra state `assignment_status` = waiting_button_1 after a light / curtain bind is not published (the
+// hub keeps the written key only).
+bool tz_knob_bind_all(std::string_view, const Value&, const TzConverter& self, const PreparedDefinition&, RuntimeContext& ctx,
+                      std::span<std::uint8_t> out, std::size_t& out_size) {
+    out_size = 0;
+    constexpr std::size_t kPayload = 3 + 12 + 4, kTotal = 3 + 2 + 4 + kPayload;
+    if (!self.user_config || out.size() < kTotal || ctx.tz_frame > 3) return false;
+    const std::uint8_t mode = *static_cast<const std::uint8_t*>(self.user_config);
+    const std::uint8_t slot = static_cast<std::uint8_t>(ctx.tz_frame + 1);
+    const char* mode_name = mode == 0x01 ? "Scene" : mode == 0x03 ? "Light" : "Curtain";
+    char name[13] = {};
+    std::snprintf(name, sizeof name, "%s %u", mode_name, static_cast<unsigned>(slot));
+    std::memset(out.data(), 0, kTotal);
+    out[0] = 0x01;                                    // fc: cluster-specific c -> s
+    out[1] = 0x00;                                    // tsn: the platform patches
+    out[2] = 0x00;                                    // cmd: setData
+    out[3] = 0x00;                                    // status
+    out[4] = static_cast<std::uint8_t>(0x10 + (slot - 1));   // z2m seq
+    out[5] = 102;                                     // dp
+    out[6] = 0x00;                                    // type raw
+    out[7] = 0x00; out[8] = static_cast<std::uint8_t>(kPayload);
+    out[9] = 0x01; out[10] = 0x01; out[11] = mode;
+    std::memcpy(out.data() + 12, name, std::strlen(name));   // 12-byte name field, zero padded (the names are at most 9 bytes)
+    for (int i = 0; i < 4; ++i) out[24 + i] = 0xFF;
+    out[24 + (slot - 1)] = slot;
+    out_size = kTotal;
+    if (ctx.tz_frame == 0) ctx.tz_frames_after = 3;
+    if (ctx.tz_frame > 0) ctx.tz_gap_ms = 500;
+    return true;
+}
+constexpr std::uint8_t kModeScene = 0x01, kModeLight = 0x03, kModeCurtain = 0x04;
+constexpr TzConverter kTzBindScene{ .key = "bind_all_scene", .cluster = "manuSpecificTuya", .cluster_id = 0xEF00, .command_id = 0x00, .fn = &tz_knob_bind_all, .user_config = &kModeScene };
+constexpr TzConverter kTzBindLight{ .key = "bind_all_light", .cluster = "manuSpecificTuya", .cluster_id = 0xEF00, .command_id = 0x00, .fn = &tz_knob_bind_all, .user_config = &kModeLight };
+constexpr TzConverter kTzBindCurtain{ .key = "bind_all_curtain", .cluster = "manuSpecificTuya", .cluster_id = 0xEF00, .command_id = 0x00, .fn = &tz_knob_bind_all, .user_config = &kModeCurtain };
+// z2m assign_button_1 (tuya.ts:1640-1647): a state-only write (assignment_status = waiting_button_1); set_base_group_id (:1648-1659): base_group_id 1..65000
+// (anything else is dropped without an error), state only.
+bool tz_knob_state_only(std::string_view key, const Value& in, const TzConverter&, const PreparedDefinition&, RuntimeContext&,
+                        std::span<std::uint8_t>, std::size_t& out_size) {
+    if (key == "set_base_group_id") {
+        std::int64_t n = 0;
+        if (in.type == ValueType::Int) n = in.i;
+        else if (in.type == ValueType::Uint && in.u <= 65000) n = static_cast<std::int64_t>(in.u);
+        else if (in.type == ValueType::Float) n = static_cast<std::int64_t>(in.f);
+        else if (in.type == ValueType::StringRef && in.str) n = std::strtol(in.str, nullptr, 10);
+        else return false;
+        if (n < 1 || n > 65000) return false;
+    }
+    return ::zhc::state_only(out_size);
+}
+constexpr TzConverter kTzAssign{ .key = "assign_button_1", .cluster = "manuSpecificTuya", .cluster_id = 0xEF00, .command_id = 0x00, .fn = &tz_knob_state_only };
+constexpr TzConverter kTzBaseGroup{ .key = "set_base_group_id", .cluster = "manuSpecificTuya", .cluster_id = 0xEF00, .command_id = 0x00, .fn = &tz_knob_state_only };
+const TzConverter* const kTz__TZE284_nj7sfid2[] = { &kTzBindScene, &kTzBindLight, &kTzBindCurtain, &kTzAssign, &kTzBaseGroup, &kTzDp__TZE284_nj7sfid2 };
 constexpr const char* kM__TZE284_nj7sfid2[] = { "TS0601" };
 constexpr const char* kN__TZE284_nj7sfid2[] = { "_TZE284_nj7sfid2" };
 // --- auto-generated exposes by zhac-tools/emit/emit_exposes.py (26.105.0) ---
