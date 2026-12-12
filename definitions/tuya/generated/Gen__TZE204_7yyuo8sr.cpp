@@ -5,7 +5,6 @@
 #include "definitions/tuya/extend.hpp"
 #include "definitions/_shared_tables/tables.hpp"
 #include "definitions/_shared_tables/tables_tuya.hpp"
-#include "definitions/tuya/white_labels_z2m.hpp"
 namespace zhc::devices::tuya {
 namespace {
 

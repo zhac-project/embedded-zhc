@@ -5402,9 +5402,6 @@ constexpr ::zhc::WhiteLabel kTbl_WhiteLabel_193206c545ea[3] = {
     {"Moes","ZS-EUD_2gang"},
     {"Moes","MS-105B"},
 };
-constexpr ::zhc::WhiteLabel kTbl_WhiteLabel_19666d7c608a[1] = {
-    {"Tuya","YK-S03"},
-};
 constexpr ::zhc::WhiteLabel kTbl_WhiteLabel_1ae8555e4819[1] = {
     {"Tuya","PJ-1203-W"},
 };
@@ -5423,22 +5420,9 @@ constexpr ::zhc::WhiteLabel kTbl_WhiteLabel_2cbb533ee490[1] = {
 constexpr ::zhc::WhiteLabel kTbl_WhiteLabel_32caec84af71[1] = {
     {"DYGSM","DY-RQ500A"},
 };
-constexpr ::zhc::WhiteLabel kTbl_WhiteLabel_34a9967105a1[8] = {
-    {"ZYXH","TY-04Z"},
-    {"AVATTO","WSMD-4"},
-    {"AVATTO","ZWSMD-4"},
-    {"Tuya","MG-ZG04W"},
-    {"Norklmes","MKS-CM-W5"},
-    {"Somgoms","ZSQB-SMB-ZB"},
-    {"Moes","WS-EUB1-ZG"},
-    {"AVATTO","ZGB-WS-EU"},
-};
 constexpr ::zhc::WhiteLabel kTbl_WhiteLabel_3a067feeb18c[2] = {
     {"YPHIX","50208695"},
     {"Samotech","SM311"},
-};
-constexpr ::zhc::WhiteLabel kTbl_WhiteLabel_3fc4407b0ea3[1] = {
-    {"Arteco","ZS-302Z"},
 };
 constexpr ::zhc::WhiteLabel kTbl_WhiteLabel_4405ca5d2786[3] = {
     {"Chayo","TOWSMR1-40A-AC"},
@@ -5474,9 +5458,6 @@ constexpr ::zhc::WhiteLabel kTbl_WhiteLabel_6888b5e8b813[1] = {
 constexpr ::zhc::WhiteLabel kTbl_WhiteLabel_6bac95eace5c[2] = {
     {"id3","GTZ06"},
     {"AVATTO","TRV07"},
-};
-constexpr ::zhc::WhiteLabel kTbl_WhiteLabel_6dccb1f5d581[1] = {
-    {"Nous","D4Z"},
 };
 constexpr ::zhc::WhiteLabel kTbl_WhiteLabel_70a7a5458c26[4] = {
     {"Norklmes","MKS-CM-W5"},
@@ -5575,9 +5556,6 @@ constexpr ::zhc::WhiteLabel kTbl_WhiteLabel_ae3f6e411ea0[3] = {
 constexpr ::zhc::WhiteLabel kTbl_WhiteLabel_ae4a892519fd[1] = {
     {"ELECTSMART","EST-120Z"},
 };
-constexpr ::zhc::WhiteLabel kTbl_WhiteLabel_af7e006bffc5[1] = {
-    {"Tuya","872WZ"},
-};
 constexpr ::zhc::WhiteLabel kTbl_WhiteLabel_b5a52adace9c[1] = {
     {"Lincukoo","W10-Z10T"},
 };
@@ -5606,14 +5584,6 @@ constexpr ::zhc::WhiteLabel kTbl_WhiteLabel_bb254a9e0425[24] = {
     {"A-OK","AM25"},
     {"Alutech","AM/R-Sm"},
     {"Quoya","AT8510-TY"},
-};
-constexpr ::zhc::WhiteLabel kTbl_WhiteLabel_bdad41736706[6] = {
-    {"Mercator Ikuü","SSW06G"},
-    {"Nova Digital","NTZB-04-W-B"},
-    {"Nova Digital","SYZB-6W"},
-    {"Nova Digital","FZB-6"},
-    {"Nova Digital","SA-6"},
-    {"Ekaza","EKAT-T3074-6WZ"},
 };
 constexpr ::zhc::WhiteLabel kTbl_WhiteLabel_bf3f7ec3e6df[10] = {
     {"Moes","ZTRV-ZX-TV01-MS"},
@@ -5665,23 +5635,11 @@ constexpr ::zhc::WhiteLabel kTbl_WhiteLabel_d7839b0f6438[1] = {
 constexpr ::zhc::WhiteLabel kTbl_WhiteLabel_d93f6be9c345[1] = {
     {"Zemismart","ZM25R3"},
 };
-constexpr ::zhc::WhiteLabel kTbl_WhiteLabel_dcaee35a83f1[6] = {
-    {"Tuya","ZTH01"}, {"Tuya","SZTH02"}, {"Tuya","ZTH02"},
-    {"Tuya","ZTH05"}, {"Tuya","ZTH08-E"}, {"Tuya","ZTH08"},
-};
 constexpr ::zhc::WhiteLabel kTbl_WhiteLabel_e278587736da[2] = {
 {"Tuya","ZY-M100-L"},{"Moes","ZSS-QY-HP"}
 };
-constexpr ::zhc::WhiteLabel kTbl_WhiteLabel_e5620eb4ebbb[3] = {
-    {"Lilistore","TS0601_lilistore"},
-    {"Zemismart","ZM90E-DT250N/A400"},
-    {"Nova Digital","CMR-1"},
-};
 constexpr ::zhc::WhiteLabel kTbl_WhiteLabel_e86695bc325f[1] = {
     {"Sunricher","SR-ZG9001K4-DIM2"},
-};
-constexpr ::zhc::WhiteLabel kTbl_WhiteLabel_f4c288b9455d[1] = {
-    {"Nova Digital","ZTS-8W-B"},
 };
 constexpr ::zhc::WhiteLabel kTbl_WhiteLabel_f6d82b53ade2[1] = {
     {"Tuya","BAC-003"},

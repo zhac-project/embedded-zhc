@@ -94,7 +94,7 @@ constexpr Expose kAutoExposes__TZE204_lyqazpe6[] = {
 };
 // --- end auto-generated exposes ---
 }  // namespace
-constexpr const auto& kWL_kDef_TOQCB2_80_lyqazpe6 = ::zhc::tuya::z2m_white_labels::kTOQCB2_80;
+static constexpr const auto& kWL_kDef_TOQCB2_80_lyqazpe6 = ::zhc::tuya::z2m_white_labels::kTOQCB2_80;
 extern const PreparedDefinition kDef_TOQCB2_80_lyqazpe6{
     .zigbee_models=kM__TZE204_lyqazpe6,.zigbee_models_count=sizeof(kM__TZE204_lyqazpe6)/sizeof(kM__TZE204_lyqazpe6[0]),
     .manufacturer_name_prefix=nullptr,

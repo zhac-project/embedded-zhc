@@ -116,7 +116,7 @@ constexpr ConfigStep kConfigSteps[] = {
 };
 }
 
-constexpr const auto& kWL_kDefTS011F_okaz9tjs = ::zhc::tuya::z2m_white_labels::kTS011F_plug_1__TS011F_plug_3_2;
+static constexpr const auto& kWL_kDefTS011F_okaz9tjs = ::zhc::tuya::z2m_white_labels::kTS011F_plug_1__TS011F_plug_3;
 extern const PreparedDefinition kDefTS011F_okaz9tjs{
     .zigbee_models=kModels,.zigbee_models_count=1,
     .manufacturer_name_prefix=nullptr,
@@ -138,7 +138,7 @@ extern const PreparedDefinition kDefTS011F_okaz9tjs{
     .meter_poll=kMeterPollElectrical|kMeterPollMetering,
 };
 
-constexpr const auto& kWL_kDefTS011F = ::zhc::tuya::z2m_white_labels::kTS011F_plug_1__TS011F_plug_3;
+static constexpr const auto& kWL_kDefTS011F = ::zhc::tuya::z2m_white_labels::kTS011F_plug_1__TS011F_plug_3_generic;
 extern const PreparedDefinition kDefTS011F{
     .zigbee_models=kModels,.zigbee_models_count=1,
     .manufacturer_name_prefix=nullptr,.manufacturer_names=nullptr,.manufacturer_names_count=0,

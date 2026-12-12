@@ -1,10 +1,12 @@
 // SPDX-FileCopyrightText: 2025-2026 Evgenij Cjura and project contributors
 // SPDX-License-Identifier: Apache-2.0
 // z2m v26.139.0 tuya.ts `whiteLabel` lists (Task 33 of the Tuya parity round; written by
-// zhac-tools/parity/tuya_2026_12_11/scripts/white_labels.py, then hand-maintained). One table per z2m definition: every registered
-// definition the definition's fingerprints reach points at it (one copy in flash). z2m's order, no duplicates, minus the pair equal
-// to the definition's own (vendor, model). The manufacturer fingerprint of a tuya.whitelabel(vendor, model, description,
-// [manufacturers]) entry is not kept: ZHAC's WhiteLabel is a plain pair.
+// zhac-tools/parity/tuya_2026_12_11/scripts/white_labels.py, then hand-maintained). One table per z2m definition (named after it;
+// a definition two z2m definitions with names reach gets both in the name): every registered definition those fingerprints
+// reach points at it, one copy in flash. z2m's order, no duplicates, minus the pair equal to the definition's own (vendor, model).
+// `_generic`: the same list without the names ZHAC keeps on the definition of their manufacturer (the line above the table says
+// which). The manufacturer fingerprint of a tuya.whitelabel(vendor, model, description, [manufacturers]) entry is not kept:
+// ZHAC's WhiteLabel is a plain pair.
 #pragma once
 #include "zhc/types.hpp"
 
@@ -119,6 +121,7 @@ inline constexpr ::zhc::WhiteLabel kTS011F_plug_1__TS011F_plug_3[] = {
     {"Nous", "A1Z"},
     {"Moes", "Moes_plug"},
     {"Moes", "ZK-EU"},
+    {"Elivco", "LSPA9"},
     {"PSMART", "T440"},
     {"Nous", "A6Z"},
     {"Nedis", "ZBPO130FWT"},
@@ -142,7 +145,8 @@ inline constexpr ::zhc::WhiteLabel kTS011F_plug_1__TS011F_plug_3[] = {
     {"OURTOP", "ATMS1603AZ"},
 };
 // z2m TS011F_plug_1 + TS011F_plug_3
-inline constexpr ::zhc::WhiteLabel kTS011F_plug_1__TS011F_plug_3_2[] = {
+// without Elivco / LSPA9: ZHAC keeps it on the definition of its manufacturer only
+inline constexpr ::zhc::WhiteLabel kTS011F_plug_1__TS011F_plug_3_generic[] = {
     {"LELLKI", "TS011F_plug"},
     {"BlitzWolf", "BW-SHP15"},
     {"BlitzWolf", "BW-SHP13"},
@@ -158,7 +162,6 @@ inline constexpr ::zhc::WhiteLabel kTS011F_plug_1__TS011F_plug_3_2[] = {
     {"Nous", "A1Z"},
     {"Moes", "Moes_plug"},
     {"Moes", "ZK-EU"},
-    {"Elivco", "LSPA9"},
     {"PSMART", "T440"},
     {"Nous", "A6Z"},
     {"Nedis", "ZBPO130FWT"},
@@ -206,6 +209,7 @@ inline constexpr ::zhc::WhiteLabel kTS0201[] = {
     {"Tuya", "TS0201_1"},
     {"Tuya", "ZTH01/ZTH02"},
     {"Tuya", "ZY-ZTH02"},
+    {"SEDEA", "eTH730"},
     {"Moes", "ZSS-S01-TH"},
     {"Danfoss", "014G2480"},
     {"Tuya", "HS09"},
@@ -216,12 +220,12 @@ inline constexpr ::zhc::WhiteLabel kTS0201[] = {
     {"Shenzhen Forever Young Technology", "UZ-05T"},
 };
 // z2m TS0201
-inline constexpr ::zhc::WhiteLabel kTS0201_2[] = {
+// without SEDEA / eTH730: ZHAC keeps it on the definition of its manufacturer only
+inline constexpr ::zhc::WhiteLabel kTS0201_generic[] = {
     {"BlitzWolf", "BW-IS4"},
     {"Tuya", "TS0201_1"},
     {"Tuya", "ZTH01/ZTH02"},
     {"Tuya", "ZY-ZTH02"},
-    {"SEDEA", "eTH730"},
     {"Moes", "ZSS-S01-TH"},
     {"Danfoss", "014G2480"},
     {"Tuya", "HS09"},
@@ -397,34 +401,6 @@ inline constexpr ::zhc::WhiteLabel kTS0601_cover_10[] = {
 inline constexpr ::zhc::WhiteLabel kTS0601_cover_12[] = {
     {"Tuya", "TS0601_cover_13"},
     {"Tuya", "TS0601_cover_14"},
-};
-// z2m TS0601_cover_1 + M3TYW-2.0-13
-inline constexpr ::zhc::WhiteLabel kTS0601_cover_1__M3TYW_2_0_13[] = {
-    {"Yushun", "YS-MT750"},
-    {"Yushun", "YS-MT750L"},
-    {"Zemismart", "ZM79E-DT"},
-    {"Binthen", "BCM100D"},
-    {"Binthen", "CV01A"},
-    {"Zemismart", "M515EGB"},
-    {"Oz Smart Things", "ZM85EL-1Z"},
-    {"Tuya", "M515EGZT"},
-    {"Tuya", "DT82LEMA-1.2N"},
-    {"Tuya", "ZD82TN"},
-    {"Larkkey", "ZSTY-SM-1SRZG-EU"},
-    {"Zemismart", "AM43"},
-    {"Zemismart", "M2805EGBZTN"},
-    {"Zemismart", "BCM500DS-TYZ"},
-    {"A-OK", "AM25"},
-    {"Alutech", "AM/R-Sm"},
-    {"Shenzhen Golden Security Technology", "GM46"},
-    {"Roximo", "CRTZ01"},
-    {"Quoya", "AT8510-TY"},
-    {"Somgoms", "ZSTY-SM-1DMZG-US-W_1"},
-    {"HUARUI", "CMD900LE"},
-    {"Novato", "WPK"},
-    {"Zemismart", "ZMS1-TYZ"},
-    {"Trublockout", "TB25-DC-10/25Z"},
-    {"RINNconnect", "RINN WSCMQ20"},
 };
 // z2m TS0601_cover_2
 inline constexpr ::zhc::WhiteLabel kTS0601_cover_2[] = {

@@ -67,7 +67,7 @@ constexpr Expose kAutoExposes__TZE284_k7p2q5d9[] = {
 
 // z2m zigbeeModel ids, any manufacturer (FingerprintPair with no manufacturer, W6-T1).
 constexpr FingerprintPair kAnyManu_kDefGen__TZE284_k7p2q5d9[] = { {"ZS-304Z", nullptr} };
-constexpr const auto& kWL_kDefGen__TZE284_k7p2q5d9 = ::zhc::tuya::z2m_white_labels::kZS_300Z;
+static constexpr const auto& kWL_kDefGen__TZE284_k7p2q5d9 = ::zhc::tuya::z2m_white_labels::kZS_300Z;
 extern const PreparedDefinition kDefGen__TZE284_k7p2q5d9{
     .zigbee_models=kM__TZE284_k7p2q5d9,.zigbee_models_count=1,
     .manufacturer_name_prefix=nullptr,

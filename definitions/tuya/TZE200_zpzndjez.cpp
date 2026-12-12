@@ -35,7 +35,7 @@ const FzConverter* const kH5FzList[] = { &::zhc::tuya::kFzTuyaMcuSyncTime, &kH5F
 // + legacy.tz.tuya_cover_options (fix 1).
 const TzConverter* const kH5TzList[] = { &kH5Pos, &kH5State, &::zhc::tuya::kTzLegacyTuyaCoverOptions };
 }  // namespace
-constexpr const auto& kWL_kDefTZE200_zpzndjez = ::zhc::tuya::z2m_white_labels::kTS0601_cover_1;
+static constexpr const auto& kWL_kDefTZE200_zpzndjez = ::zhc::tuya::z2m_white_labels::kTS0601_cover_1;
 extern const PreparedDefinition kDefTZE200_zpzndjez{
     .zigbee_models=kM,.zigbee_models_count=1,.manufacturer_name_prefix=nullptr,
     .manufacturer_names=kN,.manufacturer_names_count=1,.model="TS0601_cover_1",.vendor="Tuya",

@@ -44,7 +44,7 @@ static constexpr const auto& kAutoExposes__TZE200_di3tfv5b = ::zhc::shared_table
 // --- end auto-generated exposes ---
 }  // namespace
 
-constexpr const auto& kWL_kDefGen__TZE200_di3tfv5b = ::zhc::tuya::z2m_white_labels::kTS0601_switch_4_gang_1;
+static constexpr const auto& kWL_kDefGen__TZE200_di3tfv5b = ::zhc::tuya::z2m_white_labels::kTS0601_switch_4_gang_1;
 extern const PreparedDefinition kDefGen__TZE200_di3tfv5b{
     .zigbee_models=kM__TZE200_di3tfv5b,.zigbee_models_count=1,
     .manufacturer_name_prefix=nullptr,

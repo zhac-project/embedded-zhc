@@ -32,7 +32,7 @@ constexpr Expose kExp[]={
     {"action", ExposeType::Enum, Access::State, nullptr, nullptr, kActionOpts, sizeof(kActionOpts)/sizeof(kActionOpts[0])}};
 constexpr BindingSpec kBind[]={{1,0x0000}};   // genBasic
 }
-constexpr const auto& kWL_kDefTS0601_garage_matsee = ::zhc::tuya::z2m_white_labels::kGDC311ZBQ1;
+static constexpr const auto& kWL_kDefTS0601_garage_matsee = ::zhc::tuya::z2m_white_labels::kGDC311ZBQ1;
 extern const PreparedDefinition kDefTS0601_garage_matsee{
     .zigbee_models=kM,.zigbee_models_count=1,.manufacturer_name_prefix=nullptr,
     .manufacturer_names=kN,.manufacturer_names_count=2,.model="GDC311ZBQ1",

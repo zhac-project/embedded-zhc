@@ -72,7 +72,7 @@ constexpr Expose kAutoExposes__TZE284_6ycgarab[] = {
 };
 // --- end auto-generated exposes ---
 }  // namespace
-constexpr const auto& kWL_kDefGen__TZE284_6ycgarab = ::zhc::tuya::z2m_white_labels::kTS0601_smoke_co;
+static constexpr const auto& kWL_kDefGen__TZE284_6ycgarab = ::zhc::tuya::z2m_white_labels::kTS0601_smoke_co;
 extern const PreparedDefinition kDefGen__TZE284_6ycgarab{
     .zigbee_models=kM__TZE284_6ycgarab,.zigbee_models_count=1,
     .manufacturer_name_prefix=nullptr,

@@ -204,7 +204,7 @@ constexpr Expose kExposes[] = {
 constexpr const char* kM[]={"TS0601"};
 constexpr const char* kN[]={"_TZE200_hkdl5fmv", "_TZE284_hkdl5fmv"};
 }  // namespace
-constexpr const auto& kWL_kDefHochDin = ::zhc::tuya::z2m_white_labels::kTS0601_rcbo;
+static constexpr const auto& kWL_kDefHochDin = ::zhc::tuya::z2m_white_labels::kTS0601_rcbo;
 extern const PreparedDefinition kDefHochDin{
     .zigbee_models=kM,.zigbee_models_count=1,.manufacturer_name_prefix=nullptr,
     .manufacturer_names=kN,.manufacturer_names_count=sizeof(kN)/sizeof(kN[0]),.model="TS0601_rcbo",

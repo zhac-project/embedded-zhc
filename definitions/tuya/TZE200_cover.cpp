@@ -40,7 +40,7 @@ static constexpr const auto& kAutoBindings = ::zhc::shared_tables::kTbl_BindingS
 // z2m TS0601_cover_1 zigbeeModel owvfni3 / "owvfni3\0": old modules reporting _TYST11_cowvfni3, whose
 // coverStateOverride is this maker's {close 0, open 2, stop 1} (W6-H5 fix 1, I2; was on TS0601_cover's defaults).
 constexpr FingerprintPair kFpCow[] = { {"owvfni3", nullptr} };
-constexpr const auto& kWL_kDefTZE200_cover = ::zhc::tuya::z2m_white_labels::kTS0601_cover_1;
+static constexpr const auto& kWL_kDefTZE200_cover = ::zhc::tuya::z2m_white_labels::kTS0601_cover_1;
 extern const PreparedDefinition kDefTZE200_cover{
     .zigbee_models=kM,.zigbee_models_count=1,.manufacturer_name_prefix=nullptr,
     .manufacturer_names=kN,.manufacturer_names_count=1,.model="TS0601_cover_1",

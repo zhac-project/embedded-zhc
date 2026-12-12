@@ -74,7 +74,7 @@ constexpr Expose kAutoExposes__TZE284_kyyu8rbj[] = {
 // --- end auto-generated exposes ---
 }  // namespace
 
-constexpr const auto& kWL_kDefGen__TZE284_kyyu8rbj = ::zhc::tuya::z2m_white_labels::kME201WZ;
+static constexpr const auto& kWL_kDefGen__TZE284_kyyu8rbj = ::zhc::tuya::z2m_white_labels::kME201WZ;
 extern const PreparedDefinition kDefGen__TZE284_kyyu8rbj{
     .zigbee_models=kM__TZE284_kyyu8rbj,.zigbee_models_count=1,
     .manufacturer_name_prefix=nullptr,

@@ -55,7 +55,7 @@ constexpr Expose kAutoExposes__TZE200_9yapgbuv[] = {
 // --- end auto-generated exposes ---
 }  // namespace
 
-constexpr const auto& kWL_kDefGen__TZE200_9yapgbuv = ::zhc::tuya::z2m_white_labels::kTS0601_temperature_humidity_sensor_2;
+static constexpr const auto& kWL_kDefGen__TZE200_9yapgbuv = ::zhc::tuya::z2m_white_labels::kTS0601_temperature_humidity_sensor_2;
 extern const PreparedDefinition kDefGen__TZE200_9yapgbuv{
     .zigbee_models=kM__TZE200_9yapgbuv,.zigbee_models_count=1,
     .manufacturer_name_prefix=nullptr,

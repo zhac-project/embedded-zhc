@@ -52,7 +52,7 @@ constexpr Expose kAutoExposes__TZE200_2vfxweng[] = {
 // --- end auto-generated exposes ---
 }  // namespace
 
-constexpr const auto& kWL_kDefGen__TZE200_2vfxweng = ::zhc::tuya::z2m_white_labels::kTS0601_cover_10;
+static constexpr const auto& kWL_kDefGen__TZE200_2vfxweng = ::zhc::tuya::z2m_white_labels::kTS0601_cover_10;
 extern const PreparedDefinition kDefGen__TZE200_2vfxweng{
     .zigbee_models=kM__TZE200_2vfxweng,.zigbee_models_count=1,
     .manufacturer_name_prefix=nullptr,

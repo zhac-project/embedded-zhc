@@ -85,7 +85,7 @@ constexpr const char* kNBseed[] = { "_TZE284_uqfph8ah" };
 constexpr const char* kNRev[]   = { "_TZE284_waa352qv" };
 }  // namespace
 
-constexpr const auto& kWL_kDef_TS0601_cover_5 = ::zhc::tuya::z2m_white_labels::kTS0601_cover_5;
+static constexpr const auto& kWL_kDef_TS0601_cover_5 = ::zhc::tuya::z2m_white_labels::kTS0601_cover_5;
 extern const PreparedDefinition kDef_TS0601_cover_5{
     .zigbee_models=kM,.zigbee_models_count=sizeof(kM)/sizeof(kM[0]),.manufacturer_name_prefix=nullptr,
     .manufacturer_names=kN,.manufacturer_names_count=sizeof(kN)/sizeof(kN[0]),.model="TS0601_cover_5",
@@ -95,7 +95,7 @@ extern const PreparedDefinition kDef_TS0601_cover_5{
     .to_zigbee=FX::tz_list,.to_zigbee_count=FX::tz_count,
     .configure=::zhc::tuya::extend::tuya_base_configure(),.on_event=nullptr };
 
-constexpr const auto& kWL_kDef_TS0601_cover_5_uqfph8ah = ::zhc::tuya::z2m_white_labels::kTS0601_cover_5;
+static constexpr const auto& kWL_kDef_TS0601_cover_5_uqfph8ah = ::zhc::tuya::z2m_white_labels::kTS0601_cover_5;
 extern const PreparedDefinition kDef_TS0601_cover_5_uqfph8ah{
     .zigbee_models=kM,.zigbee_models_count=sizeof(kM)/sizeof(kM[0]),.manufacturer_name_prefix=nullptr,
     .manufacturer_names=kNBseed,.manufacturer_names_count=sizeof(kNBseed)/sizeof(kNBseed[0]),.model="TS0601_cover_5",
@@ -105,7 +105,7 @@ extern const PreparedDefinition kDef_TS0601_cover_5_uqfph8ah{
     .to_zigbee=FX::tz_list,.to_zigbee_count=FX::tz_count,
     .configure=::zhc::tuya::extend::tuya_base_configure(),.on_event=nullptr };
 
-constexpr const auto& kWL_kDef_TS0601_cover_5_waa352qv = ::zhc::tuya::z2m_white_labels::kTS0601_cover_5;
+static constexpr const auto& kWL_kDef_TS0601_cover_5_waa352qv = ::zhc::tuya::z2m_white_labels::kTS0601_cover_5;
 extern const PreparedDefinition kDef_TS0601_cover_5_waa352qv{
     .zigbee_models=kM,.zigbee_models_count=sizeof(kM)/sizeof(kM[0]),.manufacturer_name_prefix=nullptr,
     .manufacturer_names=kNRev,.manufacturer_names_count=sizeof(kNRev)/sizeof(kNRev[0]),.model="TS0601_cover_5",

@@ -55,7 +55,7 @@ constexpr Expose kAutoExposes__TZE284_hdyjyqjm[] = {
 // --- end auto-generated exposes ---
 }  // namespace
 
-constexpr const auto& kWL_kDefGen__TZE284_hdyjyqjm = ::zhc::tuya::z2m_white_labels::kTS0601_temperature_humidity_sensor_2;
+static constexpr const auto& kWL_kDefGen__TZE284_hdyjyqjm = ::zhc::tuya::z2m_white_labels::kTS0601_temperature_humidity_sensor_2;
 extern const PreparedDefinition kDefGen__TZE284_hdyjyqjm{
     .zigbee_models=kM__TZE284_hdyjyqjm,.zigbee_models_count=1,
     .manufacturer_name_prefix=nullptr,

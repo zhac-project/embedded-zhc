@@ -96,7 +96,7 @@ constexpr const char* kManus[]  = { "_TZ3000_bzzgvet0" };
 
 }  // namespace
 
-constexpr const auto& kWL_kDef_TS0001_bzzgvet0 = ::zhc::tuya::z2m_white_labels::kTS0001;
+static constexpr const auto& kWL_kDef_TS0001_bzzgvet0 = ::zhc::tuya::z2m_white_labels::kTS0001;
 extern const PreparedDefinition kDef_TS0001_bzzgvet0{
     .zigbee_models=kModels, .zigbee_models_count=sizeof(kModels)/sizeof(kModels[0]),
     .manufacturer_name_prefix=nullptr,
@@ -200,7 +200,7 @@ constexpr Expose kExposesUdl[] = {
 constexpr const char* kManusUdl[] = { "_TZ3000_udl7uyd2" };
 }  // namespace
 
-constexpr const auto& kWL_kDef_TS0001_udl7uyd2 = ::zhc::tuya::z2m_white_labels::kTS0001;
+static constexpr const auto& kWL_kDef_TS0001_udl7uyd2 = ::zhc::tuya::z2m_white_labels::kTS0001;
 extern const PreparedDefinition kDef_TS0001_udl7uyd2{
     .zigbee_models=kModels, .zigbee_models_count=sizeof(kModels)/sizeof(kModels[0]),
     .manufacturer_name_prefix=nullptr,

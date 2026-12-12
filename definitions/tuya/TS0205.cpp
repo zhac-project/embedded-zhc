@@ -59,7 +59,7 @@ constexpr ConfigStep kConfigSteps_up3pngle[] = {
 };
 }  // namespace
 
-constexpr const auto& kWL_kDefTS0205_up3pngle = ::zhc::tuya::z2m_white_labels::kTS0205;
+static constexpr const auto& kWL_kDefTS0205_up3pngle = ::zhc::tuya::z2m_white_labels::kTS0205;
 extern const PreparedDefinition kDefTS0205_up3pngle{
     .zigbee_models=kModels,.zigbee_models_count=sizeof(kModels)/sizeof(kModels[0]),
     .manufacturer_name_prefix=nullptr,

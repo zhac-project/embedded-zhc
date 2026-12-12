@@ -30,7 +30,7 @@ constexpr Expose kAutoExposes[] = {
 static constexpr const auto& kAutoBindings = ::zhc::shared_tables::kTbl_BindingSpec_0d40f059ad9f;
 
 
-constexpr const auto& kWL_kDefTS0042 = ::zhc::tuya::z2m_white_labels::kTS0042;
+static constexpr const auto& kWL_kDefTS0042 = ::zhc::tuya::z2m_white_labels::kTS0042;
 extern const PreparedDefinition kDefTS0042{
     .zigbee_models=kModels,.zigbee_models_count=1,
     .manufacturer_name_prefix=nullptr,.manufacturer_names=nullptr,.manufacturer_names_count=0,

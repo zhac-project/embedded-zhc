@@ -65,7 +65,7 @@ static constexpr const auto& kReports = ::zhc::shared_tables::kTbl_ReportingSpec
 
 static constexpr const auto& kTzW6_TS004F = ::zhc::shared_tables::kTbl_TzPtr_f4a64f1dcd88;
 
-constexpr const auto& kWL_kDefTS004F = ::zhc::tuya::z2m_white_labels::kTS004F;
+static constexpr const auto& kWL_kDefTS004F = ::zhc::tuya::z2m_white_labels::kTS004F;
 extern const PreparedDefinition kDefTS004F{
     .zigbee_models=kModels,.zigbee_models_count=1,
     .manufacturer_name_prefix=nullptr,.manufacturer_names=nullptr,.manufacturer_names_count=0,

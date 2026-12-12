@@ -9815,6 +9815,29 @@ void t33_white_labels() {
     const PreparedDefinition* me201 = resolve("TS0601", "_TZE284_kyyu8rbj");
     check(is(me201, "ME201WZ") && t33_has(me201, "Tuya", "ME202WZ") && !t33_has(me201, "Tuya", "872WZ"), "t33_white_labels: ME201WZ lists ME202WZ, not 872WZ");
 
+    // Fix round 1 (review M4): z2m gives Nova Digital ZTS-8W-B (`_TZE204_nvxorhcj`, nova_digital.ts:159-161) and Nous D4Z (`_TZE204_loejka0i`,
+    // `_TZE284_loejka0i`, `_TZE200_loejka0i`, nous.ts:263-265) their own definitions and no tuya.ts definition lists either as a white label;
+    // ZHAC serves both with a definition of their own, so the eight TS0601_switch_8 and the two SDM01 definitions that carried them lose them.
+    check(is(resolve("TS0601", "_TZE204_nvxorhcj"), "ZTS-8W-B"), "t33_white_labels: _TZE204_nvxorhcj is the ZTS-8W-B definition");
+    check(is(resolve("TS0601", "_TZE204_loejka0i"), "D4Z") && is(resolve("TS0601", "_TZE284_loejka0i"), "D4Z"), "t33_white_labels: _TZE204_loejka0i / _TZE284_loejka0i are the D4Z definition");
+    static const char* const kSwitch8[] = {"_TZE200_vmcgja59", "_TZE204_dvosyycn", "_TZE284_dvosyycn", "_TZE200_wktrysab", "_TZE204_wktrysab",
+                                           "_TZE204_tdhnhhiy", "_TZE204_ad2jkxwh", "_TZE204_72bewjky"};
+    for (const char* mfr : kSwitch8) {
+        const PreparedDefinition* d = resolve("TS0601", mfr);
+        char w[160];
+        std::snprintf(w, sizeof w, "t33_white_labels: TS0601_switch_8 %s carries no white label (z2m lists none)", mfr);
+        check(is(d, "TS0601_switch_8") && d->white_labels_count == 0, w);
+    }
+    for (const char* mfr : {"_TZE200_ugekduaj", "_TZE204_ugekduaj"}) {
+        const PreparedDefinition* d = resolve("TS0601", mfr);
+        char w[160];
+        std::snprintf(w, sizeof w, "t33_white_labels: SDM01 %s carries no white label (z2m lists none)", mfr);
+        check(is(d, "SDM01") && d->white_labels_count == 0 && !t33_has(d, "Nous", "D4Z"), w);
+    }
+    // The hobeian ZG-106Z / HS106Z ids are served by this definition (test_domraem_parity.cpp:564), so the names stay on it.
+    const PreparedDefinition* ts0222 = resolve("ZG-106Z", "HOBEIAN");
+    check(is(ts0222, "TS0222") && t33_has(ts0222, "HOBEIAN", "ZG-106Z") && t33_has(ts0222, "HYSYIOT", "HS106Z"), "t33_white_labels: TS0222 keeps HOBEIAN ZG-106Z and HYSYIOT HS106Z");
+
     // No definition lists its own (vendor, model) as a white label.
     int own = 0;
     for (std::size_t i = 0; i < devices::tuya::kTuyaRegistryCount; ++i) {
@@ -9857,6 +9880,12 @@ void t33_shared_tables() {
         if (d->white_labels == first->white_labels) ++sw6;
     }
     check(sw6 > 5, "t33_shared_tables: the TS0601_switch_6_gang definitions point at one array");
+    // Fix round 1 (review M3): the TS0601_cover definition serves the TS0601_cover_1 ids and the M3TYW-2.0-13 id; M3TYW lists no names, so it uses the one
+    // TS0601_cover_1 array, not a second one with the same 25 pairs.
+    const PreparedDefinition* cover = resolve("TS0601", "_TZE204_xu4a5rhj");
+    const PreparedDefinition* cover1 = resolve("TS0601", "_TZE200_zpzndjez");
+    check(cover && cover1 && cover != cover1 && cover->white_labels && cover->white_labels == cover1->white_labels,
+          "t33_shared_tables: TS0601_cover and a TS0601_cover_1 definition share one array");
     const PreparedDefinition* a = resolve("TS0601", "_TZE200_mwvfvw8g");
     const PreparedDefinition* b = resolve("TS0601", "_TZE200_aqnazj70");
     check(a && b && a != b && a->white_labels && b->white_labels && a->white_labels != b->white_labels,

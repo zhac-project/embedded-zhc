@@ -43,14 +43,13 @@ static constexpr const auto& kAutoExposes__TZE284_dvosyycn = ::zhc::shared_table
 // --- end auto-generated exposes ---
 }  // namespace
 
-static constexpr const auto& kWhiteLabels_Gen_TZE284_dvosyycn = ::zhc::shared_tables::kTbl_WhiteLabel_f4c288b9455d;
 extern const PreparedDefinition kDefGen__TZE284_dvosyycn{
     .zigbee_models=kM__TZE284_dvosyycn,.zigbee_models_count=1,
     .manufacturer_name_prefix=nullptr,
     .manufacturer_names=kN__TZE284_dvosyycn,.manufacturer_names_count=1,
     .model="TS0601_switch_8",.vendor="ZYXH",
     .meta=nullptr,.exposes=kAutoExposes__TZE284_dvosyycn,.exposes_count=sizeof(kAutoExposes__TZE284_dvosyycn)/sizeof(kAutoExposes__TZE284_dvosyycn[0]),
-    .white_labels=kWhiteLabels_Gen_TZE284_dvosyycn, .white_labels_count=sizeof(kWhiteLabels_Gen_TZE284_dvosyycn)/sizeof(kWhiteLabels_Gen_TZE284_dvosyycn[0]),
+    .white_labels=nullptr, .white_labels_count=0,
     .from_zigbee=kFz__TZE284_dvosyycn,
     .from_zigbee_count=sizeof(kFz__TZE284_dvosyycn)/sizeof(kFz__TZE284_dvosyycn[0]),
     .to_zigbee=kTz__TZE284_dvosyycn,

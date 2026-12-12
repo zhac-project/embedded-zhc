@@ -46,7 +46,7 @@ constexpr Expose kExp[]={
     {"state_reversal",           ExposeType::Binary,  Access::State, nullptr, nullptr, nullptr,   0},
     {"sensitivity",              ExposeType::Enum,    Access::State, nullptr, nullptr, kSensOpts, 4}};
 }
-constexpr const auto& kWL_kDef_ZIS_03 = ::zhc::tuya::z2m_white_labels::kZIS_03;
+static constexpr const auto& kWL_kDef_ZIS_03 = ::zhc::tuya::z2m_white_labels::kZIS_03;
 extern const PreparedDefinition kDef_ZIS_03{
     .zigbee_models=kM,.zigbee_models_count=1,.manufacturer_name_prefix=nullptr,
     .manufacturer_names=kN,.manufacturer_names_count=2,.model="ZIS-03",

@@ -27,7 +27,7 @@ static constexpr const auto& kExp = ::zhc::shared_tables::kTbl_Expose_a6fde0811e
 }
 // z2m zigbeeModel ids, any manufacturer (FingerprintPair with no manufacturer, W6-T1).
 constexpr FingerprintPair kAnyManu_kDefTS0601_switch_4g[] = { {"qnazj70", nullptr}, {"kjintbl", nullptr} };
-constexpr const auto& kWL_kDefTS0601_switch_4g = ::zhc::tuya::z2m_white_labels::kTS0601_switch;
+static constexpr const auto& kWL_kDefTS0601_switch_4g = ::zhc::tuya::z2m_white_labels::kTS0601_switch;
 extern const PreparedDefinition kDefTS0601_switch_4g{
     .zigbee_models=kM,.zigbee_models_count=1,.manufacturer_name_prefix=nullptr,
     .manufacturer_names=kN,.manufacturer_names_count=2,.model="TS0601_switch",

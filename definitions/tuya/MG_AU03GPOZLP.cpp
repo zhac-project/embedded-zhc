@@ -68,7 +68,7 @@ constexpr const char* kN_MgAu03[] = { "_TZE284_lq0ffndf" };
 
 }  // namespace
 
-constexpr const auto& kWL_kDef_MG_AU03GPOZLP = ::zhc::tuya::z2m_white_labels::kMG_AU03GPOZLP_XX;
+static constexpr const auto& kWL_kDef_MG_AU03GPOZLP = ::zhc::tuya::z2m_white_labels::kMG_AU03GPOZLP_XX;
 extern const PreparedDefinition kDef_MG_AU03GPOZLP{
     .zigbee_models=kM_MgAu03, .zigbee_models_count=sizeof(kM_MgAu03)/sizeof(kM_MgAu03[0]),
     .manufacturer_name_prefix=nullptr,

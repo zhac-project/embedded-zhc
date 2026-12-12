@@ -211,7 +211,7 @@ extern const PreparedDefinition kDefTS0505B{
     .config_steps_count=::zhc::generic::kConfigReadLightColorCount,
 };
 
-constexpr const auto& kWL_kDefTS0505B_moveToLevel = ::zhc::tuya::z2m_white_labels::kTS0505B_1;
+static constexpr const auto& kWL_kDefTS0505B_moveToLevel = ::zhc::tuya::z2m_white_labels::kTS0505B_1;
 extern const PreparedDefinition kDefTS0505B_moveToLevel{
     .zigbee_models=kModels,.zigbee_models_count=1,
     .manufacturer_name_prefix=nullptr,

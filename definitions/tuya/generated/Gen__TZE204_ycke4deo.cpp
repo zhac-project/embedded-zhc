@@ -52,7 +52,7 @@ constexpr Expose kAutoExposes__TZE204_ycke4deo[] = {
 // --- end auto-generated exposes ---
 }  // namespace
 
-constexpr const auto& kWL_kDefGen__TZE204_ycke4deo = ::zhc::tuya::z2m_white_labels::kTS0601_cover_10;
+static constexpr const auto& kWL_kDefGen__TZE204_ycke4deo = ::zhc::tuya::z2m_white_labels::kTS0601_cover_10;
 extern const PreparedDefinition kDefGen__TZE204_ycke4deo{
     .zigbee_models=kM__TZE204_ycke4deo,.zigbee_models_count=1,
     .manufacturer_name_prefix=nullptr,

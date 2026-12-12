@@ -87,7 +87,7 @@ extern const PreparedDefinition kDefTS0202{
 };
 
 // The Nedis ZBSM10WT: the same definition without the tamper expose.
-constexpr const auto& kWL_kDefTS0202_noTamper = ::zhc::tuya::z2m_white_labels::kTS0202;
+static constexpr const auto& kWL_kDefTS0202_noTamper = ::zhc::tuya::z2m_white_labels::kTS0202;
 extern const PreparedDefinition kDefTS0202_noTamper{
     .zigbee_models=kModels,.zigbee_models_count=sizeof(kModels)/sizeof(kModels[0]),
     .manufacturer_name_prefix=nullptr,

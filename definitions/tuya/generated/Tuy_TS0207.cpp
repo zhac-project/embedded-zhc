@@ -54,7 +54,7 @@ constexpr ConfigStep kConfigSteps_TS0207[] = {
 
 }  // namespace
 
-constexpr const auto& kWL_kDef_TS0207 = ::zhc::tuya::z2m_white_labels::kTS0207_water_leak_detector;
+static constexpr const auto& kWL_kDef_TS0207 = ::zhc::tuya::z2m_white_labels::kTS0207_water_leak_detector;
 extern const PreparedDefinition kDef_TS0207{
     .zigbee_models            = kModels_TS0207,
     .zigbee_models_count      = sizeof(kModels_TS0207)/sizeof(kModels_TS0207[0]),

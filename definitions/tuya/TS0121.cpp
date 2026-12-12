@@ -69,7 +69,7 @@ constexpr ConfigStep kSteps[] = {
     {ConfigStepOp::Read, 1, 0x0006, 0, 0, kReadOnOff, sizeof(kReadOnOff), 0},
 };
 
-constexpr const auto& kWL_kDefTS0121 = ::zhc::tuya::z2m_white_labels::kTS0121_plug;
+static constexpr const auto& kWL_kDefTS0121 = ::zhc::tuya::z2m_white_labels::kTS0121_plug;
 extern const PreparedDefinition kDefTS0121{
     .zigbee_models=kModels,.zigbee_models_count=1,
     .manufacturer_name_prefix=nullptr,.manufacturer_names=nullptr,.manufacturer_names_count=0,

@@ -56,7 +56,7 @@ constexpr Expose kExp[]={
 }
 // z2m zigbeeModel ids, any manufacturer (FingerprintPair with no manufacturer, W6-T1).
 constexpr FingerprintPair kAnyManu_kDefTS0601_thermostat[] = { {"kud7u2l", nullptr} };
-constexpr const auto& kWL_kDefTS0601_thermostat = ::zhc::tuya::z2m_white_labels::kTS0601_thermostat;
+static constexpr const auto& kWL_kDefTS0601_thermostat = ::zhc::tuya::z2m_white_labels::kTS0601_thermostat;
 extern const PreparedDefinition kDefTS0601_thermostat{
     .zigbee_models=kM,.zigbee_models_count=1,.manufacturer_name_prefix=nullptr,
     .manufacturer_names=kN,.manufacturer_names_count=17,.model="TS0601_thermostat",

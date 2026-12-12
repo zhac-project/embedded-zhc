@@ -24,7 +24,7 @@ constexpr const char* kN[]={
     "_TZE200_bynnczcb","_TZE200_kyfqmmyl"};
 static constexpr const auto& kExp = ::zhc::shared_tables::kTbl_Expose_64e8f189f41e;
 }
-constexpr const auto& kWL_kDefTS0601_switch_3g = ::zhc::tuya::z2m_white_labels::kTS0601_switch_3_gang;
+static constexpr const auto& kWL_kDefTS0601_switch_3g = ::zhc::tuya::z2m_white_labels::kTS0601_switch_3_gang;
 extern const PreparedDefinition kDefTS0601_switch_3g{
     .zigbee_models=kM,.zigbee_models_count=1,.manufacturer_name_prefix=nullptr,
     .manufacturer_names=kN,.manufacturer_names_count=5,.model="TS0601_switch_3_gang",

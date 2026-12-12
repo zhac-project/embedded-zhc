@@ -68,7 +68,7 @@ constexpr const char* kM[] = { "TS0601" };
 constexpr const char* kN[] = { "_TZE28C1000000_vosmoqsg", "_TZE28C1000000_ewn672ef" };
 }  // namespace
 
-constexpr const auto& kWL_kDef_ZF24Pro = ::zhc::tuya::z2m_white_labels::kZF24Pro;
+static constexpr const auto& kWL_kDef_ZF24Pro = ::zhc::tuya::z2m_white_labels::kZF24Pro;
 extern const PreparedDefinition kDef_ZF24Pro{
     .zigbee_models=kM,.zigbee_models_count=1,
     .manufacturer_name_prefix=nullptr,

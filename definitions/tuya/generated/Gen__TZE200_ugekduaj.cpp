@@ -43,14 +43,13 @@ static constexpr const auto& kAutoExposes__TZE200_ugekduaj = ::zhc::shared_table
 // --- end auto-generated exposes ---
 }  // namespace
 
-static constexpr const auto& kWhiteLabels_Gen_TZE200_ugekduaj = ::zhc::shared_tables::kTbl_WhiteLabel_6dccb1f5d581;
 extern const PreparedDefinition kDefGen__TZE200_ugekduaj{
     .zigbee_models=kM__TZE200_ugekduaj,.zigbee_models_count=1,
     .manufacturer_name_prefix=nullptr,
     .manufacturer_names=kN__TZE200_ugekduaj,.manufacturer_names_count=1,
     .model="SDM01",.vendor="Tuya",
     .meta=nullptr,.exposes=kAutoExposes__TZE200_ugekduaj,.exposes_count=sizeof(kAutoExposes__TZE200_ugekduaj)/sizeof(kAutoExposes__TZE200_ugekduaj[0]),
-    .white_labels=kWhiteLabels_Gen_TZE200_ugekduaj, .white_labels_count=sizeof(kWhiteLabels_Gen_TZE200_ugekduaj)/sizeof(kWhiteLabels_Gen_TZE200_ugekduaj[0]),
+    .white_labels=nullptr, .white_labels_count=0,
     .from_zigbee=kFz__TZE200_ugekduaj,
     .from_zigbee_count=sizeof(kFz__TZE200_ugekduaj)/sizeof(kFz__TZE200_ugekduaj[0]),
     .to_zigbee=kTz__TZE200_ugekduaj,

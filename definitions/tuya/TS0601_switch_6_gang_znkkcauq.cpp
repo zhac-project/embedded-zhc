@@ -72,7 +72,7 @@ constexpr Expose kAutoExposes__TZE284_znkkcauq[] = {
 // --- end auto-generated exposes ---
 }  // namespace
 
-constexpr const auto& kWL_kDef_TS0601_switch_6_gang_znkkcauq = ::zhc::tuya::z2m_white_labels::kTS0601_switch_6_gang;
+static constexpr const auto& kWL_kDef_TS0601_switch_6_gang_znkkcauq = ::zhc::tuya::z2m_white_labels::kTS0601_switch_6_gang;
 extern const PreparedDefinition kDef_TS0601_switch_6_gang_znkkcauq{
     .zigbee_models=kM__TZE284_znkkcauq,.zigbee_models_count=sizeof(kM__TZE284_znkkcauq)/sizeof(kM__TZE284_znkkcauq[0]),
     .manufacturer_name_prefix=nullptr,

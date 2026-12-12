@@ -52,7 +52,7 @@ constexpr Expose kExp[]={
      "Indicates run time alarm, door open alarm or normal status, will not return to normal until door is triggered again",
      kStatusOpts, sizeof(kStatusOpts)/sizeof(kStatusOpts[0])}};
 }
-constexpr const auto& kWL_kDefTS0601_garage = ::zhc::tuya::z2m_white_labels::kTS0601_garage_door_opener;
+static constexpr const auto& kWL_kDefTS0601_garage = ::zhc::tuya::z2m_white_labels::kTS0601_garage_door_opener;
 extern const PreparedDefinition kDefTS0601_garage{
     .zigbee_models=kM,.zigbee_models_count=1,.manufacturer_name_prefix=nullptr,
     .manufacturer_names=kN,.manufacturer_names_count=4,.model="TS0601_garage_door_opener",

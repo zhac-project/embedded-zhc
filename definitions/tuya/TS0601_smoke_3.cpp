@@ -29,7 +29,7 @@ constexpr Expose kExposes[]={
     {"battery_state", ExposeType::Enum, Access::State, nullptr, nullptr, kBattOpts, 3, ExposeCategory::Diagnostic},
 };
 }
-constexpr const auto& kWL_kDefTS0601_smoke_3 = ::zhc::tuya::z2m_white_labels::kTS0601_smoke_3;
+static constexpr const auto& kWL_kDefTS0601_smoke_3 = ::zhc::tuya::z2m_white_labels::kTS0601_smoke_3;
 extern const PreparedDefinition kDefTS0601_smoke_3{
     .zigbee_models=kM,.zigbee_models_count=1,.manufacturer_name_prefix=nullptr,
     .manufacturer_names=kN,.manufacturer_names_count=1,.model="TS0601_smoke_3",

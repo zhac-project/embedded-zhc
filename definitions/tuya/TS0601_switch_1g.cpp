@@ -24,7 +24,7 @@ static constexpr const auto& kExp = ::zhc::shared_tables::kTbl_Expose_f987070a55
 // z2m configure: reporting.bind(device.getEndpoint(1), ["genOnOff"]).
 static constexpr const auto& kZ2mBinds = ::zhc::shared_tables::kTbl_BindingSpec_0d40f059ad9f;
 
-constexpr const auto& kWL_kDefTS0601_switch_1g = ::zhc::tuya::z2m_white_labels::kTS0601_switch_1_gang;
+static constexpr const auto& kWL_kDefTS0601_switch_1g = ::zhc::tuya::z2m_white_labels::kTS0601_switch_1_gang;
 extern const PreparedDefinition kDefTS0601_switch_1g{
     .zigbee_models=kM,.zigbee_models_count=1,.manufacturer_name_prefix=nullptr,
     .manufacturer_names=kN,.manufacturer_names_count=3,.model="TS0601_switch_1_gang",

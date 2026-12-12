@@ -46,7 +46,7 @@ static constexpr const auto& kAutoBindings = ::zhc::shared_tables::kTbl_BindingS
 // --- end auto-generated block ---
 
 
-constexpr const auto& kWL_kDefTS0203 = ::zhc::tuya::z2m_white_labels::kTS0203;
+static constexpr const auto& kWL_kDefTS0203 = ::zhc::tuya::z2m_white_labels::kTS0203;
 extern const PreparedDefinition kDefTS0203{
     .zigbee_models=kModels,.zigbee_models_count=sizeof(kModels)/sizeof(kModels[0]),
     .manufacturer_name_prefix=nullptr,.manufacturer_names=nullptr,.manufacturer_names_count=0,

@@ -63,7 +63,7 @@ constexpr Expose kAutoExposes[] = {
 // --- end auto-generated block ---
 
 
-constexpr const auto& kWL_kDef_TS011F_plug_3 = ::zhc::tuya::z2m_white_labels::kTS011F_plug_3;
+static constexpr const auto& kWL_kDef_TS011F_plug_3 = ::zhc::tuya::z2m_white_labels::kTS011F_plug_3;
 extern const PreparedDefinition kDef_TS011F_plug_3{
     .zigbee_models=kModels_TS011F_plug_3, .zigbee_models_count=sizeof(kModels_TS011F_plug_3)/sizeof(kModels_TS011F_plug_3[0]),
     .manufacturer_name_prefix=nullptr,

@@ -34,7 +34,7 @@ const TzConverter* const kTzInv[] = { &kTzInvPosition, &::zhc::tuya::kTzLegacyTu
 constexpr const char* kM[]={"TS0601"};
 constexpr const char* kN[]={"_TZE200_nogaemzt","_TZE200_xuzcvlku","_TZE200_r0jdjrvi"};
 }
-constexpr const auto& kWL_kDefTS0601_cover_inv = ::zhc::tuya::z2m_white_labels::kTS0601_cover_1;
+static constexpr const auto& kWL_kDefTS0601_cover_inv = ::zhc::tuya::z2m_white_labels::kTS0601_cover_1;
 extern const PreparedDefinition kDefTS0601_cover_inv{
     .zigbee_models=kM,.zigbee_models_count=1,.manufacturer_name_prefix=nullptr,
     .manufacturer_names=kN,.manufacturer_names_count=3,.model="TS0601_cover_1",

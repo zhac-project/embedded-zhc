@@ -50,7 +50,7 @@ constexpr Expose kExp[]={
     {"fault",           ExposeType::Numeric, Access::State,    nullptr, "Fault details", nullptr, 0},
     {"battery",         ExposeType::Numeric, Access::State,    "%",     nullptr, nullptr, 0}};
 }
-constexpr const auto& kWL_kDef_TZE200_mlglxwp3 = ::zhc::tuya::z2m_white_labels::kTS0601_cover_12;
+static constexpr const auto& kWL_kDef_TZE200_mlglxwp3 = ::zhc::tuya::z2m_white_labels::kTS0601_cover_12;
 extern const PreparedDefinition kDef_TZE200_mlglxwp3{
     .zigbee_models=kM,.zigbee_models_count=sizeof(kM)/sizeof(kM[0]),.manufacturer_name_prefix=nullptr,
     .manufacturer_names=kN,.manufacturer_names_count=sizeof(kN)/sizeof(kN[0]),.model="TS0601_cover_12",

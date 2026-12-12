@@ -46,7 +46,7 @@ static constexpr const auto& kBindings_TS0201 = ::zhc::shared_tables::kTbl_Bindi
 
 }  // namespace
 
-constexpr const auto& kWL_kDef_TS0201 = ::zhc::tuya::z2m_white_labels::kTS0201;
+static constexpr const auto& kWL_kDef_TS0201 = ::zhc::tuya::z2m_white_labels::kTS0201_generic;
 extern const PreparedDefinition kDef_TS0201{
     .zigbee_models            = kModels_TS0201,
     .zigbee_models_count      = sizeof(kModels_TS0201)/sizeof(kModels_TS0201[0]),
@@ -70,7 +70,7 @@ extern const PreparedDefinition kDef_TS0201{
 };
 
 // `_TZ3000_lqmvrwa2` (SEDEA eTH730): z2m's TS0201 without the TS0201_battery filter (the manufacturer is exempt, tuya.ts:1921), so plain fz.battery.
-constexpr const auto& kWL_kDef_TS0201_lqmvrwa2 = ::zhc::tuya::z2m_white_labels::kTS0201_2;
+static constexpr const auto& kWL_kDef_TS0201_lqmvrwa2 = ::zhc::tuya::z2m_white_labels::kTS0201;
 extern const PreparedDefinition kDef_TS0201_lqmvrwa2{
     .zigbee_models            = kModels_TS0201,
     .zigbee_models_count      = sizeof(kModels_TS0201)/sizeof(kModels_TS0201[0]),
@@ -94,7 +94,7 @@ extern const PreparedDefinition kDef_TS0201_lqmvrwa2{
 };
 
 // Same sensor, the five TS0201_humidity manus (z2m v26.133.0 tuya.ts fzLocal.TS0201_humidity).
-constexpr const auto& kWL_kDef_TS0201_humidity10 = ::zhc::tuya::z2m_white_labels::kTS0201_2;
+static constexpr const auto& kWL_kDef_TS0201_humidity10 = ::zhc::tuya::z2m_white_labels::kTS0201;
 extern const PreparedDefinition kDef_TS0201_humidity10{
     .zigbee_models            = kModels_TS0201_humidity10,
     .zigbee_models_count      = 1,

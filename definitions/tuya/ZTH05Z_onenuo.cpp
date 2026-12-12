@@ -103,7 +103,7 @@ constexpr const char* kManus_Onenuo[]  = { "_TZE284_qf5mzewi", "_TZE2841000000_q
 
 }  // namespace
 
-constexpr const auto& kWL_kDef_ZTH05Z_onenuo = ::zhc::tuya::z2m_white_labels::kZTH05Z;
+static constexpr const auto& kWL_kDef_ZTH05Z_onenuo = ::zhc::tuya::z2m_white_labels::kZTH05Z;
 extern const PreparedDefinition kDef_ZTH05Z_onenuo{
     .zigbee_models=kModels_Onenuo,
     .zigbee_models_count=sizeof(kModels_Onenuo)/sizeof(kModels_Onenuo[0]),
