@@ -62,9 +62,9 @@ constexpr Expose kAutoExposes__TZE204_eaulras5[] = {
     {"near_movement_sensitivity", ExposeType::Numeric, Access::StateSet, nullptr, nullptr, nullptr, 0, ExposeCategory::State, 0, 10, 1},
     {"near_presence_sensitivity", ExposeType::Numeric, Access::StateSet, nullptr, nullptr, nullptr, 0, ExposeCategory::State, 0, 10, 1},
     {"far_presence_sensitivity", ExposeType::Numeric, Access::StateSet, nullptr, nullptr, nullptr, 0, ExposeCategory::State, 0, 10, 1},
-    {"closest_detection_distance", ExposeType::Numeric, Access::StateSet, "m", nullptr, nullptr, 0, ExposeCategory::State, 0, 7, 0},
-    {"largest_movement_detection_distance", ExposeType::Numeric, Access::StateSet, "m", nullptr, nullptr, 0, ExposeCategory::State, 0, 7, 0},
-    {"largest_presence_detection_distance", ExposeType::Numeric, Access::StateSet, "m", nullptr, nullptr, 0, ExposeCategory::State, 0, 7, 0},
+    {"closest_detection_distance", ExposeType::Numeric, Access::StateSet, "m", nullptr, nullptr, 0, ExposeCategory::State, 1, 70, 1, 1},
+    {"largest_movement_detection_distance", ExposeType::Numeric, Access::StateSet, "m", nullptr, nullptr, 0, ExposeCategory::State, 1, 70, 1, 1},
+    {"largest_presence_detection_distance", ExposeType::Numeric, Access::StateSet, "m", nullptr, nullptr, 0, ExposeCategory::State, 1, 70, 1, 1},
     {"restore_factory", ExposeType::Binary, Access::StateSet, nullptr, nullptr, nullptr, 0},
     {"led_indicator", ExposeType::Binary, Access::StateSet, nullptr, nullptr, nullptr, 0},
 };

@@ -47,8 +47,8 @@ constexpr const char* kAutoOpts__TZE204_no6qtgtl_0[] = {"none", "motion", "stati
 constexpr Expose kAutoExposes__TZE204_no6qtgtl[] = {
     {"presence_state", ExposeType::Enum, Access::State, nullptr, nullptr, kAutoOpts__TZE204_no6qtgtl_0, 3},
     {"target_distance_closest", ExposeType::Numeric, Access::State, "m", nullptr, nullptr, 0},
-    {"near_detection", ExposeType::Numeric, Access::StateSet, "m", nullptr, nullptr, 0, ExposeCategory::State, 0, 6, 0},
-    {"far_detection", ExposeType::Numeric, Access::StateSet, "m", nullptr, nullptr, 0, ExposeCategory::State, 0, 6, 0},
+    {"near_detection", ExposeType::Numeric, Access::StateSet, "m", nullptr, nullptr, 0, ExposeCategory::State, 1, 60, 0, 1},
+    {"far_detection", ExposeType::Numeric, Access::StateSet, "m", nullptr, nullptr, 0, ExposeCategory::State, 1, 60, 0, 1},
     {"static_sensitivity", ExposeType::Numeric, Access::StateSet, nullptr, nullptr, nullptr, 0, ExposeCategory::State, 0, 10, 0},
     {"motion_sensitivity", ExposeType::Numeric, Access::StateSet, nullptr, nullptr, nullptr, 0, ExposeCategory::State, 0, 10, 0},
 };

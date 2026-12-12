@@ -2647,8 +2647,9 @@ constexpr ::zhc::tuya::TuyaEnumEntry kTbl_TuyaEnumEntry_43fcd5c47159[2] = {
 constexpr ::zhc::tuya::TuyaEnumEntry kTbl_TuyaEnumEntry_45b5bd3078be[3] = {
  {0, "0"}, {1, "1"}, {2, "2"} 
 };
-constexpr ::zhc::tuya::TuyaEnumEntry kTbl_TuyaEnumEntry_46c3598dc35b[2] = {
+constexpr ::zhc::tuya::TuyaEnumEntry kTbl_TuyaEnumEntry_46c3598dc35b[3] = {
     { 0, "off" },
+    { 1, "off/on" },   // z2m tuya.ts:18413
     { 2, "on" },
 };
 constexpr ::zhc::tuya::TuyaEnumEntry kTbl_TuyaEnumEntry_478609e92254[3] = {
@@ -2722,8 +2723,9 @@ constexpr ::zhc::tuya::TuyaEnumEntry kTbl_TuyaEnumEntry_56996e194e06[2] = {
     { 0, "timed" },
     { 1, "difference" },
 };
-constexpr ::zhc::tuya::TuyaEnumEntry kTbl_TuyaEnumEntry_570095083668[1] = {
+constexpr ::zhc::tuya::TuyaEnumEntry kTbl_TuyaEnumEntry_570095083668[2] = {
     { 0, "Normal" },
+    { 1, "Occupancy detection" },   // z2m tuya.ts:25424
 };
 constexpr ::zhc::tuya::TuyaEnumEntry kTbl_TuyaEnumEntry_5714a4824163[3] = {
     { 0, "low" },
@@ -3359,8 +3361,9 @@ constexpr ::zhc::tuya::TuyaEnumEntry kTbl_TuyaEnumEntry_d665114fea3d[3] = {
     { 1, "success" },
     { 2, "learning" },
 };
-constexpr ::zhc::tuya::TuyaEnumEntry kTbl_TuyaEnumEntry_d770e51a7df9[2] = {
+constexpr ::zhc::tuya::TuyaEnumEntry kTbl_TuyaEnumEntry_d770e51a7df9[3] = {
     { 0, "mon_sun" },
+    { 1, "mon_fri+sat+sun" },   // z2m tuya.ts:12039; the generator dropped labels with `+` and `/`
     { 2, "separate" },
 };
 constexpr ::zhc::tuya::TuyaEnumEntry kTbl_TuyaEnumEntry_d857b49df0ac[1] = {

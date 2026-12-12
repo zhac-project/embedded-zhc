@@ -37,7 +37,10 @@ inline bool tz_calibration_4096(std::string_view key, const Value& in, const TzC
     if (!std::isfinite(v)) return false;
     // z2m `to` is v < 0 ? 4096 + v : v, and the frame builder rounds that sum (convertDecimalValueTo4ByteHexArray,
     // Math.round: a half goes up): -1.5 -> 4094.5 -> 4095, 2.5 -> 3.
-    Value w{}; w.type = ValueType::Int; w.i = static_cast<std::int64_t>(std::floor((v < 0 ? 4096.0 + v : v) + 0.5));
+    const double sum = std::floor((v < 0 ? 4096.0 + v : v) + 0.5);
+    // The device value is 32 bits: a number beyond it is refused (the cast below was undefined for 1e30; Task 35, M2 of the Task 15 review).
+    if (!(sum >= -2147483648.0 && sum <= 2147483647.0)) return false;
+    Value w{}; w.type = ValueType::Int; w.i = static_cast<std::int64_t>(sum);
     return tz_tuya_datapoints(key, w, self, def, ctx, out, out_size);
 }
 

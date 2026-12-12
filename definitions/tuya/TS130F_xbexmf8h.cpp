@@ -38,7 +38,7 @@ constexpr const char* kSwitchOpts[]={"momentary","toggle"};
 constexpr Expose kExp[]={
     {"state",            ExposeType::Enum,    Access::StateSet, nullptr, nullptr, kStOpts, 3},
     {"position",         ExposeType::Numeric, Access::StateSet, "%",     nullptr, nullptr, 0, ExposeCategory::State, 0, 100, 1},
-    {"calibration_time", ExposeType::Numeric, Access::State,    "s",     "Calibration time measured by motor", nullptr, 0, ExposeCategory::Diagnostic},
+    {"calibration_time", ExposeType::Numeric, Access::State,    "s",     "Calibration time measured by motor", nullptr, 0, ExposeCategory::Diagnostic, 0, 0, 1, 1},
     {"motor_direction",  ExposeType::Enum,    Access::StateSet, nullptr, nullptr, kDirOpts, 2},
     {"calibration",      ExposeType::Binary,  Access::StateSet, nullptr, "Calibration mode", nullptr, 0, ExposeCategory::Config},
     {"switch_type",      ExposeType::Enum,    Access::StateSet, nullptr, "Type of the installed switch", kSwitchOpts, 2, ExposeCategory::Config},

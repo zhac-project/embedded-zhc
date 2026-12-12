@@ -66,7 +66,7 @@ constexpr Expose kExp_ZSN_03P[] = {
     { "humidity",                ExposeType::Numeric, ::zhc::Access::State,    "%",     "Measured relative humidity",   nullptr, 0 },
     { "battery_state",           ExposeType::Enum,    ::zhc::Access::State,    nullptr, "Battery state",                kBatteryStateOpts_ZSN_03P, 3 },
     { "temperature_unit",        ExposeType::Enum,    ::zhc::Access::StateSet, nullptr, "Temperature unit",             kTempUnitOpts_ZSN_03P,     2 },
-    { "temperature_calibration", ExposeType::Numeric, ::zhc::Access::StateSet, "°C",    "Temperature calibration offset", nullptr, 0 },
+    { "temperature_calibration", ExposeType::Numeric, ::zhc::Access::StateSet, "°C",    "Temperature calibration offset", nullptr, 0 , ExposeCategory::State, -20, 20, 1, 1},
     { "humidity_calibration",    ExposeType::Numeric, ::zhc::Access::StateSet, "%",     "Humidity calibration offset",  nullptr, 0 },
 };
 

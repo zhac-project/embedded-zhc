@@ -51,8 +51,7 @@ constexpr const char* kModels[] = { "6dfgetq" };
 constexpr const char* kSystemModes[] = { "off", "auto", "heat" };
 constexpr const char* kRunning[] = { "idle", "heat", "cool" };
 constexpr Expose kExp[] = {
-    {"current_heating_setpoint", ExposeType::Numeric, Access::StateSet, "°C", "Temperature setpoint", nullptr, 0,
-     ExposeCategory::State, 5, 30, 0},
+    {"current_heating_setpoint", ExposeType::Numeric, Access::StateSet, "°C", "Temperature setpoint", nullptr, 0, ExposeCategory::State, 50, 300, 5, 1},
     {"local_temperature", ExposeType::Numeric, Access::State, "°C", "Current temperature measured on the device",
      nullptr, 0},
     {"system_mode", ExposeType::Enum, Access::StateSet, nullptr, "Mode of this device", kSystemModes,

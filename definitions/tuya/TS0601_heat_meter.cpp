@@ -53,17 +53,17 @@ using FX = ::zhc::tuya::factory::TuyaRw<cfg>;
 
 constexpr const char* kPeriodOpts[] = { "1h", "2h", "3h", "4h", "6h", "8h", "12h", "24h", "48h", "72h" };
 constexpr Expose kExp[] = {
-    {"water_consumed",            ExposeType::Numeric, Access::State,    "m³",   "Total water consumption", nullptr, 0},
-    {"monthly_water_consumption", ExposeType::Numeric, Access::State,    "m³",   "Monthly water consumption", nullptr, 0},
-    {"daily_water_consumption",   ExposeType::Numeric, Access::State,    "m³",   "Daily water consumption", nullptr, 0},
+    {"water_consumed",            ExposeType::Numeric, Access::State,    "m³",   "Total water consumption", nullptr, 0, ExposeCategory::State, 0, 0, 1, 3},
+    {"monthly_water_consumption", ExposeType::Numeric, Access::State,    "m³",   "Monthly water consumption", nullptr, 0, ExposeCategory::State, 0, 0, 1, 3},
+    {"daily_water_consumption",   ExposeType::Numeric, Access::State,    "m³",   "Daily water consumption", nullptr, 0, ExposeCategory::State, 0, 0, 1, 3},
     {"report_period",             ExposeType::Enum,    Access::StateSet, nullptr, "Report period", kPeriodOpts, 10},
     {"fault",                     ExposeType::String,  Access::State,    nullptr, "Alarm event status", nullptr, 0},
     {"prepayment_switch",         ExposeType::Binary,  Access::StateSet, nullptr, "Cumulative metering switch", nullptr, 0},
-    {"cumulative_heat",           ExposeType::Numeric, Access::State,    "kWh",  "Cumulative heat", nullptr, 0},
+    {"cumulative_heat",           ExposeType::Numeric, Access::State,    "kWh",  "Cumulative heat", nullptr, 0, ExposeCategory::State, 0, 0, 1, 2},
     {"meter_id",                  ExposeType::Numeric, Access::State,    nullptr, "Meter identification number", nullptr, 0},
-    {"instantaneous_flow_rate",   ExposeType::Numeric, Access::State,    "m³/h", "Instantaneous flow rate", nullptr, 0},
-    {"inlet_water_temperature",   ExposeType::Numeric, Access::State,    "°C",   "Inlet water temperature", nullptr, 0},
-    {"outlet_water_temperature",  ExposeType::Numeric, Access::State,    "°C",   "Outlet water temperature", nullptr, 0},
+    {"instantaneous_flow_rate",   ExposeType::Numeric, Access::State,    "m³/h", "Instantaneous flow rate", nullptr, 0, ExposeCategory::State, 0, 0, 1, 3},
+    {"inlet_water_temperature",   ExposeType::Numeric, Access::State,    "°C",   "Inlet water temperature", nullptr, 0, ExposeCategory::State, 0, 0, 1, 2},
+    {"outlet_water_temperature",  ExposeType::Numeric, Access::State,    "°C",   "Outlet water temperature", nullptr, 0, ExposeCategory::State, 0, 0, 1, 2},
     {"voltage",                   ExposeType::Numeric, Access::State,    "mV",   "Battery voltage", nullptr, 0},
 };
 constexpr const char* kM[] = { "TS0601" };

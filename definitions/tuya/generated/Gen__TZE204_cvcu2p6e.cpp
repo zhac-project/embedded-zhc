@@ -75,8 +75,8 @@ constexpr Expose kAutoExposes__TZE204_cvcu2p6e[] = {
     {"window", ExposeType::Binary, Access::State, nullptr, nullptr, nullptr, 0},
     {"alarm_switch", ExposeType::Binary, Access::State, nullptr, nullptr, nullptr, 0},
     {"local_temperature", ExposeType::Numeric, Access::State, "°C", nullptr, nullptr, 0},
-    {"current_heating_setpoint", ExposeType::Numeric, Access::StateSet, "°C", nullptr, nullptr, 0, ExposeCategory::State, 5, 35, 0},
-    {"local_temperature_calibration", ExposeType::Numeric, Access::StateSet, "°C", nullptr, nullptr, 0, ExposeCategory::State, -30, 30, 0},
+    {"current_heating_setpoint", ExposeType::Numeric, Access::StateSet, "°C", nullptr, nullptr, 0, ExposeCategory::State, 50, 350, 5, 1},
+    {"local_temperature_calibration", ExposeType::Numeric, Access::StateSet, "°C", nullptr, nullptr, 0, ExposeCategory::State, -300, 300, 1, 1},
     {"preset", ExposeType::Enum, Access::StateSet, nullptr, nullptr, kAutoOpts__TZE204_cvcu2p6e_11, 4},
     {"system_mode", ExposeType::Enum, Access::State, nullptr, nullptr, kAutoOpts__TZE204_cvcu2p6e_12, 3},
     {"running_state", ExposeType::Enum, Access::State, nullptr, nullptr, kAutoOpts__TZE204_cvcu2p6e_13, 2},
@@ -90,7 +90,7 @@ constexpr Expose kAutoExposes__TZE204_cvcu2p6e[] = {
     {"screen_orientation", ExposeType::Enum, Access::StateSet, nullptr, nullptr, kAutoOpts__TZE204_cvcu2p6e_21, 2},
     {"display_brightness", ExposeType::Enum, Access::StateSet, nullptr, nullptr, kAutoOpts__TZE204_cvcu2p6e_22, 3},
     {"mode", ExposeType::Enum, Access::StateSet, nullptr, nullptr, kAutoOpts__TZE204_cvcu2p6e_23, 2},
-    {"switch_deviation_eco", ExposeType::Numeric, Access::StateSet, "°C", nullptr, nullptr, 0, ExposeCategory::State, 0, 5, 0},
+    {"switch_deviation_eco", ExposeType::Numeric, Access::StateSet, "°C", nullptr, nullptr, 0, ExposeCategory::State, 5, 50, 1, 1},
 };
 // --- end auto-generated exposes ---
 }  // namespace

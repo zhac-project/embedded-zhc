@@ -43,10 +43,10 @@ constexpr const char* kN__TZE200_vuwtqx0t[] = { "_TZE200_vuwtqx0t" };
 constexpr const char* kAutoOpts__TZE200_vuwtqx0t_11[] = {"1h", "2h", "3h", "4h", "6h", "8h", "12h", "24h"};
 constexpr Expose kAutoExposes__TZE200_vuwtqx0t[] = {
     {"state", ExposeType::Binary, Access::StateSet, nullptr, nullptr, nullptr, 0},
-    {"water_consumed", ExposeType::Numeric, Access::State, "L", nullptr, nullptr, 0},
-    {"reverse_water_consumed", ExposeType::Numeric, Access::State, "L", nullptr, nullptr, 0},
-    {"month_consumption", ExposeType::Numeric, Access::State, "L", nullptr, nullptr, 0},
-    {"daily_consumption", ExposeType::Numeric, Access::State, "L", nullptr, nullptr, 0},
+    {"water_consumed", ExposeType::Numeric, Access::State, "L", nullptr, nullptr, 0, ExposeCategory::State, 0, 0, 1, 3},
+    {"reverse_water_consumed", ExposeType::Numeric, Access::State, "L", nullptr, nullptr, 0, ExposeCategory::State, 0, 0, 1, 3},
+    {"month_consumption", ExposeType::Numeric, Access::State, "L", nullptr, nullptr, 0, ExposeCategory::State, 0, 0, 1, 3},
+    {"daily_consumption", ExposeType::Numeric, Access::State, "L", nullptr, nullptr, 0, ExposeCategory::State, 0, 0, 1, 3},
     {"flow_rate", ExposeType::Numeric, Access::State, "L/h", nullptr, nullptr, 0},
     {"auto_clean", ExposeType::Binary, Access::StateSet, nullptr, nullptr, nullptr, 0},
     {"temperature", ExposeType::Numeric, Access::State, "°C", nullptr, nullptr, 0},

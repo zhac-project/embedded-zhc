@@ -53,7 +53,7 @@ constexpr const char* kAutoOpts__TZE200_g9a3awaj_1[] = {"off", "heat"};
 constexpr const char* kAutoOpts__TZE200_g9a3awaj_2[] = {"idle", "heat"};
 constexpr const char* kAutoOpts__TZE200_g9a3awaj_3[] = {"manual", "program"};
 constexpr Expose kAutoExposes__TZE200_g9a3awaj[] = {
-    {"current_heating_setpoint", ExposeType::Numeric, Access::StateSet, "°C", nullptr, nullptr, 0, ExposeCategory::State, 5, 60, 0},
+    {"current_heating_setpoint", ExposeType::Numeric, Access::StateSet, "°C", nullptr, nullptr, 0, ExposeCategory::State, 50, 600, 5, 1},
     {"system_mode", ExposeType::Enum, Access::StateSet, nullptr, nullptr, kAutoOpts__TZE200_g9a3awaj_1, 2},
     {"running_state", ExposeType::Enum, Access::State, nullptr, nullptr, kAutoOpts__TZE200_g9a3awaj_2, 2},
     {"preset", ExposeType::Enum, Access::StateSet, nullptr, nullptr, kAutoOpts__TZE200_g9a3awaj_3, 2},

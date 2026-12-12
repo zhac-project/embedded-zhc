@@ -85,15 +85,14 @@ constexpr const char* kMe173PresetOpts[]       = { "schedule", "manual", "off", 
 constexpr const char* kMe173RunningStateOpts[] = { "idle", "heat" };
 constexpr const char* kMe173DisplayOpts[]      = { "left", "right" };
 
-// Flat climate exposes (project rule). 0.5 °C steps are not expressible in
-// the integer value_step, left unspecified.
+// Flat climate exposes (project rule). z2m's 0.5 °C setpoint step is stored in units of 10^-value_decimals (5..35 step 0.5 = 50, 350, 5, decimals 1).
 constexpr Expose kExposes_Me173[] = {
     { "child_lock", ExposeType::Binary, ::zhc::Access::StateSet, nullptr,
       "Enables/disables physical input on the device", nullptr, 0 },
     { "battery", ExposeType::Numeric, ::zhc::Access::State, "%",
       "Remaining battery in %", nullptr, 0, ExposeCategory::Diagnostic, 0, 100, 0 },
     { "current_heating_setpoint", ExposeType::Numeric, ::zhc::Access::StateSet, "°C",
-      "Temperature setpoint", nullptr, 0, ExposeCategory::State, 5, 35, 0 },
+      "Temperature setpoint", nullptr, 0, ExposeCategory::State, 50, 350, 5, 1},
     { "local_temperature", ExposeType::Numeric, ::zhc::Access::State, "°C",
       "Current temperature measured on the device", nullptr, 0 },
     { "system_mode", ExposeType::Enum, ::zhc::Access::StateSet, nullptr,
@@ -105,9 +104,9 @@ constexpr Expose kExposes_Me173[] = {
     { "local_temperature_calibration", ExposeType::Numeric, ::zhc::Access::StateSet, "°C",
       "Offset to add/subtract to the local temperature", nullptr, 0, ExposeCategory::State, -9, 9, 1 },
     { "eco_temperature", ExposeType::Numeric, ::zhc::Access::StateSet, "°C",
-      "Eco temperature", nullptr, 0, ExposeCategory::State, 10, 20, 0 },
+      "Eco temperature", nullptr, 0, ExposeCategory::State, 100, 200, 5, 1},
     { "comfort_temperature", ExposeType::Numeric, ::zhc::Access::StateSet, "°C",
-      "Comfort temperature", nullptr, 0, ExposeCategory::State, 10, 25, 0 },
+      "Comfort temperature", nullptr, 0, ExposeCategory::State, 100, 250, 5, 1},
     { "window_detection", ExposeType::Binary, ::zhc::Access::StateSet, nullptr,
       "Enable open window detection", nullptr, 0 },
     { "window_open", ExposeType::Binary, ::zhc::Access::State, nullptr,

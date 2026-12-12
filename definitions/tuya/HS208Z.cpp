@@ -84,7 +84,7 @@ constexpr Expose kExp[] = {
     {"detection_sensitivity", ExposeType::Numeric, Access::StateSet, nullptr, "Motion Detection Sensitivity", nullptr, 0, ExposeCategory::State, 1, 10, 0},
     {"motion_detection_mode", ExposeType::Enum, Access::StateSet, nullptr, "Motion detection mode", kOpts15, 3},
     {"indicator", ExposeType::Binary, Access::StateSet, nullptr, "LED indicator mode", nullptr, 0},
-    {"temperature_calibration", ExposeType::Numeric, Access::StateSet, "°C", "Temperature Calibration", nullptr, 0},
+    {"temperature_calibration", ExposeType::Numeric, Access::StateSet, "°C", "Temperature Calibration", nullptr, 0, ExposeCategory::State, -40, 40, 5, 1},
     {"humidity_calibration", ExposeType::Numeric, Access::StateSet, "%", "Humidity Calibration", nullptr, 0, ExposeCategory::State, -10, 10, 0},
     {"vibration_sensitivity", ExposeType::Numeric, Access::StateSet, nullptr, "Vibration Sensitivity", nullptr, 0, ExposeCategory::State, 1, 100, 0},
     {"vibration_delay", ExposeType::Numeric, Access::StateSet, "s", "Vibration Clear Delay Time", nullptr, 0, ExposeCategory::State, 1, 1440, 0},

@@ -44,11 +44,11 @@ constexpr const char* kN__TZE284_ajlu4cud[] = { "_TZE284_ajlu4cud" };
 // --- auto-generated exposes by zhac-tools/emit/emit_exposes.py (26.105.0) ---
 constexpr const char* kAutoOpts__TZE284_ajlu4cud_5[] = {"1h", "2h", "3h", "4h", "6h", "8h", "12h", "24h"};
 constexpr Expose kAutoExposes__TZE284_ajlu4cud[] = {
-    {"water_consumed", ExposeType::Numeric, Access::State, "m³", nullptr, nullptr, 0},
-    {"month_consumption", ExposeType::Numeric, Access::State, "m³", nullptr, nullptr, 0},
-    {"daily_consumption", ExposeType::Numeric, Access::State, "m³", nullptr, nullptr, 0},
-    {"flow_rate", ExposeType::Numeric, Access::State, "m³/h", nullptr, nullptr, 0},
-    {"reverse_water_consumed", ExposeType::Numeric, Access::State, "m³", nullptr, nullptr, 0},
+    {"water_consumed", ExposeType::Numeric, Access::State, "m³", nullptr, nullptr, 0, ExposeCategory::State, 0, 0, 1, 3},
+    {"month_consumption", ExposeType::Numeric, Access::State, "m³", nullptr, nullptr, 0, ExposeCategory::State, 0, 0, 1, 3},
+    {"daily_consumption", ExposeType::Numeric, Access::State, "m³", nullptr, nullptr, 0, ExposeCategory::State, 0, 0, 1, 3},
+    {"flow_rate", ExposeType::Numeric, Access::State, "m³/h", nullptr, nullptr, 0, ExposeCategory::State, 0, 0, 1, 3},
+    {"reverse_water_consumed", ExposeType::Numeric, Access::State, "m³", nullptr, nullptr, 0, ExposeCategory::State, 0, 0, 1, 3},
     {"report_period", ExposeType::Enum, Access::StateSet, nullptr, nullptr, kAutoOpts__TZE284_ajlu4cud_5, 8},
     {"meter_id", ExposeType::String, Access::State, nullptr, nullptr, nullptr, 0},
     {"temperature", ExposeType::Numeric, Access::State, "°C", nullptr, nullptr, 0},

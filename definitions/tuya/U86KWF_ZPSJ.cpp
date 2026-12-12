@@ -25,11 +25,11 @@ constexpr const char* kW6V_U86KWF_ZPSJ_running_state[] = {"idle", "heat", "cool"
 constexpr const char* kW6V_U86KWF_ZPSJ_sm_system_mode[] = {"off", "auto", "heat"};
 constexpr Expose kAutoExposes[] = {
     {"local_temperature", ExposeType::Numeric, Access::State, "°C", nullptr, nullptr, 0},
-    {"occupied_heating_setpoint", ExposeType::Numeric, Access::StateSet, "°C", nullptr, nullptr, 0},
+    {"occupied_heating_setpoint", ExposeType::Numeric, Access::StateSet, "°C", nullptr, nullptr, 0, ExposeCategory::State, 50, 300, 5, 1},
     {"system_mode", ExposeType::Enum, Access::StateSet, nullptr, nullptr, kW6V_U86KWF_ZPSJ_sm_system_mode, sizeof(kW6V_U86KWF_ZPSJ_sm_system_mode) / sizeof(kW6V_U86KWF_ZPSJ_sm_system_mode[0])},
     {"fan_mode", ExposeType::Binary, Access::StateSet, nullptr, nullptr, nullptr, 0},
     {"running_state", ExposeType::Enum, Access::State, nullptr, nullptr, kW6V_U86KWF_ZPSJ_running_state, sizeof(kW6V_U86KWF_ZPSJ_running_state) / sizeof(kW6V_U86KWF_ZPSJ_running_state[0])},
-    {"local_temperature_calibration", ExposeType::Numeric, Access::StateSet, "°C", nullptr, nullptr, 0, ExposeCategory::State, -30, 30},
+    {"local_temperature_calibration", ExposeType::Numeric, Access::StateSet, "°C", nullptr, nullptr, 0, ExposeCategory::State, -300, 300, 1, 1},
     {"pi_heating_demand", ExposeType::Numeric, Access::State, "%", nullptr, nullptr, 0, ExposeCategory::State, 0, 100},
 };
 

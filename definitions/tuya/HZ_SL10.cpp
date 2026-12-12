@@ -42,7 +42,7 @@ constexpr Expose kExp[]={
     {"battery",                 ExposeType::Numeric, Access::State, "%",     nullptr, nullptr,   0},
     {"temperature_unit",        ExposeType::Enum,    Access::State, nullptr, nullptr, kUnitOpts, 2},
     {"illuminance",             ExposeType::Numeric, Access::State, "lx",    nullptr, nullptr,   0},
-    {"temperature_calibration", ExposeType::Numeric, Access::State, nullptr, nullptr, nullptr,   0},
+    {"temperature_calibration", ExposeType::Numeric, Access::State, nullptr, nullptr, nullptr,   0, ExposeCategory::State, -20, 20, 1, 1},
     {"soil_calibration",        ExposeType::Numeric, Access::State, nullptr, nullptr, nullptr,   0},
     {"temperature_sampling",    ExposeType::Numeric, Access::State, nullptr, nullptr, nullptr,   0},
     {"soil_sampling",           ExposeType::Numeric, Access::State, nullptr, nullptr, nullptr,   0},

@@ -71,12 +71,12 @@ constexpr Expose kAutoExposes__TZE204_dhotiauw[] = {
     {"update_frequency", ExposeType::Numeric, Access::StateSet, "s", nullptr, nullptr, 0, ExposeCategory::State, 3, 60, 0},
     {"timestamp_a", ExposeType::Numeric, Access::State, nullptr, nullptr, nullptr, 0},
     {"timestamp_b", ExposeType::Numeric, Access::State, nullptr, nullptr, nullptr, 0},
-    {"calibration_ac_frequency", ExposeType::Numeric, Access::StateSet, nullptr, nullptr, nullptr, 0, ExposeCategory::State, 0, 1, 0},
-    {"calibration_voltage", ExposeType::Numeric, Access::StateSet, nullptr, nullptr, nullptr, 0, ExposeCategory::State, 0, 1, 0},
-    {"calibration_power_a", ExposeType::Numeric, Access::StateSet, nullptr, nullptr, nullptr, 0, ExposeCategory::State, 0, 1, 0},
-    {"calibration_current_a", ExposeType::Numeric, Access::StateSet, nullptr, nullptr, nullptr, 0, ExposeCategory::State, 0, 1, 0},
-    {"calibration_power_b", ExposeType::Numeric, Access::StateSet, nullptr, nullptr, nullptr, 0, ExposeCategory::State, 0, 1, 0},
-    {"calibration_current_b", ExposeType::Numeric, Access::StateSet, nullptr, nullptr, nullptr, 0, ExposeCategory::State, 0, 1, 0},
+    {"calibration_ac_frequency", ExposeType::Numeric, Access::StateSet, nullptr, nullptr, nullptr, 0, ExposeCategory::State, 50, 150, 1, 2},
+    {"calibration_voltage", ExposeType::Numeric, Access::StateSet, nullptr, nullptr, nullptr, 0, ExposeCategory::State, 50, 150, 1, 2},
+    {"calibration_power_a", ExposeType::Numeric, Access::StateSet, nullptr, nullptr, nullptr, 0, ExposeCategory::State, 50, 150, 1, 2},
+    {"calibration_current_a", ExposeType::Numeric, Access::StateSet, nullptr, nullptr, nullptr, 0, ExposeCategory::State, 50, 150, 1, 2},
+    {"calibration_power_b", ExposeType::Numeric, Access::StateSet, nullptr, nullptr, nullptr, 0, ExposeCategory::State, 50, 150, 1, 2},
+    {"calibration_current_b", ExposeType::Numeric, Access::StateSet, nullptr, nullptr, nullptr, 0, ExposeCategory::State, 50, 150, 1, 2},
 };
 // --- end auto-generated exposes ---
 }  // namespace

@@ -43,12 +43,12 @@ constexpr const char* kRunningStateOpts[] = { "idle", "heat" };
 constexpr const char* kSensorTypeOpts[] = { "internal", "external", "both" };
 constexpr Expose kExp[] = {
     {"local_temperature", ExposeType::Numeric, Access::State, "°C", nullptr, nullptr, 0},
-    {"current_heating_setpoint", ExposeType::Numeric, Access::StateSet, "°C", nullptr, nullptr, 0, ExposeCategory::State, 5, 35, 0},
-    {"local_temperature_calibration", ExposeType::Numeric, Access::StateSet, "°C", nullptr, nullptr, 0, ExposeCategory::Config, -9, 9, 0},
+    {"current_heating_setpoint", ExposeType::Numeric, Access::StateSet, "°C", nullptr, nullptr, 0, ExposeCategory::State, 50, 350, 5, 1},
+    {"local_temperature_calibration", ExposeType::Numeric, Access::StateSet, "°C", nullptr, nullptr, 0, ExposeCategory::Config, -90, 90, 5, 1},
     {"system_mode", ExposeType::Enum, Access::StateSet, nullptr, nullptr, kSystemModeOpts, 2},
     {"preset", ExposeType::Enum, Access::StateSet, nullptr, nullptr, kPresetOpts, 4},
     {"running_state", ExposeType::Enum, Access::State, nullptr, nullptr, kRunningStateOpts, 2},
-    {"hysteresis", ExposeType::Numeric, Access::StateSet, "°C", "Switching hysteresis", nullptr, 0, ExposeCategory::Config, 0, 5, 0},
+    {"hysteresis", ExposeType::Numeric, Access::StateSet, "°C", "Switching hysteresis", nullptr, 0, ExposeCategory::Config, 5, 50, 5, 1},
     {"sensor_type", ExposeType::Enum, Access::StateSet, nullptr, "Temperature sensor selection", kSensorTypeOpts, 3, ExposeCategory::Config},
     {"holiday_temperature", ExposeType::Numeric, Access::StateSet, "°C", "Setpoint in holiday mode", nullptr, 0, ExposeCategory::State, 5, 35, 1},
     {"holiday_days", ExposeType::Numeric, Access::StateSet, "d", "Holiday mode duration", nullptr, 0, ExposeCategory::State, 1, 30, 1},

@@ -10021,6 +10021,359 @@ void t34_all() {
     t34_table();
 }
 
+// ── Task 35: fractional bounds and dropped enum labels (S11) ──────────────────────────────────────────────────────────────────────────────
+// z2m's numeric exposes carry min / max / step like 5..30 / 0.5, -9.5..9.5 / 0.5, 0..9.5 / 0.15 (tuya.ts withSetpoint, withLocalTemperatureCalibration,
+// withValueStep). Expose::value_decimals holds them: min, max and step in units of 10^-decimals (types.hpp). kT35Rows is the oracle's own output
+// (z2m_oracle/dump.js, per fingerprint for a dynamic list) for every fingerprint whose definition exposes the key as a Numeric. Enum labels the generator
+// dropped (a label with `/` or `+`): lookup({off: 0, "off/on": 1, on: 2}) DP12 `indicator` (tuya.ts:18413), lookup({mon_sun: 0, "mon_fri+sat+sun": 1,
+// separate: 2}) TV02 DP31 `working_day` (:12036-12041), lookup({Normal: 0, "Occupancy detection": 1}) MTD085-ZB DP120 `distance_report_mode` (:25420-25426).
+// The shared Numeric writer rounds as z2m does (convertDecimalValueTo4ByteHexArray, lib/tuya.ts:589: `Math.round`, a half goes up: -0.5 -> 0, -1.5 -> -1).
+#include "test_parity_tuya_t35_bounds.inc"
+
+bool t35_near(double a, double b) { return std::fabs(a - b) <= 1e-9 * std::max(1.0, std::fabs(b)); }
+
+// The row of `key` as the definition for (model id, manufacturer) lists it; null when the fingerprint, the key or the Numeric type is missing.
+const Expose* t35_row(const char* mid, const char* mfr, const char* key, const PreparedDefinition** out = nullptr) {
+    const PreparedDefinition* d = resolve(mid, mfr);
+    if (out) *out = d;
+    const Expose* x = d ? find_expose(*d, key) : nullptr;
+    return x && x->type == ExposeType::Numeric ? x : nullptr;
+}
+
+// A row's raw fields: min, max, step as stored (units of 10^-decimals) and the decimals.
+bool t35_raw(const char* mid, const char* mfr, const char* key, int mn, int mx, int st, int dec, const char* what) {
+    const Expose* x = t35_row(mid, mfr, key);
+    const bool ok = x && x->value_min == mn && x->value_max == mx && x->value_step == st && x->value_decimals == dec;
+    if (!ok && x) std::printf("  %s: stored %d, %d, %d, decimals %d\n", what, (int)x->value_min, (int)x->value_max, (int)x->value_step, (int)x->value_decimals);
+    check(ok, what);
+    return ok;
+}
+
+// Every z2m row: the fingerprint's definition has z2m's numbers (in the unit of the expose).
+void t35_table() {
+    constexpr std::size_t kRows = sizeof(kT35Rows) / sizeof(kT35Rows[0]);
+    check(kRows >= 500, "t35_table: the generated table has its rows");
+    for (const T35Row& r : kT35Rows) {
+        char w[300];
+        const Expose* x = t35_row(r.model_id, r.manufacturer, r.key);
+        std::snprintf(w, sizeof w, "t35_table: %s/%s (z2m %s) `%s` is a Numeric expose", r.model_id, r.manufacturer ? r.manufacturer : "-", r.z2m_model, r.key);
+        if (!x) { check(false, w); continue; }
+        const bool mn = r.min == kNo || t35_near(expose_min(*x), r.min);
+        const bool mx = r.max == kNo || t35_near(expose_max(*x), r.max);
+        const bool st = r.step == kNo || t35_near(expose_step(*x), r.step);
+        if (!(mn && mx && st))
+            std::printf("  t35_table: %s/%s `%s`: z2m %g..%g step %g (z2m %s), ZHAC %g..%g step %g\n", r.model_id, r.manufacturer ? r.manufacturer : "-", r.key,
+                        r.min == kNo ? NAN : r.min, r.max == kNo ? NAN : r.max, r.step == kNo ? NAN : r.step, r.z2m_model, expose_min(*x), expose_max(*x), expose_step(*x));
+        std::snprintf(w, sizeof w, "t35_table: %s/%s (z2m %s) `%s` has z2m's min, max and step", r.model_id, r.manufacturer ? r.manufacturer : "-", r.z2m_model, r.key);
+        check(mn && mx && st, w);
+    }
+}
+
+// The Tuya setData frame a write produced: dp, wire type, data (header: 01 00 00 | status 00, sequence 01).
+struct T35Wire { bool ok = false; std::uint8_t dp = 0, type = 0; Bytes data; };
+T35Wire t35_wire(const Enc& e) {
+    T35Wire w{};
+    if (!e.ok || e.cluster != 0xEF00 || e.frame.size() < 9) return w;
+    const std::size_t len = (static_cast<std::size_t>(e.frame[7]) << 8) | e.frame[8];
+    if (e.frame.size() < 9 + len) return w;
+    w.ok = true; w.dp = e.frame[5]; w.type = e.frame[6];
+    w.data.assign(e.frame.begin() + 9, e.frame.begin() + 9 + static_cast<std::ptrdiff_t>(len));
+    return w;
+}
+
+// What a decimal write does on the wire. `accepted`: the writer takes a Float. `exact`: the same number comes back from the device's own report of that
+// datapoint. `scaled`: it does not (the device scale is coarser than the expose step: z2m's own raw converters); `negative_half`: such a row whose
+// negative value lands on a half of the device scale (the Math.round rows).
+struct T35Stats { int rows = 0, accepted = 0, exact = 0, scaled = 0, other = 0, negative_half = 0; };
+
+// A value of the row's own grid inside its range, with a fraction: one step above the middle (20.5 on 5..35 step 0.5, 0.1 on -9..9 step 0.1).
+double t35_pick(const Expose& x) {
+    const double mn = expose_min(x), mx = expose_max(x), st = expose_step(x);
+    if (!x.value_step || mx <= mn) return 3 * (st > 0 ? st : 0.5);
+    const double mid = mn + std::floor((mx - mn) / st / 2.0 + 0.5) * st;
+    return mid + st <= mx + 1e-9 ? mid + st : mid;
+}
+
+void t35_write_one(const PreparedDefinition& d, const char* mid, const char* mfr, const char* key, double v, T35Stats& st, bool verbose) {
+    RuntimeContext& ctx = test_ctx();
+    char w[300];
+    std::snprintf(w, sizeof w, "t35_float_write: %s/%s `%s` accepts the decimal %g", mid, mfr ? mfr : "-", key, v);
+    ++st.rows;
+    const Enc e = encode(d, key, real(static_cast<float>(v)), ctx);
+    check(e.ok, w);
+    if (!e.ok) { if (verbose) std::printf("T35_NO_WRITER|%s|%s|%s\n", mid, mfr ? mfr : "", key); return; }
+    ++st.accepted;
+    const T35Wire wire = t35_wire(e);
+    if (!wire.ok || wire.type != 0x02 || wire.data.size() != 4) { ++st.other; return; }
+    const DispatchResult back = tuya_report(d, wire.dp, wire.type, wire.data, test_ctx());
+    const double got = f_of(back, key);
+    if (got < -1e17) { ++st.other; return; }
+    // the device scale (decoding 1000 gives 1000 / divisor); scripts/t35_scale_check.py compares it with z2m's own converter's
+    const DispatchResult k = tuya_report(d, wire.dp, wire.type, Bytes{0, 0, 0x03, 0xE8}, test_ctx());
+    const double unit = f_of(k, key) / 1000.0;
+    if (verbose && v > 0) std::printf("T35_UNIT|%s|%s|%s|%g\n", mid, mfr ? mfr : "", key, unit);
+    if (std::fabs(got - v) <= 1e-4 * std::max(1.0, std::fabs(v))) { ++st.exact; return; }
+    ++st.scaled;
+    // where the value falls on the device scale
+    const double n = unit > 0 ? std::fabs(v / unit) : 0.0;
+    const bool half = v < 0 && std::fabs((n - std::floor(n)) - 0.5) < 1e-3;
+    if (half) ++st.negative_half;
+    if (verbose) std::printf("  t35_scaled: %s/%s `%s` writes %g -> device %d (reads back %g)%s\n", mid, mfr ? mfr : "-", key, v,
+                             (int)((wire.data[0] << 24) | (wire.data[1] << 16) | (wire.data[2] << 8) | wire.data[3]), got, half ? "  NEGATIVE HALF" : "");
+}
+
+void t35_write(const PreparedDefinition& d, const char* mid, const char* mfr, const char* key, const Expose& x, T35Stats& st, bool verbose) {
+    const double v = t35_pick(x);
+    t35_write_one(d, mid, mfr, key, v, st, verbose);
+    if (x.value_min < 0 && -v >= expose_min(x)) t35_write_one(d, mid, mfr, key, -v, st, verbose);   // the negative side of a calibration
+}
+
+// Every writable row z2m gives fractional numbers for takes a Float: a converter that only took integers would refuse 21.5 now that the UI offers it.
+void t35_float_writes() {
+    const bool verbose = std::getenv("T35_VERBOSE") != nullptr;
+    T35Stats st;
+    std::set<std::pair<const PreparedDefinition*, std::string>> seen;
+    for (const T35Row& r : kT35Rows) {
+        const PreparedDefinition* d = nullptr;
+        const Expose* x = t35_row(r.model_id, r.manufacturer, r.key, &d);
+        if (!x || !r.writable || x->access == Access::State || !seen.insert({d, r.key}).second) continue;
+        t35_write(*d, r.model_id, r.manufacturer, r.key, *x, st, verbose);
+    }
+    // the rows an earlier task already gave decimals to (Task 15 calibrations, ...) on the Tuya registry
+    for (std::size_t i = 0; i < devices::tuya::kTuyaRegistryCount; ++i) {
+        const PreparedDefinition* d = devices::tuya::kTuyaRegistry[i];
+        if (!d) continue;
+        for (std::size_t k = 0; k < d->exposes_count; ++k) {
+            const Expose& x = d->exposes[k];
+            if (x.type != ExposeType::Numeric || x.access == Access::State || !x.value_decimals || !x.name || !seen.insert({d, x.name}).second) continue;
+            t35_write(*d, d->model, nullptr, x.name, x, st, verbose);
+        }
+    }
+    std::printf("t35_float_writes: %d decimal writes, %d accepted; %d come back exactly from the device's report, %d are rounded by the device scale (z2m's own "
+                "raw converters), %d of them on a negative half; %d have no plain value datapoint\n", st.rows, st.accepted, st.exact, st.scaled, st.negative_half, st.other);
+}
+
+// Which rows can send a negative half through the shared Numeric writer: a writable Numeric datapoint row with a negative range. On its own grid (the
+// expose's min + k * step) it reaches a half when the step is finer than the device scale (TWC-R01: -8..8 step 0.5 on a raw datapoint); from the API
+// (scripts, rules) any of them can be sent an off-grid -0.25.
+void t35_negative_half_survey() {
+    const bool verbose = std::getenv("T35_VERBOSE") != nullptr;
+    int rows = 0, grid = 0;
+    std::set<const PreparedDefinition*> defs, grid_defs;
+    for (const PreparedDefinition* d : registries()) {
+        if (!d) continue;
+        const tuya::TuyaDatapointMap* map = nullptr;
+        for (std::size_t f = 0; f < d->from_zigbee_count && !map; ++f) {
+            const FzConverter* fz = d->from_zigbee[f];
+            if (fz && fz->family == FrameFamily::TuyaDp && fz->user_config && fz->fn.tuya_fn == &tuya::fz_tuya_datapoints) map = static_cast<const tuya::TuyaDatapointMap*>(fz->user_config);
+        }
+        if (!map) continue;
+        for (std::size_t k = 0; k < d->exposes_count; ++k) {
+            const Expose& x = d->exposes[k];
+            if (x.type != ExposeType::Numeric || x.access == Access::State || x.value_min >= 0 || !x.name) continue;
+            const tuya::TuyaDpMapEntry* row = nullptr;
+            for (std::uint8_t e = 0; e < map->count; ++e)
+                if (map->entries[e].out_key && std::strcmp(map->entries[e].out_key, x.name) == 0 && map->entries[e].type == TuyaDpType::Numeric && !map->entries[e].expand) row = &map->entries[e];
+            if (!row) continue;
+            ++rows; defs.insert(d);
+            const double unit = row->divisor_f != 0.0f ? 1.0 / row->divisor_f : row->divisor > 1 ? 1.0 / row->divisor : 1.0;
+            const double mn = expose_min(x), mx = expose_max(x), st = expose_step(x);
+            bool half = false;
+            for (int j = 0; st > 0 && j <= 4000 && mn + j * st <= mx + 1e-9; ++j) {
+                const double v = mn + j * st;
+                if (v >= 0) break;
+                const double n = std::fabs(v / unit);
+                if (std::fabs((n - std::floor(n)) - 0.5) < 1e-6) { half = true; break; }
+            }
+            if (half) { ++grid; grid_defs.insert(d); }
+            if (verbose && half) std::printf("  t35_negative_half: %s / %s `%s` %g..%g step %g on a device scale of %g\n", d->vendor ? d->vendor : "-", d->model ? d->model : "-", x.name, mn, mx, st, unit);
+        }
+    }
+    std::printf("t35_negative_half: %d writable Numeric datapoint rows (%d definitions) have a negative range and go through the shared writer; %d rows (%d definitions) reach a half on their own grid\n",
+                rows, (int)defs.size(), grid, (int)grid_defs.size());
+}
+
+// The z2m numbers the task names, as stored.
+void t35_named() {
+    // TV02-Zigbee (tuya.ts:11959-12000): `withSetpoint("current_heating_setpoint", 5, 30, 0.5)`, calibration -5..5 step 0.1.
+    t35_raw("TS0601", "_TZE200_7yoranx2", "current_heating_setpoint", 50, 300, 5, 1, "t35_named: TV02 current_heating_setpoint 5..30 step 0.5");
+    t35_raw("TS0601", "_TZE200_7yoranx2", "local_temperature_calibration", -50, 50, 1, 1, "t35_named: TV02 local_temperature_calibration -5..5 step 0.1");
+    // ZWT07 5..60 step 0.5; TRV602 / TRV601 calibration -30..30 step 0.1; floor thermostat -9..9 step 0.1.
+    t35_raw("TS0601", "_TZE200_g9a3awaj", "current_heating_setpoint", 50, 600, 5, 1, "t35_named: ZWT07 current_heating_setpoint 5..60 step 0.5");
+    t35_raw("TS0601", "_TZE200_rtrmfadk", "local_temperature_calibration", -300, 300, 1, 1, "t35_named: TRV602 local_temperature_calibration -30..30 step 0.1");
+    t35_raw("TS0601", "_TZE204_6a4vxfnv", "local_temperature_calibration", -90, 90, 1, 1, "t35_named: floor_thermostat_006 local_temperature_calibration -9..9 step 0.1");
+    // TS0601_smart_human_presence_sensor_1 (tuya.ts:23950): minimum_range / maximum_range 0..9.5 step 0.15, decimals 2.
+    t35_raw("TS0601", "_TZE200_ikvncluo", "minimum_range", 0, 950, 15, 2, "t35_named: smart_human_presence_1 minimum_range 0..9.5 step 0.15");
+    t35_raw("TS0601", "_TZE200_ikvncluo", "maximum_range", 0, 950, 15, 2, "t35_named: smart_human_presence_1 maximum_range 0..9.5 step 0.15");
+    // Task 15 carry M7: thermostat_14 _TZE284_vjpaih9f calibration -9.5..9.5 step 0.5 (tuya.ts:28477).
+    t35_raw("TS0601", "_TZE284_vjpaih9f", "local_temperature_calibration", -95, 95, 5, 1, "t35_named: thermostat_14 _TZE284_vjpaih9f local_temperature_calibration -9.5..9.5 step 0.5");
+    // ME173 (tuya.ts:12199 area): the flat setpoint row says 5..35 step 0.5 now.
+    // The rows Task 15 set are not rescaled (decimals stay 1, the same stored numbers).
+    t35_raw("TS0601", "_TZE204_ilzkxrav", "local_temperature_calibration", -80, 80, 5, 1, "t35_named: TWC-R01 calibration keeps Task 15's -8..8 step 0.5");
+    t35_raw("TS0601", "_TZE284_eekpf0ft", "local_temperature_calibration", -95, 95, 5, 1, "t35_named: TR-M3Z _TZE284 calibration keeps Task 15's -9.5..9.5 step 0.5");
+    t35_raw("TS0601", "_TZE200_xixlazkg", "local_temperature_calibration", -99, 99, 1, 1, "t35_named: fancoil calibration keeps Task 15's -9.9..9.9 step 0.1");
+    t35_raw("TS0601", "_TZE204_gops3slb", "local_temperature_calibration", -99, 99, 1, 1, "t35_named: ZWT198 calibration keeps Task 15's -9.9..9.9 step 0.1");
+    // An expose that is not fractional stays whole.
+    const Expose* whole = t35_row("TS0601", "_TZE200_7yoranx2", "boost_timeset_countdown");
+    check(!whole || whole->value_decimals == 0, "t35_named: a whole-number TV02 row keeps decimals 0");
+}
+
+// The dropped labels.
+void t35_labels() {
+    char w[200];
+    // DP12 `indicator` {off 0, "off/on" 1, on 2} on the two fan_dimmer_and_light_switch ids (tuya.ts:18413).
+    for (const char* fp : {"_TZE204_bql5khqx", "_TZE204_2jnoy8dj"}) {
+        const PreparedDefinition* d = resolve("TS0601", fp);
+        if (!d) { check(false, "t35_labels: fan_dimmer_and_light_switch resolves"); continue; }
+        const char* names[] = {"off", "off/on", "on"};
+        for (int raw = 0; raw < 3; ++raw) {
+            std::snprintf(w, sizeof w, "t35_labels: %s DP12 enum %d reads `indicator` %s", fp, raw, names[raw]);
+            check(s_is(tuya_report(*d, 12, 0x04, {static_cast<std::uint8_t>(raw)}, test_ctx()), "indicator", names[raw]), w);
+            std::snprintf(w, sizeof w, "t35_labels: %s `indicator` %s writes DP12 enum %d", fp, names[raw], raw);
+            bytes_are(encode(*d, "indicator", str(names[raw]), test_ctx()), tuya_frame({12, 0x04, 0x00, 0x01, static_cast<std::uint8_t>(raw)}), w);
+        }
+    }
+    // MTD085-ZB DP120 `distance_report_mode` {Normal 0, "Occupancy detection" 1} (tuya.ts:25420).
+    for (const char* fp : {"_TZ321C_fkzihax8", "_TZ321C_4slreunp"}) {
+        const PreparedDefinition* d = resolve("TS0225", fp);
+        if (!d) { check(false, "t35_labels: MTD085-ZB resolves"); continue; }
+        const char* names[] = {"Normal", "Occupancy detection"};
+        for (int raw = 0; raw < 2; ++raw) {
+            std::snprintf(w, sizeof w, "t35_labels: %s DP120 enum %d reads `distance_report_mode` %s", fp, raw, names[raw]);
+            check(s_is(tuya_report(*d, 120, 0x04, {static_cast<std::uint8_t>(raw)}, test_ctx()), "distance_report_mode", names[raw]), w);
+            std::snprintf(w, sizeof w, "t35_labels: %s `distance_report_mode` %s writes DP120 enum %d", fp, names[raw], raw);
+            // `tuyaSendCommand: "sendData"` (tuya.ts:25365): command 0x04, not setData 0x00.
+            bytes_are(encode(*d, "distance_report_mode", str(names[raw]), test_ctx()), Bytes{0x01, 0x00, 0x04, 0x00, 0x01, 120, 0x04, 0x00, 0x01, static_cast<std::uint8_t>(raw)}, w);
+        }
+    }
+}
+
+// TV02-Zigbee `working_day` {mon_sun 0, "mon_fri+sat+sun" 1, separate 2} (tuya.ts:12036-12041), and the Task 24 carry: with the mode published by the device,
+// the `schedule` composite (DP106) writes z2m's bitmap for it (lib/tuya.ts:2277: a workday 31, saturday / sunday their own bit).
+void t35_tv02_working_day() {
+    const char* const fps[] = {"_TZE200_7yoranx2", "_TZE200_e9ba97vf", "_TZE200_fsow0qsk", "_TZE200_hue3yfsn", "_TZE200_k1tumq4t", "_TZE200_kds0pmmv", "_TZE200_lhzapfg9",
+                               "_TZE200_lllliz3p", "_TZE200_lnbfnyxd", "_TZE200_py4cm3he", "_TZE200_sur6q7ko", "_TZE200_wsbfwodu", "_TZE200_x9axofse"};
+    const char* const names[] = {"mon_sun", "mon_fri+sat+sun", "separate"};
+    const int raws[] = {0, 1, 2};
+    auto composite = [](int bits) { Bytes b = {static_cast<std::uint8_t>(bits), 36, 0, 215, 104, 1, 4, 144, 0, 180}; for (int i = 0; i < 7; ++i) b.insert(b.end(), {144, 0, 180}); return b; };
+    char w[260];
+    for (const char* fp : fps) {
+        const PreparedDefinition* d = resolve("TS0601", fp);
+        if (!d) { std::snprintf(w, sizeof w, "t35_tv02: %s resolves", fp); check(false, w); continue; }
+        for (int i = 0; i < 3; ++i) {
+            std::snprintf(w, sizeof w, "t35_tv02: %s DP31 enum %d reads `working_day` %s", fp, raws[i], names[i]);
+            check(s_is(tuya_report(*d, 31, 0x04, {static_cast<std::uint8_t>(raws[i])}, test_ctx()), "working_day", names[i]), w);
+            std::snprintf(w, sizeof w, "t35_tv02: %s `working_day` %s writes DP31 enum %d", fp, names[i], raws[i]);
+            bytes_are(encode(*d, "working_day", str(names[i]), test_ctx()), tuya_frame({31, 0x04, 0x00, 0x01, static_cast<std::uint8_t>(raws[i])}), w);
+        }
+        // the expose lists the three words (unchanged), and the report is what the hub keeps as the state for the composite
+        const Expose* x = find_expose(*d, "working_day");
+        std::snprintf(w, sizeof w, "t35_tv02: %s `working_day` is an Enum of three words", fp);
+        check(x && x->type == ExposeType::Enum && x->enum_count == 3 && std::strcmp(x->enum_values[1], "mon_fri+sat+sun") == 0, w);
+        const DispatchResult r = tuya_report(*d, 31, 0x04, {1}, test_ctx());
+        const Value* kept = r.merged.find("working_day");
+        if (!kept || kept->type != ValueType::StringRef) { std::snprintf(w, sizeof w, "t35_tv02: %s publishes the mode", fp); check(false, w); continue; }
+        const char* friday   = "{\"week_day\":\"friday\",\"schedule\":\"06:00/21.5 17:20/26 24:00/18\"}";
+        const char* saturday = "{\"week_day\":\"saturday\",\"schedule\":\"06:00/21.5 17:20/26 24:00/18\"}";
+        std::snprintf(w, sizeof w, "t35_tv02: %s mode reported by the device -> `schedule` friday writes the workday bitmap 31", fp);
+        bytes_are(encode(*d, "schedule", str(friday), t21_ctx({{"working_day", kept->str}})), t23_setdata(106, composite(31)), w);
+        std::snprintf(w, sizeof w, "t35_tv02: %s mode reported by the device -> `schedule` saturday writes its own bit 32", fp);
+        bytes_are(encode(*d, "schedule", str(saturday), t21_ctx({{"working_day", kept->str}})), t23_setdata(106, composite(32)), w);
+    }
+}
+
+// The shared Numeric writer: z2m's Math.round, a half goes up (-0.5 -> 0, -1.5 -> -1, -2.5 -> -2, 2.5 -> 3), on the integer-divisor path (raw converters,
+// TWC-R01 DP19 as-is) and with a divisor (ZWT198 DP19 / 10: -0.25 -> -2.5 -> -2).
+void t35_rounding() {
+    const PreparedDefinition* twc = resolve("TS0601", "_TZE204_ilzkxrav");
+    if (!twc) { check(false, "t35_rounding: TWC-R01 resolves"); return; }
+    struct C { double in; std::int32_t raw; };
+    // z2m tuya.ts:27741 DP19 valueConverter.raw -> convertDecimalValueTo4ByteHexArray(Math.round(v))
+    const C raw_cases[] = {{-0.5, 0}, {0.5, 1}, {-1.5, -1}, {1.5, 2}, {-2.5, -2}, {2.5, 3}, {-7.5, -7}, {-0.4, 0}, {-0.6, -1}, {-3, -3}, {4, 4}};
+    char w[200];
+    for (const C& c : raw_cases) {
+        const std::int32_t u = c.raw;
+        const Bytes want = tuya_frame({19, 0x02, 0x00, 0x04, static_cast<std::uint8_t>((u >> 24) & 0xFF), static_cast<std::uint8_t>((u >> 16) & 0xFF),
+                                       static_cast<std::uint8_t>((u >> 8) & 0xFF), static_cast<std::uint8_t>(u & 0xFF)});
+        std::snprintf(w, sizeof w, "t35_rounding: TWC-R01 calibration %g -> device %d (Math.round)", c.in, (int)c.raw);
+        bytes_are(encode(*twc, "local_temperature_calibration", real(static_cast<float>(c.in)), test_ctx()), want, w);
+    }
+    const PreparedDefinition* zwt = resolve("TS0601", "_TZE204_gops3slb");   // ZWT198 DP19 divideBy10
+    if (!zwt) { check(false, "t35_rounding: ZWT198 resolves"); return; }
+    const C ten_cases[] = {{-0.25, -2}, {0.25, 3}, {-0.35, -3}, {-2.5, -25}, {2.5, 25}, {-0.05, 0}, {-0.15, -1}};
+    for (const C& c : ten_cases) {
+        const std::int32_t u = c.raw;
+        const Bytes want = tuya_frame({19, 0x02, 0x00, 0x04, static_cast<std::uint8_t>((u >> 24) & 0xFF), static_cast<std::uint8_t>((u >> 16) & 0xFF),
+                                       static_cast<std::uint8_t>((u >> 8) & 0xFF), static_cast<std::uint8_t>(u & 0xFF)});
+        std::snprintf(w, sizeof w, "t35_rounding: ZWT198 calibration %g -> device %d (divideBy10, Math.round)", c.in, (int)c.raw);
+        bytes_are(encode(*zwt, "local_temperature_calibration", real(static_cast<float>(c.in)), test_ctx()), want, w);
+    }
+}
+
+// Task 15 carry M2: the 12-bit calibration writer takes a Float, and a number outside the 32-bit device value is refused (it was an unbounded double cast to
+// int64).
+void t35_calibration_4096_guard() {
+    const PreparedDefinition* d = resolve("TS0601", "_TZE200_xixlazkg");   // fancoil DP44
+    if (!d) { check(false, "t35_cal4096: fancoil resolves"); return; }
+    auto wire = [](std::uint32_t v) { return tuya_frame({44, 0x02, 0x00, 0x04, static_cast<std::uint8_t>(v >> 24), static_cast<std::uint8_t>(v >> 16), static_cast<std::uint8_t>(v >> 8), static_cast<std::uint8_t>(v)}); };
+    bytes_are(encode(*d, "local_temperature_calibration", real(-1.5f), test_ctx()), wire(4095), "t35_cal4096: -1.5 -> 4095 (4096 - 1.5 = 4094.5, Math.round)");
+    bytes_are(encode(*d, "local_temperature_calibration", real(2.5f), test_ctx()), wire(3), "t35_cal4096: 2.5 -> 3");
+    bytes_are(encode(*d, "local_temperature_calibration", real(-3.0f), test_ctx()), wire(4093), "t35_cal4096: -3 -> 4093");
+    check(!encode(*d, "local_temperature_calibration", real(1e30f), test_ctx()).ok, "t35_cal4096: 1e30 is refused");
+    check(!encode(*d, "local_temperature_calibration", real(-1e30f), test_ctx()).ok, "t35_cal4096: -1e30 is refused");
+    check(!encode(*d, "local_temperature_calibration", real(5e9f), test_ctx()).ok, "t35_cal4096: 5e9 (beyond the 32-bit value) is refused");
+    check(!encode(*d, "local_temperature_calibration", ival(INT64_MAX), test_ctx()).ok, "t35_cal4096: INT64_MAX is refused");
+    check(!encode(*d, "local_temperature_calibration", ival(INT64_MIN), test_ctx()).ok, "t35_cal4096: INT64_MIN is refused");
+    check(!encode(*d, "local_temperature_calibration", real(NAN), test_ctx()).ok, "t35_cal4096: NaN is refused");
+    check(encode(*d, "local_temperature_calibration", ival(2000000000), test_ctx()).ok, "t35_cal4096: a number inside the 32-bit value is still written");
+}
+
+// Sweep: an expose Enum value with `/` or `+` in its text must be a label of the datapoint table of the same key (the generator dropped such labels).
+void t35_label_sweep() {
+    int bad = 0;
+    for (std::size_t i = 0; i < devices::tuya::kTuyaRegistryCount; ++i) {
+        const PreparedDefinition* d = devices::tuya::kTuyaRegistry[i];
+        if (!d) continue;
+        for (std::size_t f = 0; f < d->from_zigbee_count; ++f) {
+            const FzConverter* fz = d->from_zigbee[f];
+            if (!fz || fz->family != FrameFamily::TuyaDp || !fz->user_config || fz->fn.tuya_fn != &tuya::fz_tuya_datapoints) continue;
+            const auto* map = static_cast<const tuya::TuyaDatapointMap*>(fz->user_config);
+            for (std::size_t k = 0; k < d->exposes_count; ++k) {
+                const Expose& x = d->exposes[k];
+                if (x.type != ExposeType::Enum || !x.name) continue;
+                for (std::size_t v = 0; v < x.enum_count; ++v) {
+                    const char* want = x.enum_values[v];
+                    if (!want || !std::strpbrk(want, "/+")) continue;
+                    bool entry_seen = false, label_seen = false;
+                    for (std::uint8_t e = 0; e < map->count; ++e) {
+                        const tuya::TuyaDpMapEntry& row = map->entries[e];
+                        if (!row.out_key || std::strcmp(row.out_key, x.name) != 0 || row.type != TuyaDpType::Enum || !row.enum_table) continue;
+                        entry_seen = true;
+                        for (std::uint8_t t = 0; t < row.enum_count; ++t) if (row.enum_table[t].label && std::strcmp(row.enum_table[t].label, want) == 0) label_seen = true;
+                    }
+                    if (entry_seen && !label_seen) {
+                        ++bad;
+                        std::printf("  t35_label_sweep: %s / %s: `%s` lists \"%s\" but its datapoint table has no such label\n", d->vendor ? d->vendor : "-", d->model ? d->model : "-", x.name, want);
+                    }
+                }
+            }
+        }
+    }
+    check(bad == 0, "t35_label_sweep: every Enum expose value with `/` or `+` is a label of its datapoint table");
+}
+
+void t35_all() {
+    t35_table();
+    t35_named();
+    t35_float_writes();
+    t35_negative_half_survey();
+    t35_labels();
+    t35_tv02_working_day();
+    t35_rounding();
+    t35_calibration_4096_guard();
+    t35_label_sweep();
+}
+
 }  // namespace
 
 int main() {
@@ -10068,6 +10421,7 @@ int main() {
     t32_all();
     t33_all();
     t34_all();
+    t35_all();
     if (g_failures) { std::printf("%d check(s) failed\n", g_failures); return 1; }
     std::printf("zhc_parity_tuya_tests: all checks passed\n");
     return 0;

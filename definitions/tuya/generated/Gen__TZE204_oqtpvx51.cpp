@@ -61,9 +61,9 @@ constexpr Expose kAutoExposes__TZE204_oqtpvx51[] = {
     {"presence", ExposeType::Binary, Access::State, nullptr, nullptr, nullptr, 0},
     {"target_distance", ExposeType::Numeric, Access::State, "m", nullptr, nullptr, 0},
     {"radar_sensitivity", ExposeType::Numeric, Access::StateSet, nullptr, nullptr, nullptr, 0, ExposeCategory::State, 0, 9, 1},
-    {"minimum_range", ExposeType::Numeric, Access::StateSet, "m", nullptr, nullptr, 0, ExposeCategory::State, 0, 10, 0},
-    {"maximum_range", ExposeType::Numeric, Access::StateSet, "m", nullptr, nullptr, 0, ExposeCategory::State, 0, 10, 0},
-    {"detection_delay", ExposeType::Numeric, Access::StateSet, "s", nullptr, nullptr, 0, ExposeCategory::State, 0, 10, 0},
+    {"minimum_range", ExposeType::Numeric, Access::StateSet, "m", nullptr, nullptr, 0, ExposeCategory::State, 0, 100, 1, 1},
+    {"maximum_range", ExposeType::Numeric, Access::StateSet, "m", nullptr, nullptr, 0, ExposeCategory::State, 0, 100, 1, 1},
+    {"detection_delay", ExposeType::Numeric, Access::StateSet, "s", nullptr, nullptr, 0, ExposeCategory::State, 0, 100, 1, 1},
     {"fading_time", ExposeType::Numeric, Access::StateSet, "s", nullptr, nullptr, 0, ExposeCategory::State, 0, 1500, 1},
     {"radar_scene", ExposeType::Enum, Access::StateSet, nullptr, nullptr, kAutoOpts__TZE204_oqtpvx51_8, 5},
 };

@@ -65,7 +65,7 @@ constexpr Expose kAutoExposes__TZE284_kyyu8rbj[] = {
     {"voltage", ExposeType::Numeric, Access::State, "V", nullptr, nullptr, 0, ExposeCategory::Diagnostic},
     {"max_set", ExposeType::Numeric, Access::StateSet, "%", nullptr, nullptr, 0, ExposeCategory::Config, 0, 100, 1},
     {"min_set", ExposeType::Numeric, Access::StateSet, "%", nullptr, nullptr, 0, ExposeCategory::Config, 0, 100, 1},
-    {"liquid_depth_max", ExposeType::Numeric, Access::StateSet, "m", nullptr, nullptr, 0, ExposeCategory::Config, 0, 10, 0},
+    {"liquid_depth_max", ExposeType::Numeric, Access::StateSet, "m", nullptr, nullptr, 0, ExposeCategory::Config, 10, 500, 1, 2},
     {"relay_switch", ExposeType::Binary, Access::StateSet, nullptr, nullptr, nullptr, 0, ExposeCategory::Config},
     {"pump_mode", ExposeType::Enum, Access::StateSet, nullptr, nullptr, kAutoOpts__TZE284_kyyu8rbj_8, 2, ExposeCategory::Config},
     {"pump_control", ExposeType::Enum, Access::StateSet, nullptr, nullptr, kAutoOpts__TZE284_kyyu8rbj_9, 2, ExposeCategory::Config},

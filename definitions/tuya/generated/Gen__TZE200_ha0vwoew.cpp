@@ -71,11 +71,11 @@ constexpr const char* kAutoOpts__TZE200_ha0vwoew_3[] = {"room_temperature", "flo
 constexpr const char* kAutoOpts__TZE200_ha0vwoew_7[] = {"ON", "OFF"};
 constexpr Expose kAutoExposes__TZE200_ha0vwoew[] = {
     {"system_mode", ExposeType::Enum, Access::StateSet, nullptr, nullptr, kAutoOpts__TZE200_ha0vwoew_0, 2},
-    {"current_heating_setpoint", ExposeType::Numeric, Access::StateSet, "°C", nullptr, nullptr, 0, ExposeCategory::State, 5, 35, 0},
+    {"current_heating_setpoint", ExposeType::Numeric, Access::StateSet, "°C", nullptr, nullptr, 0, ExposeCategory::State, 50, 350, 5, 1},
     {"local_temperature", ExposeType::Numeric, Access::State, "°C", nullptr, nullptr, 0},
     {"sensor_mode", ExposeType::Enum, Access::StateSet, nullptr, nullptr, kAutoOpts__TZE200_ha0vwoew_3, 3},
     {"adaptive_start", ExposeType::Binary, Access::StateSet, nullptr, nullptr, nullptr, 0},
-    {"max_temperature_limit", ExposeType::Numeric, Access::StateSet, "°C", nullptr, nullptr, 0, ExposeCategory::State, 5, 35, 0},
+    {"max_temperature_limit", ExposeType::Numeric, Access::StateSet, "°C", nullptr, nullptr, 0, ExposeCategory::State, 50, 350, 5, 1},
     {"min_temperature_limit", ExposeType::Numeric, Access::StateSet, "°C", nullptr, nullptr, 0, ExposeCategory::State, 1, 5, 0},
     {"boost", ExposeType::Enum, Access::StateSet, nullptr, nullptr, kAutoOpts__TZE200_ha0vwoew_7, 2},
     {"display_brightness", ExposeType::Numeric, Access::StateSet, nullptr, nullptr, nullptr, 0, ExposeCategory::State, 0, 100, 1},

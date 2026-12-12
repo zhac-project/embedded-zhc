@@ -71,7 +71,7 @@ constexpr const char* kSensorOpts[]  = { "in", "out" };
 constexpr const char* kWindowOpts[]  = { "open", "close" };
 constexpr const char* kWorkOpts[]    = { "Keeping Warm", "Working" };
 constexpr Expose kExp[] = {
-    {"current_heating_setpoint", ExposeType::Numeric, Access::StateSet, "°C", "Temperature setpoint", nullptr, 0, ExposeCategory::State, 5, 35, 0},
+    {"current_heating_setpoint", ExposeType::Numeric, Access::StateSet, "°C", "Temperature setpoint", nullptr, 0, ExposeCategory::State, 50, 350, 5, 1},
     {"local_temperature",        ExposeType::Numeric, Access::State,    "°C", "Current temperature measured by the thermostat.", nullptr, 0},
     {"system_mode",              ExposeType::Enum,    Access::StateSet, nullptr, "Mode of this device", kSysModeOpts, 2},
     {"working_status",           ExposeType::Enum,    Access::State,    nullptr, "Heating state", kWorkOpts, 2},
@@ -83,7 +83,7 @@ constexpr Expose kExp[] = {
     {"frost_protection",         ExposeType::Binary,  Access::StateSet, nullptr, "Frost protection", nullptr, 0},
     {"child_lock",               ExposeType::Binary,  Access::StateSet, nullptr, "Child lock", nullptr, 0},
     {"humidity",                 ExposeType::Numeric, Access::State,    "%",  nullptr, nullptr, 0},
-    {"upper_temp",               ExposeType::Numeric, Access::StateSet, "°C", "Upper temperature limit", nullptr, 0},
+    {"upper_temp",               ExposeType::Numeric, Access::StateSet, "°C", "Upper temperature limit", nullptr, 0, ExposeCategory::State, 350, 950, 5, 1},
     {"temperature_correction",   ExposeType::Numeric, Access::StateSet, "°C", "Temperature correction", nullptr, 0},
 };
 constexpr const char* kM[] = { "TS0601" };

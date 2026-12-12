@@ -40,8 +40,8 @@ constexpr const char* kSystemModeOpts[] = { "heat", "off" };
 constexpr const char* kPresetOpts[] = { "schedule", "manual", "antifrost" };
 constexpr Expose kExp[] = {
     {"local_temperature", ExposeType::Numeric, Access::State, "°C", nullptr, nullptr, 0},
-    {"current_heating_setpoint", ExposeType::Numeric, Access::StateSet, "°C", nullptr, nullptr, 0, ExposeCategory::State, 5, 30, 0},
-    {"local_temperature_calibration", ExposeType::Numeric, Access::StateSet, "°C", nullptr, nullptr, 0, ExposeCategory::Config, -5, 5, 0},
+    {"current_heating_setpoint", ExposeType::Numeric, Access::StateSet, "°C", nullptr, nullptr, 0, ExposeCategory::State, 50, 300, 5, 1},
+    {"local_temperature_calibration", ExposeType::Numeric, Access::StateSet, "°C", nullptr, nullptr, 0, ExposeCategory::Config, -50, 50, 5, 1},
     {"system_mode", ExposeType::Enum, Access::StateSet, nullptr, "heat = manual mode, off = anti-freeze mode", kSystemModeOpts, 2},
     {"preset", ExposeType::Enum, Access::StateSet, nullptr, nullptr, kPresetOpts, 3},
     {"child_lock", ExposeType::Binary, Access::StateSet, nullptr, nullptr, nullptr, 0, ExposeCategory::Config},

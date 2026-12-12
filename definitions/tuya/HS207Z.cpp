@@ -65,7 +65,7 @@ constexpr Expose kExp[] = {
     {"pir_delay", ExposeType::Numeric, Access::StateSet, "s", "PIR occupancy detection delay / keep time", nullptr, 0, ExposeCategory::State, 30, 120, 1},
     {"light_sensor_time", ExposeType::Numeric, Access::StateSet, nullptr, "Light sensor sampling interval", nullptr, 0, ExposeCategory::State, 1, 60, 1},
     // Upstream step is 0.5 °C; Expose bounds are integers, so the step is left unset.
-    {"temperature_calibration", ExposeType::Numeric, Access::StateSet, "°C", "Temperature calibration offset", nullptr, 0, ExposeCategory::State, -4, 4, 0},
+    {"temperature_calibration", ExposeType::Numeric, Access::StateSet, "°C", "Temperature calibration offset", nullptr, 0, ExposeCategory::State, -40, 40, 5, 1},
     {"indicator", ExposeType::Binary, Access::StateSet, nullptr, "LED indicator light switch", nullptr, 0},
     {"humidity_calibration", ExposeType::Numeric, Access::StateSet, "%", "Humidity calibration offset", nullptr, 0, ExposeCategory::State, -10, 10, 1},
     {"temperature_unit", ExposeType::Enum, Access::StateSet, nullptr, "Temperature display unit", kOptsUnit, 2},

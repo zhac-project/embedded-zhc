@@ -49,7 +49,7 @@ constexpr const char* kN__TZE204_mhxn2jso[] = { "_TZE204_mhxn2jso" };
 constexpr Expose kAutoExposes__TZE204_mhxn2jso[] = {
     {"presence", ExposeType::Binary, Access::State, nullptr, nullptr, nullptr, 0},
     {"illuminance", ExposeType::Numeric, Access::State, "lx", nullptr, nullptr, 0},
-    {"detection_delay", ExposeType::Numeric, Access::StateSet, "s", nullptr, nullptr, 0, ExposeCategory::State, 0, 10, 0},
+    {"detection_delay", ExposeType::Numeric, Access::StateSet, "s", nullptr, nullptr, 0, ExposeCategory::State, 0, 100, 1, 1},
     {"detection_distance", ExposeType::Numeric, Access::State, "cm", nullptr, nullptr, 0, ExposeCategory::State, 0, 1000, 1},
     {"sensitivity", ExposeType::Numeric, Access::StateSet, nullptr, nullptr, nullptr, 0, ExposeCategory::State, 0, 10, 1},
     {"keep_time", ExposeType::Numeric, Access::StateSet, "s", nullptr, nullptr, 0, ExposeCategory::State, 5, 3600, 1},

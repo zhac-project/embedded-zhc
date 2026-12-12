@@ -36,7 +36,7 @@ using FX = ::zhc::tuya::factory::TuyaRw<cfg>;
 constexpr const char* kOpts3[] = { "Off", "Cold", "Night", "Day", "Scheduled" };
 constexpr Expose kExp[] = {
     {"local_temperature", ExposeType::Numeric, Access::State, "°C", "Current temperature measured on the device", nullptr, 0},
-    {"current_heating_setpoint", ExposeType::Numeric, Access::StateSet, "°C", "Temperature setpoint", nullptr, 0, ExposeCategory::State, 5, 30, 0},
+    {"current_heating_setpoint", ExposeType::Numeric, Access::StateSet, "°C", "Temperature setpoint", nullptr, 0, ExposeCategory::State, 50, 300, 5, 1},
     {"children_lock", ExposeType::Binary, Access::State, nullptr, "Children lock status", nullptr, 0},
     {"mode", ExposeType::Enum, Access::State, nullptr, "Current mode", kOpts3, 5},
 };

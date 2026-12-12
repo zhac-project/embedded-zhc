@@ -51,7 +51,7 @@ constexpr Expose kAutoExposes__TZE284_g2e6cpnw[] = {
     {"soil_moisture", ExposeType::Numeric, Access::State, "%", nullptr, nullptr, 0},
     {"temperature", ExposeType::Numeric, Access::State, "°C", nullptr, nullptr, 0, ExposeCategory::State, -10, 60, 0},
     {"temperature_f", ExposeType::Numeric, Access::State, "°F", nullptr, nullptr, 0, ExposeCategory::State, 14, 140, 0},
-    {"temperature_sensitivity", ExposeType::Numeric, Access::StateSet, "°C", nullptr, nullptr, 0, ExposeCategory::State, 0, 1, 0},
+    {"temperature_sensitivity", ExposeType::Numeric, Access::StateSet, "°C", nullptr, nullptr, 0, ExposeCategory::State, 3, 10, 1, 1},
     {"humidity_sensitivity", ExposeType::Numeric, Access::StateSet, "%", nullptr, nullptr, 0, ExposeCategory::State, 1, 5, 0},
     {"temperature_alarm", ExposeType::Enum, Access::State, nullptr, nullptr, kAutoOpts__TZE284_g2e6cpnw_5, 3},
     {"humidity_alarm", ExposeType::Enum, Access::State, nullptr, nullptr, kAutoOpts__TZE284_g2e6cpnw_6, 3},

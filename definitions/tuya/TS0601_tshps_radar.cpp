@@ -46,9 +46,9 @@ constexpr Expose kExp[]={
     {"target_distance",ExposeType::Numeric,Access::State,"m","Distance to target",nullptr,0},
     {"radar_sensitivity",ExposeType::Numeric,Access::StateSet,nullptr,"Sensitivity of the radar",nullptr,0,
      ExposeCategory::State,0,9,1},
-    {"minimum_range",ExposeType::Numeric,Access::StateSet,"m","Minimum range (0 to 9.5 m)",nullptr,0},
-    {"maximum_range",ExposeType::Numeric,Access::StateSet,"m","Maximum range (0 to 9.5 m)",nullptr,0},
-    {"detection_delay",ExposeType::Numeric,Access::StateSet,"s","Detection delay",nullptr,0,ExposeCategory::State,0,10,0},
+    {"minimum_range",ExposeType::Numeric,Access::StateSet,"m","Minimum range (0 to 9.5 m)",nullptr,0, ExposeCategory::State, 0, 950, 15, 2},
+    {"maximum_range",ExposeType::Numeric,Access::StateSet,"m","Maximum range (0 to 9.5 m)",nullptr,0, ExposeCategory::State, 0, 950, 15, 2},
+    {"detection_delay",ExposeType::Numeric,Access::StateSet,"s","Detection delay",nullptr,0, ExposeCategory::State, 0, 100, 1, 1},
     {"fading_time",ExposeType::Numeric,Access::StateSet,"s","Fading time",nullptr,0,ExposeCategory::State,0,1500,1},
     {"self_test",ExposeType::Enum,Access::State,nullptr,"Self-test result",kSelfTestOpts,6}};
 constexpr const char* kM[]={"TS0601"};

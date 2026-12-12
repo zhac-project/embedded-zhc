@@ -87,12 +87,10 @@ constexpr Expose kExposes_Onenuo[] = {
       ExposeCategory::Config, 1, 120, 1 },
     // Wider than the other ZTH05Z batches: 0.6..2.0 C and 6..20 %. Bounds are
     // stored pre-scaled the way the DP divisor delivers them (÷10 -> 6..20).
-    { "temperature_sensitivity",     ExposeType::Numeric, ::zhc::Access::StateSet, "°C",  "Sensitivity of temperature",  nullptr, 0,
-      ExposeCategory::Config, 6, 20, 1 },
+    { "temperature_sensitivity",     ExposeType::Numeric, ::zhc::Access::StateSet, "°C",  "Sensitivity of temperature",  nullptr, 0, ExposeCategory::Config, 6, 20, 1, 1},
     { "humidity_sensitivity",        ExposeType::Numeric, ::zhc::Access::StateSet, "%",   "Sensitivity of humidity",     nullptr, 0,
       ExposeCategory::Config, 6, 20, 1 },
-    { "temperature_calibration",     ExposeType::Numeric, ::zhc::Access::StateSet, "°C",  "Temperature calibration",     nullptr, 0,
-      ExposeCategory::Config },
+    { "temperature_calibration",     ExposeType::Numeric, ::zhc::Access::StateSet, "°C",  "Temperature calibration",     nullptr, 0, ExposeCategory::Config, -20, 20, 1, 1},
     { "humidity_calibration",        ExposeType::Numeric, ::zhc::Access::StateSet, "%",   "Humidity calibration",        nullptr, 0,
       ExposeCategory::Config },
 };

@@ -49,7 +49,7 @@ constexpr const char* kN[]={
     "_TZE200_rndg81sf","_TZE200_rufdtfyv","_TZE200_ywdxldoj","_TZE200_znlqjmih",
     "_TZE284_znlqjmih"};
 constexpr Expose kExp[]={
-    {"current_heating_setpoint", ExposeType::Numeric, Access::StateSet, "°C", nullptr, nullptr, 0},
+    {"current_heating_setpoint", ExposeType::Numeric, Access::StateSet, "°C", nullptr, nullptr, 0, ExposeCategory::State, 50, 350, 5, 1},
     {"child_lock", ExposeType::Binary, Access::StateSet, nullptr, nullptr, nullptr, 0},
     {"workdays_schedule", ExposeType::String, Access::StateSet, nullptr, "Workdays schedule, 6 entries max, example: \"00:20/5°C 01:20/5°C 6:59/15°C 18:00/5°C 20:00/5°C 23:30/5°C\"", nullptr, 0},
     {"holidays_schedule", ExposeType::String, Access::StateSet, nullptr, "Holidays schedule, 6 entries max, example: \"00:20/5°C 01:20/5°C 6:59/15°C 18:00/5°C 20:00/5°C 23:30/5°C\"", nullptr, 0}};

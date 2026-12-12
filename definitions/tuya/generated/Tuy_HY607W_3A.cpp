@@ -57,8 +57,7 @@ constexpr const char* kModeOpts[]    = {"manual", "auto", "temp_override"};
 constexpr const char* kRunningOpts[] = {"idle", "heat"};
 constexpr Expose kExposes[] = {
     {"local_temperature",         ExposeType::Numeric, Access::State,    "°C", nullptr, nullptr, 0},
-    {"occupied_heating_setpoint", ExposeType::Numeric, Access::StateSet, "°C", nullptr, nullptr, 0,
-     ExposeCategory::State, 5, 35, 0},
+    {"occupied_heating_setpoint", ExposeType::Numeric, Access::StateSet, "°C", nullptr, nullptr, 0, ExposeCategory::State, 50, 350, 5, 1},
     // Read-only here: upstream writes DP128 as a raw [n] payload, which
     // tz_tuya_datapoints cannot send yet.
     {"mode_state",    ExposeType::Enum,   Access::State,    nullptr, "Thermostat mode: manual, auto, or temp_override",

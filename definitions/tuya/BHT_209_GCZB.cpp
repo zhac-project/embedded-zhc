@@ -53,7 +53,7 @@ constexpr const char* kRunningStateOpts[] = { "heat", "idle" };
 constexpr Expose kExp[] = {
     { "state",                         ExposeType::Binary,  ::zhc::Access::StateSet, nullptr, "Thermostat on/off",              nullptr,            0 },
     { "local_temperature",             ExposeType::Numeric, ::zhc::Access::State,    "°C",    "Measured room temperature",      nullptr,            0 },
-    { "current_heating_setpoint",      ExposeType::Numeric, ::zhc::Access::StateSet, "°C",    "Target temperature",             nullptr,            0 },
+    { "current_heating_setpoint",      ExposeType::Numeric, ::zhc::Access::StateSet, "°C",    "Target temperature",             nullptr,            0 , ExposeCategory::State, 50, 450, 5, 1},
     { "local_temperature_calibration", ExposeType::Numeric, ::zhc::Access::StateSet, "°C",    "Temperature calibration offset", nullptr,            0 },
     { "deadzone_temperature",          ExposeType::Numeric, ::zhc::Access::StateSet, "°C",    "Hysteresis / dead zone",         nullptr,            0 },
     { "max_temperature_limit",         ExposeType::Numeric, ::zhc::Access::StateSet, "°C",    "Maximum temperature limit",      nullptr,            0 },

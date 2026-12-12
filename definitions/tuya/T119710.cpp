@@ -64,7 +64,7 @@ constexpr const char* kOnOffOpts[] = { "ON", "OFF" };
 constexpr const char* kWindowStateOpts[] = { "close", "open" };
 constexpr Expose kExp[] = {
     {"local_temperature", ExposeType::Numeric, Access::State, "°C", nullptr, nullptr, 0},
-    {"current_heating_setpoint", ExposeType::Numeric, Access::StateSet, "°C", nullptr, nullptr, 0, ExposeCategory::State, 5, 35, 0},
+    {"current_heating_setpoint", ExposeType::Numeric, Access::StateSet, "°C", nullptr, nullptr, 0, ExposeCategory::State, 50, 350, 1, 1},
     {"local_temperature_calibration", ExposeType::Numeric, Access::StateSet, "°C", nullptr, nullptr, 0, ExposeCategory::Config, -9, 9, 1},
     {"system_mode", ExposeType::Enum, Access::StateSet, nullptr, nullptr, kSystemModeOpts, 2},
     {"running_state", ExposeType::Enum, Access::State, nullptr, nullptr, kRunningStateOpts, 2},
@@ -76,10 +76,10 @@ constexpr Expose kExp[] = {
     {"window_state", ExposeType::Enum, Access::State, nullptr, "Window state", kWindowStateOpts, 2},
     {"window_detection", ExposeType::Binary, Access::StateSet, nullptr, "Open window detection", nullptr, 0},
     {"frost_protection", ExposeType::Binary, Access::StateSet, nullptr, "Frost protection", nullptr, 0},
-    {"comfort_temperature", ExposeType::Numeric, Access::StateSet, "°C", "Comfort temperature", nullptr, 0, ExposeCategory::State, 5, 35, 0},
-    {"eco_temperature", ExposeType::Numeric, Access::StateSet, "°C", "Eco temperature", nullptr, 0, ExposeCategory::State, 5, 35, 0},
+    {"comfort_temperature", ExposeType::Numeric, Access::StateSet, "°C", "Comfort temperature", nullptr, 0, ExposeCategory::State, 50, 350, 1, 1},
+    {"eco_temperature", ExposeType::Numeric, Access::StateSet, "°C", "Eco temperature", nullptr, 0, ExposeCategory::State, 50, 350, 1, 1},
     {"window_open_detection_time", ExposeType::Numeric, Access::StateSet, "min", "Open window detection time", nullptr, 0, ExposeCategory::State, 0, 1440, 1},
-    {"window_open_detection_temperature", ExposeType::Numeric, Access::StateSet, "°C", "Open window detection temperature drop", nullptr, 0, ExposeCategory::State, 0, 35, 0},
+    {"window_open_detection_temperature", ExposeType::Numeric, Access::StateSet, "°C", "Open window detection temperature drop", nullptr, 0, ExposeCategory::State, 0, 350, 1, 1},
     {"window_open_delay_time", ExposeType::Numeric, Access::StateSet, "min", "Open window detection delay", nullptr, 0, ExposeCategory::State, 0, 1440, 1},
     {"boost_time", ExposeType::Numeric, Access::StateSet, "min", "Boost duration", nullptr, 0, ExposeCategory::State, 0, 1440, 1},
     {"valve_init_opening", ExposeType::Numeric, Access::StateSet, "%", "Initial valve opening", nullptr, 0, ExposeCategory::State, 0, 100, 1},

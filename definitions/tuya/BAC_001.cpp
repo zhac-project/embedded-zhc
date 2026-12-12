@@ -48,7 +48,7 @@ constexpr const char* kSystemModeOpts[] = { "off", "cool", "heat", "fan_only" };
 constexpr Expose kExp[] = {
     { "system_mode",                   ExposeType::Enum,    ::zhc::Access::StateSet, nullptr, "System mode",                   kSystemModeOpts, 4 },
     { "local_temperature",             ExposeType::Numeric, ::zhc::Access::State,    "°C",    "Measured room temperature",      nullptr,       0 },
-    { "current_heating_setpoint",      ExposeType::Numeric, ::zhc::Access::StateSet, "°C",    "Target temperature",             nullptr,       0 },
+    { "current_heating_setpoint",      ExposeType::Numeric, ::zhc::Access::StateSet, "°C",    "Target temperature",             nullptr,       0 , ExposeCategory::State, 50, 350, 5, 1},
     { "local_temperature_calibration", ExposeType::Numeric, ::zhc::Access::StateSet, "°C",    "Temperature calibration offset", nullptr,       0 },
     { "fan_mode",                      ExposeType::Enum,    ::zhc::Access::StateSet, nullptr, "Fan mode",                       kFanModeOpts,  4 },
 };

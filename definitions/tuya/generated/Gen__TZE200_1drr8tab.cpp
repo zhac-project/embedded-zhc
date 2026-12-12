@@ -60,10 +60,10 @@ constexpr Expose kAutoExposes__TZE200_1drr8tab[] = {
     {"air_switch", ExposeType::Binary, Access::StateSet, nullptr, nullptr, nullptr, 0},
     {"child_lock", ExposeType::Binary, Access::StateSet, nullptr, nullptr, nullptr, 0},
     {"local_temperature", ExposeType::Numeric, Access::State, "°C", nullptr, nullptr, 0},
-    {"current_heating_setpoint", ExposeType::Numeric, Access::StateSet, "°C", nullptr, nullptr, 0, ExposeCategory::State, 20, 30, 0},
+    {"current_heating_setpoint", ExposeType::Numeric, Access::StateSet, "°C", nullptr, nullptr, 0, ExposeCategory::State, 200, 300, 5, 1},
     {"system_mode", ExposeType::Enum, Access::StateSet, nullptr, nullptr, kAutoOpts__TZE200_1drr8tab_4, 3},
     {"fan_mode", ExposeType::Enum, Access::StateSet, nullptr, nullptr, kAutoOpts__TZE200_1drr8tab_5, 4},
-    {"boost_time", ExposeType::Numeric, Access::StateSet, "H", nullptr, nullptr, 0, ExposeCategory::Config, 0, 24, 0},
+    {"boost_time", ExposeType::Numeric, Access::StateSet, "H", nullptr, nullptr, 0, ExposeCategory::Config, 0, 240, 5, 1},
 };
 // --- end auto-generated exposes ---
 }  // namespace

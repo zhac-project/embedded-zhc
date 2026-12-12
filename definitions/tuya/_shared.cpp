@@ -1347,6 +1347,18 @@ bool encode_bool(const TuyaDpMapEntry& e, const Value& in,
     return true;
 }
 
+// z2m frames a number with Math.round (convertDecimalValueTo4ByteHexArray, lib/tuya.ts:589): a half goes UP, towards +infinity (-0.5 -> 0,
+// -1.5 -> -1, 2.5 -> 3), which is floor(x + 0.5). Rounding away from zero would send -2.5 as -3. Task 35 (M1 of the Task 15 review).
+// NaN is refused; a product outside the 32-bit value is clamped (F30 guard: the cast would otherwise be UB / wrap).
+bool round_half_up(float prod, std::int64_t& raw) {
+    const float r = std::floor(prod + 0.5f);
+    if (r != r) return false;                                 // NaN
+    if      (r >= static_cast<float>(INT32_MAX)) raw = INT32_MAX;
+    else if (r <= static_cast<float>(INT32_MIN)) raw = INT32_MIN;
+    else raw = static_cast<std::int64_t>(r);
+    return true;
+}
+
 bool encode_numeric(const TuyaDpMapEntry& e, const Value& in,
                      std::uint8_t out_val[4]) {
     std::int64_t raw = 0;
@@ -1358,27 +1370,16 @@ bool encode_numeric(const TuyaDpMapEntry& e, const Value& in,
         else if (in.type == ValueType::Int)   in_f = static_cast<float>(in.i);
         else if (in.type == ValueType::Uint)  in_f = static_cast<float>(in.u);
         else return false;
-        // F30 (FINDINGS.md): guard the float→int conversion. A NaN or an
-        // out-of-range product would otherwise be UB / wrap on the cast.
-        const float prod = in_f * e.divisor_f + 0.5f;
-        if (prod != prod) return false;                       // NaN
-        if      (prod >= static_cast<float>(INT32_MAX)) raw = INT32_MAX;
-        else if (prod <= static_cast<float>(INT32_MIN)) raw = INT32_MIN;
-        else raw = static_cast<std::int64_t>(prod);
+        if (!round_half_up(in_f * e.divisor_f, raw)) return false;
     } else {
         const std::int32_t d = e.divisor == 0 ? 1 : e.divisor;
         if (in.type == ValueType::Float) {
             // A decimal write (21.5 °C on a divisor-10 DP) scales BEFORE it is
-            // rounded: 21.5 × 10 = 215, not int(21.5) × 10 = 210. Same NaN /
-            // range guard as the float-divisor branch above.
+            // rounded: 21.5 × 10 = 215, not int(21.5) × 10 = 210.
             float prod = in.f;
             if      (d > 1) prod = in.f * static_cast<float>(d);
             else if (d < 0) prod = in.f / static_cast<float>(-d);
-            prod += prod >= 0.0f ? 0.5f : -0.5f;
-            if (prod != prod) return false;                       // NaN
-            if      (prod >= static_cast<float>(INT32_MAX)) raw = INT32_MAX;
-            else if (prod <= static_cast<float>(INT32_MIN)) raw = INT32_MIN;
-            else raw = static_cast<std::int64_t>(prod);
+            if (!round_half_up(prod, raw)) return false;
         } else {
             if      (in.type == ValueType::Int)   raw = in.i;
             else if (in.type == ValueType::Uint)  raw = static_cast<std::int64_t>(in.u);

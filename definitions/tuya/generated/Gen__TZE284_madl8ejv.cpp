@@ -47,7 +47,7 @@ constexpr const char* kN__TZE284_madl8ejv[] = { "_TZE284_madl8ejv" };
 constexpr const char* kAutoOpts__TZE284_madl8ejv_2[] = {"off", "heat"};
 constexpr Expose kAutoExposes__TZE284_madl8ejv[] = {
     {"local_temperature", ExposeType::Numeric, Access::State, "°C", nullptr, nullptr, 0},
-    {"current_heating_setpoint", ExposeType::Numeric, Access::StateSet, "°C", nullptr, nullptr, 0, ExposeCategory::State, 5, 30, 0},
+    {"current_heating_setpoint", ExposeType::Numeric, Access::StateSet, "°C", nullptr, nullptr, 0, ExposeCategory::State, 50, 300, 5, 1},
     {"system_mode", ExposeType::Enum, Access::StateSet, nullptr, nullptr, kAutoOpts__TZE284_madl8ejv_2, 2},
     {"heating_demand", ExposeType::Binary, Access::State, nullptr, nullptr, nullptr, 0},
     {"temporary_leaving", ExposeType::Binary, Access::StateSet, nullptr, nullptr, nullptr, 0},

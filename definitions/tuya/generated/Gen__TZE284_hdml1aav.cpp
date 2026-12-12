@@ -75,7 +75,7 @@ constexpr Expose kAutoExposes__TZE284_hdml1aav[] = {
     {"soil_calibration", ExposeType::Numeric, Access::StateSet, "%", nullptr, nullptr, 0, ExposeCategory::State, -30, 30, 1},
     {"humidity_calibration", ExposeType::Numeric, Access::StateSet, "%", nullptr, nullptr, 0, ExposeCategory::State, -30, 30, 1},
     {"illuminance_calibration", ExposeType::Numeric, Access::StateSet, "lux", nullptr, nullptr, 0, ExposeCategory::State, -15, 1000, 1},
-    {"temperature_calibration", ExposeType::Numeric, Access::StateSet, "°C", nullptr, nullptr, 0, ExposeCategory::State, -2, 2, 0},
+    {"temperature_calibration", ExposeType::Numeric, Access::StateSet, "°C", nullptr, nullptr, 0, ExposeCategory::State, -20, 20, 1, 1},
     {"soil_warning", ExposeType::Numeric, Access::StateSet, "%", nullptr, nullptr, 0, ExposeCategory::State, 0, 100, 1},
     {"soil_fertility_calibration", ExposeType::Numeric, Access::StateSet, "μS/cm", nullptr, nullptr, 0, ExposeCategory::State, -1000, 1000, 5},
     {"soil_fertility_set_v0", ExposeType::Numeric, Access::StateSet, "μS/cm", nullptr, nullptr, 0, ExposeCategory::State, 0, 5000, 1},

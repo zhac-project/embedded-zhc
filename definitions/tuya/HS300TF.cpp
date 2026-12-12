@@ -64,7 +64,7 @@ constexpr Expose kExp[] = {
     {"humidity_calibration", ExposeType::Numeric, Access::StateSet, "%", "Humidity calibration", nullptr, 0, ExposeCategory::State, -30, 30, 1},
     {"illuminance_calibration", ExposeType::Numeric, Access::StateSet, "lux", "Illuminance calibration", nullptr, 0, ExposeCategory::State, -15, 1000, 1},
     // Upstream step is 0.1 °C; Expose bounds are integers, so the step is left unset.
-    {"temperature_calibration", ExposeType::Numeric, Access::StateSet, "°C", "Temperature calibration", nullptr, 0, ExposeCategory::State, -2, 2, 0},
+    {"temperature_calibration", ExposeType::Numeric, Access::StateSet, "°C", "Temperature calibration", nullptr, 0, ExposeCategory::State, -20, 20, 1, 1},
     {"soil_warning", ExposeType::Numeric, Access::StateSet, "%", "Soil water shortage humidity value", nullptr, 0, ExposeCategory::State, 0, 100, 1},
     {"soil_fertility_calibration", ExposeType::Numeric, Access::StateSet, "μS/cm", "Soil fertility calibration", nullptr, 0, ExposeCategory::State, -1000, 1000, 5},
     {"soil_fertility_set_v0", ExposeType::Numeric, Access::StateSet, "μS/cm", "Soil fertility low warning threshold", nullptr, 0, ExposeCategory::State, 0, 5000, 1},

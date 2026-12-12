@@ -46,7 +46,7 @@ constexpr const char* kN__TZE204_muvkrjr5[] = { "_TZE204_muvkrjr5" };
 // --- auto-generated exposes by zhac-tools/emit/emit_exposes.py (26.105.0) ---
 constexpr Expose kAutoExposes__TZE204_muvkrjr5[] = {
     {"presence", ExposeType::Binary, Access::State, nullptr, nullptr, nullptr, 0},
-    {"detection_range", ExposeType::Numeric, Access::StateSet, "m", nullptr, nullptr, 0, ExposeCategory::State, 1, 6, 0},
+    {"detection_range", ExposeType::Numeric, Access::StateSet, "m", nullptr, nullptr, 0, ExposeCategory::State, 150, 600, 75, 2},
     {"radar_sensitivity", ExposeType::Numeric, Access::StateSet, nullptr, nullptr, nullptr, 0, ExposeCategory::State, 68, 90, 1},
     {"target_distance", ExposeType::Numeric, Access::State, "cm", nullptr, nullptr, 0, ExposeCategory::State, 0, 1000, 1},
     {"indicator", ExposeType::Binary, Access::StateSet, nullptr, nullptr, nullptr, 0},
