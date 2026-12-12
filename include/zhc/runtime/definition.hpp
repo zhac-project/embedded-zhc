@@ -527,4 +527,9 @@ struct ZHC_PACKED_TABLE PreparedDefinition {
     bool                   configure_first = false;
 };
 
+// The 32-bit layout (every firmware target) is packed with no tail padding: one more plain byte makes the struct 112 bytes,
+// 4 more per definition (~22 KB over ~5,500). A new field goes into a bit of the flags byte or a padding hole, or this stops the
+// build (Task 34: power_source_when_unknown shares the byte of the two Tuya flags). 184 is the same struct on a 64-bit host.
+static_assert(sizeof(void*) != 4 || sizeof(PreparedDefinition) == 108, "PreparedDefinition grew on a 32-bit target: the 32-bit layout has no tail padding left");
+
 }  // namespace zhc
