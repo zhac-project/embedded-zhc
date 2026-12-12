@@ -16102,6 +16102,88 @@ void t56_fix1() {
     }
 }
 
+// ── Task 59: covers — DP curtain motors ──────────────────────────────────────────────────────────────────────────────────────────────────
+// z2m tuya.ts:7508 (TS0301_cover_2: [9, "position"] listed before [8], the write goes to DP9), :10581 (TS0601_cover_6: DP107 factory_reset = setLimit -> the string "SET",
+// lib/tuya.ts:1717-1723, sent as a string datapoint :3328-3329), :11817 (TS0601_cover_3: DP16 `cover_limit` = coverLimit {set_up 0, set_down 1, delete_up 2, delete_down 3,
+// delete_both 4}, lib/tuya.ts:1772), :28659 (RM28-LE: DP1 coverAction {OPEN 0, STOP 1, CLOSE 2, CONTINUE 3}, DP4 slow_mode onOffEnumOn1 {ON enum 1, OFF enum 0}, DP7
+// motor_state {opening 0, closing 1, stopped 2}, DP16 cover_limit, DP19 favorite_position raw), :27488 (_TZE204_q9xty0ad: DP1 state, DP11 tubularMotorDirection {normal 0,
+// reversed 1}), :27797 (TS0601_cover_12: Cover.withPosition 0..100 %).
+void t59_covers() {
+    {   // TS0301_cover_2
+        const char* who = "t59 TS0301_cover_2";
+        const PreparedDefinition* d = resolve("TS0301", "_TZE210_xgzzuerd");
+        check(d != nullptr && std::strcmp(d->model, "TS0301_cover_2") == 0, "t59: TS0301_cover_2 resolves");
+        if (d) {
+            t45_wr(*d, who, "position", uval(50), 9, 0x02, t42_i32(50));
+            t46_rows(*d, who, {{8, kT42Value, t42_i32(30), "position", 'f', 30, nullptr}, {9, kT42Value, t42_i32(70), "position", 'f', 70, nullptr}});
+        }
+    }
+    for (const char* m : {"_TZE200_cpbo62rn", "_TZE200_libht6ua", "_TZE284_libht6ua"}) {   // TS0601_cover_6: factory_reset is the string "SET" on DP107
+        const char* who = "t59 TS0601_cover_6";
+        const PreparedDefinition* d = t46_def(m, who);
+        if (!d) continue;
+        t45_wr(*d, who, "factory_reset", str("SET"), 107, 0x03, Bytes{'S', 'E', 'T'});
+    }
+    for (const char* m : {"_TZE200_nw1r9hp6", "_TZE284_n73badib", "_TZE200_68nvbio9", "_TZE200_cf1sl3tj", "_TZE200_9p5xmj5r", "_TZE200_68nvbi09", "_TZE200_pw7mji0l",
+                          "_TZE200_ba69l9ol", "_TZE200_eevqq1uv", "_TZE200_vexa5o82", "_TZE204_ejh6owwz"}) {   // TS0601_cover_3: DP16 border -> cover_limit
+        const char* who = "t59 TS0601_cover_3";
+        const PreparedDefinition* d = t46_def(m, who);
+        if (!d) continue;
+        check(std::strcmp(d->model, "TS0601_cover_3") == 0, "t59: TS0601_cover_3 fingerprint resolves to cover_3");
+        t46_rows(*d, who, {
+            {16, kT42Enum, {0}, "cover_limit", 's', 0, "set_up"}, {16, kT42Enum, {1}, "cover_limit", 's', 0, "set_down"}, {16, kT42Enum, {2}, "cover_limit", 's', 0, "delete_up"},
+            {16, kT42Enum, {3}, "cover_limit", 's', 0, "delete_down"}, {16, kT42Enum, {4}, "cover_limit", 's', 0, "delete_both"}, {16, kT42Enum, {5}, "cover_limit", 'n', 0, nullptr},
+            {16, kT42Enum, {1}, "border", 'n', 0, nullptr},
+        });
+        t45_wr(*d, who, "cover_limit", str("delete_both"), 16, 0x04, {4});
+        t45_wr(*d, who, "cover_limit", str("set_up"), 16, 0x04, {0});
+        t45_no(*d, who, "border", str("up"), "the key is cover_limit now");
+        t45_no(*d, who, "cover_limit", str("up_delete"), "z2m: Key 'up_delete' not found");
+    }
+    {   // RM28-LE
+        const char* who = "t59 RM28-LE";
+        const PreparedDefinition* d = t46_def("_TZE200_fodv6bkr", who);
+        if (d) {
+            t46_rows(*d, who, {
+                {1, kT42Enum, {0}, "state", 's', 0, "OPEN"}, {1, kT42Enum, {1}, "state", 's', 0, "STOP"}, {1, kT42Enum, {2}, "state", 's', 0, "CLOSE"},
+                {4, kT42Enum, {1}, "slow_mode", 'b', 1, nullptr}, {4, kT42Enum, {0}, "slow_mode", 'b', 0, nullptr}, {4, kT42Enum, {1}, "mode", 'n', 0, nullptr},
+                {7, kT42Enum, {0}, "motor_state", 's', 0, "opening"}, {7, kT42Enum, {1}, "motor_state", 's', 0, "closing"}, {7, kT42Enum, {2}, "motor_state", 's', 0, "stopped"},
+                {7, kT42Enum, {0}, "work_state", 'n', 0, nullptr},
+                {16, kT42Enum, {2}, "cover_limit", 's', 0, "delete_up"}, {16, kT42Enum, {0}, "border", 'n', 0, nullptr},
+                {19, kT42Value, t42_i32(40), "favorite_position", 'f', 40, nullptr}, {19, kT42Value, t42_i32(40), "position_best", 'n', 0, nullptr},
+            });
+            t45_wr(*d, who, "state", str("CLOSE"), 1, 0x04, {2});
+            t45_wr(*d, who, "slow_mode", bval(true), 4, 0x04, {1});
+            t45_wr(*d, who, "slow_mode", bval(false), 4, 0x04, {0});
+            t45_wr(*d, who, "cover_limit", str("set_down"), 16, 0x04, {1});
+            t45_wr(*d, who, "favorite_position", uval(30), 19, 0x02, t42_i32(30));
+            for (const char* k : {"slow_mode", "motor_state", "cover_limit", "favorite_position"}) check(find_expose(*d, k) != nullptr, "t59: RM28-LE lists the z2m key");
+            check(find_expose(*d, "mode") == nullptr && find_expose(*d, "work_state") == nullptr && find_expose(*d, "position_best") == nullptr, "t59: RM28-LE lists none of the old keys mode / work_state / position_best");
+        }
+    }
+    for (const char* m : {"_TZE204_q9xty0ad", "_TZE284_q9xty0ad"}) {   // q9xty0ad: DP1 state, DP11 reversed
+        const char* who = "t59 _TZE204_q9xty0ad";
+        const PreparedDefinition* d = t46_def(m, who);
+        if (!d) continue;
+        t46_rows(*d, who, {
+            {1, kT42Enum, {0}, "state", 's', 0, "OPEN"}, {1, kT42Enum, {1}, "state", 's', 0, "STOP"}, {1, kT42Enum, {2}, "state", 's', 0, "CLOSE"},
+            {11, kT42Enum, {0}, "motor_direction", 's', 0, "normal"}, {11, kT42Enum, {1}, "motor_direction", 's', 0, "reversed"},
+        });
+        t45_wr(*d, who, "state", str("STOP"), 1, 0x04, {1});
+        t45_wr(*d, who, "motor_direction", str("reversed"), 11, 0x04, {1});
+        t45_no(*d, who, "motor_direction", str("reverse"), "z2m: Key 'reverse' not found");
+    }
+    for (const char* m : {"_TZE200_mlglxwp3", "_TZE204_tgl8i2np", "_TZE284_a0hirjnh"}) {   // cover_12: position 0..100 %
+        const char* who = "t59 TS0601_cover_12";
+        const PreparedDefinition* d = t46_def(m, who);
+        if (!d) continue;
+        const Expose* p = find_expose(*d, "position");
+        char what[200];
+        std::snprintf(what, sizeof what, "t59: TS0601_cover_12 %s `position` is 0..100 (z2m Cover.withPosition)", m);
+        check(p && p->value_min == 0 && p->value_max == 100, what);
+    }
+}
+
 }  // namespace
 
 int main() {
@@ -16175,6 +16257,7 @@ int main() {
     t57_dp_switches();
     t58_zcl_switches();
     t56_fix1();
+    t59_covers();
     if (g_failures) { std::printf("%d check(s) failed\n", g_failures); return 1; }
     std::printf("zhc_parity_tuya_tests: all checks passed\n");
     return 0;

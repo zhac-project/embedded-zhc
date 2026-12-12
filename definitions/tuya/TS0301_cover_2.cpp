@@ -40,8 +40,8 @@ struct cfg {
         ::zhc::tuya::dp::enum_lookup(1, "state", kAction, 4),
         ::zhc::tuya::dp::enum_lookup(3, "motor_state", kMotorSt, 3),
         ::zhc::tuya::dp::enum_lookup(7, "slow_mode", kSlowMode, 2),
+        ::zhc::tuya::dp::cover_position(9, "position"),   // z2m lists [9, "position"] first (tuya.ts:7528): the write goes to DP9, DP8 is the report
         ::zhc::tuya::dp::cover_position(8, "position"),
-        ::zhc::tuya::dp::cover_position(9, "position"),
         ::zhc::tuya::dp::enum_lookup(11, "motor_direction", kDir, 2),
         ::zhc::tuya::dp::numeric(13, "battery", 1),
         ::zhc::tuya::dp::enum_lookup(15, "cover_type", kCoverType, 5),

@@ -1487,6 +1487,8 @@ constexpr ::zhc::tuya::TuyaDpMapEntry kTbl_TuyaDpMapEntry_b7965649817d[7] = {
     { 16, "silence", ::zhc::TuyaDpType::Bool, 1, nullptr, 0, 0 },
     { 17, "self_test", ::zhc::TuyaDpType::Bool, 1, nullptr, 0, 0 },
 };
+// TS0601_cover_3 only (the eight users of the table below): z2m coverLimit words; 109ac005fc47 ({up, down, up_delete, ...}) stays for its other users.
+constexpr ::zhc::tuya::TuyaEnumEntry kCover3Limit[5] = { {0,"set_up"}, {1,"set_down"}, {2,"delete_up"}, {3,"delete_down"}, {4,"delete_both"} };
 constexpr ::zhc::tuya::TuyaDpMapEntry kTbl_TuyaDpMapEntry_b9ca134ee4ce[8] = {
     { 1, "state", ::zhc::TuyaDpType::Enum, 1, ::zhc::shared_tables::kTbl_TuyaEnumEntry_63eeb7786e6b, sizeof(::zhc::shared_tables::kTbl_TuyaEnumEntry_63eeb7786e6b)/sizeof(::zhc::shared_tables::kTbl_TuyaEnumEntry_63eeb7786e6b[0]) },
     ::zhc::tuya::dp::cover_position(2, "position"),
@@ -1494,7 +1496,7 @@ constexpr ::zhc::tuya::TuyaDpMapEntry kTbl_TuyaDpMapEntry_b9ca134ee4ce[8] = {
     { 5, "reverse_direction", ::zhc::TuyaDpType::Enum, 1, ::zhc::shared_tables::kTbl_TuyaEnumEntry_25841f353778, sizeof(::zhc::shared_tables::kTbl_TuyaEnumEntry_25841f353778)/sizeof(::zhc::shared_tables::kTbl_TuyaEnumEntry_25841f353778[0]) },
     { 12, "motor_fault", ::zhc::TuyaDpType::Bool, 1, nullptr, 0, 0 },
     { 13, "battery", ::zhc::TuyaDpType::Numeric, 1, nullptr, 0, 0 },
-    { 16, "border", ::zhc::TuyaDpType::Enum, 1, ::zhc::shared_tables::kTbl_TuyaEnumEntry_109ac005fc47, sizeof(::zhc::shared_tables::kTbl_TuyaEnumEntry_109ac005fc47)/sizeof(::zhc::shared_tables::kTbl_TuyaEnumEntry_109ac005fc47[0]) },
+    { 16, "cover_limit", ::zhc::TuyaDpType::Enum, 1, kCover3Limit, sizeof(kCover3Limit)/sizeof(kCover3Limit[0]) },   // z2m coverLimit (lib/tuya.ts:1772)
     { 20, "click_control", ::zhc::TuyaDpType::Enum, 1, ::zhc::shared_tables::kTbl_TuyaEnumEntry_da5ccbd5fa5e, sizeof(::zhc::shared_tables::kTbl_TuyaEnumEntry_da5ccbd5fa5e)/sizeof(::zhc::shared_tables::kTbl_TuyaEnumEntry_da5ccbd5fa5e[0]) },
 };
 constexpr ::zhc::tuya::TuyaDpMapEntry kTbl_TuyaDpMapEntry_babfe4ba171a[14] = {
@@ -1904,7 +1906,7 @@ constexpr ::zhc::tuya::TuyaDpMapEntry kTbl_TuyaDpMapEntry_d3668f52dc03[10] = {
     { 101, "motor_direction", ::zhc::TuyaDpType::Enum, 1, ::zhc::shared_tables::kTbl_TuyaEnumEntry_ccde803e604d, sizeof(::zhc::shared_tables::kTbl_TuyaEnumEntry_ccde803e604d)/sizeof(::zhc::shared_tables::kTbl_TuyaEnumEntry_ccde803e604d[0]) },
     { 102, "set_upper_limit", ::zhc::TuyaDpType::Enum, 1, ::zhc::shared_tables::kTbl_TuyaEnumEntry_be6ff5048ba6, sizeof(::zhc::shared_tables::kTbl_TuyaEnumEntry_be6ff5048ba6)/sizeof(::zhc::shared_tables::kTbl_TuyaEnumEntry_be6ff5048ba6[0]) },
     { 104, "illuminance", ::zhc::TuyaDpType::Numeric, 1, nullptr, 0, 0 },
-    { 107, "factory_reset", ::zhc::TuyaDpType::Numeric, 1, nullptr, 0, 0 },
+    ::zhc::tuya::dp::text(107, "factory_reset"),   // z2m setLimit -> the string "SET" (lib/tuya.ts:1717-1723), sent as a string datapoint
 };
 constexpr ::zhc::tuya::TuyaDpMapEntry kTbl_TuyaDpMapEntry_d3831ee794b4[1] = {
     ::zhc::tuya::dp::enum_lookup(101, "action", ::zhc::shared_tables::kTbl_TuyaEnumEntry_320fb48cab48, sizeof(::zhc::shared_tables::kTbl_TuyaEnumEntry_320fb48cab48) / sizeof(::zhc::shared_tables::kTbl_TuyaEnumEntry_320fb48cab48[0])),

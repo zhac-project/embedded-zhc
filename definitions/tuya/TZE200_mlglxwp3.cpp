@@ -42,7 +42,7 @@ constexpr const char* kMotorOpts[]={"opening","closing","stopped"};
 constexpr const char* kSitOpts[]={"fully_close","fully_open"};
 constexpr Expose kExp[]={
     {"state",           ExposeType::Enum,    Access::StateSet, nullptr, nullptr, kStOpts,    3},
-    {"position",        ExposeType::Numeric, Access::StateSet, "%",     nullptr, nullptr,    0},
+    {"position",        ExposeType::Numeric, Access::StateSet, "%",     nullptr, nullptr,    0, ExposeCategory::State, 0, 100, 1},
     {"motor_direction", ExposeType::Enum,    Access::StateSet, nullptr, nullptr, kDirOpts,   2},
     {"motor_state",     ExposeType::Enum,    Access::State,    nullptr, nullptr, kMotorOpts, 3},
     {"total_time",      ExposeType::Numeric, Access::State,    "ms",    "Total running time in milliseconds", nullptr, 0},

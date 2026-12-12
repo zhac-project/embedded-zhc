@@ -10,15 +10,18 @@
 #include "definitions/tuya/_shared.hpp"
 #include "definitions/tuya/dp_extra.hpp"
 #include "definitions/tuya/extend.hpp"
+#include "definitions/_shared_tables/tables_tuya.hpp"
 namespace zhc::devices::tuya {
 namespace {
 
 constexpr ::zhc::tuya::TuyaEnumEntry kEnum__TZE204_q9xty0ad_motor_direction_dp11[] = {
     { 0, "normal" },
-    { 1, "reverse" },
+    { 1, "reversed" },
 };
 
 constexpr ::zhc::tuya::TuyaDpMapEntry kEntries__TZE204_q9xty0ad[] = {
+    // Task 59 (z2m tuya.ts:27497-27504): DP1 state lookup {OPEN enum 0, STOP 1, CLOSE 2}
+    { 1, "state", ::zhc::TuyaDpType::Enum, 1, ::zhc::shared_tables::kTbl_TuyaEnumEntry_63eeb7786e6b, 3 },
     ::zhc::tuya::dp::cover_position(9, "position"),
     ::zhc::tuya::dp::cover_position(8, "position"),
     { 11, "motor_direction", ::zhc::TuyaDpType::Enum, 1, kEnum__TZE204_q9xty0ad_motor_direction_dp11, sizeof(kEnum__TZE204_q9xty0ad_motor_direction_dp11)/sizeof(kEnum__TZE204_q9xty0ad_motor_direction_dp11[0]) },
