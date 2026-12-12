@@ -47,22 +47,6 @@ constexpr ::zhc::tuya::TuyaDpMapEntry kTbl_TuyaDpMapEntry_00bc7cc2f461[4] = {
     { 15, "indicate_light",    ::zhc::TuyaDpType::Enum, 1,
        ::zhc::shared_tables::kTbl_TuyaEnumEntry_52462a6b55ae, sizeof(::zhc::shared_tables::kTbl_TuyaEnumEntry_52462a6b55ae)/sizeof(::zhc::shared_tables::kTbl_TuyaEnumEntry_52462a6b55ae[0]), 0 },
 };
-constexpr ::zhc::tuya::TuyaDpMapEntry kTbl_TuyaDpMapEntry_0338c86b60ac[14] = {
-    ::zhc::tuya::dp::phase_variant2_with_phase(6, &::zhc::tuya::kTuyaPhaseKeysL1),
-    ::zhc::tuya::dp::phase_variant2_with_phase(7, &::zhc::tuya::kTuyaPhaseKeysL2),
-    { 1, "energy", ::zhc::TuyaDpType::Numeric, 100, nullptr, 0, 0 },
-    { 23, "produced_energy", ::zhc::TuyaDpType::Numeric, 100, nullptr, 0, 0 },
-    { 29, "power", ::zhc::TuyaDpType::Numeric, 1, nullptr, 0, 0 },
-    { 32, "ac_frequency", ::zhc::TuyaDpType::Numeric, 100, nullptr, 0, 0 },
-    { 50, "power_factor", ::zhc::TuyaDpType::Numeric, 1, nullptr, 0, 0 },
-    { 101, "device_locating", ::zhc::TuyaDpType::Bool, 1, nullptr, 0, 0 },
-    { 108, "power_factor_l1", ::zhc::TuyaDpType::Numeric, 1, nullptr, 0, 0 },
-    { 53, "energy_l1", ::zhc::TuyaDpType::Numeric, 100, nullptr, 0, 0 },
-    { 54, "energy_l2", ::zhc::TuyaDpType::Numeric, 100, nullptr, 0, 0 },
-    { 117, "power_factor_l2", ::zhc::TuyaDpType::Numeric, 1, nullptr, 0, 0 },
-    { 57, "energy_produced_l1", ::zhc::TuyaDpType::Numeric, 100, nullptr, 0, 0 },
-    { 58, "energy_produced_l2", ::zhc::TuyaDpType::Numeric, 100, nullptr, 0, 0 },
-};
 constexpr ::zhc::tuya::TuyaDpMapEntry kTbl_TuyaDpMapEntry_04ae3186ec2d[8] = {
     { 1, "state_l1", ::zhc::TuyaDpType::Bool, 1, nullptr, 0, 0 },
     { 2, "brightness_1", ::zhc::TuyaDpType::Numeric, 1, nullptr, 0, 0 },
@@ -169,15 +153,6 @@ constexpr ::zhc::tuya::TuyaDpMapEntry kTbl_TuyaDpMapEntry_0de239fca441[6] = {
     { 11, "fault_alarm", ::zhc::TuyaDpType::Bool, 1, nullptr, 0, 0 },
     { 13, "alarm_switch", ::zhc::TuyaDpType::Bool, 1, nullptr, 0, 0 },
     { 16, "silence", ::zhc::TuyaDpType::Bool, 1, nullptr, 0, 0 },
-};
-constexpr ::zhc::tuya::TuyaDpMapEntry kTbl_TuyaDpMapEntry_0e12aa13d9bd[7] = {
-    { 1, "water_consumed", ::zhc::TuyaDpType::Numeric, 1, nullptr, 0, 0 },
-    { 4, "report_period", ::zhc::TuyaDpType::Enum, 1, ::zhc::shared_tables::kTbl_TuyaEnumEntry_36560fe6fc88, sizeof(::zhc::shared_tables::kTbl_TuyaEnumEntry_36560fe6fc88)/sizeof(::zhc::shared_tables::kTbl_TuyaEnumEntry_36560fe6fc88[0]) },
-    { 13, "state", ::zhc::TuyaDpType::Bool, 1, nullptr, 0, 0 },
-    { 14, "auto_clean", ::zhc::TuyaDpType::Bool, 1, nullptr, 0, 0 },
-    { 16, "meter_id", ::zhc::TuyaDpType::Numeric, 1, nullptr, 0, 0 },
-    { 22, "temperature", ::zhc::TuyaDpType::Numeric, 100, nullptr, 0, 0 },
-    { 26, "battery_voltage", ::zhc::TuyaDpType::Numeric, 100, nullptr, 0, 0 },
 };
 constexpr ::zhc::tuya::TuyaDpMapEntry kTbl_TuyaDpMapEntry_1449e09a4a9f[8] = {
     { 1, "state_l1", ::zhc::TuyaDpType::Bool, 1, nullptr, 0, 0 },
@@ -421,22 +396,6 @@ constexpr ::zhc::tuya::TuyaDpMapEntry kTbl_TuyaDpMapEntry_2ebb114c9115[8] = {
     { 14, "power_on_behavior", ::zhc::TuyaDpType::Enum, 1, ::zhc::shared_tables::kTbl_TuyaEnumEntry_e6908795ae10, sizeof(::zhc::shared_tables::kTbl_TuyaEnumEntry_e6908795ae10)/sizeof(::zhc::shared_tables::kTbl_TuyaEnumEntry_e6908795ae10[0]) },
     { 15, "indicator_mode", ::zhc::TuyaDpType::Enum, 1, ::zhc::shared_tables::kTbl_TuyaEnumEntry_42b386f73abc, sizeof(::zhc::shared_tables::kTbl_TuyaEnumEntry_42b386f73abc)/sizeof(::zhc::shared_tables::kTbl_TuyaEnumEntry_42b386f73abc[0]) },
 };
-constexpr ::zhc::tuya::TuyaDpMapEntry kTbl_TuyaDpMapEntry_2ec3714321f3[14] = {
-    ::zhc::tuya::dp::phase_variant2(6, &::zhc::tuya::kTuyaPhaseKeysPlain),
-    { 1, "energy", ::zhc::TuyaDpType::Numeric, 100, nullptr, 0, 0 },
-    { 2, "produced_energy", ::zhc::TuyaDpType::Numeric, 100, nullptr, 0, 0 },
-    { 16, "state", ::zhc::TuyaDpType::Bool, 1, nullptr, 0, 0 },
-    { 17, nullptr, ::zhc::TuyaDpType::Raw, 1, nullptr, 0, 0, 0.0f, &::zhc::tuya::tuya_dp_expand_threshold8, nullptr },
-    { 18, "meter_id", ::zhc::TuyaDpType::Numeric, 1, nullptr, 0, 0 },
-    { 20, "clear_fault", ::zhc::TuyaDpType::Bool, 1, nullptr, 0, 0 },
-    ::zhc::tuya::dp::ignored(3),   // z2m `[3, null, null]` (tuya.ts:14623, TS0601_din_3): Monthly, but sends data only after request
-    ::zhc::tuya::dp::ignored(4),   // z2m `[4, null, null]` (tuya.ts:14624, TS0601_din_3): Dayly, but sends data only after request
-    ::zhc::tuya::dp::ignored(11),   // z2m `[11, null, null]` (tuya.ts:14637, TS0601_din_3): Frozen - strange function, in native app - nothing is clear
-    ::zhc::tuya::dp::ignored(21),   // z2m `[21, null, null]` (tuya.ts:14642, TS0601_din_3): Forward Energy T1 - don't know what this
-    ::zhc::tuya::dp::ignored(22),   // z2m `[22, null, null]` (tuya.ts:14643, TS0601_din_3): Forward Energy T2 - don't know what this
-    ::zhc::tuya::dp::ignored(23),   // z2m `[23, null, null]` (tuya.ts:14644, TS0601_din_3): Forward Energy T3 - don't know what this
-    ::zhc::tuya::dp::ignored(24),   // z2m `[24, null, null]` (tuya.ts:14645, TS0601_din_3): Forward Energy T4 - don't know what this
-};
 constexpr ::zhc::tuya::TuyaDpMapEntry kTbl_TuyaDpMapEntry_2fff4380edb7[3] = {
     { 1, "action", ::zhc::TuyaDpType::Enum, 1, ::zhc::shared_tables::kTbl_TuyaEnumEntry_bc3a765e749e, sizeof(::zhc::shared_tables::kTbl_TuyaEnumEntry_bc3a765e749e)/sizeof(::zhc::shared_tables::kTbl_TuyaEnumEntry_bc3a765e749e[0]) },
     { 2, "action", ::zhc::TuyaDpType::Enum, 1, ::zhc::shared_tables::kTbl_TuyaEnumEntry_dbde7a447354, sizeof(::zhc::shared_tables::kTbl_TuyaEnumEntry_dbde7a447354)/sizeof(::zhc::shared_tables::kTbl_TuyaEnumEntry_dbde7a447354[0]) },
@@ -500,14 +459,6 @@ constexpr ::zhc::tuya::TuyaDpMapEntry kTbl_TuyaDpMapEntry_3c6abd7581c4[17] = {
     { 104, "record_scene", ::zhc::TuyaDpType::Enum, 1, ::zhc::shared_tables::kTbl_TuyaEnumEntry_2e89bebaaf2f, sizeof(::zhc::shared_tables::kTbl_TuyaEnumEntry_2e89bebaaf2f)/sizeof(::zhc::shared_tables::kTbl_TuyaEnumEntry_2e89bebaaf2f[0]) },
     { 104, "clear_scene", ::zhc::TuyaDpType::Enum, 1, ::zhc::shared_tables::kTbl_TuyaEnumEntry_a5b7ece1a10c, sizeof(::zhc::shared_tables::kTbl_TuyaEnumEntry_a5b7ece1a10c)/sizeof(::zhc::shared_tables::kTbl_TuyaEnumEntry_a5b7ece1a10c[0]) },
     { 105, "rf_scene_status", ::zhc::TuyaDpType::Enum, 1, ::zhc::shared_tables::kTbl_TuyaEnumEntry_7d08f1aaa09d, sizeof(::zhc::shared_tables::kTbl_TuyaEnumEntry_7d08f1aaa09d)/sizeof(::zhc::shared_tables::kTbl_TuyaEnumEntry_7d08f1aaa09d[0]) },
-};
-constexpr ::zhc::tuya::TuyaDpMapEntry kTbl_TuyaDpMapEntry_3e9368cca323[6] = {
-    ::zhc::tuya::dp::phase_variant2(6, &::zhc::tuya::kTuyaPhaseKeysPlain),
-    { 16, "state", ::zhc::TuyaDpType::Bool, 1, nullptr, 0, 0 },
-    { 1, "energy", ::zhc::TuyaDpType::Numeric, 100, nullptr, 0, 0 },
-    { 15, "leakage", ::zhc::TuyaDpType::Numeric, 1, nullptr, 0, 0 },
-    { 103, "temperature", ::zhc::TuyaDpType::Numeric, 1, nullptr, 0, 0 },
-    ::zhc::tuya::dp::fault_bitmap(9, "faults", &::zhc::tuya::kTuyaCircuitBreakerFaultTable),   // z2m circuitBreakerFaults (tuya.ts:24249)
 };
 constexpr ::zhc::tuya::TuyaDpMapEntry kTbl_TuyaDpMapEntry_42f6a0f37826[5] = {
     { 1, "state",          ::zhc::TuyaDpType::Enum, 1,
@@ -724,34 +675,6 @@ constexpr ::zhc::tuya::TuyaDpMapEntry kTbl_TuyaDpMapEntry_5c52dab59b98[14] = {
     { 106, "single_watering_duration", ::zhc::TuyaDpType::Numeric, 1, nullptr, 0, 0 },
     { 107, "refresh", ::zhc::TuyaDpType::Bool, 1, nullptr, 0, 0 },
 };
-constexpr ::zhc::tuya::TuyaDpMapEntry kTbl_TuyaDpMapEntry_5ce6a67725b1[9] = {
-    { 1, "presence", ::zhc::TuyaDpType::Bool, 1, nullptr, 0, 0 },
-    { 2, "radar_sensitivity", ::zhc::TuyaDpType::Numeric, 1, nullptr, 0, 0 },
-    { 102, "occupancy", ::zhc::TuyaDpType::Bool, 1, nullptr, 0, 0 },
-    { 103, "illuminance", ::zhc::TuyaDpType::Numeric, 1, nullptr, 0, 0 },
-    { 105, "tumble_switch", ::zhc::TuyaDpType::Numeric, 1, nullptr, 0, 0 },
-    { 106, "tumble_alarm_time", ::zhc::TuyaDpType::Numeric, 1, nullptr, 0, 0 },
-    { 115, "motion_speed", ::zhc::TuyaDpType::Numeric, 1, nullptr, 0, 0 },
-    { 117, "static_dwell_alarm", ::zhc::TuyaDpType::Numeric, 1, nullptr, 0, 0 },
-    { 118, "fall_sensitivity", ::zhc::TuyaDpType::Numeric, 1, nullptr, 0, 0 },
-};
-constexpr ::zhc::tuya::TuyaDpMapEntry kTbl_TuyaDpMapEntry_MIR_HE200_TY_S27[15] = {
-    { 1, "presence", ::zhc::TuyaDpType::Bool, 1, nullptr, 0, 0 },
-    { 2, "radar_sensitivity", ::zhc::TuyaDpType::Numeric, 1, nullptr, 0, 0 },
-    { 102, "occupancy", ::zhc::TuyaDpType::Bool, 1, nullptr, 0, 0 },
-    { 103, "illuminance", ::zhc::TuyaDpType::Numeric, 1, nullptr, 0, 0 },
-    { 105, "tumble_switch", ::zhc::TuyaDpType::Numeric, 1, nullptr, 0, 0 },
-    { 106, "tumble_alarm_time", ::zhc::TuyaDpType::Numeric, 1, nullptr, 0, 0 },
-    { 115, "motion_speed", ::zhc::TuyaDpType::Numeric, 1, nullptr, 0, 0 },
-    { 117, "static_dwell_alarm", ::zhc::TuyaDpType::Numeric, 1, nullptr, 0, 0 },
-    { 118, "fall_sensitivity", ::zhc::TuyaDpType::Numeric, 1, nullptr, 0, 0 },
-    ::zhc::tuya::dp::ignored(104),   // z2m `[104, null, null]` (tuya.ts:16676, MIR-HE200-TY): detection_flag_code
-    ::zhc::tuya::dp::ignored(107),   // z2m `[107, null, null]` (tuya.ts:16677, MIR-HE200-TY): radar_check_end_code
-    ::zhc::tuya::dp::ignored(108),   // z2m `[108, null, null]` (tuya.ts:16678, MIR-HE200-TY): radar_check_start_code
-    ::zhc::tuya::dp::ignored(109),   // z2m `[109, null, null]` (tuya.ts:16679, MIR-HE200-TY): hw_version_code
-    ::zhc::tuya::dp::ignored(110),   // z2m `[110, null, null]` (tuya.ts:16680, MIR-HE200-TY): sw_version_code
-    ::zhc::tuya::dp::ignored(111),   // z2m `[111, null, null]` (tuya.ts:16681, MIR-HE200-TY): radar_id_code
-};
 constexpr ::zhc::tuya::TuyaDpMapEntry kTbl_TuyaDpMapEntry_5e33b25a345f[26] = {
     { 2, "preset", ::zhc::TuyaDpType::Enum, 1, ::zhc::shared_tables::kTbl_TuyaEnumEntry_a88e89a0e568, sizeof(::zhc::shared_tables::kTbl_TuyaEnumEntry_a88e89a0e568)/sizeof(::zhc::shared_tables::kTbl_TuyaEnumEntry_a88e89a0e568[0]) },
     { 8, "humidity", ::zhc::TuyaDpType::Numeric, 1, nullptr, 0, 0 },
@@ -789,16 +712,6 @@ constexpr ::zhc::tuya::TuyaDpMapEntry kTbl_TuyaDpMapEntry_5ebda9600ed1[8] = {
     { 6, "countdown", ::zhc::TuyaDpType::Numeric, 1, nullptr, 0, 0 },
     { 14, "power_on_behavior", ::zhc::TuyaDpType::Enum, 1, ::zhc::shared_tables::kTbl_TuyaEnumEntry_e6908795ae10, sizeof(::zhc::shared_tables::kTbl_TuyaEnumEntry_e6908795ae10)/sizeof(::zhc::shared_tables::kTbl_TuyaEnumEntry_e6908795ae10[0]) },
     { 21, "backlight_mode", ::zhc::TuyaDpType::Enum, 1, ::zhc::shared_tables::kTbl_TuyaEnumEntry_ec86f05e977d, sizeof(::zhc::shared_tables::kTbl_TuyaEnumEntry_ec86f05e977d)/sizeof(::zhc::shared_tables::kTbl_TuyaEnumEntry_ec86f05e977d[0]) },
-};
-constexpr ::zhc::tuya::TuyaDpMapEntry kTbl_TuyaDpMapEntry_5f3b81f32d11[8] = {
-    { 9, "target_distance", ::zhc::TuyaDpType::Numeric, 100, nullptr, 0, 0 },
-    { 12, "illuminance", ::zhc::TuyaDpType::Numeric, 1, nullptr, 0, 0 },
-    { 104, "illuminance", ::zhc::TuyaDpType::Numeric, 1, nullptr, 0, 0 },
-    { 2, "radar_sensitivity", ::zhc::TuyaDpType::Numeric, 1, nullptr, 0, 0 },
-    { 4, "maximum_range", ::zhc::TuyaDpType::Numeric, 100, nullptr, 0, 0 },
-    { 3, "minimum_range", ::zhc::TuyaDpType::Numeric, 100, nullptr, 0, 0 },
-    { 102, "fading_time", ::zhc::TuyaDpType::Numeric, 10, nullptr, 0, 0 },
-    { 101, "detection_delay", ::zhc::TuyaDpType::Numeric, 10, nullptr, 0, 0 },
 };
 constexpr ::zhc::tuya::TuyaDpMapEntry kTbl_TuyaDpMapEntry_607a86aad407[13] = {
     ::zhc::tuya::dp::phase_variant2(6, &::zhc::tuya::kTuyaPhaseKeysPlain),
@@ -991,62 +904,6 @@ constexpr ::zhc::tuya::TuyaDpMapEntry kTbl_TuyaDpMapEntry_6d91cb97d691[4] = {
     { 104, "middle_stroke_limit", ::zhc::TuyaDpType::Bool, 1, ::zhc::shared_tables::kTbl_TuyaEnumEntry_6816a304babb, 2, ::zhc::tuya::kTuyaDpFlagBoolEnum },
     { 105, "lower_stroke_limit", ::zhc::TuyaDpType::Bool, 1, ::zhc::shared_tables::kTbl_TuyaEnumEntry_6816a304babb, 2, ::zhc::tuya::kTuyaDpFlagBoolEnum },
 };
-constexpr ::zhc::tuya::TuyaDpMapEntry kTbl_TuyaDpMapEntry_70e94ee87ab4[17] = {
-    { 1, "energy", ::zhc::TuyaDpType::Numeric, 100, nullptr, 0, 0 },
-    { 23, "produced_energy", ::zhc::TuyaDpType::Numeric, 100, nullptr, 0, 0 },
-    { 29, "power", ::zhc::TuyaDpType::Numeric, 1, nullptr, 0, 0 },
-    { 32, "ac_frequency", ::zhc::TuyaDpType::Numeric, 100, nullptr, 0, 0 },
-    { 50, "power_factor", ::zhc::TuyaDpType::Numeric, 1, nullptr, 0, 0 },
-    { 103, "voltage_l1", ::zhc::TuyaDpType::Numeric, 10, nullptr, 0, 0 },
-    { 104, "current_l1", ::zhc::TuyaDpType::Numeric, 1000, nullptr, 0, 0 },
-    { 105, "power_l1", ::zhc::TuyaDpType::Numeric, 1, nullptr, 0, 0 },
-    { 108, "power_factor_l1", ::zhc::TuyaDpType::Numeric, 1, nullptr, 0, 0 },
-    { 109, "energy_l1", ::zhc::TuyaDpType::Numeric, 100, nullptr, 0, 0 },
-    { 110, "energy_produced_l1", ::zhc::TuyaDpType::Numeric, 100, nullptr, 0, 0 },
-    { 112, "voltage_l2", ::zhc::TuyaDpType::Numeric, 10, nullptr, 0, 0 },
-    { 113, "current_l2", ::zhc::TuyaDpType::Numeric, 1000, nullptr, 0, 0 },
-    { 114, "power_l2", ::zhc::TuyaDpType::Numeric, 1, nullptr, 0, 0 },
-    { 117, "power_factor_l2", ::zhc::TuyaDpType::Numeric, 1, nullptr, 0, 0 },
-    { 118, "energy_l2", ::zhc::TuyaDpType::Numeric, 100, nullptr, 0, 0 },
-    { 119, "energy_produced_l2", ::zhc::TuyaDpType::Numeric, 100, nullptr, 0, 0 },
-};
-constexpr ::zhc::tuya::TuyaDpMapEntry kTbl_TuyaDpMapEntry_719a31140a98[35] = {
-    { 3, "min_distance", ::zhc::TuyaDpType::Numeric, 10, nullptr, 0, 0 },
-    { 4, "max_distance", ::zhc::TuyaDpType::Numeric, 10, nullptr, 0, 0 },
-    { 9, "target_distance", ::zhc::TuyaDpType::Numeric, 10, nullptr, 0, 0 },
-    { 101, "gate_enable_01", ::zhc::TuyaDpType::Enum, 1, ::zhc::shared_tables::kTbl_TuyaEnumEntry_1f64d1d3cc43, sizeof(::zhc::shared_tables::kTbl_TuyaEnumEntry_1f64d1d3cc43)/sizeof(::zhc::shared_tables::kTbl_TuyaEnumEntry_1f64d1d3cc43[0]) },
-    { 102, "gate_enable_02", ::zhc::TuyaDpType::Enum, 1, ::zhc::shared_tables::kTbl_TuyaEnumEntry_1f64d1d3cc43, sizeof(::zhc::shared_tables::kTbl_TuyaEnumEntry_1f64d1d3cc43)/sizeof(::zhc::shared_tables::kTbl_TuyaEnumEntry_1f64d1d3cc43[0]) },
-    { 103, "gate_enable_03", ::zhc::TuyaDpType::Enum, 1, ::zhc::shared_tables::kTbl_TuyaEnumEntry_1f64d1d3cc43, sizeof(::zhc::shared_tables::kTbl_TuyaEnumEntry_1f64d1d3cc43)/sizeof(::zhc::shared_tables::kTbl_TuyaEnumEntry_1f64d1d3cc43[0]) },
-    { 104, "gate_enable_04", ::zhc::TuyaDpType::Enum, 1, ::zhc::shared_tables::kTbl_TuyaEnumEntry_1f64d1d3cc43, sizeof(::zhc::shared_tables::kTbl_TuyaEnumEntry_1f64d1d3cc43)/sizeof(::zhc::shared_tables::kTbl_TuyaEnumEntry_1f64d1d3cc43[0]) },
-    { 105, "gate_enable_05", ::zhc::TuyaDpType::Enum, 1, ::zhc::shared_tables::kTbl_TuyaEnumEntry_1f64d1d3cc43, sizeof(::zhc::shared_tables::kTbl_TuyaEnumEntry_1f64d1d3cc43)/sizeof(::zhc::shared_tables::kTbl_TuyaEnumEntry_1f64d1d3cc43[0]) },
-    { 106, "gate_enable_06", ::zhc::TuyaDpType::Enum, 1, ::zhc::shared_tables::kTbl_TuyaEnumEntry_1f64d1d3cc43, sizeof(::zhc::shared_tables::kTbl_TuyaEnumEntry_1f64d1d3cc43)/sizeof(::zhc::shared_tables::kTbl_TuyaEnumEntry_1f64d1d3cc43[0]) },
-    { 107, "gate_enable_07", ::zhc::TuyaDpType::Enum, 1, ::zhc::shared_tables::kTbl_TuyaEnumEntry_1f64d1d3cc43, sizeof(::zhc::shared_tables::kTbl_TuyaEnumEntry_1f64d1d3cc43)/sizeof(::zhc::shared_tables::kTbl_TuyaEnumEntry_1f64d1d3cc43[0]) },
-    { 108, "gate_enable_08", ::zhc::TuyaDpType::Enum, 1, ::zhc::shared_tables::kTbl_TuyaEnumEntry_1f64d1d3cc43, sizeof(::zhc::shared_tables::kTbl_TuyaEnumEntry_1f64d1d3cc43)/sizeof(::zhc::shared_tables::kTbl_TuyaEnumEntry_1f64d1d3cc43[0]) },
-    { 109, "gate_enable_09", ::zhc::TuyaDpType::Enum, 1, ::zhc::shared_tables::kTbl_TuyaEnumEntry_1f64d1d3cc43, sizeof(::zhc::shared_tables::kTbl_TuyaEnumEntry_1f64d1d3cc43)/sizeof(::zhc::shared_tables::kTbl_TuyaEnumEntry_1f64d1d3cc43[0]) },
-    { 110, "gate_enable_10", ::zhc::TuyaDpType::Enum, 1, ::zhc::shared_tables::kTbl_TuyaEnumEntry_1f64d1d3cc43, sizeof(::zhc::shared_tables::kTbl_TuyaEnumEntry_1f64d1d3cc43)/sizeof(::zhc::shared_tables::kTbl_TuyaEnumEntry_1f64d1d3cc43[0]) },
-    { 111, "gate_enable_11", ::zhc::TuyaDpType::Enum, 1, ::zhc::shared_tables::kTbl_TuyaEnumEntry_1f64d1d3cc43, sizeof(::zhc::shared_tables::kTbl_TuyaEnumEntry_1f64d1d3cc43)/sizeof(::zhc::shared_tables::kTbl_TuyaEnumEntry_1f64d1d3cc43[0]) },
-    { 112, "configuration_gate", ::zhc::TuyaDpType::Numeric, 1, nullptr, 0, 0 },
-    { 113, "move_threshold", ::zhc::TuyaDpType::Numeric, 1, nullptr, 0, 0 },
-    { 114, "presence_threshold", ::zhc::TuyaDpType::Numeric, 1, nullptr, 0, 0 },
-    { 115, "nearest_target_gate", ::zhc::TuyaDpType::Numeric, 1, nullptr, 0, 0 },
-    { 116, "target_countdown", ::zhc::TuyaDpType::Numeric, 1, nullptr, 0, 0 },
-    { 117, "target_velocity", ::zhc::TuyaDpType::Numeric, 100, nullptr, 0, 0 },
-    { 118, "debug_switch", ::zhc::TuyaDpType::Enum, 1, ::zhc::shared_tables::kTbl_TuyaEnumEntry_274321251be0, 1, ::zhc::tuya::kTuyaDpFlagEnumBool },
-    { 119, "led_mode", ::zhc::TuyaDpType::Enum, 1, ::zhc::shared_tables::kTbl_TuyaEnumEntry_a358b5c0cbae, sizeof(::zhc::shared_tables::kTbl_TuyaEnumEntry_a358b5c0cbae)/sizeof(::zhc::shared_tables::kTbl_TuyaEnumEntry_a358b5c0cbae[0]) },
-    { 120, "delay_time", ::zhc::TuyaDpType::Numeric, 1, nullptr, 0, 0 },
-    { 121, "block_time", ::zhc::TuyaDpType::Numeric, 10, nullptr, 0, 0 },
-    { 122, "judge_logic", ::zhc::TuyaDpType::Enum, 1, ::zhc::shared_tables::kTbl_TuyaEnumEntry_8cd977b917c7, sizeof(::zhc::shared_tables::kTbl_TuyaEnumEntry_8cd977b917c7)/sizeof(::zhc::shared_tables::kTbl_TuyaEnumEntry_8cd977b917c7[0]) },
-    { 123, "noise_collect_status", ::zhc::TuyaDpType::Enum, 1, ::zhc::shared_tables::kTbl_TuyaEnumEntry_5dbcf07b70fb, sizeof(::zhc::shared_tables::kTbl_TuyaEnumEntry_5dbcf07b70fb)/sizeof(::zhc::shared_tables::kTbl_TuyaEnumEntry_5dbcf07b70fb[0]) },
-    { 124, "device_control", ::zhc::TuyaDpType::Enum, 1, ::zhc::shared_tables::kTbl_TuyaEnumEntry_d1363d651a0b, sizeof(::zhc::shared_tables::kTbl_TuyaEnumEntry_d1363d651a0b)/sizeof(::zhc::shared_tables::kTbl_TuyaEnumEntry_d1363d651a0b[0]) },
-    { 125, "illuminance", ::zhc::TuyaDpType::Numeric, 1, nullptr, 0, 0 },
-    { 126, "presence_sensitivity", ::zhc::TuyaDpType::Enum, 1, ::zhc::shared_tables::kTbl_TuyaEnumEntry_424d04ec0448, sizeof(::zhc::shared_tables::kTbl_TuyaEnumEntry_424d04ec0448)/sizeof(::zhc::shared_tables::kTbl_TuyaEnumEntry_424d04ec0448[0]) },
-    { 127, "move_sensitivity", ::zhc::TuyaDpType::Enum, 1, ::zhc::shared_tables::kTbl_TuyaEnumEntry_424d04ec0448, sizeof(::zhc::shared_tables::kTbl_TuyaEnumEntry_424d04ec0448)/sizeof(::zhc::shared_tables::kTbl_TuyaEnumEntry_424d04ec0448[0]) },
-    { 128, "scene_mode", ::zhc::TuyaDpType::Enum, 1, ::zhc::shared_tables::kTbl_TuyaEnumEntry_7b3859f4947d, sizeof(::zhc::shared_tables::kTbl_TuyaEnumEntry_7b3859f4947d)/sizeof(::zhc::shared_tables::kTbl_TuyaEnumEntry_7b3859f4947d[0]) },
-    { 129, "illuminance_report", ::zhc::TuyaDpType::Enum, 1, ::zhc::shared_tables::kTbl_TuyaEnumEntry_274321251be0, 1, ::zhc::tuya::kTuyaDpFlagEnumBool },
-    { 130, "move_detect", ::zhc::TuyaDpType::Enum, 1, ::zhc::shared_tables::kTbl_TuyaEnumEntry_274321251be0, 1, ::zhc::tuya::kTuyaDpFlagEnumBool },
-    { 131, "distance_report", ::zhc::TuyaDpType::Enum, 1, ::zhc::shared_tables::kTbl_TuyaEnumEntry_274321251be0, 1, ::zhc::tuya::kTuyaDpFlagEnumBool },
-    { 132, "speed_report", ::zhc::TuyaDpType::Enum, 1, ::zhc::shared_tables::kTbl_TuyaEnumEntry_274321251be0, 1, ::zhc::tuya::kTuyaDpFlagEnumBool },
-};
 constexpr ::zhc::tuya::TuyaDpMapEntry kTbl_TuyaDpMapEntry_71b925188e31[8] = {
     { 1, "state", ::zhc::TuyaDpType::Bool, 1, nullptr, 0, 0 },
     { 2, "mode", ::zhc::TuyaDpType::Enum, 1, ::zhc::shared_tables::kTbl_TuyaEnumEntry_243bf106d83f, sizeof(::zhc::shared_tables::kTbl_TuyaEnumEntry_243bf106d83f)/sizeof(::zhc::shared_tables::kTbl_TuyaEnumEntry_243bf106d83f[0]) },
@@ -1062,25 +919,6 @@ constexpr ::zhc::tuya::TuyaDpMapEntry kTbl_TuyaDpMapEntry_75a71cdb8bc7[4] = {
     { 9, "position", ::zhc::TuyaDpType::Numeric, 1, nullptr, 0, ::zhc::tuya::kTuyaDpFlagInvertPosition },
     { 8, "position", ::zhc::TuyaDpType::Numeric, 1, nullptr, 0, ::zhc::tuya::kTuyaDpFlagInvertPosition },
     { 11, "motor_direction", ::zhc::TuyaDpType::Enum, 1, ::zhc::shared_tables::kTbl_TuyaEnumEntry_25841f353778, sizeof(::zhc::shared_tables::kTbl_TuyaEnumEntry_25841f353778)/sizeof(::zhc::shared_tables::kTbl_TuyaEnumEntry_25841f353778[0]) },
-};
-constexpr ::zhc::tuya::TuyaDpMapEntry kTbl_TuyaDpMapEntry_769b5371df6b[17] = {
-    ::zhc::tuya::dp::phase_variant2(6, &::zhc::tuya::kTuyaPhaseKeysPlain),
-    { 1, "energy", ::zhc::TuyaDpType::Numeric, 100, nullptr, 0, 0 },
-    { 13, "test1", ::zhc::TuyaDpType::Numeric, 1, nullptr, 0, 0 },
-    { 32, "ac_frequency", ::zhc::TuyaDpType::Numeric, 100, nullptr, 0, 0 },
-    { 50, "power_factor", ::zhc::TuyaDpType::Numeric, 1, nullptr, 0, 0 },
-    { 102, "over_voltage_setting", ::zhc::TuyaDpType::Enum, 1, ::zhc::shared_tables::kTbl_TuyaEnumEntry_667b5319c164, sizeof(::zhc::shared_tables::kTbl_TuyaEnumEntry_667b5319c164)/sizeof(::zhc::shared_tables::kTbl_TuyaEnumEntry_667b5319c164[0]) },
-    { 103, "under_voltage_setting", ::zhc::TuyaDpType::Enum, 1, ::zhc::shared_tables::kTbl_TuyaEnumEntry_667b5319c164, sizeof(::zhc::shared_tables::kTbl_TuyaEnumEntry_667b5319c164)/sizeof(::zhc::shared_tables::kTbl_TuyaEnumEntry_667b5319c164[0]) },
-    { 104, "over_current_setting", ::zhc::TuyaDpType::Enum, 1, ::zhc::shared_tables::kTbl_TuyaEnumEntry_667b5319c164, sizeof(::zhc::shared_tables::kTbl_TuyaEnumEntry_667b5319c164)/sizeof(::zhc::shared_tables::kTbl_TuyaEnumEntry_667b5319c164[0]) },
-    { 105, "over_power_setting", ::zhc::TuyaDpType::Enum, 1, ::zhc::shared_tables::kTbl_TuyaEnumEntry_667b5319c164, sizeof(::zhc::shared_tables::kTbl_TuyaEnumEntry_667b5319c164)/sizeof(::zhc::shared_tables::kTbl_TuyaEnumEntry_667b5319c164[0]) },
-    { 107, "temperature_setting", ::zhc::TuyaDpType::Enum, 1, ::zhc::shared_tables::kTbl_TuyaEnumEntry_667b5319c164, sizeof(::zhc::shared_tables::kTbl_TuyaEnumEntry_667b5319c164)/sizeof(::zhc::shared_tables::kTbl_TuyaEnumEntry_667b5319c164[0]) },
-    { 114, "over_current_threshold", ::zhc::TuyaDpType::Numeric, 1, nullptr, 0, 0 },
-    { 115, "over_voltage_threshold", ::zhc::TuyaDpType::Numeric, 1, nullptr, 0, 0 },
-    { 116, "under_voltage_threshold", ::zhc::TuyaDpType::Numeric, 1, nullptr, 0, 0 },
-    { 118, "temperature_threshold", ::zhc::TuyaDpType::Numeric, 10, nullptr, 0, 0 },
-    { 119, "over_power_threshold", ::zhc::TuyaDpType::Numeric, 1, nullptr, 0, 0 },
-    { 125, "forward_electricity", ::zhc::TuyaDpType::Numeric, 1, nullptr, 0, 0 },
-    { 131, "temperature", ::zhc::TuyaDpType::Numeric, 10, nullptr, 0, 0 },
 };
 constexpr ::zhc::tuya::TuyaDpMapEntry kTbl_TuyaDpMapEntry_7f525f37d765[8] = {
     { 1, "type", ::zhc::TuyaDpType::Enum, 1, ::zhc::shared_tables::kTbl_TuyaEnumEntry_b4f88d0d3b60, sizeof(::zhc::shared_tables::kTbl_TuyaEnumEntry_b4f88d0d3b60)/sizeof(::zhc::shared_tables::kTbl_TuyaEnumEntry_b4f88d0d3b60[0]) },
@@ -1174,11 +1012,6 @@ constexpr ::zhc::tuya::TuyaDpMapEntry kTbl_TuyaDpMapEntry_8671619c7017[18] = {
     { 101, "action", ::zhc::TuyaDpType::Enum, 1, ::zhc::shared_tables::kTbl_TuyaEnumEntry_7e42c62c32a8, sizeof(::zhc::shared_tables::kTbl_TuyaEnumEntry_7e42c62c32a8)/sizeof(::zhc::shared_tables::kTbl_TuyaEnumEntry_7e42c62c32a8[0]) },
     { 102, "action", ::zhc::TuyaDpType::Enum, 1, ::zhc::shared_tables::kTbl_TuyaEnumEntry_0b72bfb14c59, sizeof(::zhc::shared_tables::kTbl_TuyaEnumEntry_0b72bfb14c59)/sizeof(::zhc::shared_tables::kTbl_TuyaEnumEntry_0b72bfb14c59[0]) },
 };
-constexpr ::zhc::tuya::TuyaDpMapEntry kTbl_TuyaDpMapEntry_867f355a612d[3] = {
-    ::zhc::tuya::dp::phase_variant3(6, &::zhc::tuya::kTuyaPhaseKeysPlain),
-    { 1, "energy", ::zhc::TuyaDpType::Numeric, 100, nullptr, 0, 0 },
-    { 2, "produced_energy", ::zhc::TuyaDpType::Numeric, 100, nullptr, 0, 0 },
-};
 constexpr ::zhc::tuya::TuyaDpMapEntry kTbl_TuyaDpMapEntry_885d9b2ca838[5] = {
     { 1, "state_l1", ::zhc::TuyaDpType::Bool, 1, nullptr, 0, 0 },
     { 2, "state_l2", ::zhc::TuyaDpType::Bool, 1, nullptr, 0, 0 },
@@ -1225,14 +1058,6 @@ constexpr ::zhc::tuya::TuyaDpMapEntry kTbl_TuyaDpMapEntry_90c3aca8fecb[3] = {
     ::zhc::tuya::dp::cover_position(7, "position"),
     ::zhc::tuya::dp::cover_position(8, "position"),
 };
-constexpr ::zhc::tuya::TuyaDpMapEntry kTbl_TuyaDpMapEntry_922dcdd2e056[6] = {
-    ::zhc::tuya::dp::phase_variant3(6, &::zhc::tuya::kTuyaPhaseKeysPlain),
-    { 1, "energy", ::zhc::TuyaDpType::Numeric, 100, nullptr, 0, 0 },
-    { 23, "produced_energy", ::zhc::TuyaDpType::Numeric, 100, nullptr, 0, 0 },
-    { 32, "ac_frequency", ::zhc::TuyaDpType::Numeric, 100, nullptr, 0, 0 },
-    { 50, "power_factor", ::zhc::TuyaDpType::Numeric, 1, nullptr, 0, 0 },
-    { 101, "device_locating", ::zhc::TuyaDpType::Bool, 1, nullptr, 0, 0 },
-};
 constexpr ::zhc::tuya::TuyaDpMapEntry kTbl_TuyaDpMapEntry_975b74412f75[7] = {
     { 1, "state_l1", ::zhc::TuyaDpType::Bool, 1, nullptr, 0, 0 },
     { 2, "state_l2", ::zhc::TuyaDpType::Bool, 1, nullptr, 0, 0 },
@@ -1246,26 +1071,6 @@ constexpr ::zhc::tuya::TuyaDpMapEntry kTbl_TuyaDpMapEntry_98eb9cd313d8[3] = {
     { 1, "state_l1", ::zhc::TuyaDpType::Bool, 1, nullptr, 0, 0 },
     { 2, "state_l2", ::zhc::TuyaDpType::Bool, 1, nullptr, 0, 0 },
     { 3, "state_l3", ::zhc::TuyaDpType::Bool, 1, nullptr, 0, 0 },
-};
-constexpr ::zhc::tuya::TuyaDpMapEntry kTbl_TuyaDpMapEntry_99ca06996ba6[18] = {
-    ::zhc::tuya::dp::phase_variant2_with_phase(6, &::zhc::tuya::kTuyaPhaseKeysA),
-    ::zhc::tuya::dp::phase_variant2_with_phase(7, &::zhc::tuya::kTuyaPhaseKeysB),
-    ::zhc::tuya::dp::phase_variant2_with_phase(8, &::zhc::tuya::kTuyaPhaseKeysC),
-    { 1, "energy", ::zhc::TuyaDpType::Numeric, 100, nullptr, 0, 0 },
-    { 23, "produced_energy", ::zhc::TuyaDpType::Numeric, 100, nullptr, 0, 0 },
-    { 29, "power", ::zhc::TuyaDpType::Numeric, 1, nullptr, 0, 0 },
-    { 32, "ac_frequency", ::zhc::TuyaDpType::Numeric, 100, nullptr, 0, 0 },
-    { 50, "power_factor", ::zhc::TuyaDpType::Numeric, 1, nullptr, 0, 0 },
-    { 101, "device_locating", ::zhc::TuyaDpType::Bool, 1, nullptr, 0, 0 },
-    { 108, "power_factor_a", ::zhc::TuyaDpType::Numeric, 1, nullptr, 0, 0 },
-    { 53, "energy_a", ::zhc::TuyaDpType::Numeric, 100, nullptr, 0, 0 },
-    { 57, "energy_produced_a", ::zhc::TuyaDpType::Numeric, 100, nullptr, 0, 0 },
-    { 117, "power_factor_b", ::zhc::TuyaDpType::Numeric, 1, nullptr, 0, 0 },
-    { 54, "energy_b", ::zhc::TuyaDpType::Numeric, 100, nullptr, 0, 0 },
-    { 58, "energy_produced_b", ::zhc::TuyaDpType::Numeric, 100, nullptr, 0, 0 },
-    { 126, "power_factor_c", ::zhc::TuyaDpType::Numeric, 1, nullptr, 0, 0 },
-    { 55, "energy_c", ::zhc::TuyaDpType::Numeric, 100, nullptr, 0, 0 },
-    { 59, "energy_produced_c", ::zhc::TuyaDpType::Numeric, 100, nullptr, 0, 0 },
 };
 constexpr ::zhc::tuya::TuyaDpMapEntry kTbl_TuyaDpMapEntry_9e5009307d24[26] = {
     // z2m TRV602 (tuya.ts:12965-12971): the same DP1 / DP6 / DP7 rows as TS0601_thermostat_1 (thermostatSystemModeAndPreset, running_state, window).
@@ -1337,29 +1142,6 @@ constexpr ::zhc::tuya::TuyaDpMapEntry kTbl_TuyaDpMapEntry_a247a5a27c25[34] = {
     { 118, "comfort_warm_floor", ::zhc::TuyaDpType::Enum, 1, ::zhc::shared_tables::kTbl_TuyaEnumEntry_c78603d43323, sizeof(::zhc::shared_tables::kTbl_TuyaEnumEntry_c78603d43323)/sizeof(::zhc::shared_tables::kTbl_TuyaEnumEntry_c78603d43323[0]) },
     { 120, "sensor_error", ::zhc::TuyaDpType::Enum, 1, ::zhc::shared_tables::kTbl_TuyaEnumEntry_49e05d7e300e, sizeof(::zhc::shared_tables::kTbl_TuyaEnumEntry_49e05d7e300e)/sizeof(::zhc::shared_tables::kTbl_TuyaEnumEntry_49e05d7e300e[0]) },
     { 122, "valve_protection", ::zhc::TuyaDpType::Enum, 1, ::zhc::shared_tables::kTbl_TuyaEnumEntry_d49e67ff1aeb, sizeof(::zhc::shared_tables::kTbl_TuyaEnumEntry_d49e67ff1aeb)/sizeof(::zhc::shared_tables::kTbl_TuyaEnumEntry_d49e67ff1aeb[0]) },
-};
-constexpr ::zhc::tuya::TuyaDpMapEntry kTbl_TuyaDpMapEntry_a2fc078c2e86[21] = {
-    { 2, "preset", ::zhc::TuyaDpType::Enum, 1, ::zhc::shared_tables::kTbl_TuyaEnumEntry_543404f75779, sizeof(::zhc::shared_tables::kTbl_TuyaEnumEntry_543404f75779)/sizeof(::zhc::shared_tables::kTbl_TuyaEnumEntry_543404f75779[0]) },
-    { 2, "system_mode", ::zhc::TuyaDpType::Enum, 1, ::zhc::shared_tables::kTbl_TuyaEnumEntry_820397c66188, sizeof(::zhc::shared_tables::kTbl_TuyaEnumEntry_820397c66188)/sizeof(::zhc::shared_tables::kTbl_TuyaEnumEntry_820397c66188[0]) },
-    { 4, "current_heating_setpoint", ::zhc::TuyaDpType::Numeric, 10, nullptr, 0, 0 },
-    { 5, "local_temperature", ::zhc::TuyaDpType::Numeric, 10, nullptr, 0, 0 },
-    { 6, "battery", ::zhc::TuyaDpType::Numeric, 1, nullptr, 0, 0 },
-    { 7, "child_lock", ::zhc::TuyaDpType::Bool, 1, nullptr, 0, 0 },
-    { 14, "window_detection", ::zhc::TuyaDpType::Bool, 1, nullptr, 0, 0 },
-    { 21, "holiday_temperature", ::zhc::TuyaDpType::Numeric, 10, nullptr, 0, 0 },
-    ::zhc::tuya::dp::schedule_day(28, "schedule_monday", 4, 1),
-    ::zhc::tuya::dp::schedule_day(29, "schedule_tuesday", 4, 2),
-    ::zhc::tuya::dp::schedule_day(30, "schedule_wednesday", 4, 3),
-    ::zhc::tuya::dp::schedule_day(31, "schedule_thursday", 4, 4),
-    ::zhc::tuya::dp::schedule_day(32, "schedule_friday", 4, 5),
-    ::zhc::tuya::dp::schedule_day(33, "schedule_saturday", 4, 6),
-    ::zhc::tuya::dp::schedule_day(34, "schedule_sunday", 4, 7),
-    ::zhc::tuya::dp::error_or_battery_low(35, "battery_low"),
-    { 36, "frost_protection", ::zhc::TuyaDpType::Bool, 1, nullptr, 0, 0 },
-    { 47, "local_temperature_calibration", ::zhc::TuyaDpType::Numeric, 10, nullptr, 0, 0 },
-    { 103, "eco_temperature", ::zhc::TuyaDpType::Numeric, 10, nullptr, 0, 0 },
-    { 104, "comfort_temperature", ::zhc::TuyaDpType::Numeric, 10, nullptr, 0, 0 },
-    { 105, "frost_protection_temperature", ::zhc::TuyaDpType::Numeric, 10, nullptr, 0, 0 },
 };
 constexpr ::zhc::tuya::TuyaDpMapEntry kTbl_TuyaDpMapEntry_a9f645746510[9] = {
     { 1, "gas", ::zhc::TuyaDpType::Bool, 1, nullptr, 0, ::zhc::tuya::kTuyaDpFlagInvertBool },
@@ -1560,11 +1342,6 @@ constexpr ::zhc::tuya::TuyaDpMapEntry kTbl_ZWT198_manual_first_TuyaDpMapEntry[17
     { 4, "preset", ::zhc::TuyaDpType::Enum, 1, ::zhc::shared_tables::kTbl_TuyaEnumEntry_ZWT198_preset_manual, 3 },
     { 104, "working_day", ::zhc::TuyaDpType::Enum, 1, ::zhc::shared_tables::kTbl_TuyaEnumEntry_ZWT198_working_day, 4 },
 };
-constexpr ::zhc::tuya::TuyaDpMapEntry kTbl_TuyaDpMapEntry_bad52e5dc511[3] = {
-    { 111, "ac_frequency", ::zhc::TuyaDpType::Numeric, 100, nullptr, 0, 0 },
-    { 112, "voltage", ::zhc::TuyaDpType::Numeric, 10, nullptr, 0, 0 },
-    { 129, "update_frequency", ::zhc::TuyaDpType::Numeric, 1, nullptr, 0, 0 },
-};
 constexpr ::zhc::tuya::TuyaDpMapEntry kTbl_TuyaDpMapEntry_bc478df42ee3[2] = {
     { 1, "temperature", ::zhc::TuyaDpType::Numeric, 10, nullptr, 0, 0 },
     { 4, "battery", ::zhc::TuyaDpType::Numeric, 1, nullptr, 0, 0 },
@@ -1687,41 +1464,6 @@ constexpr ::zhc::tuya::TuyaDpMapEntry kTbl_TuyaDpMapEntry_c216aa6a4131[16] = {
     ::zhc::tuya::dp::schedule_day(105, "schedule_saturday", 4, 0),
     ::zhc::tuya::dp::schedule_day(101, "schedule_sunday", 4, 0),
 };
-constexpr ::zhc::tuya::TuyaDpMapEntry kTbl_TuyaDpMapEntry_c5261bc57e18[11] = {
-    { 102, "state", ::zhc::TuyaDpType::Bool, 1, nullptr, 0, 0 },
-    { 121, "state_l1", ::zhc::TuyaDpType::Bool, 1, nullptr, 0, 0 },
-    { 122, "state_l2", ::zhc::TuyaDpType::Bool, 1, nullptr, 0, 0 },
-    { 131, "switch_mode_l1", ::zhc::TuyaDpType::Enum, 1, ::zhc::shared_tables::kTbl_TuyaEnumEntry_80bf7cb645a6, sizeof(::zhc::shared_tables::kTbl_TuyaEnumEntry_80bf7cb645a6)/sizeof(::zhc::shared_tables::kTbl_TuyaEnumEntry_80bf7cb645a6[0]) },
-    { 132, "switch_mode_l2", ::zhc::TuyaDpType::Enum, 1, ::zhc::shared_tables::kTbl_TuyaEnumEntry_80bf7cb645a6, sizeof(::zhc::shared_tables::kTbl_TuyaEnumEntry_80bf7cb645a6)/sizeof(::zhc::shared_tables::kTbl_TuyaEnumEntry_80bf7cb645a6[0]) },
-    { 105, "adjustment_mode", ::zhc::TuyaDpType::Enum, 1, ::zhc::shared_tables::kTbl_TuyaEnumEntry_302f4d607864, sizeof(::zhc::shared_tables::kTbl_TuyaEnumEntry_302f4d607864)/sizeof(::zhc::shared_tables::kTbl_TuyaEnumEntry_302f4d607864[0]) },
-    { 106, "power_on_behavior", ::zhc::TuyaDpType::Enum, 1, ::zhc::shared_tables::kTbl_TuyaEnumEntry_e6908795ae10, sizeof(::zhc::shared_tables::kTbl_TuyaEnumEntry_e6908795ae10)/sizeof(::zhc::shared_tables::kTbl_TuyaEnumEntry_e6908795ae10[0]) },
-    ::zhc::tuya::dp::lookup_twin(106, "power_on_behavior", ::zhc::shared_tables::kTbl_TuyaEnumEntry_e6908795ae10, sizeof(::zhc::shared_tables::kTbl_TuyaEnumEntry_e6908795ae10)/sizeof(::zhc::shared_tables::kTbl_TuyaEnumEntry_e6908795ae10[0]), ::zhc::TuyaDpType::Numeric),
-    { 111, "action", ::zhc::TuyaDpType::Enum, 1, ::zhc::shared_tables::kTbl_TuyaEnumEntry_b34af3727d17, sizeof(::zhc::shared_tables::kTbl_TuyaEnumEntry_b34af3727d17)/sizeof(::zhc::shared_tables::kTbl_TuyaEnumEntry_b34af3727d17[0]) },
-    { 112, "action", ::zhc::TuyaDpType::Enum, 1, ::zhc::shared_tables::kTbl_TuyaEnumEntry_c11bd98961b9, sizeof(::zhc::shared_tables::kTbl_TuyaEnumEntry_c11bd98961b9)/sizeof(::zhc::shared_tables::kTbl_TuyaEnumEntry_c11bd98961b9[0]) },
-    { 141, "mode", ::zhc::TuyaDpType::Enum, 1, ::zhc::shared_tables::kTbl_TuyaEnumEntry_1e8b6f5dd7f5, sizeof(::zhc::shared_tables::kTbl_TuyaEnumEntry_1e8b6f5dd7f5)/sizeof(::zhc::shared_tables::kTbl_TuyaEnumEntry_1e8b6f5dd7f5[0]) },
-};
-constexpr ::zhc::tuya::TuyaDpMapEntry kTbl_TuyaDpMapEntry_c55d3a50fd1d[20] = {
-    { 2, "trigger_distance", ::zhc::TuyaDpType::Numeric, 10, nullptr, 0, 0 },
-    { 101, "illuminance", ::zhc::TuyaDpType::Numeric, 1, nullptr, 0, 0 },
-    { 102, "lux_difference_value", ::zhc::TuyaDpType::Numeric, 1, nullptr, 0, 0 },
-    { 107, "indicator", ::zhc::TuyaDpType::Bool, 1, nullptr, 0, 0 },
-    { 106, "hold_delay_time", ::zhc::TuyaDpType::Numeric, 1, nullptr, 0, 0 },
-    { 108, "current_status", ::zhc::TuyaDpType::Enum, 1, ::zhc::shared_tables::kTbl_TuyaEnumEntry_11e8b7e43424, sizeof(::zhc::shared_tables::kTbl_TuyaEnumEntry_11e8b7e43424)/sizeof(::zhc::shared_tables::kTbl_TuyaEnumEntry_11e8b7e43424[0]) },
-    { 109, "enable_sensor", ::zhc::TuyaDpType::Bool, 1, nullptr, 0, 0 },
-    { 110, "sensitivity", ::zhc::TuyaDpType::Enum, 1, ::zhc::shared_tables::kTbl_TuyaEnumEntry_cdd0502b0adc, sizeof(::zhc::shared_tables::kTbl_TuyaEnumEntry_cdd0502b0adc)/sizeof(::zhc::shared_tables::kTbl_TuyaEnumEntry_cdd0502b0adc[0]) },
-    { 112, "status_flip", ::zhc::TuyaDpType::Bool, 1, nullptr, 0, 0 },
-    { 113, "interference_positions", ::zhc::TuyaDpType::Numeric, 1, nullptr, 0, 0 },
-    { 114, "forbidden_area", ::zhc::TuyaDpType::Numeric, 10, nullptr, 0, 0 },
-    { 115, "daylight_threshold", ::zhc::TuyaDpType::Numeric, 1, nullptr, 0, 0 },
-    { 117, "single_mode", ::zhc::TuyaDpType::Bool, 1, nullptr, 0, 0 },
-    { 118, "find_device", ::zhc::TuyaDpType::Bool, 1, nullptr, 0, 0 },
-    { 119, "lux_mode", ::zhc::TuyaDpType::Enum, 1, ::zhc::shared_tables::kTbl_TuyaEnumEntry_dffdce39dee7, sizeof(::zhc::shared_tables::kTbl_TuyaEnumEntry_dffdce39dee7)/sizeof(::zhc::shared_tables::kTbl_TuyaEnumEntry_dffdce39dee7[0]) },
-    { 120, "lux_report_mode", ::zhc::TuyaDpType::Enum, 1, ::zhc::shared_tables::kTbl_TuyaEnumEntry_56996e194e06, sizeof(::zhc::shared_tables::kTbl_TuyaEnumEntry_56996e194e06)/sizeof(::zhc::shared_tables::kTbl_TuyaEnumEntry_56996e194e06[0]) },
-    { 121, "lux_difference_threshold", ::zhc::TuyaDpType::Numeric, 1, nullptr, 0, 0 },
-    { 122, "lux_timed_interval", ::zhc::TuyaDpType::Numeric, 1, nullptr, 0, 0 },
-    { 123, "absence_circling_report", ::zhc::TuyaDpType::Bool, 1, nullptr, 0, 0 },
-    { 124, "absence_circling_interval", ::zhc::TuyaDpType::Numeric, 1, nullptr, 0, 0 },
-};
 constexpr ::zhc::tuya::TuyaDpMapEntry kTbl_TuyaDpMapEntry_c6addcffc260[22] = {
     { 1, "presence", ::zhc::TuyaDpType::Bool, 1, nullptr, 0, 0 },
     { 2, "radar_sensitivity", ::zhc::TuyaDpType::Numeric, 1, nullptr, 0, 0 },
@@ -1745,15 +1487,6 @@ constexpr ::zhc::tuya::TuyaDpMapEntry kTbl_TuyaDpMapEntry_c6addcffc260[22] = {
     { 114, "factory_parameters", ::zhc::TuyaDpType::Numeric, 1, nullptr, 0, 0 },
     { 115, "sensor", ::zhc::TuyaDpType::Enum, 1, ::zhc::shared_tables::kTbl_TuyaEnumEntry_26a20d8c9069, sizeof(::zhc::shared_tables::kTbl_TuyaEnumEntry_26a20d8c9069)/sizeof(::zhc::shared_tables::kTbl_TuyaEnumEntry_26a20d8c9069[0]) },
     { 116, "distance_report", ::zhc::TuyaDpType::Enum, 1, ::zhc::shared_tables::kTbl_TuyaEnumEntry_df7101932ca2, 1, ::zhc::tuya::kTuyaDpFlagEnumBool },
-};
-constexpr ::zhc::tuya::TuyaDpMapEntry kTbl_TuyaDpMapEntry_c837f486686c[7] = {
-    { 101, "mode", ::zhc::TuyaDpType::Enum, 1, ::zhc::shared_tables::kTbl_TuyaEnumEntry_03f15c9ac6ec, sizeof(::zhc::shared_tables::kTbl_TuyaEnumEntry_03f15c9ac6ec)/sizeof(::zhc::shared_tables::kTbl_TuyaEnumEntry_03f15c9ac6ec[0]) },
-    { 102, "lower", ::zhc::TuyaDpType::Numeric, 1, nullptr, 0, 0 },
-    { 103, "delay", ::zhc::TuyaDpType::Numeric, 1, nullptr, 0, 0 },
-    { 104, "reverse", ::zhc::TuyaDpType::Enum, 1, ::zhc::shared_tables::kTbl_TuyaEnumEntry_df7101932ca2, 1, ::zhc::tuya::kTuyaDpFlagEnumBool },
-    { 105, "battery", ::zhc::TuyaDpType::Numeric, 1, nullptr, 0, 0 },
-    { 106, "upper", ::zhc::TuyaDpType::Numeric, 1, nullptr, 0, 0 },
-    { 109, "program", ::zhc::TuyaDpType::Numeric, 1, nullptr, 0, 0 },
 };
 constexpr ::zhc::tuya::TuyaDpMapEntry kTbl_TuyaDpMapEntry_c8cbe6d0cf8f[4] = {
     { 1, "gas", ::zhc::TuyaDpType::Bool, 1, nullptr, 0, ::zhc::tuya::kTuyaDpFlagInvertBool },
@@ -2040,32 +1773,6 @@ constexpr ::zhc::tuya::TuyaDpMapEntry kTbl_TuyaDpMapEntry_dd0ee8d4c8b8[4] = {
     { 11, "power_on_behavior", ::zhc::TuyaDpType::Enum, 1, ::zhc::shared_tables::kTbl_TuyaEnumEntry_64c830a7c845, sizeof(::zhc::shared_tables::kTbl_TuyaEnumEntry_64c830a7c845)/sizeof(::zhc::shared_tables::kTbl_TuyaEnumEntry_64c830a7c845[0]) },
     { 5, "status_indication", ::zhc::TuyaDpType::Bool, 1, nullptr, 0, 0 },
 };
-constexpr ::zhc::tuya::TuyaDpMapEntry kTbl_TuyaDpMapEntry_ddb652c61db0[24] = {
-    { 1, "state_l1", ::zhc::TuyaDpType::Bool, 1, nullptr, 0, 0 },
-    ::zhc::tuya::dp::scale_0_254(2, "brightness_l1"),
-    ::zhc::tuya::dp::scale_0_254(3, "min_brightness_l1"),
-    { 4, "light_type_l1", ::zhc::TuyaDpType::Enum, 1, ::zhc::shared_tables::kTbl_TuyaEnumEntry_5cfc600e1e25, sizeof(::zhc::shared_tables::kTbl_TuyaEnumEntry_5cfc600e1e25)/sizeof(::zhc::shared_tables::kTbl_TuyaEnumEntry_5cfc600e1e25[0]) },
-    ::zhc::tuya::dp::lookup_twin(4, "light_type_l1", ::zhc::shared_tables::kTbl_TuyaEnumEntry_5cfc600e1e25, sizeof(::zhc::shared_tables::kTbl_TuyaEnumEntry_5cfc600e1e25)/sizeof(::zhc::shared_tables::kTbl_TuyaEnumEntry_5cfc600e1e25[0]), ::zhc::TuyaDpType::Numeric),
-    ::zhc::tuya::dp::scale_0_254(5, "max_brightness_l1"),
-    { 6, "countdown_l1", ::zhc::TuyaDpType::Numeric, 1, nullptr, 0, 0 },
-    { 7, "state_l2", ::zhc::TuyaDpType::Bool, 1, nullptr, 0, 0 },
-    ::zhc::tuya::dp::scale_0_254(8, "brightness_l2"),
-    ::zhc::tuya::dp::scale_0_254(9, "min_brightness_l2"),
-    { 10, "light_type_l2", ::zhc::TuyaDpType::Enum, 1, ::zhc::shared_tables::kTbl_TuyaEnumEntry_5cfc600e1e25, sizeof(::zhc::shared_tables::kTbl_TuyaEnumEntry_5cfc600e1e25)/sizeof(::zhc::shared_tables::kTbl_TuyaEnumEntry_5cfc600e1e25[0]) },
-    ::zhc::tuya::dp::lookup_twin(10, "light_type_l2", ::zhc::shared_tables::kTbl_TuyaEnumEntry_5cfc600e1e25, sizeof(::zhc::shared_tables::kTbl_TuyaEnumEntry_5cfc600e1e25)/sizeof(::zhc::shared_tables::kTbl_TuyaEnumEntry_5cfc600e1e25[0]), ::zhc::TuyaDpType::Numeric),
-    ::zhc::tuya::dp::scale_0_254(11, "max_brightness_l2"),
-    { 12, "countdown_l2", ::zhc::TuyaDpType::Numeric, 1, nullptr, 0, 0 },
-    { 14, "power_on_behavior", ::zhc::TuyaDpType::Enum, 1, ::zhc::shared_tables::kTbl_TuyaEnumEntry_e6908795ae10, sizeof(::zhc::shared_tables::kTbl_TuyaEnumEntry_e6908795ae10)/sizeof(::zhc::shared_tables::kTbl_TuyaEnumEntry_e6908795ae10[0]) },
-    { 15, "state_l3", ::zhc::TuyaDpType::Bool, 1, nullptr, 0, 0 },
-    ::zhc::tuya::dp::scale_0_254(16, "brightness_l3"),
-    ::zhc::tuya::dp::scale_0_254(17, "min_brightness_l3"),
-    { 18, "light_type_l3", ::zhc::TuyaDpType::Enum, 1, ::zhc::shared_tables::kTbl_TuyaEnumEntry_5cfc600e1e25, sizeof(::zhc::shared_tables::kTbl_TuyaEnumEntry_5cfc600e1e25)/sizeof(::zhc::shared_tables::kTbl_TuyaEnumEntry_5cfc600e1e25[0]) },
-    ::zhc::tuya::dp::lookup_twin(18, "light_type_l3", ::zhc::shared_tables::kTbl_TuyaEnumEntry_5cfc600e1e25, sizeof(::zhc::shared_tables::kTbl_TuyaEnumEntry_5cfc600e1e25)/sizeof(::zhc::shared_tables::kTbl_TuyaEnumEntry_5cfc600e1e25[0]), ::zhc::TuyaDpType::Numeric),
-    ::zhc::tuya::dp::scale_0_254(19, "max_brightness_l3"),
-    { 20, "countdown_l3", ::zhc::TuyaDpType::Numeric, 1, nullptr, 0, 0 },
-    { 21, "backlight_mode", ::zhc::TuyaDpType::Enum, 1, ::zhc::shared_tables::kTbl_TuyaEnumEntry_ec86f05e977d, sizeof(::zhc::shared_tables::kTbl_TuyaEnumEntry_ec86f05e977d)/sizeof(::zhc::shared_tables::kTbl_TuyaEnumEntry_ec86f05e977d[0]) },
-    { 103, "backlight_brightness", ::zhc::TuyaDpType::Numeric, 1, nullptr, 0, 0 },
-};
 constexpr ::zhc::tuya::TuyaDpMapEntry kTbl_TuyaDpMapEntry_e0ee124312bd[19] = {
     { 1, "action", ::zhc::TuyaDpType::Numeric, 1, nullptr, 0, 0 },
     { 2, "action", ::zhc::TuyaDpType::Numeric, 1, nullptr, 0, 0 },
@@ -2193,31 +1900,6 @@ constexpr ::zhc::tuya::TuyaDpMapEntry kTbl_TuyaDpMapEntry_ee7dc96b20e6[6] = {
     { 104, "cleaning_reminder", ::zhc::TuyaDpType::Bool, 1, nullptr, 0, 0 },   // z2m trueFalse1 (tuya.ts:6227): v === 1, not inverted (Task 54)
     { 105, "rain_intensity", ::zhc::TuyaDpType::Numeric, 1, nullptr, 0, 0 },
 };
-constexpr ::zhc::tuya::TuyaDpMapEntry kTbl_TuyaDpMapEntry_eecd392c4de3[23] = {
-    { 1, "energy", ::zhc::TuyaDpType::Numeric, 100, nullptr, 0, 0 },
-    { 23, "produced_energy", ::zhc::TuyaDpType::Numeric, 100, nullptr, 0, 0 },
-    { 29, "power", ::zhc::TuyaDpType::Numeric, 1, nullptr, 0, 0 },
-    { 32, "ac_frequency", ::zhc::TuyaDpType::Numeric, 100, nullptr, 0, 0 },
-    { 50, "power_factor", ::zhc::TuyaDpType::Numeric, 1, nullptr, 0, 0 },
-    { 103, "voltage_a", ::zhc::TuyaDpType::Numeric, 10, nullptr, 0, 0 },
-    { 104, "current_a", ::zhc::TuyaDpType::Numeric, 1000, nullptr, 0, 0 },
-    { 105, "power_a", ::zhc::TuyaDpType::Numeric, 1, nullptr, 0, 0 },
-    { 108, "power_factor_a", ::zhc::TuyaDpType::Numeric, 1, nullptr, 0, 0 },
-    { 109, "energy_a", ::zhc::TuyaDpType::Numeric, 100, nullptr, 0, 0 },
-    { 110, "energy_produced_a", ::zhc::TuyaDpType::Numeric, 100, nullptr, 0, 0 },
-    { 112, "voltage_b", ::zhc::TuyaDpType::Numeric, 10, nullptr, 0, 0 },
-    { 113, "current_b", ::zhc::TuyaDpType::Numeric, 1000, nullptr, 0, 0 },
-    { 114, "power_b", ::zhc::TuyaDpType::Numeric, 1, nullptr, 0, 0 },
-    { 117, "power_factor_b", ::zhc::TuyaDpType::Numeric, 1, nullptr, 0, 0 },
-    { 118, "energy_b", ::zhc::TuyaDpType::Numeric, 100, nullptr, 0, 0 },
-    { 119, "energy_produced_b", ::zhc::TuyaDpType::Numeric, 100, nullptr, 0, 0 },
-    { 121, "voltage_c", ::zhc::TuyaDpType::Numeric, 10, nullptr, 0, 0 },
-    { 122, "current_c", ::zhc::TuyaDpType::Numeric, 1000, nullptr, 0, 0 },
-    { 123, "power_c", ::zhc::TuyaDpType::Numeric, 1, nullptr, 0, 0 },
-    { 126, "power_factor_c", ::zhc::TuyaDpType::Numeric, 1, nullptr, 0, 0 },
-    { 127, "energy_c", ::zhc::TuyaDpType::Numeric, 100, nullptr, 0, 0 },
-    { 128, "energy_produced_c", ::zhc::TuyaDpType::Numeric, 100, nullptr, 0, 0 },
-};
 constexpr ::zhc::tuya::TuyaDpMapEntry kTbl_TuyaDpMapEntry_efe3b9907450[33] = {
     { 1, "system_mode", ::zhc::TuyaDpType::Bool, 1, ::zhc::shared_tables::kTbl_TuyaEnumEntry_c6300a48af75, 2, ::zhc::tuya::kTuyaDpFlagBoolEnum },
     { 1, "state", ::zhc::TuyaDpType::Bool, 1, nullptr, 0, 0 },
@@ -2262,24 +1944,6 @@ constexpr ::zhc::tuya::TuyaDpMapEntry kTbl_TuyaDpMapEntry_f3a7630ef74c[8] = {
     { 101, "indicator", ::zhc::TuyaDpType::Bool, 1, nullptr, 0, 0 },
     { 102, "radar_switch", ::zhc::TuyaDpType::Bool, 1, nullptr, 0, 0 },
     { 104, "work_mode", ::zhc::TuyaDpType::Enum, 1, ::zhc::shared_tables::kTbl_TuyaEnumEntry_a8486bb2ca80, sizeof(::zhc::shared_tables::kTbl_TuyaEnumEntry_a8486bb2ca80)/sizeof(::zhc::shared_tables::kTbl_TuyaEnumEntry_a8486bb2ca80[0]) },
-};
-constexpr ::zhc::tuya::TuyaDpMapEntry kTbl_TuyaDpMapEntry_f4675065f4ef[16] = {
-    { 1, "tds", ::zhc::TuyaDpType::Numeric, 1, nullptr, 0, 0 },
-    { 2, "temperature", ::zhc::TuyaDpType::Numeric, 10, nullptr, 0, 0 },
-    { 7, "battery", ::zhc::TuyaDpType::Numeric, 1, nullptr, 0, 0 },
-    { 11, "ec", ::zhc::TuyaDpType::Numeric, 1, nullptr, 0, 0 },
-    { 101, "orp", ::zhc::TuyaDpType::Numeric, 1, nullptr, 0, 0 },
-    { 102, "free_chlorine", ::zhc::TuyaDpType::Numeric, 10, nullptr, 0, 0 },
-    { 105, "backlightvalue", ::zhc::TuyaDpType::Numeric, 1, nullptr, 0, 0 },
-    { 106, "ph_max", ::zhc::TuyaDpType::Numeric, 1, nullptr, 0, 0 },
-    { 107, "ph_min", ::zhc::TuyaDpType::Numeric, 1, nullptr, 0, 0 },
-    { 108, "ec_max", ::zhc::TuyaDpType::Numeric, 1, nullptr, 0, 0 },
-    { 109, "ec_min", ::zhc::TuyaDpType::Numeric, 1, nullptr, 0, 0 },
-    { 110, "orp_max", ::zhc::TuyaDpType::Numeric, 1, nullptr, 0, 0 },
-    { 111, "orp_min", ::zhc::TuyaDpType::Numeric, 1, nullptr, 0, 0 },
-    { 112, "free_chlorine_max", ::zhc::TuyaDpType::Numeric, 1, nullptr, 0, 0 },
-    { 113, "free_chlorine_min", ::zhc::TuyaDpType::Numeric, 1, nullptr, 0, 0 },
-    { 117, "salinity", ::zhc::TuyaDpType::Numeric, 1, nullptr, 0, 0 },
 };
 constexpr ::zhc::tuya::TuyaDpMapEntry kTbl_TuyaDpMapEntry_f560b16d0a84[11] = {
     { 3, "running_state", ::zhc::TuyaDpType::Enum, 1, ::zhc::shared_tables::kTbl_TuyaEnumEntry_2cce4939179a, sizeof(::zhc::shared_tables::kTbl_TuyaEnumEntry_2cce4939179a)/sizeof(::zhc::shared_tables::kTbl_TuyaEnumEntry_2cce4939179a[0]) },
@@ -2360,30 +2024,6 @@ constexpr ::zhc::tuya::TuyaDpMapEntry kTbl_TuyaDpMapEntry_f8617103f31e[4] = {
     { 4, "battery", ::zhc::TuyaDpType::Numeric, 1, nullptr, 0, 0 },
     { 101, "alarm_switch", ::zhc::TuyaDpType::Enum, 1, ::zhc::shared_tables::kTbl_TuyaEnumEntry_b87334c3b4cf, sizeof(::zhc::shared_tables::kTbl_TuyaEnumEntry_b87334c3b4cf)/sizeof(::zhc::shared_tables::kTbl_TuyaEnumEntry_b87334c3b4cf[0]) },
     { 102, "alarm_ringtone", ::zhc::TuyaDpType::Enum, 1, ::zhc::shared_tables::kTbl_TuyaEnumEntry_6e68d7224105, sizeof(::zhc::shared_tables::kTbl_TuyaEnumEntry_6e68d7224105)/sizeof(::zhc::shared_tables::kTbl_TuyaEnumEntry_6e68d7224105[0]) },
-};
-constexpr ::zhc::tuya::TuyaDpMapEntry kTbl_TuyaDpMapEntry_facb12d5b3c5[22] = {
-    ::zhc::tuya::dp::phase_variant2(6, &::zhc::tuya::kTuyaPhaseKeysPlain),
-    { 1, "energy", ::zhc::TuyaDpType::Numeric, 100, nullptr, 0, 0 },
-    { 15, "leakage_current", ::zhc::TuyaDpType::Numeric, 1, nullptr, 0, 0 },
-    { 16, "state", ::zhc::TuyaDpType::Bool, 1, nullptr, 0, 0 },
-    { 102, "over_voltage_setting", ::zhc::TuyaDpType::Enum, 1, ::zhc::shared_tables::kTbl_TuyaEnumEntry_674ad6782128, sizeof(::zhc::shared_tables::kTbl_TuyaEnumEntry_674ad6782128)/sizeof(::zhc::shared_tables::kTbl_TuyaEnumEntry_674ad6782128[0]) },
-    { 103, "under_voltage_setting", ::zhc::TuyaDpType::Enum, 1, ::zhc::shared_tables::kTbl_TuyaEnumEntry_674ad6782128, sizeof(::zhc::shared_tables::kTbl_TuyaEnumEntry_674ad6782128)/sizeof(::zhc::shared_tables::kTbl_TuyaEnumEntry_674ad6782128[0]) },
-    { 104, "over_current_setting", ::zhc::TuyaDpType::Enum, 1, ::zhc::shared_tables::kTbl_TuyaEnumEntry_674ad6782128, sizeof(::zhc::shared_tables::kTbl_TuyaEnumEntry_674ad6782128)/sizeof(::zhc::shared_tables::kTbl_TuyaEnumEntry_674ad6782128[0]) },
-    { 105, "over_power_setting", ::zhc::TuyaDpType::Enum, 1, ::zhc::shared_tables::kTbl_TuyaEnumEntry_674ad6782128, sizeof(::zhc::shared_tables::kTbl_TuyaEnumEntry_674ad6782128)/sizeof(::zhc::shared_tables::kTbl_TuyaEnumEntry_674ad6782128[0]) },
-    { 107, "temperature_setting", ::zhc::TuyaDpType::Enum, 1, ::zhc::shared_tables::kTbl_TuyaEnumEntry_674ad6782128, sizeof(::zhc::shared_tables::kTbl_TuyaEnumEntry_674ad6782128)/sizeof(::zhc::shared_tables::kTbl_TuyaEnumEntry_674ad6782128[0]) },
-    { 108, "leakage_setting", ::zhc::TuyaDpType::Enum, 1, ::zhc::shared_tables::kTbl_TuyaEnumEntry_674ad6782128, sizeof(::zhc::shared_tables::kTbl_TuyaEnumEntry_674ad6782128)/sizeof(::zhc::shared_tables::kTbl_TuyaEnumEntry_674ad6782128[0]) },
-    { 112, "auto_reclosing", ::zhc::TuyaDpType::Bool, 1, nullptr, 0, 0 },
-    { 113, "restore_default", ::zhc::TuyaDpType::Bool, 1, nullptr, 0, 0 },
-    { 114, "over_current_threshold", ::zhc::TuyaDpType::Numeric, 1, nullptr, 0, 0 },
-    { 115, "over_voltage_threshold", ::zhc::TuyaDpType::Numeric, 1, nullptr, 0, 0 },
-    { 116, "under_voltage_threshold", ::zhc::TuyaDpType::Numeric, 1, nullptr, 0, 0 },
-    { 117, "leakage_threshold", ::zhc::TuyaDpType::Numeric, 1, nullptr, 0, 0 },
-    { 118, "temperature_threshold", ::zhc::TuyaDpType::Numeric, 10, nullptr, 0, 0 },
-    { 119, "over_power_threshold", ::zhc::TuyaDpType::Numeric, 1, nullptr, 0, 0 },
-    { 131, "temperature", ::zhc::TuyaDpType::Numeric, 10, nullptr, 0, 0 },
-    { 143, "overcurrent_recloser", ::zhc::TuyaDpType::Bool, 1, nullptr, 0, 0 },
-    { 144, "leakage_recloser", ::zhc::TuyaDpType::Bool, 1, nullptr, 0, 0 },
-    { 145, "overpower_recloser", ::zhc::TuyaDpType::Bool, 1, nullptr, 0, 0 },
 };
 constexpr ::zhc::tuya::TuyaDpMapEntry kTbl_TuyaDpMapEntry_fcf111c87029[6] = {
     { 1, "smoke", ::zhc::TuyaDpType::Bool, 1, nullptr, 0, ::zhc::tuya::kTuyaDpFlagInvertBool },

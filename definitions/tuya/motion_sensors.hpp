@@ -3,8 +3,7 @@
 #pragma once
 
 // MIR-HE200-TY (`_TZE200_lu01t0zl`, `_vrfecyku`, `_ypprdwsl`, `_jkbljri7`; z2m tuya.ts:16598-16690): the datapoint rows and the configure step. They were the
-// shared kTbl_TuyaDpMapEntry_MIR_HE200_TY_S27 (still in tables_tuya.cpp, copied here verbatim; a changed row count there would rebuild every file that
-// includes tables_tuya.hpp). Task 53 adds DP12 illuminance, DP105 tumble_switch as z2m's plus1 (read raw + 1, write value - 1; a value row and its enum twin),
+// shared kTbl_TuyaDpMapEntry_MIR_HE200_TY_S27 (copied here verbatim; removed from tables_tuya.cpp once nothing used it). Task 53 adds DP12 illuminance, DP105 tumble_switch as z2m's plus1 (read raw + 1, write value - 1; a value row and its enum twin),
 // DP112 radar_scene / DP114 motion_direction / DP116 fall_down_status (plain-number lookups: a value row and an enum twin, Task 16 rule), and the configure
 // write of DP105 enum 0 (z2m `sendDataPointEnum(endpoint, trsfTumbleSwitch, 0)`). Written by zhac-tools/parity/tuya_2026_12_11/scripts/t53_motion_tables.py.
 // z2m-source: tuya.ts #MIR-HE200-TY

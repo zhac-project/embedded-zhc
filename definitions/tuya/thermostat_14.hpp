@@ -3,7 +3,7 @@
 #pragma once
 
 // z2m TS0601_thermostat_14 (AVATTO radiator valve, `_TZE204_vjpaih9f` / `_TZE284_vjpaih9f`, tuya.ts:28464-28565): the datapoint rows of both
-// definitions. They used to be the shared table kTbl_TuyaDpMapEntry_a2fc078c2e86 (these two defs are its only users, now unused); Task 49 adds
+// definitions. They used to be the shared table kTbl_TuyaDpMapEntry_a2fc078c2e86 (these two defs were its only users; removed); Task 49 adds
 //   DP3  running_state {0 idle, 1 heat}  (a plain-number lookup: read from a value or an enum datapoint, Task 16 twin; read only in z2m's expose)
 //   DP15 window_open   {0 CLOSE, 1 OPEN} (a Binary State expose: Bool, true = OPEN, W6-T7c2; a value or an enum datapoint)
 // DP35 `battery_low` + `error` (errorOrBatteryLow), the schedule days and DP2 preset / system_mode are the rows of the old table, unchanged.

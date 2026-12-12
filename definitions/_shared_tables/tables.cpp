@@ -2972,12 +2972,6 @@ constexpr ::zhc::Expose kTbl_Expose_f4a54f6829f1[6] = {
     {"current", ExposeType::Numeric, Access::State, "A", nullptr, nullptr, 0},
     {"ac_frequency", ExposeType::Numeric, Access::State, "Hz", nullptr, nullptr, 0},
 };
-constexpr ::zhc::Expose kTbl_Expose_f80e9d1b66a4[4] = {
-    { "state",   ExposeType::Binary,  ::zhc::Access::StateSet, nullptr, nullptr, nullptr, 0 },
-    { "battery", ExposeType::Numeric, ::zhc::Access::State, "%",  nullptr, nullptr, 0 },
-    { "voltage", ExposeType::Numeric, ::zhc::Access::State, "mV", nullptr, nullptr, 0 },
-    {"do_not_disturb", ExposeType::Binary, Access::StateSet, nullptr, "Controls state after power outage: false = on, true = restore previous state. Power-cycle twice to ignore this setting and force on", nullptr, 0, ExposeCategory::Config},
-};
 constexpr ::zhc::Expose kTbl_Expose_f8c9417fd804[6] = {
     { "battery",     ExposeType::Numeric, Access::State, "%",    nullptr, nullptr, 0 },
     { "voltage",     ExposeType::Numeric, Access::State, "mV",   nullptr, nullptr, 0 },
@@ -4994,9 +4988,6 @@ constexpr const ::zhc::TzConverter* kTbl_TzPtr_7822bac0e8c9[8] = {
     &::zhc::generic::kTzColorTempStartup,
     &::zhc::generic::kTzLevelConfig,
     &::zhc::generic::kTzColorOptionsExecuteIfOff,
-};
-constexpr const ::zhc::TzConverter* kTbl_TzPtr_7ac84b15e13d[1] = {
-    &::zhc::tuya::kTzTuyaDoNotDisturb,
 };
 constexpr const ::zhc::TzConverter* kTbl_TzPtr_7adbe3fefd51[3] = {
     &::zhc::generic::kTzOnOff,

@@ -4,12 +4,12 @@
 
 // z2m TS0601_din_2 (`_TZE200_lsanae15`, `_TZE204_lsanae15`; tuya.ts:14517-14582) and TS0601_din_3 (`_TZE200_rhblgy0z`, `_TZE204_rhblgy0z`; :14583-14649):
 // the datapoint rows of the four definitions. They shared kTbl_TuyaDpMapEntry_607a86aad407 / kTbl_TuyaDpMapEntry_2ec3714321f3 with the EA4161C-BI
-// (`_TZE204_l6llgoxq`); that definition keeps those tables (its DP18 needs a hardware capture). Task 50 adds, for din_2 / din_3 only,
+// (`_TZE204_l6llgoxq`); that definition keeps 607a86aad407 (its DP18 needs a hardware capture), 2ec3714321f3 was removed. Task 50 adds, for din_2 / din_3 only,
 //   DP10 fault      lookup {clear 0, over_current_threshold 1, over_power_threshold 2, over_voltage_threshold 4, wrong_frequency_threshold 8}
 //                   (plain numbers: read from an enum or a value datapoint, Task 16 twin; written as an enum datapoint if ever, the expose is State)
 //   DP18 meter_id   z2m `raw` into e.text("meter_id", STATE): a string datapoint (dp::text).
-// TS0601_din_4 (`_TZE200_abatw3kj`, `_TZE204_4bjixefp`, `_TZE204_fhvdgeuh`; tuya.ts:24220-24278) had kTbl_TuyaDpMapEntry_3e9368cca323 (these three are its only users,
-// now unused); Task 50 adds DP102 reclosing_allowed_times, DP104 reclosing_enable, DP105 timer, DP127 status {standby 0, active 1} (a plain-number lookup,
+// TS0601_din_4 (`_TZE200_abatw3kj`, `_TZE204_4bjixefp`, `_TZE204_fhvdgeuh`; tuya.ts:24220-24278) had kTbl_TuyaDpMapEntry_3e9368cca323 (these three were its only users,
+// removed); Task 50 adds DP102 reclosing_allowed_times, DP104 reclosing_enable, DP105 timer, DP127 status {standby 0, active 1} (a plain-number lookup,
 // Task 16 twin) and DP134 power_on_behavior {off 0, on 1, previous 2} (z2m powerOnBehaviorEnum). DP12 clear_energy stays out (z2m `raw`, its wire type
 // needs a bench trace).
 // z2m-source: tuya.ts #TS0601_din_2 / #TS0601_din_3 / #TS0601_din_4
