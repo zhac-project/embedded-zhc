@@ -16184,6 +16184,43 @@ void t59_covers() {
     }
 }
 
+// z2m `inchingSwitch: (m) => m === "<one manufacturer>"` (tuya.ts:10190 TS0003_switch_module_2 _TZ3000_mzcp0of6, :10344 TS0001_switch_module _TZ3000_afgzktgb, :22383 TS0004_switch_module_2
+// _TZ3000_tyg4yiat): only that manufacturer shows the inching controls (tuyaExposes.inchingSwitch(n), lib/tuya.ts:907-933); its siblings keep the model without them.
+void t58_inching() {
+    struct Row { const char* model_id; const char* mfr; const char* model; int gangs; bool shows; };
+    const Row rows[] = {
+        {"TS0003", "_TZ3000_mzcp0of6", "TS0003_switch_module_2", 3, true}, {"TS0003", "_TZ3000_4o16jdca", "TS0003_switch_module_2", 3, false},
+        {"TS0001", "_TZ3000_afgzktgb", "TS0001_switch_module", 1, true},   {"TS0001", "_TZ3000_tqlv4ug4", "TS0001_switch_module", 1, false},
+        {"TS0004", "_TZ3000_tyg4yiat", "TS0004_switch_module_2", 4, true}, {"TS0004", "_TZ3000_5ajpkyq6", "TS0004_switch_module_2", 4, false},
+    };
+    for (const Row& r : rows) {
+        const PreparedDefinition* d = resolve(r.model_id, r.mfr);
+        char what[240];
+        std::snprintf(what, sizeof what, "t58_inching: %s / %s resolves to %s", r.model_id, r.mfr, r.model);
+        check(d != nullptr && std::strcmp(d->model, r.model) == 0, what);
+        if (!d) continue;
+        bool all = true, none = true;
+        for (int g = 1; g <= r.gangs; ++g) {
+            char c[32], t[32];
+            std::snprintf(c, sizeof c, "inching_control_%d", g);
+            std::snprintf(t, sizeof t, "inching_time_%d", g);
+            const bool has_c = find_expose(*d, c) != nullptr, has_t = find_expose(*d, t) != nullptr;
+            all = all && has_c && has_t;
+            none = none && !has_c && !has_t;
+        }
+        std::snprintf(what, sizeof what, "t58_inching: %s / %s %s the inching controls of its %d gang(s) (z2m inchingSwitch predicate)", r.model_id, r.mfr, r.shows ? "lists" : "does not list", r.gangs);
+        check(r.shows ? all : none, what);
+        std::snprintf(what, sizeof what, "t58_inching: %s / %s still has a writer for inching_control_set", r.model_id, r.mfr);
+        Value v{}; v.type = ValueType::StringRef; v.str = "{}";
+        std::uint8_t buf[64];
+        const TzDispatchResult tr = dispatch_to_zigbee(*d, "inching_control_set", v, test_ctx(), std::span<std::uint8_t>(buf, sizeof buf));
+        (void)tr;
+        bool wr = false;
+        for (std::uint8_t i = 0; i < d->to_zigbee_count; ++i) if (d->to_zigbee[i] && d->to_zigbee[i]->key && std::strcmp(d->to_zigbee[i]->key, "inching_control_set") == 0) wr = true;
+        check(wr, what);
+    }
+}
+
 }  // namespace
 
 int main() {
@@ -16258,6 +16295,7 @@ int main() {
     t58_zcl_switches();
     t56_fix1();
     t59_covers();
+    t58_inching();
     if (g_failures) { std::printf("%d check(s) failed\n", g_failures); return 1; }
     std::printf("zhc_parity_tuya_tests: all checks passed\n");
     return 0;

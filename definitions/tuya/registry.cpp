@@ -892,6 +892,7 @@ extern const PreparedDefinition kDef_NFZB_03;
 extern const PreparedDefinition kDef_NFZB_03_2;
 extern const PreparedDefinition kDef_Mercurio_3;
 extern const PreparedDefinition kDef_TS0003_switch_module_2;
+extern const PreparedDefinition kDef_TS0003_switch_module_2_inching;
 extern const PreparedDefinition kDef_TS0003_switch_module_3;
 extern const PreparedDefinition kDef_TS0003_switch_module_3_2;
 extern const PreparedDefinition kDef_TW_03;
@@ -901,10 +902,12 @@ extern const PreparedDefinition kDef_TS0013_switch_module;
 extern const PreparedDefinition kDef_TS0004_fan_light;
 extern const PreparedDefinition kDef_TS0003_switch_3_gang;
 extern const PreparedDefinition kDef_TS0004_switch_module_2;
+extern const PreparedDefinition kDef_TS0004_switch_module_2_inching;
 extern const PreparedDefinition kDef_TS0003_3_gang_switch;
 extern const PreparedDefinition kDef_TS0001_power;
 extern const PreparedDefinition kDef_TS0001_power_v2;
 extern const PreparedDefinition kDef_TS0001_switch_module;
+extern const PreparedDefinition kDef_TS0001_switch_module_inching;
 extern const PreparedDefinition kDef_TS0001_switch_module_v2;
 extern const PreparedDefinition kDef_TS0001_switch_1_gang;
 extern const PreparedDefinition kDef_TS0001_switch_1_gang_v2;
@@ -2129,6 +2132,7 @@ extern const PreparedDefinition* const kTuyaRegistry[] = {
     &kDef_NFZB_03_2,
     &kDef_Mercurio_3,
     &kDef_TS0003_switch_module_2,
+    &kDef_TS0003_switch_module_2_inching,
     &kDef_TS0003_switch_module_3,
     &kDef_TS0003_switch_module_3_2,
     &kDef_TW_03,
@@ -2138,10 +2142,12 @@ extern const PreparedDefinition* const kTuyaRegistry[] = {
     &kDef_TS0004_fan_light,
     &kDef_TS0003_switch_3_gang,
     &kDef_TS0004_switch_module_2,
+    &kDef_TS0004_switch_module_2_inching,
     &kDef_TS0003_3_gang_switch,
     &kDef_TS0001_power,
     &kDef_TS0001_power_v2,
     &kDef_TS0001_switch_module,
+    &kDef_TS0001_switch_module_inching,
     &kDef_TS0001_switch_module_v2,
     &kDef_TS0001_switch_1_gang,
     &kDef_TS0001_switch_1_gang_v2,
