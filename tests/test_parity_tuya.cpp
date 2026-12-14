@@ -17017,14 +17017,16 @@ void access_t2() {
 }
 
 // ── Access round, task 7: Tuya sensors (lincukoo.ts, neo.ts, multir.ts, immax.ts) ─────────────────────────────────────────────────────────
-// The settings were exposed read-only (Access::State). z2m's rows for each written key (type, access, unit, bounds, description; the definitions keep their other
-// placeholder rows, so the list is not counted) and z2m's frames and decodes, for every fingerprint of the model that has its own definition.
+// The settings were exposed read-only (Access::State). z2m's rows for each written key (type, access, unit, bounds, description) and z2m's frames and decodes, for every
+// fingerprint of the model that has its own definition. Item 0 (PLAN.md step 5): the Lincukoo / NEO definitions list z2m's whole expose list for the keys they decode
+// (the exact count is checked: no placeholder `state` / `action`, presence / occupancy read-only); a z2m key no datapoint decodes (alarm_state, co2_state, charge_status,
+// gas_sensor_state, co_state, scan_result, human_motion_state, presence_time, battery_state) stays unlisted.
 // MultIR HE300_ZB (multir.ts:154, m.numeric / m.enumLookup access ALL): msOccupancySensing 0x0406 attributes 0xA205 u8 occupancy_distance,
 // 0xA206 u16 unmanned_duration, 0xA203 enum8 sensitivity {low 0, medium 1, high 2}, written as z2m writes them (a plain write, no manufacturer code). Immax 07504L
 // (immax.ts:344, tzLocal.ts0219_alarm): ssIasWd startWarning {info value ? 16 : 0, duration 0, strobe duty 0, strobe level 0} with disableDefaultResponse (frame control 0x11).
 #include "test_parity_access_t7.inc"
 void access_t7() {
-    access_exposes("access_t7", k_access_t7_exposes, sizeof k_access_t7_exposes / sizeof k_access_t7_exposes[0], false);
+    access_exposes("access_t7", k_access_t7_exposes, sizeof k_access_t7_exposes / sizeof k_access_t7_exposes[0]);
     access_vectors("access_t7", k_access_t7, sizeof k_access_t7 / sizeof k_access_t7[0]);
     if (const PreparedDefinition* he = acc_resolve("access_t7", "HE300_ZB", "HE300_ZB", nullptr)) {
         struct Hx { const char* key; Value v; std::uint16_t attr; std::uint8_t type; std::uint32_t raw; const char* what; };

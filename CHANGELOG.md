@@ -1672,6 +1672,14 @@ misaligned). The P4 rev3x image is about 94 % of its 6 MB app slot. The definiti
   Each now carries z2m's unit, bounds and description and writes through the datapoint writer it already had (every scale checked against
   z2m's converter). MultIR HE300_ZB gets the three writes z2m sends (`occupancy_distance`, `unmanned_duration`, `sensitivity`; the units
   "m" / "s" the definition invented are gone, z2m lists none) and Immax 07504L the `alarm` write (ssIasWd startWarning, as z2m).
+- **Lincukoo and NEO sensors list exactly z2m's exposes** (access round 2026-12-14, item 0). The 22 Lincukoo / NEO definitions that kept the
+  generator's placeholder rows now list z2m's expose list for the keys they decode, with z2m's access, unit, bounds, description and category.
+  **Removed:** the placeholder `state` and `action` rows (z2m has neither on these devices; nothing publishes them); a rule or script on
+  `state` / `action` of these sensors never matched a real value. **Read-only now, as z2m:** `presence` (SZLMR10, SZLR08T, SZR07, R12LM-Z11T,
+  NAS-PS10B2), `occupancy`, `usb_power` and `switch` (SZLM04U), `co2_alarm` (E02C-Z10T), `tamper_alarm` (NAS-AB06B2) were shown as writable.
+  The datapoint writer still takes them. z2m keys with no datapoint here stay unlisted (EZCP04 / A08-Z10T `alarm_state`, E02C-Z10T `charge_status`,
+  EZC04 `co2_state`, E04CF-Z10T `gas_sensor_state` / `co_state`, R12LM-Z11T `scan_result`, NAS-PS10B2 `human_motion_state` / `presence_time`,
+  NAS-STH02B2 `battery_state`).
 - **Malformed device reports can no longer overrun a decoder's text buffer**. A Bosch BTH-RA / BTH-RM / BTH-RM230Z `error_state` frame carrying a wider type than z2m's 8-bit bitmap (32-bit all ones, -1)
   wrote past the decoder's stack buffer; it now reads the 8 bits z2m reads ("E01 - … - E08"). Also bounded: Danfoss
   Ally `trigger_time`, SONOFF SWV `rain_delay_end_datetime` (a value wider than its 32-bit attribute is not decoded),
