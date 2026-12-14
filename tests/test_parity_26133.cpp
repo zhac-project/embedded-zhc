@@ -2513,7 +2513,8 @@ void w3_h5_zg204zl() {
           "ZG-204ZL-z illuminance_measurement_interval 5 -> write 0x0401 0x5000 u8");
     check(is_write(encode(d, "illuminance_offset", num(300)), 0x0401, 0x5001, 0x21, 300), "ZG-204ZL-z illuminance_offset -> 0x5001 u16");
     check(is_write(encode(d, "illuminance_maximum", num(4000)), 0x0401, 0x5002, 0x21, 4000), "ZG-204ZL-z illuminance_maximum -> 0x5002 u16");
-    check(!encode(d, "illuminance_threshold", num(500)).ok, "ZG-204ZL-z illuminance_threshold u24 write deferred (read-only)");
+    // z2m zigbeetlc.ts #ZG-204ZL-z: m.numeric access ALL writes msIlluminanceLevelSensing 0x5003 as UINT24 (access round 2026-12-14; it was a deferred read-only key).
+    check(is_write(encode(d, "illuminance_threshold", num(500)), 0x0401, 0x5003, 0x22, 500), "ZG-204ZL-z illuminance_threshold 500 -> write 0x0401 0x5003 u24 (z2m, access ALL)");
     check(w3_h5_enum(d, "light_level", 4) && w3_h5_enum(d, "action", 3) && has_expose(d, "state") && has_expose(d, "pir_timeout"),
           "ZG-204ZL-z exposes light_level, action on/off/toggle, state, pir_timeout");
     check(w3_h5_has_bind(d, 1, 0x0401) && w3_h5_has_report(d, 1, 0x0401, 0x0000) && w3_h5_has_report(d, 1, 0x0006, 0x0000),

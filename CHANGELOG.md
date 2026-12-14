@@ -1646,6 +1646,15 @@ misaligned). The P4 rev3x image is about 94 % of its 6 MB app slot. The definiti
   `humidity_calibration` -30..30, `fading_time` 0..28800 s, `illuminance_interval` 1..720 min, `motion_detection_sensitivity`
   0..19, `indicator`, `temperature_unit`). DP105 `temperature_calibration` is now tenths (z2m divideBy10) and DP104
   `humidity_calibration` whole percent (z2m raw): a write of -1.5 °C sent -1 and 5 % sent 500 before.
+- **HOBEIAN presence / door / temperature-humidity sensors: the settings z2m lets you write are writable** (access round 2026-12-14).
+  ZG-102ZL (`illuminance_interval`), ZG-102ZM (`sensitivity`), ZG-204ZE, ZG-204ZH, ZG-204ZL, ZG-204ZM, ZG-204ZQ, ZG-205ZL, ZG-227ZL,
+  ZG-210Z (`pressure_intensity`, `presence_delay`, `sedentary_reminder`, the two calibrations; the definition only read) and ZG-301Z-MOTO
+  (`tr_timecon`, with z2m's unit and 0..120) listed one placeholder expose (`action`), so the hub showed every datapoint read-only; each
+  now lists z2m's exposes with their bounds, units and descriptions (fading time, indicator, sensitivities, detection distances and modes,
+  alarm volume / time, light mode, `temperature_unit`, the calibrations). ZG-204ZL-z `illuminance_threshold` is writable too (z2m writes the
+  u24 attribute 0x5003 of msIlluminanceLevelSensing). **Scale fix:** ZG-204ZH, ZG-204ZQ and ZG-227ZL `temperature_calibration` is tenths
+  (z2m divideBy10) and `humidity_calibration` whole percent (z2m raw): a write of -1.5 °C sent -1 and 5 % sent 500, and a reported
+  temperature calibration read ten times too large and a reported humidity calibration a hundred times too small.
 - **Malformed device reports can no longer overrun a decoder's text buffer**. A Bosch BTH-RA / BTH-RM / BTH-RM230Z `error_state` frame carrying a wider type than z2m's 8-bit bitmap (32-bit all ones, -1)
   wrote past the decoder's stack buffer; it now reads the 8 bits z2m reads ("E01 - … - E08"). Also bounded: Danfoss
   Ally `trigger_time`, SONOFF SWV `rain_delay_end_datetime` (a value wider than its 32-bit attribute is not decoded),

@@ -12,8 +12,9 @@
 //   illuminance_measurement_interval 0x5000 u8 3..60 s, illuminance_offset
 //   0x5001 u16, illuminance_maximum 0x5002 u16 lx,
 //   m.commandsOnOff() (action on / off / toggle; bound on genOnOff).
-// Not ported: the illuminance_threshold WRITE (u24: ZclWriteSpec cannot encode
-// it, so the key is read-only), battery percentage reporting (house rule), the
+// illuminance_threshold is writable (access round 2026-12-14): z2m m.numeric access ALL writes the u24 (0x22)
+// attribute 0x5003, and the encoder takes 0x22.
+// Not ported: battery percentage reporting (house rule), the
 // occupancy / illuminance reporting rows upstream configures (pre-existing).
 #include "definitions/_generic/_shared.hpp"
 #include "definitions/_generic/light.hpp"
@@ -49,12 +50,15 @@ constexpr ::zhc::generic::ZclWriteSpec kIntervalSpec_ZG_204ZL_z{
     "illuminance_measurement_interval", 0x5000, 0x20, 0, nullptr, 0 };
 constexpr ::zhc::generic::ZclWriteSpec kOffsetSpec_ZG_204ZL_z{ "illuminance_offset", 0x5001, 0x21, 0, nullptr, 0 };
 constexpr ::zhc::generic::ZclWriteSpec kMaximumSpec_ZG_204ZL_z{ "illuminance_maximum", 0x5002, 0x21, 0, nullptr, 0 };
+constexpr ::zhc::generic::ZclWriteSpec kThresholdSpec_ZG_204ZL_z{ "illuminance_threshold", 0x5003, 0x22, 0, nullptr, 0 };
 constexpr TzConverter kTzInterval_ZG_204ZL_z =
     ::zhc::generic::zcl_write_tz("msIlluminanceLevelSensing", 0x0401, &kIntervalSpec_ZG_204ZL_z);
 constexpr TzConverter kTzOffset_ZG_204ZL_z =
     ::zhc::generic::zcl_write_tz("msIlluminanceLevelSensing", 0x0401, &kOffsetSpec_ZG_204ZL_z);
 constexpr TzConverter kTzMaximum_ZG_204ZL_z =
     ::zhc::generic::zcl_write_tz("msIlluminanceLevelSensing", 0x0401, &kMaximumSpec_ZG_204ZL_z);
+constexpr TzConverter kTzThreshold_ZG_204ZL_z =
+    ::zhc::generic::zcl_write_tz("msIlluminanceLevelSensing", 0x0401, &kThresholdSpec_ZG_204ZL_z);
 
 const FzConverter* const kFz_ZG_204ZL_z[] = {
     &::zhc::generic::kFzBattery,
@@ -75,6 +79,7 @@ const TzConverter* const kTz_ZG_204ZL_z[] = {
     &kTzInterval_ZG_204ZL_z,
     &kTzOffset_ZG_204ZL_z,
     &kTzMaximum_ZG_204ZL_z,
+    &kTzThreshold_ZG_204ZL_z,
 };
 constexpr const char* kModels_ZG_204ZL_z[] = { "ZG-204ZL-z" };
 
@@ -95,7 +100,7 @@ constexpr Expose kAutoExposes[] = {
     {"light_level",       ExposeType::Enum,    Access::State,    nullptr,
      "Illuminance relative to the illuminance threshold", kLightLevels_ZG_204ZL_z,
      sizeof(kLightLevels_ZG_204ZL_z)/sizeof(kLightLevels_ZG_204ZL_z[0])},
-    {"illuminance_threshold", ExposeType::Numeric, Access::State, "lx",
+    {"illuminance_threshold", ExposeType::Numeric, Access::StateSet, "lx",
      "On motion, \"on\" is only sent if the illuminance is not above this, 0 disables the check",
      nullptr, 0, ExposeCategory::Config, 0, 3576000, 0},
     {"illuminance_measurement_interval", ExposeType::Numeric, Access::StateSet, "s",

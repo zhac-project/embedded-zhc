@@ -4,7 +4,7 @@
 // Matched by zigbeeModel "ZG-210Z" (no manufacturerName fingerprint in z2m).
 // temperature /10; temperature_calibration /10 signed (localTempCalibration3);
 // humidity_calibration /1 signed (localTempCalibration2); other numerics raw.
-// z2m-source: tuya.ts #ZG-210Z
+// z2m-source: hobeian.ts #ZG-210Z
 #include "definitions/tuya/_shared.hpp"
 #include "definitions/tuya/dp.hpp"
 #include "definitions/tuya/extend.hpp"
@@ -24,20 +24,22 @@ struct cfg { static constexpr ::zhc::tuya::TuyaDpMapEntry e[]={
     ::zhc::tuya::dp::numeric(103,"temperature_calibration",10),
     ::zhc::tuya::dp::numeric(104,"humidity_calibration",1)};
     static constexpr ::zhc::tuya::TuyaDatapointMap dp_map{e,10}; };
-using FX=::zhc::tuya::factory::TuyaOnOff<cfg>;
+using FX=::zhc::tuya::factory::TuyaRw<cfg>;  // z2m: six writable settings (access round 2026-12-14)
 constexpr const char* kM[]={"ZG-210Z"};
-constexpr const char* kPsOpts[]={"none","sit","sedentary"};
-constexpr Expose kExp[]={
-    {"pressure_state",          ExposeType::Enum,    Access::State, nullptr, nullptr, kPsOpts, 3},
-    {"current_pressure",        ExposeType::Numeric, Access::State, nullptr, nullptr, nullptr, 0},
-    {"temperature",             ExposeType::Numeric, Access::State, "°C",    nullptr, nullptr, 0},
-    {"humidity",                ExposeType::Numeric, Access::State, "%",     nullptr, nullptr, 0},
-    {"battery",                 ExposeType::Numeric, Access::State, "%",     nullptr, nullptr, 0},
-    {"pressure_intensity",      ExposeType::Numeric, Access::State, nullptr, nullptr, nullptr, 0},
-    {"presence_delay",          ExposeType::Numeric, Access::State, "s",     nullptr, nullptr, 0},
-    {"sedentary_reminder",      ExposeType::Numeric, Access::State, nullptr, nullptr, nullptr, 0},
-    {"temperature_calibration", ExposeType::Numeric, Access::State, nullptr, nullptr, nullptr, 0},
-    {"humidity_calibration",    ExposeType::Numeric, Access::State, nullptr, nullptr, nullptr, 0}};
+// z2m hobeian.ts #ZG-210Z exposes: the six settings are writable there (access round 2026-12-14).
+constexpr const char* kEnum_ZG_210Z_pressure_state[] = { "none", "sit", "sedentary" };
+constexpr Expose kExp[] = {
+    {"pressure_state", ExposeType::Enum, Access::State, nullptr, "Pressure state,none: Vacant,sit: Sitting,sedentary: Sedentary", kEnum_ZG_210Z_pressure_state, 3},
+    {"current_pressure", ExposeType::Numeric, Access::State, "x", "Sensing pressure value", nullptr, 0},
+    {"temperature", ExposeType::Numeric, Access::State, "\xc2\xb0""C", "Measured temperature value", nullptr, 0},
+    {"humidity", ExposeType::Numeric, Access::State, "%", "Measured relative humidity", nullptr, 0},
+    {"battery", ExposeType::Numeric, Access::State, "%", "Remaining battery in %, can take up to 24 hours before reported", nullptr, 0, ExposeCategory::Diagnostic, 0, 100},
+    {"pressure_intensity", ExposeType::Numeric, Access::StateSet, "x", "Set Sensing pressure intensity value", nullptr, 0, ExposeCategory::State, 0, 2000, 1},
+    {"presence_delay", ExposeType::Numeric, Access::StateSet, "s", "Delay to report no presence", nullptr, 0, ExposeCategory::State, 0, 3600, 1},
+    {"sedentary_reminder", ExposeType::Numeric, Access::StateSet, "minutes", "Set sedentary Reminder Time", nullptr, 0, ExposeCategory::State, 0, 1440, 1},
+    {"temperature_calibration", ExposeType::Numeric, Access::StateSet, "\xc2\xb0""C", "Temperature calibration", nullptr, 0, ExposeCategory::State, -20, 20, 1, 1},
+    {"humidity_calibration", ExposeType::Numeric, Access::StateSet, "%", "Humidity calibration", nullptr, 0, ExposeCategory::State, -30, 30, 1},
+};
 }
 extern const PreparedDefinition kDef_ZG_210Z{
     .zigbee_models=kM,.zigbee_models_count=1,.manufacturer_name_prefix=nullptr,

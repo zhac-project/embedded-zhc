@@ -36,7 +36,8 @@ constexpr Expose kExp[]={
     {"position",        ExposeType::Numeric, Access::StateSet, "%",     nullptr, nullptr,   0},
     {"cur_calibration", ExposeType::Enum,    Access::StateSet, nullptr, nullptr, kCalOpts,  2},
     {"control_back",    ExposeType::Enum,    Access::StateSet, nullptr, nullptr, kBackOpts, 2},
-    {"tr_timecon",      ExposeType::Numeric, Access::State,    nullptr, nullptr, nullptr,   0},
+    // z2m hobeian.ts #ZG-301Z-MOTO: tr_timecon is writable (access round 2026-12-14).
+    {"tr_timecon",      ExposeType::Numeric, Access::StateSet, "s",     "Quick Calibrate", nullptr, 0, ExposeCategory::State, 0, 120, 1},
     {"indicator_mode",  ExposeType::Enum,    Access::StateSet, nullptr, nullptr, kIndOpts,  3},
     {"switch_type",     ExposeType::Enum,    Access::StateSet, nullptr, nullptr, kSwOpts,   3}};
 }

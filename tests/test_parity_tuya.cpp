@@ -16889,6 +16889,112 @@ void access_task(int task) {
     check(n > 0, what);
 }
 
+// ── z2m's own frames and exposes for the keys the access round made writable ──────────────────────────────────────────────────────────────────
+// zhac-tools/parity/access_2026_12_14/scripts/accN_z2m_vectors.js runs z2m's converters (v26.139.0) and writes tests/test_parity_access_tN.inc:
+// AccVec = a write (key = value -> the datapoint record) or a report (the datapoint -> key = value); AccExp = z2m's exposes of the definition.
+struct AccVec { const char* model; const char* model_id; const char* mfr; char op; const char* key; char kind; double num; const char* word; int dp; int type; const char* hex; };
+struct AccExp { const char* model; const char* model_id; const char* mfr; const char* key; const char* type; unsigned access; const char* unit; double min, max, step;
+                const char* values; const char* desc; const char* cat; };
+
+Bytes acc_bytes(const char* h) {
+    Bytes b;
+    for (; h[0] && h[1]; h += 2) b.push_back(static_cast<std::uint8_t>(std::strtoul(std::string(h, 2).c_str(), nullptr, 16)));
+    return b;
+}
+
+// The definition for a probe fingerprint is the model the rows name.
+const PreparedDefinition* acc_resolve(const char* tag, const char* model, const char* model_id, const char* mfr) {
+    const PreparedDefinition* d = resolve(model_id, mfr);
+    char what[200];
+    std::snprintf(what, sizeof what, "%s: %s / %s resolves to %s", tag, model_id, mfr ? mfr : "-", model);
+    check(is(d, model), what);
+    return is(d, model) ? d : nullptr;
+}
+
+void access_vectors(const char* tag, const AccVec* rows, std::size_t n) {
+    for (std::size_t i = 0; i < n; ++i) {
+        const AccVec& r = rows[i];
+        const PreparedDefinition* d = acc_resolve(tag, r.model, r.model_id, r.mfr);
+        if (!d) continue;
+        char what[260];
+        if (r.op == 'w') {
+            const Value v = r.kind == 'b' ? bval(r.num != 0) : r.kind == 's' ? str(r.word) : real(static_cast<float>(r.num));
+            std::snprintf(what, sizeof what, "%s: %s write %s %s -> DP%d type %d (z2m)", tag, r.model, r.key, r.kind == 's' ? r.word : r.kind == 'b' ? (r.num != 0 ? "true" : "false") : std::to_string(r.num).c_str(), r.dp, r.type);
+            bytes_are(encode(*d, r.key, v, test_ctx()), t44_record(static_cast<std::uint8_t>(r.dp), static_cast<std::uint8_t>(r.type), acc_bytes(r.hex)), what);
+        } else {
+            const T42Dec dec{r.dp, r.type, acc_bytes(r.hex), r.key, r.kind, r.num, r.word};
+            t42_decode_rows(*d, r.model, &dec, 1);
+        }
+    }
+}
+
+// The definition lists exactly z2m's exposes: keys, types, access, units, bounds, enum words, descriptions, categories.
+void access_exposes(const char* tag, const AccExp* rows, std::size_t n) {
+    std::map<const PreparedDefinition*, std::size_t> count;
+    for (std::size_t i = 0; i < n; ++i) {
+        const AccExp& x = rows[i];
+        const PreparedDefinition* d = acc_resolve(tag, x.model, x.model_id, x.mfr);
+        if (!d) continue;
+        ++count[d];
+        char what[300];
+        std::snprintf(what, sizeof what, "%s_exposes: %s lists %s (%s, access %u)", tag, x.model, x.key, x.type, x.access);
+        const Expose* e = find_expose(*d, x.key);
+        if (!e) { check(false, what); continue; }
+        const ExposeType want_t = std::strcmp(x.type, "numeric") == 0 ? ExposeType::Numeric : std::strcmp(x.type, "enum") == 0 ? ExposeType::Enum
+                                  : std::strcmp(x.type, "text") == 0 ? ExposeType::String : ExposeType::Binary;
+        const unsigned acc = e->access == Access::State ? 1u : e->access == Access::Set ? 2u : 3u;
+        const ExposeCategory want_c = !x.cat ? ExposeCategory::State : std::strcmp(x.cat, "diagnostic") == 0 ? ExposeCategory::Diagnostic : ExposeCategory::Config;
+        bool ok = e->type == want_t && acc == x.access && ((x.unit == nullptr) == (e->unit == nullptr)) && (!x.unit || std::strcmp(x.unit, e->unit) == 0) && e->category == want_c &&
+                  ((x.desc == nullptr) == (e->description == nullptr)) && (!x.desc || std::strcmp(x.desc, e->description) == 0);
+        if (x.min != kT38None) ok = ok && approx(expose_min(*e), x.min, 1e-9);
+        if (x.max != kT38None) ok = ok && approx(expose_max(*e), x.max, 1e-9);
+        if (x.step != kT38None) ok = ok && approx(expose_step(*e), x.step, 1e-9);
+        else ok = ok && e->value_step == 0;
+        if (x.min == kT38None && x.max == kT38None) ok = ok && e->value_min == 0 && e->value_max == 0;
+        if (want_t == ExposeType::Enum) ok = ok && t38_words(*e, x.values);
+        if (!ok) std::printf("  %s: type %d access %u unit %s min %g max %g step %g category %d \"%s\"\n", what, static_cast<int>(e->type), acc, e->unit ? e->unit : "-",
+                             expose_min(*e), expose_max(*e), expose_step(*e), static_cast<int>(e->category), e->description ? e->description : "-");
+        check(ok, what);
+    }
+    for (const auto& [d, k] : count) {
+        char what[200];
+        std::snprintf(what, sizeof what, "%s_exposes: %s lists exactly z2m's %zu exposes (found %zu)", tag, d->model, k, static_cast<std::size_t>(d->exposes_count));
+        check(d->exposes_count == k, what);
+    }
+}
+
+// ── Access round, task 1: HOBEIAN presence / TH sensors (hobeian.ts, zigbeetlc.ts) ───────────────────────────────────────────────────────────
+// The definitions listed one placeholder expose (`action`), so every setting showed read-only. z2m's exposes (the list is exactly z2m's), z2m's frames for
+// each setting (writes) and what the datapoint publishes (reports): DP105 / DP23 temperature_calibration are tenths (divideBy10) and DP104 / DP24
+// humidity_calibration whole percent (raw) on ZG-204ZH / ZG-204ZQ / ZG-227ZL: a write of -1.5 °C sent -1 and 5 % sent 500 before.
+#include "test_parity_access_t1.inc"
+void access_t1() {
+    access_exposes("access_t1", k_access_t1_exposes, sizeof k_access_t1_exposes / sizeof k_access_t1_exposes[0]);
+    access_vectors("access_t1", k_access_t1, sizeof k_access_t1 / sizeof k_access_t1[0]);
+    // ZG-301Z-MOTO: only tr_timecon changes (its `state` words are the cover words the hub already uses).
+    if (const PreparedDefinition* m = acc_resolve("access_t1", "ZG-301Z-MOTO", "ZG-301Z-MOTO", nullptr)) {
+        const Expose* e = find_expose(*m, "tr_timecon");
+        check(e && e->access == Access::StateSet && e->description && std::strcmp(e->description, "Quick Calibrate") == 0, "access_t1: ZG-301Z-MOTO tr_timecon is StateSet \"Quick Calibrate\" (hobeian.ts:1055)");
+    }
+    // ZG-204ZL-z illuminance_threshold (zigbeetlc.ts, m.numeric access ALL): msIlluminanceLevelSensing 0x0401 attribute 0x5003 as UINT24 (0x22), little-endian.
+    if (const PreparedDefinition* z = acc_resolve("access_t1", "ZG-204ZL-z", "ZG-204ZL-z", nullptr)) {
+        for (const std::uint32_t v : {0u, 500u, 3576000u, 16777215u}) {
+            const Enc e = encode(*z, "illuminance_threshold", real(static_cast<float>(v)), test_ctx());
+            char what[200];
+            std::snprintf(what, sizeof what, "access_t1: ZG-204ZL-z write illuminance_threshold %u -> 0x0401 0x5003 u24 (z2m)", static_cast<unsigned>(v));
+            const Bytes want = {0x00, 0x00, 0x02, 0x03, 0x50, 0x22, static_cast<std::uint8_t>(v), static_cast<std::uint8_t>(v >> 8), static_cast<std::uint8_t>(v >> 16)};
+            check(e.ok && e.cluster == 0x0401 && e.frame.size() == want.size() && std::equal(want.begin() + 2, want.end(), e.frame.begin() + 2), what);
+        }
+        const Expose* e = find_expose(*z, "illuminance_threshold");
+        check(e && e->type == ExposeType::Numeric && e->access == Access::StateSet && e->unit && std::strcmp(e->unit, "lx") == 0 && e->category == ExposeCategory::Config &&
+                  expose_min(*e) == 0 && expose_max(*e) == 3576000 && e->value_step == 0 && e->description &&
+                  std::strcmp(e->description, "On motion, \"on\" is only sent if the illuminance is not above this, 0 disables the check") == 0,
+              "access_t1: ZG-204ZL-z illuminance_threshold is z2m's expose (numeric, access ALL, lx, 0..3576000, config)");
+        check(!encode(*z, "illuminance_threshold", real(16777216.0f), test_ctx()).ok, "access_t1: ZG-204ZL-z refuses illuminance_threshold 16777216 (wider than a u24)");
+        check(!encode(*z, "illuminance_threshold", real(-1.0f), test_ctx()).ok, "access_t1: ZG-204ZL-z refuses illuminance_threshold -1");
+    }
+}
+
 int main() {
     access_rows_resolve();
     // ZHC_ACCESS_TASK=N (or "all") runs a task's rows before it is wired below: a task's own red/green loop.
@@ -16896,6 +17002,8 @@ int main() {
         for (int k = 1; k <= 10; ++k) if (std::strcmp(t, "all") == 0 || std::atoi(t) == k) access_task(k);
     }
     zg204zv();
+    access_task(1);
+    access_t1();
     t1_ae720k_state();
     t2_pa44z_match();
     t2_sa12izl();
