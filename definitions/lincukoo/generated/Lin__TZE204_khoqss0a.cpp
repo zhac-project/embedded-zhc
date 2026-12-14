@@ -53,9 +53,9 @@ constexpr Expose kAutoExposes[] = {
     {"action", ExposeType::Binary, Access::State, nullptr, nullptr, nullptr, 0},
     {"presence", ExposeType::Binary, Access::StateSet, nullptr, nullptr, nullptr, 0},
     {"illuminance", ExposeType::Numeric, Access::State, nullptr, nullptr, nullptr, 0},
-    {"detection_distance", ExposeType::Numeric, Access::State, nullptr, nullptr, nullptr, 0},
-    {"radar_sensitivity", ExposeType::Numeric, Access::State, nullptr, nullptr, nullptr, 0},
-    {"fading_time", ExposeType::Numeric, Access::State, nullptr, nullptr, nullptr, 0},
+    {"detection_distance", ExposeType::Numeric, Access::StateSet, "m", "Maximum range", nullptr, 0, ExposeCategory::State, 30, 60, 15, 1},
+    {"radar_sensitivity", ExposeType::Numeric, Access::StateSet, nullptr, "Sensitivity of the radar", nullptr, 0, ExposeCategory::State, 0, 9, 1},
+    {"fading_time", ExposeType::Numeric, Access::StateSet, "s", "Fading time", nullptr, 0, ExposeCategory::State, 5, 300, 1},
     {"radar_switch", ExposeType::Binary, Access::StateSet, nullptr, nullptr, nullptr, 0},
     {"indicator", ExposeType::Binary, Access::StateSet, nullptr, nullptr, nullptr, 0},
 };

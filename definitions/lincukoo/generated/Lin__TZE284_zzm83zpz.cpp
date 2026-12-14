@@ -67,7 +67,7 @@ constexpr Expose kAutoExposes[] = {
     {"mode", ExposeType::Enum, Access::StateSet, nullptr, nullptr, kAutoExposes_mode_values, sizeof(kAutoExposes_mode_values)/sizeof(kAutoExposes_mode_values[0])},
     {"radar_switch", ExposeType::Binary, Access::StateSet, nullptr, nullptr, nullptr, 0},
     {"scan_environment", ExposeType::Enum, Access::StateSet, nullptr, nullptr, kAutoExposes_scan_environment_values, sizeof(kAutoExposes_scan_environment_values)/sizeof(kAutoExposes_scan_environment_values[0])},
-    {"set_detection_distance", ExposeType::Numeric, Access::State, nullptr, nullptr, nullptr, 0},
+    {"set_detection_distance", ExposeType::Numeric, Access::StateSet, "m", "Detection distance", nullptr, 0, ExposeCategory::State, 30, 90, 15, 1},
     {"battery_state", ExposeType::Enum, Access::State, nullptr, nullptr, kAutoExposes_battery_state_values, sizeof(kAutoExposes_battery_state_values)/sizeof(kAutoExposes_battery_state_values[0])},
     {"switch_night_light", ExposeType::Binary, Access::StateSet, nullptr, nullptr, nullptr, 0},
 };

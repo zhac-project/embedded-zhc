@@ -79,7 +79,7 @@ constexpr Expose kAutoExposes[] = {
     {"tamper_alarm", ExposeType::Binary, Access::StateSet, nullptr, nullptr, nullptr, 0},
     {"alarm_melody", ExposeType::Enum, Access::StateSet, nullptr, nullptr, kAutoExposes_alarm_melody_values, sizeof(kAutoExposes_alarm_melody_values)/sizeof(kAutoExposes_alarm_melody_values[0])},
     {"alarm_mode", ExposeType::Enum, Access::StateSet, nullptr, nullptr, kAutoExposes_alarm_mode_values, sizeof(kAutoExposes_alarm_mode_values)/sizeof(kAutoExposes_alarm_mode_values[0])},
-    {"alarm_time", ExposeType::Numeric, Access::State, nullptr, nullptr, nullptr, 0},
+    {"alarm_time", ExposeType::Numeric, Access::StateSet, "min", "Alarm duration in minutes", nullptr, 0, ExposeCategory::State, 1, 60, 1},
     {"charging", ExposeType::Numeric, Access::State, nullptr, nullptr, nullptr, 0},
     {"battery", ExposeType::Numeric, Access::State, nullptr, nullptr, nullptr, 0},
 };

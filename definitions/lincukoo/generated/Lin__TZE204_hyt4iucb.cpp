@@ -79,7 +79,7 @@ constexpr Expose kAutoExposes[] = {
     {"alarm_switch", ExposeType::Binary, Access::StateSet, nullptr, nullptr, nullptr, 0},
     {"reset_co2", ExposeType::Enum, Access::StateSet, nullptr, nullptr, kAutoExposes_reset_co2_values, sizeof(kAutoExposes_reset_co2_values)/sizeof(kAutoExposes_reset_co2_values[0])},
     {"screen_sleep", ExposeType::Enum, Access::StateSet, nullptr, nullptr, kAutoExposes_screen_sleep_values, sizeof(kAutoExposes_screen_sleep_values)/sizeof(kAutoExposes_screen_sleep_values[0])},
-    {"co2_alarm_value", ExposeType::Numeric, Access::State, nullptr, nullptr, nullptr, 0},
+    {"co2_alarm_value", ExposeType::Numeric, Access::StateSet, "ppm", "CO2 alarm value", nullptr, 0, ExposeCategory::State, 1000, 10000, 100},
     {"co2_alarm", ExposeType::Binary, Access::StateSet, nullptr, nullptr, nullptr, 0},
 };
 

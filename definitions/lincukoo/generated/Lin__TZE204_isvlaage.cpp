@@ -70,7 +70,7 @@ constexpr Expose kAutoExposes[] = {
     {"alarm_ringtone", ExposeType::Enum, Access::StateSet, nullptr, nullptr, kAutoExposes_alarm_ringtone_values, sizeof(kAutoExposes_alarm_ringtone_values)/sizeof(kAutoExposes_alarm_ringtone_values[0])},
     {"temperature", ExposeType::Numeric, Access::State, nullptr, nullptr, nullptr, 0},
     {"humidity", ExposeType::Numeric, Access::State, nullptr, nullptr, nullptr, 0},
-    {"co2_alarm_value", ExposeType::Numeric, Access::State, nullptr, nullptr, nullptr, 0},
+    {"co2_alarm_value", ExposeType::Numeric, Access::StateSet, "ppm", "CO2 alarm value", nullptr, 0, ExposeCategory::State, 1000, 10000, 100},
     {"temperature_unit_convert", ExposeType::Enum, Access::StateSet, nullptr, nullptr, kAutoExposes_temperature_unit_convert_values, sizeof(kAutoExposes_temperature_unit_convert_values)/sizeof(kAutoExposes_temperature_unit_convert_values[0])},
     {"reset_co2", ExposeType::Enum, Access::StateSet, nullptr, nullptr, kAutoExposes_reset_co2_values, sizeof(kAutoExposes_reset_co2_values)/sizeof(kAutoExposes_reset_co2_values[0])},
 };

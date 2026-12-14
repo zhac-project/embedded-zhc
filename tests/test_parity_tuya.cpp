@@ -16928,8 +16928,8 @@ void access_vectors(const char* tag, const AccVec* rows, std::size_t n) {
     }
 }
 
-// The definition lists exactly z2m's exposes: keys, types, access, units, bounds, enum words, descriptions, categories.
-void access_exposes(const char* tag, const AccExp* rows, std::size_t n) {
+// The definition lists z2m's exposes (exactly them unless `exact` is off, a definition that keeps its placeholder rows): keys, types, access, units, bounds, enum words, descriptions, categories.
+void access_exposes(const char* tag, const AccExp* rows, std::size_t n, bool exact = true) {
     std::map<const PreparedDefinition*, std::size_t> count;
     for (std::size_t i = 0; i < n; ++i) {
         const AccExp& x = rows[i];
@@ -16956,7 +16956,7 @@ void access_exposes(const char* tag, const AccExp* rows, std::size_t n) {
                              expose_min(*e), expose_max(*e), expose_step(*e), static_cast<int>(e->category), e->description ? e->description : "-");
         check(ok, what);
     }
-    for (const auto& [d, k] : count) {
+    if (exact) for (const auto& [d, k] : count) {
         char what[200];
         std::snprintf(what, sizeof what, "%s_exposes: %s lists exactly z2m's %zu exposes (found %zu)", tag, d->model, k, static_cast<std::size_t>(d->exposes_count));
         check(d->exposes_count == k, what);
@@ -17016,6 +17016,42 @@ void access_t2() {
     }
 }
 
+// ── Access round, task 7: Tuya sensors (lincukoo.ts, neo.ts, multir.ts, immax.ts) ─────────────────────────────────────────────────────────
+// The settings were exposed read-only (Access::State). z2m's rows for each written key (type, access, unit, bounds, description; the definitions keep their other
+// placeholder rows, so the list is not counted) and z2m's frames and decodes, for every fingerprint of the model that has its own definition.
+// MultIR HE300_ZB (multir.ts:154, m.numeric / m.enumLookup access ALL): msOccupancySensing 0x0406 attributes 0xA205 u8 occupancy_distance,
+// 0xA206 u16 unmanned_duration, 0xA203 enum8 sensitivity {low 0, medium 1, high 2}, written as z2m writes them (a plain write, no manufacturer code). Immax 07504L
+// (immax.ts:344, tzLocal.ts0219_alarm): ssIasWd startWarning {info value ? 16 : 0, duration 0, strobe duty 0, strobe level 0} with disableDefaultResponse (frame control 0x11).
+#include "test_parity_access_t7.inc"
+void access_t7() {
+    access_exposes("access_t7", k_access_t7_exposes, sizeof k_access_t7_exposes / sizeof k_access_t7_exposes[0], false);
+    access_vectors("access_t7", k_access_t7, sizeof k_access_t7 / sizeof k_access_t7[0]);
+    if (const PreparedDefinition* he = acc_resolve("access_t7", "HE300_ZB", "HE300_ZB", nullptr)) {
+        struct Hx { const char* key; Value v; std::uint16_t attr; std::uint8_t type; std::uint32_t raw; const char* what; };
+        const Hx hx[] = {
+            {"occupancy_distance", real(2), 0xA205, 0x20, 2, "2"}, {"occupancy_distance", real(4), 0xA205, 0x20, 4, "4"}, {"occupancy_distance", real(6), 0xA205, 0x20, 6, "6"},
+            {"unmanned_duration", real(0), 0xA206, 0x21, 0, "0"}, {"unmanned_duration", real(30), 0xA206, 0x21, 30, "30"}, {"unmanned_duration", real(65535), 0xA206, 0x21, 65535, "65535"},
+            {"sensitivity", str("low"), 0xA203, 0x30, 0, "low"}, {"sensitivity", str("medium"), 0xA203, 0x30, 1, "medium"}, {"sensitivity", str("high"), 0xA203, 0x30, 2, "high"},
+        };
+        for (const Hx& h : hx) t41_attr_check(*he, "HE300_ZB", h.key, h.v, 0x0406, h.attr, h.type, h.raw, h.what);
+        for (const char* k : {"occupancy_distance", "unmanned_duration", "sensitivity"}) {
+            const Expose* e = find_expose(*he, k);
+            char what[160];
+            std::snprintf(what, sizeof what, "access_t7: HE300_ZB %s is a config expose with z2m's description", k);
+            check(e && e->category == ExposeCategory::Config && e->description && e->description[0], what);
+        }
+    }
+    if (const PreparedDefinition* im = acc_resolve("access_t7", "07504L", "TS0219", nullptr)) {
+        for (const bool on : {true, false}) {
+            const Enc e = encode(*im, "alarm", bval(on), test_ctx());
+            const Bytes want = {0x11, 0x00, 0x00, static_cast<std::uint8_t>(on ? 16 : 0), 0x00, 0x00, 0x00, 0x00};
+            check(e.ok && e.cluster == 0x0502 && e.frame.size() == want.size() && e.frame[0] == 0x11 && e.frame[2] == 0x00 && std::equal(want.begin() + 3, want.end(), e.frame.begin() + 3),
+                  on ? "access_t7: Immax 07504L alarm true -> ssIasWd startWarning info 16, zeros, no default response (z2m)" : "access_t7: Immax 07504L alarm false -> startWarning info 0 (z2m)");
+        }
+        check(!encode(*im, "alarm", real(2), test_ctx()).ok, "access_t7: Immax 07504L refuses alarm 2 (not a Bool, 0 or 1)");
+    }
+}
+
 int main() {
     access_rows_resolve();
     // ZHC_ACCESS_TASK=N (or "all") runs a task's rows before it is wired below: a task's own red/green loop.
@@ -17027,6 +17063,8 @@ int main() {
     access_t1();
     access_task(2);
     access_t2();
+    access_task(7);
+    access_t7();
     t1_ae720k_state();
     t2_pa44z_match();
     t2_sa12izl();

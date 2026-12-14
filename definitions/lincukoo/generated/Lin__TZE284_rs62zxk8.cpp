@@ -58,13 +58,13 @@ constexpr Expose kAutoExposes[] = {
     {"battery", ExposeType::Numeric, Access::State, nullptr, nullptr, nullptr, 0},
     {"temperature_unit_convert", ExposeType::Enum, Access::StateSet, nullptr, nullptr, kAutoExposes_temperature_unit_convert_values, sizeof(kAutoExposes_temperature_unit_convert_values)/sizeof(kAutoExposes_temperature_unit_convert_values[0])},
     {"temperature_alarm", ExposeType::Enum, Access::State, nullptr, nullptr, kAutoExposes_temperature_alarm_values, sizeof(kAutoExposes_temperature_alarm_values)/sizeof(kAutoExposes_temperature_alarm_values[0])},
-    {"max_temperature", ExposeType::Numeric, Access::State, nullptr, nullptr, nullptr, 0},
-    {"min_temperature", ExposeType::Numeric, Access::State, nullptr, nullptr, nullptr, 0},
-    {"temperature_sensitivity", ExposeType::Numeric, Access::State, nullptr, nullptr, nullptr, 0},
+    {"max_temperature", ExposeType::Numeric, Access::StateSet, "\xc2\xb0""C", "Alarm temperature max", nullptr, 0, ExposeCategory::State, -20, 60},
+    {"min_temperature", ExposeType::Numeric, Access::StateSet, "\xc2\xb0""C", "Alarm temperature min", nullptr, 0, ExposeCategory::State, -20, 60},
+    {"temperature_sensitivity", ExposeType::Numeric, Access::StateSet, "\xc2\xb0""C", "Temperature sensitivity", nullptr, 0, ExposeCategory::State, 3, 50, 1, 1},
     {"humidity_alarm", ExposeType::Enum, Access::State, nullptr, nullptr, kAutoExposes_humidity_alarm_values, sizeof(kAutoExposes_humidity_alarm_values)/sizeof(kAutoExposes_humidity_alarm_values[0])},
-    {"max_humidity", ExposeType::Numeric, Access::State, nullptr, nullptr, nullptr, 0},
-    {"min_humidity", ExposeType::Numeric, Access::State, nullptr, nullptr, nullptr, 0},
-    {"humidity_sensitivity", ExposeType::Numeric, Access::State, nullptr, nullptr, nullptr, 0},
+    {"max_humidity", ExposeType::Numeric, Access::StateSet, "%", "Alarm humidity max", nullptr, 0, ExposeCategory::State, 0, 100},
+    {"min_humidity", ExposeType::Numeric, Access::StateSet, "%", "Alarm humidity min", nullptr, 0, ExposeCategory::State, 0, 100},
+    {"humidity_sensitivity", ExposeType::Numeric, Access::StateSet, "%", "Humidity sensitivity", nullptr, 0, ExposeCategory::State, 1, 100, 1},
 };
 
 static constexpr const auto& kAutoBindings = ::zhc::shared_tables::kTbl_BindingSpec_e5042bbc549b;

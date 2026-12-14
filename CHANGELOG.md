@@ -1663,6 +1663,15 @@ misaligned). The P4 rev3x image is about 94 % of its 6 MB app slot. The definiti
   datapoint read-only; each now lists z2m's exposes with their bounds and descriptions. ZG-301Z gets `state` (on / off / toggle, as
   z2m's tuyaOnOff). **Value fix:** ZG-302ZM `auto_on` / `auto_off` counted `ch1` .. `ch1_3` one too low (the table repeated the
   ZG-302ZL's, `ch1` = 1 = `all`); z2m's are 2 .. 7, so a write of `ch1` switched on all three channels.
+- **Lincukoo and NEO sensors, MultIR HE300_ZB and Immax 07504L: the settings z2m lets you write are writable** (access round 2026-12-14).
+  The hub showed these as read-only (Access::State) although z2m writes them: Lincukoo SZLR08T (`installation_height`), SZLMR10 and SZR07
+  (`detection_distance`), both with `radar_sensitivity` and `fading_time`, SZLM04U (`fading_time`), R12LM-Z11T (`set_detection_distance`),
+  EZCP04, E02C-Z10T and EZC04 (`co2_alarm_value`, EZCP04 also `pm25_alarm_value`), A08-Z10T (`alarm_time`), E04CF-Z10T (`set_max_gas_alarm`,
+  `set_max_co_alarm`), SZT04 (the temperature / humidity alarm limits and sensitivities); NEO NAS-AB06B2 (`alarm_time`), NAS-PS10B2
+  (`motion_far_detection`, both sensitivities, `output_time`), NAS-STH02B2 (the alarm limits, both sensitivities, `schedule_periodic`).
+  Each now carries z2m's unit, bounds and description and writes through the datapoint writer it already had (every scale checked against
+  z2m's converter). MultIR HE300_ZB gets the three writes z2m sends (`occupancy_distance`, `unmanned_duration`, `sensitivity`; the units
+  "m" / "s" the definition invented are gone, z2m lists none) and Immax 07504L the `alarm` write (ssIasWd startWarning, as z2m).
 - **Malformed device reports can no longer overrun a decoder's text buffer**. A Bosch BTH-RA / BTH-RM / BTH-RM230Z `error_state` frame carrying a wider type than z2m's 8-bit bitmap (32-bit all ones, -1)
   wrote past the decoder's stack buffer; it now reads the 8 bits z2m reads ("E01 - … - E08"). Also bounded: Danfoss
   Ally `trigger_time`, SONOFF SWV `rain_delay_end_datetime` (a value wider than its 32-bit attribute is not decoded),

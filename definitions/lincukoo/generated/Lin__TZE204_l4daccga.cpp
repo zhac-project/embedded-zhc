@@ -84,7 +84,7 @@ constexpr Expose kAutoExposes[] = {
     {"state", ExposeType::Binary, Access::StateSet, nullptr, nullptr, nullptr, 0},
     {"action", ExposeType::Binary, Access::State, nullptr, nullptr, nullptr, 0},
     {"alarm_volume", ExposeType::Enum, Access::StateSet, nullptr, nullptr, kAutoExposes_alarm_volume_values, sizeof(kAutoExposes_alarm_volume_values)/sizeof(kAutoExposes_alarm_volume_values[0])},
-    {"alarm_time", ExposeType::Numeric, Access::State, nullptr, nullptr, nullptr, 0},
+    {"alarm_time", ExposeType::Numeric, Access::StateSet, "times", "alarm times", nullptr, 0, ExposeCategory::State, 0, 100, 1},
     {"mute", ExposeType::Binary, Access::StateSet, nullptr, nullptr, nullptr, 0},
     {"alarm_ringtone", ExposeType::Enum, Access::StateSet, nullptr, nullptr, kAutoExposes_alarm_ringtone_values, sizeof(kAutoExposes_alarm_ringtone_values)/sizeof(kAutoExposes_alarm_ringtone_values[0])},
 };

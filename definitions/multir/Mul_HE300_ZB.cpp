@@ -19,11 +19,9 @@
 //   0xA206 u16  unmanned_duration   occupied->unoccupied delay, 0..65535 s
 //   0xA203 e8   sensitivity         low / medium / high
 //
-// DEFERRED: writing those three back. z2m's m.numeric/m.enumLookup
-// generate a write-attribute tz per config item; ZHC has no generic
-// attribute-write tz to point at, and each would need its own frame
-// builder. They are declared State-only until a generic attr-write tz
-// lands — reading them is what surfaces the device's current tuning.
+// The three config attributes are writable (access round 2026-12-14): z2m's
+// m.numeric / m.enumLookup (access ALL) write 0x0406 0xA205 u8, 0xA206 u16 and
+// 0xA203 enum8 (low 0 / medium 1 / high 2), through the generic attribute writer.
 //
 // z2m-source: multir.ts #HE300_ZB.
 #include "definitions/_generic/_shared.hpp"
@@ -124,6 +122,17 @@ const FzConverter* const kFz_HE300_ZB[] = {
     &::zhc::generic::kFzIlluminance,
 };
 
+// z2m m.numeric({cluster: 0x0406, attribute: {ID: 0xa205, type: 0x20}}) / {0xa206, 0x21} / m.enumLookup({0xa203, 0x30}).
+constexpr ::zhc::generic::ZclWriteLookup kSensitivityLut_HE300_ZB[] = { {"low", 0}, {"medium", 1}, {"high", 2} };
+constexpr ::zhc::generic::ZclWriteSpec kDistanceSpec_HE300_ZB{ "occupancy_distance", 0xA205, 0x20, 0, nullptr, 0 };
+constexpr ::zhc::generic::ZclWriteSpec kUnmannedSpec_HE300_ZB{ "unmanned_duration", 0xA206, 0x21, 0, nullptr, 0 };
+constexpr ::zhc::generic::ZclWriteSpec kSensitivitySpec_HE300_ZB{
+    "sensitivity", 0xA203, 0x30, 0, kSensitivityLut_HE300_ZB, sizeof(kSensitivityLut_HE300_ZB)/sizeof(kSensitivityLut_HE300_ZB[0]) };
+constexpr TzConverter kTzDistance_HE300_ZB  = ::zhc::generic::zcl_write_tz("msOccupancySensing", 0x0406, &kDistanceSpec_HE300_ZB);
+constexpr TzConverter kTzUnmanned_HE300_ZB  = ::zhc::generic::zcl_write_tz("msOccupancySensing", 0x0406, &kUnmannedSpec_HE300_ZB);
+constexpr TzConverter kTzSensitivity_HE300_ZB = ::zhc::generic::zcl_write_tz("msOccupancySensing", 0x0406, &kSensitivitySpec_HE300_ZB);
+const TzConverter* const kTz_HE300_ZB[] = { &kTzDistance_HE300_ZB, &kTzUnmanned_HE300_ZB, &kTzSensitivity_HE300_ZB };
+
 constexpr const char* kModels_HE300_ZB[] = { "HE300_ZB" };
 
 constexpr const char* kMotionStateValues[] = { "none", "active", "static" };
@@ -135,16 +144,11 @@ constexpr Expose kExposes_HE300_ZB[] = {
     {"human_motion_state", ExposeType::Enum, Access::State, nullptr,
      "Human Motion State", kMotionStateValues,
      sizeof(kMotionStateValues)/sizeof(kMotionStateValues[0])},
-    {"occupancy_distance", ExposeType::Numeric, Access::State, "m",
-     "Motion Range Detection (meter)", nullptr, 0,
-     ExposeCategory::Config, 2, 6, 1},
-    {"unmanned_duration", ExposeType::Numeric, Access::State, "s",
-     "Ultrasonic occupied to unoccupied delay (seconds)", nullptr, 0,
-     ExposeCategory::Config, 0, 65535, 1},
-    {"sensitivity", ExposeType::Enum, Access::State, nullptr,
-     "Sensitivity of human presence detection", kSensitivityValues,
-     sizeof(kSensitivityValues)/sizeof(kSensitivityValues[0]),
-     ExposeCategory::Config},
+    // z2m multir.ts #HE300_ZB: the three config keys are access ALL, without the unit / step the placeholder rows carried.
+    {"occupancy_distance", ExposeType::Numeric, Access::StateSet, nullptr, "Motion Range Detection (meter)", nullptr, 0, ExposeCategory::Config, 2, 6},
+    {"unmanned_duration", ExposeType::Numeric, Access::StateSet, nullptr, "Ultrasonic occupied to unoccupied delay (seconds)", nullptr, 0, ExposeCategory::Config, 0, 65535},
+    {"sensitivity", ExposeType::Enum, Access::StateSet, nullptr, "Sensitivity of human presence detection", kSensitivityValues,
+     sizeof(kSensitivityValues)/sizeof(kSensitivityValues[0]), ExposeCategory::Config},
 };
 
 constexpr BindingSpec kBindings_HE300_ZB[] = {
@@ -165,7 +169,7 @@ extern const PreparedDefinition kDef_HE300_ZB{
     .exposes_count=sizeof(kExposes_HE300_ZB)/sizeof(kExposes_HE300_ZB[0]),
     .white_labels=nullptr, .white_labels_count=0,
     .from_zigbee=kFz_HE300_ZB, .from_zigbee_count=sizeof(kFz_HE300_ZB)/sizeof(kFz_HE300_ZB[0]),
-    .to_zigbee=nullptr, .to_zigbee_count=0,
+    .to_zigbee=kTz_HE300_ZB, .to_zigbee_count=sizeof(kTz_HE300_ZB)/sizeof(kTz_HE300_ZB[0]),
     .configure=nullptr, .on_event=nullptr,
     .bindings=kBindings_HE300_ZB,
     .bindings_count=sizeof(kBindings_HE300_ZB)/sizeof(kBindings_HE300_ZB[0]),

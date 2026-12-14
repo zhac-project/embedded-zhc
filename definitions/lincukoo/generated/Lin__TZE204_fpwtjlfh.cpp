@@ -68,10 +68,10 @@ constexpr Expose kAutoExposes[] = {
     {"alarm_ringtone", ExposeType::Enum, Access::StateSet, nullptr, nullptr, kAutoExposes_alarm_ringtone_values, sizeof(kAutoExposes_alarm_ringtone_values)/sizeof(kAutoExposes_alarm_ringtone_values[0])},
     {"temperature", ExposeType::Numeric, Access::State, nullptr, nullptr, nullptr, 0},
     {"humidity", ExposeType::Numeric, Access::State, nullptr, nullptr, nullptr, 0},
-    {"co2_alarm_value", ExposeType::Numeric, Access::State, nullptr, nullptr, nullptr, 0},
+    {"co2_alarm_value", ExposeType::Numeric, Access::StateSet, "ppm", "CO2 alarm value", nullptr, 0, ExposeCategory::State, 1000, 10000, 100},
     {"temperature_unit_convert", ExposeType::Enum, Access::StateSet, nullptr, nullptr, kAutoExposes_temperature_unit_convert_values, sizeof(kAutoExposes_temperature_unit_convert_values)/sizeof(kAutoExposes_temperature_unit_convert_values[0])},
     {"pm25", ExposeType::Numeric, Access::State, nullptr, nullptr, nullptr, 0},
-    {"pm25_alarm_value", ExposeType::Numeric, Access::State, nullptr, nullptr, nullptr, 0},
+    {"pm25_alarm_value", ExposeType::Numeric, Access::StateSet, "ug/m3", "PM2.5 alarm value", nullptr, 0, ExposeCategory::State, 10, 1000, 10},
 };
 
 static constexpr const auto& kAutoBindings = ::zhc::shared_tables::kTbl_BindingSpec_e5042bbc549b;

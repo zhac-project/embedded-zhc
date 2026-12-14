@@ -58,8 +58,8 @@ constexpr Expose kAutoExposes[] = {
     {"self_checking", ExposeType::Binary, Access::StateSet, nullptr, nullptr, nullptr, 0},
     {"checking_result", ExposeType::Enum, Access::State, nullptr, nullptr, kAutoExposes_checking_result_values, sizeof(kAutoExposes_checking_result_values)/sizeof(kAutoExposes_checking_result_values[0])},
     {"co", ExposeType::Numeric, Access::State, nullptr, nullptr, nullptr, 0},
-    {"set_max_gas_alarm", ExposeType::Numeric, Access::State, nullptr, nullptr, nullptr, 0},
-    {"set_max_co_alarm", ExposeType::Numeric, Access::State, nullptr, nullptr, nullptr, 0},
+    {"set_max_gas_alarm", ExposeType::Numeric, Access::StateSet, "%LEL", "Gas alarm value", nullptr, 0, ExposeCategory::State, 1, 200, 1, 1},
+    {"set_max_co_alarm", ExposeType::Numeric, Access::StateSet, "ppm", "CO alarm value", nullptr, 0, ExposeCategory::State, 10, 1000, 10},
 };
 
 static constexpr const auto& kAutoBindings = ::zhc::shared_tables::kTbl_BindingSpec_e5042bbc549b;
