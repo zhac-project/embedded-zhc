@@ -16995,6 +16995,27 @@ void access_t1() {
     }
 }
 
+// ── Access round, task 2: HOBEIAN sirens / doorbells / radar switches (hobeian.ts) ────────────────────────────────────────────────────────────
+// The definitions listed one placeholder expose (`action`), so every setting showed read-only. z2m's exposes (exactly z2m's list per definition), z2m's frames
+// for each setting and what the datapoint publishes. ZG-302ZM auto_on / auto_off: z2m counts off 0, all 1, ch1 2 .. ch1_3 7; the shared table repeated the
+// ZG-302ZL's (ch1 = 1), so a write of ch1 .. ch1_3 sent one too few. ZG-225Z has two definitions (TS0601 and TS0225 fingerprints), both rows.
+#include "test_parity_access_t2.inc"
+void access_t2() {
+    access_exposes("access_t2", k_access_t2_exposes, sizeof k_access_t2_exposes / sizeof k_access_t2_exposes[0]);
+    access_vectors("access_t2", k_access_t2, sizeof k_access_t2 / sizeof k_access_t2[0]);
+    // ZG-301Z (hobeian.ts: tuyaBase() + tuyaOnOff({switchType, onOffCountdown})): `state` is a genOnOff on / off / toggle command (z2m: write ON -> command on).
+    if (const PreparedDefinition* z = acc_resolve("access_t2", "ZG-301Z", "ZG-301Z", nullptr)) {
+        const Expose* e = find_expose(*z, "state");
+        check(e && e->type == ExposeType::Binary && e->access == Access::StateSet && e->description && std::strcmp(e->description, "On/off state of the switch") == 0,
+              "access_t2: ZG-301Z lists state (binary, access ALL, \"On/off state of the switch\")");
+        t41_cmd_check(*z, "ZG-301Z", "state", bval(true), 0x0006, 0x01, {}, "true (z2m ON -> command on)");
+        t41_cmd_check(*z, "ZG-301Z", "state", bval(false), 0x0006, 0x00, {}, "false (z2m OFF -> command off)");
+        t41_cmd_check(*z, "ZG-301Z", "state", str("TOGGLE"), 0x0006, 0x02, {}, "TOGGLE (z2m -> command toggle)");
+        check(b_is(t41_attrs(*z, 0x0006, {{0x0000, 0x10, 1}}, test_ctx()), "state", true) && b_is(t41_attrs(*z, 0x0006, {{0x0000, 0x10, 0}}, test_ctx()), "state", false),
+              "access_t2: ZG-301Z genOnOff onOff 1 / 0 -> state true / false");
+    }
+}
+
 int main() {
     access_rows_resolve();
     // ZHC_ACCESS_TASK=N (or "all") runs a task's rows before it is wired below: a task's own red/green loop.
@@ -17004,6 +17025,8 @@ int main() {
     zg204zv();
     access_task(1);
     access_t1();
+    access_task(2);
+    access_t2();
     t1_ae720k_state();
     t2_pa44z_match();
     t2_sa12izl();

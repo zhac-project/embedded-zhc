@@ -1655,6 +1655,14 @@ misaligned). The P4 rev3x image is about 94 % of its 6 MB app slot. The definiti
   u24 attribute 0x5003 of msIlluminanceLevelSensing). **Scale fix:** ZG-204ZH, ZG-204ZQ and ZG-227ZL `temperature_calibration` is tenths
   (z2m divideBy10) and `humidity_calibration` whole percent (z2m raw): a write of -1.5 °C sent -1 and 5 % sent 500, and a reported
   temperature calibration read ten times too large and a reported humidity calibration a hundred times too small.
+- **HOBEIAN gas sensor, sirens, doorbell and motion-sensing switches: the settings z2m lets you write are writable** (access round 2026-12-14).
+  ZG-225Z (`sensitivity`, `ring`; both the TS0601 and the TS0225 fingerprints - the TS0225 definition had no exposes and no writer),
+  ZG-226Z, ZG-228Z and ZG-229Z (`alarm`, `muffling`, `alarm_time`, `alarm_volume`, `alarm_ring` / `doorbell`, `doorbell_volume`,
+  `vibration_siren`, `sensitivity`), ZG-302ZL and ZG-302ZM (the three switches, `sensitivity`, `distance`, `backlight`, `trigger_hold`,
+  `power_outage_memory`, `auto_on`, `auto_off`, `trigger_switch`) listed one placeholder expose (`action`), so the hub showed every
+  datapoint read-only; each now lists z2m's exposes with their bounds and descriptions. ZG-301Z gets `state` (on / off / toggle, as
+  z2m's tuyaOnOff). **Value fix:** ZG-302ZM `auto_on` / `auto_off` counted `ch1` .. `ch1_3` one too low (the table repeated the
+  ZG-302ZL's, `ch1` = 1 = `all`); z2m's are 2 .. 7, so a write of `ch1` switched on all three channels.
 - **Malformed device reports can no longer overrun a decoder's text buffer**. A Bosch BTH-RA / BTH-RM / BTH-RM230Z `error_state` frame carrying a wider type than z2m's 8-bit bitmap (32-bit all ones, -1)
   wrote past the decoder's stack buffer; it now reads the 8 bits z2m reads ("E01 - … - E08"). Also bounded: Danfoss
   Ally `trigger_time`, SONOFF SWV `rain_delay_end_datetime` (a value wider than its 32-bit attribute is not decoded),
