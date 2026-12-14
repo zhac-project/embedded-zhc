@@ -347,6 +347,30 @@ bool tz_tuya_system_mode(const TuyaDpMapEntry& e, const Value& in, RuntimeContex
     return ctx.tz_frame == 1 && !off && put_frame(out, out_size, c->mode_dp, TuyaDpType::Enum, static_cast<std::uint8_t>(m->value));
 }
 
+// z2m me201wzSetting (see TuyaValueTwinCfg): Math.round(v * scale) as an s32 value datapoint, on the twin datapoint first and then on the row's.
+bool tz_tuya_value_twin(std::string_view key, const Value& in, const TzConverter& self, const PreparedDefinition&, RuntimeContext& ctx,
+                        std::span<std::uint8_t> out, std::size_t& out_size) {
+    out_size = 0;
+    const auto* c = static_cast<const TuyaValueTwinCfg*>(self.user_config);
+    if (!c || key != c->key) return false;
+    double d = 0.0;
+    if (in.type == ValueType::Uint)       d = static_cast<double>(in.u);
+    else if (in.type == ValueType::Int)   d = static_cast<double>(in.i);
+    else if (in.type == ValueType::Float) d = static_cast<double>(in.f);
+    else return false;
+    const double r = std::floor(d * static_cast<double>(c->scale) + 0.5);   // Math.round: half up
+    if (!(r >= -2147483648.0 && r <= 2147483647.0) || out.size() < 13) return false;
+    const std::uint32_t u = static_cast<std::uint32_t>(static_cast<std::int32_t>(r));
+    const std::uint8_t dp = ctx.tz_frame == 0 ? c->dp : c->twin_dp;
+    if (ctx.tz_frame > 1) return false;
+    if (ctx.tz_frame == 0) ctx.tz_frames_before = 1;
+    const std::uint8_t frame[] = { 0x01, 0x00, 0x00, 0x00, 0x01, dp, static_cast<std::uint8_t>(TuyaDpType::Numeric), 0x00, 0x04,
+                                   static_cast<std::uint8_t>(u >> 24), static_cast<std::uint8_t>(u >> 16), static_cast<std::uint8_t>(u >> 8), static_cast<std::uint8_t>(u) };
+    std::memcpy(out.data(), frame, sizeof frame);
+    out_size = sizeof frame;
+    return true;
+}
+
 // lib/tuya.ts:315-333.
 extern const char* const kTuyaCircuitBreakerFaults[] = {
     "short_circuit", "surge", "overload", "leakage_current",

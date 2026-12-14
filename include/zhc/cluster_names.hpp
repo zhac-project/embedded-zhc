@@ -280,6 +280,7 @@ inline constexpr VendorCluster kVendorClusters[] = {
     {0x0415, "sprutLeakController"},               // Sprut.device Neptun.Smart (z2m teploluxe.ts custom
     {0x0416, "sprutLeakLine"},                     //   clusters, code 0x6666, on herdsman's msOzone /
     {0x6600, "sprutDevice"},                       //   msSulfurDioxide ids; 0x0415 also msOzone below)
+    {0x6602, "sprutNoise"},                        // Wiren Board WB-MSW noise (z2m wirenboard.ts custom cluster, code 0x6666)
     {0x0415, "msOzone"},                           // herdsman msOzone (EFEKTA Air Quality Station 2o)
     {0x001B, "haApplianceControl"},                // Futurehome Charge (code 0x133D attributes)
     {0xE003, "repenicPrivateE003"},

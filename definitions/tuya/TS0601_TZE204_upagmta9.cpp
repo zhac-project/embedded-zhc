@@ -12,6 +12,8 @@
 // the cloud classifies it `climate_sensor`.
 //
 // z2m-source: tuya.ts fingerprint TS0601 / _TZE204_upagmta9.
+// Hand-fixed (z2m v26.139.0): the exposes are z2m's list for the keys this definition decodes (access, unit, bounds, description, category), without the generator's
+// placeholder `state` / `action` rows.
 #include "definitions/tuya/_shared.hpp"
 #include "definitions/tuya/extend.hpp"
 #include "definitions/_shared_tables/tables.hpp"
@@ -51,13 +53,13 @@ constexpr TzConverter kTzDp__TZE204_upagmta9{
 };
 const TzConverter* const kTz__TZE204_upagmta9[] = { &kTzDp__TZE204_upagmta9 };
 
-constexpr const char* kBatteryStateVals__TZE204_upagmta9[] = { "low", "medium", "high" };
+constexpr const char* kEnum_TH2_battery_state[] = { "low", "medium", "high" };
+constexpr const char* kEnum_TH2_temperature_unit[] = { "celsius", "fahrenheit" };
 constexpr Expose kExp__TZE204_upagmta9[] = {
-    { "temperature",   ExposeType::Numeric, ::zhc::Access::State, "°C", nullptr, nullptr, 0 },
-    { "humidity",      ExposeType::Numeric, ::zhc::Access::State, "%", nullptr, nullptr, 0 },
-    { "battery_state", ExposeType::Enum,    ::zhc::Access::State, nullptr, nullptr,
-                       kBatteryStateVals__TZE204_upagmta9,
-                       sizeof(kBatteryStateVals__TZE204_upagmta9)/sizeof(kBatteryStateVals__TZE204_upagmta9[0]) },
+    {"temperature", ExposeType::Numeric, Access::State, "\xc2\xb0""C", "Measured temperature value", nullptr, 0},
+    {"humidity", ExposeType::Numeric, Access::State, "%", "Measured relative humidity", nullptr, 0},
+    {"battery_state", ExposeType::Enum, Access::State, nullptr, "State of the battery", kEnum_TH2_battery_state, 3, ExposeCategory::Diagnostic},
+    {"temperature_unit", ExposeType::Enum, Access::StateSet, nullptr, "Temperature unit", kEnum_TH2_temperature_unit, 2},
 };
 
 constexpr const char* kM__TZE204_upagmta9[] = { "TS0601" };

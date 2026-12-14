@@ -1,6 +1,8 @@
 // SPDX-FileCopyrightText: 2025-2026 Evgenij Cjura and project contributors
 // SPDX-License-Identifier: Apache-2.0
 // Auto-generated from z2m devices/tuya.ts (fingerprint TS0601 / _TZE284_mxujdmxo).
+// Hand-fixed (z2m v26.139.0): the exposes are z2m's list for the keys this definition decodes (access, unit, bounds, description, category), without the generator's
+// placeholder `state` / `action` rows.
 #include "definitions/tuya/_shared.hpp"
 #include "definitions/tuya/extend.hpp"
 #include "definitions/tuya/dp_extra.hpp"
@@ -22,7 +24,7 @@ constexpr ::zhc::tuya::TuyaDpMapEntry kEntries__TZE284_mxujdmxo[] = {
     { 21, "liquid_depth_max", ::zhc::TuyaDpType::Numeric, 100, nullptr, 0, 0 },
     { 19, "installation_height", ::zhc::TuyaDpType::Numeric, 100, nullptr, 0, 0 },   // same ME201WZ def upstream
     // Firmware ME201Z.x: depth on DP114, settings on DP115 / DP116 (z2m v26.133.0).
-    // Writes still go to DP19 / DP21 (first row); the upstream dual write is not ported.
+    // A write goes to DP115 / DP116 and DP19 / DP21 both, as z2m (me201wzSetting): the twin converters of the tz list.
     { 114, "liquid_depth", ::zhc::TuyaDpType::Numeric, 100, nullptr, 0, 0 },
     { 115, "installation_height", ::zhc::TuyaDpType::Numeric, 100, nullptr, 0, 0 },
     { 116, "liquid_depth_max", ::zhc::TuyaDpType::Numeric, 100, nullptr, 0, 0 },
@@ -61,24 +63,29 @@ constexpr TzConverter kTzDp__TZE284_mxujdmxo{
     .fn          = &::zhc::tuya::tz_tuya_datapoints,
     .user_config = &kMap__TZE284_mxujdmxo,
 };
-const TzConverter* const kTz__TZE284_mxujdmxo[] = { &kTzDp__TZE284_mxujdmxo };
+// z2m me201wzSetting: a write of installation_height / liquid_depth_max sends DP115 / DP116 (firmware ME201Z.x) and then DP19 / DP21, value Math.round(v * 100) on both.
+constexpr ::zhc::tuya::TuyaValueTwinCfg kTwinHeight__TZE284_mxujdmxo{ "installation_height", 19, 115, 100 };
+constexpr ::zhc::tuya::TuyaValueTwinCfg kTwinDepth__TZE284_mxujdmxo{ "liquid_depth_max", 21, 116, 100 };
+constexpr TzConverter kTzTwinHeight__TZE284_mxujdmxo = ::zhc::tuya::dp::value_twin_tz(&kTwinHeight__TZE284_mxujdmxo);
+constexpr TzConverter kTzTwinDepth__TZE284_mxujdmxo = ::zhc::tuya::dp::value_twin_tz(&kTwinDepth__TZE284_mxujdmxo);
+const TzConverter* const kTz__TZE284_mxujdmxo[] = { &kTzTwinHeight__TZE284_mxujdmxo, &kTzTwinDepth__TZE284_mxujdmxo, &kTzDp__TZE284_mxujdmxo };
 constexpr const char* kM__TZE284_mxujdmxo[] = { "TS0601" };
 constexpr const char* kN__TZE284_mxujdmxo[] = { "_TZE284_mxujdmxo" };
 // --- auto-generated exposes by zhac-tools/emit/emit_exposes.py (26.105.0) ---
-constexpr const char* kAutoOpts__TZE284_mxujdmxo_0[] = {"low", "normal", "high"};
-constexpr const char* kAutoOpts__TZE284_mxujdmxo_8[] = {"supply", "drainage"};
-constexpr const char* kAutoOpts__TZE284_mxujdmxo_9[] = {"auto", "manual"};
+constexpr const char* kEnum_ME201WZ__mxujdmxo_liquid_state[] = { "low", "normal", "high" };
+constexpr const char* kEnum_ME201WZ__mxujdmxo_pump_mode[] = { "supply", "drainage" };
+constexpr const char* kEnum_ME201WZ__mxujdmxo_pump_control[] = { "auto", "manual" };
 constexpr Expose kAutoExposes__TZE284_mxujdmxo[] = {
-    {"liquid_state", ExposeType::Enum, Access::State, nullptr, nullptr, kAutoOpts__TZE284_mxujdmxo_0, 3},
-    {"liquid_level_percent", ExposeType::Numeric, Access::State, "%", nullptr, nullptr, 0},
-    {"liquid_depth", ExposeType::Numeric, Access::State, "m", nullptr, nullptr, 0},
-    {"voltage", ExposeType::Numeric, Access::State, "V", nullptr, nullptr, 0, ExposeCategory::Diagnostic},
-    {"max_set", ExposeType::Numeric, Access::StateSet, "%", nullptr, nullptr, 0, ExposeCategory::Config, 0, 100, 1},
-    {"min_set", ExposeType::Numeric, Access::StateSet, "%", nullptr, nullptr, 0, ExposeCategory::Config, 0, 100, 1},
-    {"liquid_depth_max", ExposeType::Numeric, Access::StateSet, "m", nullptr, nullptr, 0, ExposeCategory::Config, 10, 1000, 1, 2},
+    {"liquid_state", ExposeType::Enum, Access::State, nullptr, "Liquid level status", kEnum_ME201WZ__mxujdmxo_liquid_state, 3},
+    {"liquid_level_percent", ExposeType::Numeric, Access::State, "%", "Liquid level ratio", nullptr, 0},
+    {"liquid_depth", ExposeType::Numeric, Access::State, "m", "Liquid depth", nullptr, 0},
+    {"voltage", ExposeType::Numeric, Access::State, "V", "Power supply voltage", nullptr, 0, ExposeCategory::Diagnostic},
+    {"max_set", ExposeType::Numeric, Access::StateSet, "%", "Liquid maximum percentage", nullptr, 0, ExposeCategory::Config, 0, 100, 1},
+    {"min_set", ExposeType::Numeric, Access::StateSet, "%", "Liquid minimum percentage", nullptr, 0, ExposeCategory::Config, 0, 100, 1},
+    {"liquid_depth_max", ExposeType::Numeric, Access::StateSet, "m", "Maximum liquid depth, from the tank bottom up to the full level (the level percentage is relative to it)", nullptr, 0, ExposeCategory::Config, 10, 1000, 1, 2},
     {"relay_switch", ExposeType::Binary, Access::StateSet, nullptr, nullptr, nullptr, 0, ExposeCategory::Config},
-    {"pump_mode", ExposeType::Enum, Access::StateSet, nullptr, nullptr, kAutoOpts__TZE284_mxujdmxo_8, 2, ExposeCategory::Config},
-    {"pump_control", ExposeType::Enum, Access::StateSet, nullptr, nullptr, kAutoOpts__TZE284_mxujdmxo_9, 2, ExposeCategory::Config},
+    {"pump_mode", ExposeType::Enum, Access::StateSet, nullptr, nullptr, kEnum_ME201WZ__mxujdmxo_pump_mode, 2, ExposeCategory::Config},
+    {"pump_control", ExposeType::Enum, Access::StateSet, nullptr, nullptr, kEnum_ME201WZ__mxujdmxo_pump_control, 2, ExposeCategory::Config},
     {"version", ExposeType::String, Access::State, nullptr, nullptr, nullptr, 0, ExposeCategory::Diagnostic},
 };
 // --- end auto-generated exposes ---

@@ -97,10 +97,7 @@ std::array<std::uint8_t, 4> f32_le(float f) {
 
 // ── Shared sensor-surface checks (run against both v.3 and v.4) ──────
 //
-// `suffix` accounts for the endpoint-map key rewrite: v.4 declares an
-// `endpoint_map`, so dispatch rewrites every emitted key on endpoint 1
-// to `<key>_default` (see MEMORY: multi-endpoint key suffixing). v.3
-// has no endpoint_map, so its keys stay bare. The exposes table always
+// `suffix` accounts for an endpoint-map key rewrite: neither definition suffixes the default endpoint 1 (v.4's map lists only l1 / l2 / l3 / indicator, v.3 has none), so both pass "". The exposes table always
 // uses the bare names; the runtime merged-payload keys carry the
 // suffix. We look up the runtime key with the suffix applied.
 void check_common(const PreparedDefinition& def, const char* suffix) {
@@ -171,8 +168,9 @@ void check_v3() {
 
 void check_v4() {
     const auto& def = devices::wirenboard::kDef_WB_MSW_ZIGBEE_v_4;
-    // v.4 declares an endpoint_map → endpoint-1 keys gain `_default`.
-    check_common(def, "_default");
+    // v.4 declares an endpoint_map (l1 / l2 / l3 / indicator); the default endpoint 1 is unsuffixed, as in z2m (`{default: 1, l1: 2, ...}`, exposes name `temperature` bare).
+    // Access round 2026-12-14: the map listed {"default", 1}, which gave every endpoint-1 key a `_default` suffix the exposes do not name.
+    check_common(def, "");
 
     // ── v.4 adds illuminance (msIlluminanceMeasurement 0x0400), in lux since
     // R8 (z2m m.illuminance luxScale: 1000 -> 10^(999 / 10000) = 1.2586 lx). ─
@@ -181,7 +179,7 @@ void check_v4() {
     auto rl = dispatch_zcl(def, 0x0400, "msIlluminanceMeasurement", 1,
                            attr_report(0x0000, 0x21, lux));
     assert(rl.any_matched);
-    const Value* lv = rl.merged.find("illuminance_default");
+    const Value* lv = rl.merged.find("illuminance");
     assert(lv && lv->type == ValueType::Float && std::fabs(lv->f - 1.2586f) < 0.001f);
 }
 

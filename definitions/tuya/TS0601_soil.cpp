@@ -10,6 +10,7 @@
 //   14 battery_state, 15 battery raw.
 #include "definitions/tuya/_shared.hpp"
 #include "definitions/tuya/dp.hpp"
+#include "definitions/tuya/dp_extra.hpp"
 #include "definitions/tuya/extend.hpp"
 #include "definitions/tuya/factories.hpp"
 #include "definitions/_shared_tables/tables_tuya.hpp"
@@ -24,6 +25,7 @@ struct cfg {
         ::zhc::tuya::dp::numeric(3, "soil_moisture"),
         ::zhc::tuya::dp::numeric(5, "temperature"),
         ::zhc::tuya::dp::enum_lookup(9, "temperature_unit", kUnit, 2),
+        ::zhc::tuya::dp::lookup_twin(9, "temperature_unit", kUnit, 2, ::zhc::TuyaDpType::Numeric),   // z2m temperatureUnit is a value datapoint: its own report decodes (Q4 house rule)
         ::zhc::tuya::dp::enum_lookup(14, "battery_state", kBattery, 3),
         ::zhc::tuya::dp::numeric(15, "battery"),
     };

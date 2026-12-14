@@ -196,6 +196,18 @@ bool tuya_dp_expand_sdm01_v2_only(const TuyaDpMapEntry& e, const Value& raw, Run
 extern const char* const kTuyaCircuitBreakerFaults[];
 extern const TuyaFaultTable kTuyaCircuitBreakerFaultTable;
 
+// One setting on two value datapoints (z2m me201wzSetting(newDp), tuya.ts:2736: ME201WZ `installation_height` DP19 / DP115, `liquid_depth_max` DP21 / DP116; "firmware ME201Z.x uses DP115 / DP116
+// instead of DP19 / DP21, write both"): the `to` sends Math.round(v * scale) on `twin_dp` first, then tz.datapoints sends the same number on the row's datapoint. The row's frame is the main one
+// and the twin's goes BEFORE it (the sender sends the frames before the main one first), so the wire order is z2m's: twin, then row. A value that is no number (a Bool, a word, NaN) or no
+// s32 is refused, nothing is sent. The decode of both datapoints stays two plain rows of the definition's map.
+struct TuyaValueTwinCfg {
+    const char*   key;
+    std::uint8_t  dp;        // the row's datapoint (main frame)
+    std::uint8_t  twin_dp;   // the datapoint z2m's `to` sends first
+    std::int32_t  scale;
+};
+bool tz_tuya_value_twin(std::string_view key, const Value& input, const TzConverter& self, const PreparedDefinition& def, RuntimeContext& ctx,
+                        std::span<std::uint8_t> out, std::size_t& out_size);
 namespace dp {
 
 // z2m valueConverterBasic.scale(0, 254, 0, device_max): the device counts 0..device_max (1000 for most dimmers, 100 for
@@ -264,6 +276,11 @@ constexpr TuyaDpMapEntry value_is(std::uint8_t dp_id, const char* key, const Tuy
 // datapoint carries. The entry type (Enum) only names the datapoint; the label table is not used.
 constexpr TuyaDpMapEntry static_label(std::uint8_t dp_id, const char* key, const char* label) {
     return { dp_id, key, TuyaDpType::Enum, 1, nullptr, 0, 0, 0.0f, &tuya_dp_expand_static_label, label };
+}
+
+// The converter of one TuyaValueTwinCfg (a static constexpr), listed BEFORE the definition's wildcard datapoint converter: that one leaves a key to the converter that names it.
+constexpr TzConverter value_twin_tz(const TuyaValueTwinCfg* cfg) {
+    return TzConverter{ .key = cfg->key, .cluster = "manuSpecificTuya", .cluster_id = 0xEF00, .command_id = 0x00, .fn = &tz_tuya_value_twin, .user_config = cfg };
 }
 
 // The power datapoint of a TuyaSystemModeCfg (decode only) and its mode datapoint (the row that writes). `cfg` is a static constexpr.

@@ -1732,6 +1732,20 @@ misaligned). The P4 rev3x image is about 94 % of its 6 MB app slot. The definiti
   `_TZE284_432zhuwe`, `_TZE204_kobbcyum` (1..40 A) and `_TZE204_tuhfx7tf`, `_TZE284_tuhfx7tf` (1..20 A), the over current pair for `_TZE284_s5vuaadg`, neither for `_TZE284_hecsejsb` and
   `_TZE284_kobbcyum` (z2m lists neither there). **CTL-Mini-DTP-TYZ/AC** lists `manual_annotation` (writable) and `program_function` (read-only). Every datapoint scale and enum was checked
   against z2m's converters. **Not done:** the Nous E6 `temperature_report_interval`, `temperature_sensitivity` and `humidity_sensitivity` (z2m lists them; this E6 map has no datapoints for them).
+- **Wirenboard WB-MSW-ZIGBEE v.3 / v.4 / v.4 official, Tuya ME201WZ, TS0601_temperature_humidity_sensor_2, SMARTERCURRY TZE284_aaeasoll, GDC311ZBQ1: the settings z2m lets you write are writable** (access round
+  2026-12-14). **Wirenboard:** the settings sat in the expose lists read-only and nothing decoded or wrote the attributes behind them (manufacturer-specific ZCL attributes, code 0x6666 on the Sprut
+  firmware): `noise_timeout`, `occupancy_timeout`, `occupancy_sensitivity`, `noise_detect_level`, `temperature_offset` (v.3: write-only, as z2m), `co2_autocalibration` / `co2_manual_calibration` and
+  `th_heater` (v.3, words OFF / ON), `th_heater` (v.4, a Bool), `uart_baud_rate` (v.4, 9600 .. 115200) and, on the official firmware (standard clusters, attributes 0x1000.., no manufacturer code),
+  `noise_threshold`, `noise_timeout`, `status_led`, `temperature_offset`, `occupancy_sensitivity`, `occupancy_timeout` decode and write now, with z2m's bounds and descriptions; the frames and reports are
+  pinned from z2m's own converters (attribute ids, types, manufacturer codes from wirenboard.ts). A word z2m's v.3 converter would write as -1 (`co2_autocalibration` "on") is refused. **Fixed:** the v.4 and
+  official definitions listed a `default` label for endpoint 1 and so published every sensor key with a suffix (`temperature_default`, `humidity_default`, `occupancy_default` ...) while the exposes name
+  them bare; they are bare now, as z2m (rules that read the suffixed keys must use the bare ones). **Removed (v.4):** the `co2_autocalibration` / `co2_manual_calibration` rows z2m's v.4 does not list (nothing
+  decoded them). **ME201WZ:** `installation_height` is listed and writes as z2m (0.1 .. 5 m, step 0.01); a write of `installation_height` / `liquid_depth_max` sends DP115 / DP116 first and then DP19 / DP21
+  (firmware ME201Z.x uses the first pair; the hub sent only the second until now), z2m's `me201wzSetting`. **TS0601_temperature_humidity_sensor_2 `_TZE204_upagmta9`** lists `temperature_unit` (the other
+  twenty fingerprints did). **SMARTERCURRY TZE284_aaeasoll:** `report_interval` (5m .. 1h) was read-only (no writer); it writes now (the hub's enum datapoint, as the Tuya round does for lookups of plain
+  numbers) and a value-typed report decodes too. **GDC311ZBQ1** lists `trigger`, read-only (z2m lists it writable; the owner decision keeps the garage door unmoved: nothing is written). **Not changed, as
+  z2m / the owner:** Tuya TS0603 `state` stays read-only; TS0601_soil `temperature_unit` was writable already (the audit probed `_TZE200_5f7xqvkh`, a fingerprint z2m does not list); it also decodes a
+  value-typed report now.
 - **Malformed device reports can no longer overrun a decoder's text buffer**. A Bosch BTH-RA / BTH-RM / BTH-RM230Z `error_state` frame carrying a wider type than z2m's 8-bit bitmap (32-bit all ones, -1)
   wrote past the decoder's stack buffer; it now reads the 8 bits z2m reads ("E01 - … - E08"). Also bounded: Danfoss
   Ally `trigger_time`, SONOFF SWV `rain_delay_end_datetime` (a value wider than its 32-bit attribute is not decoded),

@@ -6,7 +6,7 @@
 // ignored (claimed, nothing published). configure binds genBasic on endpoint 1 (tuya.ts:16499-16500).
 // z2m also exposes `trigger` (STATE_SET) and writes DP1 bool (legacy.ts:4630-4637, a momentary action). That writer is NOT here:
 // it opens a physical garage door, and the owner decided (2026-12-11) the hub does not move garage doors. Read-only:
-// factory::TuyaOnOff has no toZigbee, and `trigger` is not exposed.
+// factory::TuyaOnOff has no toZigbee; `trigger` is listed READ-ONLY (access round 2026-12-14: z2m lists it STATE_SET, the owner ruling keeps it read-only; nothing publishes it).
 // Best-effort, not hardware-verified.
 // z2m-source: tuya.ts #GDC311ZBQ1
 #include "definitions/tuya/_shared.hpp"
@@ -29,7 +29,8 @@ constexpr const char* const kActionOpts[]={"trigger"};
 constexpr Expose kExp[]={
     {"garage_door_contact", ExposeType::Binary, Access::State, nullptr,
      "Indicates if the garage door contact is closed (= true) or open (= false)", nullptr, 0},
-    {"action", ExposeType::Enum, Access::State, nullptr, nullptr, kActionOpts, sizeof(kActionOpts)/sizeof(kActionOpts[0])}};
+    {"action", ExposeType::Enum, Access::State, nullptr, nullptr, kActionOpts, sizeof(kActionOpts)/sizeof(kActionOpts[0])},
+    {"trigger", ExposeType::Binary, Access::State, nullptr, "Trigger the door movement", nullptr, 0}};
 constexpr BindingSpec kBind[]={{1,0x0000}};   // genBasic
 }
 static constexpr const auto& kWL_kDefTS0601_garage_matsee = ::zhc::tuya::z2m_white_labels::kGDC311ZBQ1;

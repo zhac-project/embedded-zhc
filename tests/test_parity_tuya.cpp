@@ -1540,13 +1540,15 @@ void t7_gdc311() {
     check(b_is(tuya_report(d, 3, 0x01, {0x01}, ctx), "garage_door_contact", false), "t7_garage: GDC311ZBQ1 DP3 bool 1 -> garage_door_contact false");
     check(tuya_report(d, 12, 0x04, {0x01}, ctx).merged.count == 0, "t7_garage: GDC311ZBQ1 a DP12-only frame publishes nothing (z2m ignores it)");
     check(binds(d, 1, 0x0000), "t7_garage: GDC311ZBQ1 binds genBasic on endpoint 1");
-    // Exposes: garage_door_contact State (z2m STATE, not writable); `trigger` is not exposed and not writable (owner decision 2026-12-11).
+    // Exposes: garage_door_contact State (z2m STATE, not writable); `trigger` is not writable (owner decision 2026-12-11); the access round 2026-12-14 lists it READ-ONLY (z2m lists it STATE_SET,
+    // tuya.ts:16497: the owner ruling keeps it read-only, the expose shows the setting without a way to write it).
     check(binary_state(d, "garage_door_contact"), "t7_garage: GDC311ZBQ1 garage_door_contact is Binary, State");
     const Expose* act = find_expose(d, "action");
     check(act && act->type == ExposeType::Enum && act->access == Access::State && act->enum_count == 1 && act->enum_values &&
           std::strcmp(act->enum_values[0], "trigger") == 0, "t7_garage: GDC311ZBQ1 action is Enum, State, [trigger]");
-    check(d.exposes_count == 2, "t7_garage: GDC311ZBQ1 exposes garage_door_contact and action only");
-    check(!find_expose(d, "trigger"), "t7_garage: GDC311ZBQ1 has no `trigger` expose (owner decision)");
+    check(d.exposes_count == 3, "t7_garage: GDC311ZBQ1 exposes garage_door_contact, action and the read-only trigger");
+    { const Expose* trig = find_expose(d, "trigger");
+      check(trig && trig->type == ExposeType::Binary && trig->access == Access::State, "t7_garage: GDC311ZBQ1 `trigger` is listed read-only (owner decision: Binary, State)"); }
     check(!encode(d, "trigger", bval(true), ctx).ok && !encode(d, "trigger", bval(false), ctx).ok,
           "t7_garage: GDC311ZBQ1 `trigger` is not writable (owner decision)");
     check(!encode(d, "action", str("trigger"), ctx).ok && !encode(d, "garage_door_contact", bval(true), ctx).ok,
@@ -17334,6 +17336,127 @@ void access_t8() {
     }
 }
 
+// ── Access round, task 10: Wirenboard WB-MSW-ZIGBEE v.3 / v.4 / v.4_official, ME201WZ, TS0601_temperature_humidity_sensor_2, SMARTERCURRY TZE284_aaeasoll, GDC311ZBQ1, TS0603 ──────────────
+// acc10_z2m_vectors.js: z2m's own converters (wirenboard.ts, tuya.ts). The Wirenboard writes are whole ZCL frames (frame control 0x14 with the manufacturer code 0x6666 where z2m's write carries
+// one: the attribute's own code or the custom cluster's, 0x10 without), the reports are the frames the device sends and what z2m's fromZigbee makes of them.
+struct AccZw { const char* model; const char* model_id; const char* key; char kind; double num; const char* word; const char* hex; };
+struct AccZr { const char* model; const char* model_id; int cluster; int mfr; const char* hex; const char* key; char kind; double num; const char* word; };
+struct AccTwin { const char* mfr; const char* key; double num; int dp; int twin_dp; const char* hex; };
+#include "test_parity_access_t10.inc"
+
+void access_t10() {
+    access_exposes("access_t10", k_access_t10_exposes, sizeof k_access_t10_exposes / sizeof k_access_t10_exposes[0], true, k_access_t10_keeps, sizeof k_access_t10_keeps / sizeof k_access_t10_keeps[0]);
+    access_vectors("access_t10", k_access_t10, sizeof k_access_t10 / sizeof k_access_t10[0]);
+    RuntimeContext& ctx = test_ctx();
+    char what[320];
+    // ME201WZ: z2m me201wzSetting writes DP115 / DP116 first, then DP19 / DP21, the same s32 value Math.round(v * 100): the row's datapoint is the main frame, the twin goes before it.
+    for (const AccTwin& r : k_access_t10_twin) {
+        const PreparedDefinition* d = acc_resolve("access_t10", "ME201WZ", "TS0601", r.mfr);
+        if (!d) continue;
+        std::snprintf(what, sizeof what, "access_t10: ME201WZ %s write %s %g -> DP%d, the twin DP%d before it (z2m me201wzSetting)", r.mfr, r.key, r.num, r.dp, r.twin_dp);
+        const Enc3 main = encode_n(*d, r.key, real(static_cast<float>(r.num)), ctx, 0);
+        bytes_are(main, t44_record(static_cast<std::uint8_t>(r.dp), 2, acc_bytes(r.hex)), what);
+        check(main.ok && main.before == 1 && main.after == 0, what);
+        bytes_are(encode_n(*d, r.key, real(static_cast<float>(r.num)), ctx, 1), t44_record(static_cast<std::uint8_t>(r.twin_dp), 2, acc_bytes(r.hex)), what);
+    }
+    // ME201WZ: the other 'value' inputs z2m's `to` cannot use (it computes Math.round(v * 100) of a number) are refused, nothing is sent; the other keys of the map still go through the plain writer.
+    if (const PreparedDefinition* d = acc_resolve("access_t10", "ME201WZ", "TS0601", "_TZE284_kyyu8rbj")) {
+        check(!encode(*d, "installation_height", bval(true), ctx).ok && !encode(*d, "installation_height", str("deep"), ctx).ok && !encode(*d, "liquid_depth_max", real(30000000.0f), ctx).ok,
+              "access_t10: ME201WZ refuses installation_height true / a word and liquid_depth_max past an s32 of hundredths");
+        bytes_are(encode(*d, "min_set", real(20), ctx), t44_record(8, 2, t42_i32(20)), "access_t10: ME201WZ min_set still goes through the wildcard converter (DP8)");
+        bytes_are(encode(*d, "pump_mode", str("supply"), ctx), t44_record(101, 1, {1}), "access_t10: ME201WZ pump_mode still goes through the wildcard converter (DP101)");
+    }
+    // Wirenboard: whole ZCL frames of the writes, tsn (the placeholder the platform patches) not compared.
+    for (const AccZw& r : k_access_t10_zw) {
+        const PreparedDefinition* d = acc_resolve("access_t10", r.model, r.model_id, nullptr);
+        if (!d) continue;
+        const Value v = r.kind == 'b' ? bval(r.num != 0) : r.kind == 's' ? str(r.word) : real(static_cast<float>(r.num));
+        std::snprintf(what, sizeof what, "access_t10: %s write %s %s -> ZCL %s (z2m)", r.model, r.key, r.kind == 's' ? r.word : r.kind == 'b' ? (r.num != 0 ? "true" : "false") : std::to_string(r.num).c_str(), r.hex);
+        const Enc e = encode(*d, r.key, v, ctx);
+        const Bytes want = acc_bytes(r.hex);
+        const std::size_t tsn = (want[0] & 0x04) ? 3 : 1;
+        bool ok = e.ok && e.frame.size() == want.size();
+        for (std::size_t i = 0; ok && i < want.size(); ++i) ok = i == tsn || e.frame[i] == want[i];
+        if (!ok) { std::printf("  %s: got %s:", what, e.ok ? "" : "(refused)"); print_frame(e.frame); }
+        check(ok, what);
+    }
+    for (const AccZr& r : k_access_t10_zr) {
+        const PreparedDefinition* d = acc_resolve("access_t10", r.model, r.model_id, nullptr);
+        if (!d) continue;
+        const DispatchResult res = zcl(*d, static_cast<std::uint16_t>(r.cluster), acc_bytes(r.hex), test_ctx());
+        bool ok = false;
+        switch (r.kind) {
+            case 'f': ok = has(res, r.key) && approx(f_of(res, r.key), r.num, 1e-4); std::snprintf(what, sizeof what, "access_t10: %s report %s -> %s %g (z2m)", r.model, r.hex, r.key, r.num); break;
+            case 'b': ok = b_is(res, r.key, r.num != 0); std::snprintf(what, sizeof what, "access_t10: %s report %s -> %s %s (z2m)", r.model, r.hex, r.key, r.num != 0 ? "true" : "false"); break;
+            case 's': ok = s_is(res, r.key, r.word); std::snprintf(what, sizeof what, "access_t10: %s report %s -> %s \"%s\" (z2m)", r.model, r.hex, r.key, r.word); break;
+            default:  ok = !has(res, r.key); std::snprintf(what, sizeof what, "access_t10: %s report %s publishes no %s (z2m)", r.model, r.hex, r.key); break;
+        }
+        if (!ok && std::getenv("ACC_DEBUG")) { std::printf("   published:"); for (unsigned i = 0; i < res.merged.count; ++i) std::printf(" %s", res.merged.items[i].key); std::printf("\n"); }
+        check(ok, what);
+    }
+    const PreparedDefinition* v3 = acc_resolve("access_t10", "WB-MSW-ZIGBEE v.3", "WBMSW3", nullptr);
+    const PreparedDefinition* v4 = acc_resolve("access_t10", "WB-MSW-ZIGBEE v.4", "WBMSW4", nullptr);
+    const PreparedDefinition* of = acc_resolve("access_t10", "WB-MSW-ZIGBEE_v.4_official", "WB-MSW-ZIGBEE v.4", nullptr);
+    if (v3 && v4 && of) {
+        // z2m v.3 writes indexOf of the word: a word it does not know is -1 (a true boolean on the wire); the hub refuses. A Bool is no word of an enum. A write outside the attribute's type is refused.
+        check(!encode(*v3, "co2_autocalibration", str("on"), ctx).ok && !encode(*v3, "th_heater", bval(true), ctx).ok && !encode(*v3, "co2_manual_calibration", real(1), ctx).ok,
+              "access_t10: WB v.3 refuses co2_autocalibration \"on\", th_heater true and co2_manual_calibration 1 (z2m: -1, an enum takes its words)");
+        for (const PreparedDefinition* d : {v3, v4}) {
+            std::snprintf(what, sizeof what, "access_t10: %s refuses noise_timeout -1 / 65536 / a word, occupancy_sensitivity 65536, temperature_offset 400 (past an int16 of hundredths)", d->model);
+            check(!encode(*d, "noise_timeout", real(-1), ctx).ok && !encode(*d, "noise_timeout", real(65536), ctx).ok && !encode(*d, "noise_timeout", str("long"), ctx).ok &&
+                  !encode(*d, "occupancy_sensitivity", real(65536), ctx).ok && !encode(*d, "temperature_offset", real(400), ctx).ok, what);
+        }
+        // v.3 `temperature_offset` is write-only in z2m (access SET, no fromZigbee): a report of the attribute publishes nothing.
+        const Expose* to = find_expose(*v3, "temperature_offset");
+        check(to && to->access == Access::Set && !has(zcl(*v3, 0x0402, acc_bytes("1C666601" "0A0066" "2918fc"), test_ctx()), "temperature_offset"),
+              "access_t10: WB v.3 temperature_offset is Set (z2m ea.SET) and a report of it publishes nothing");
+        // v.4: m.binary takes a Bool (and the hub's ON / OFF words, as everywhere: z2m's own "ON" would write 0); m.enumLookup takes a word of its lookup, or the number spelled as one.
+        const Bytes heater_on = {0x14, 0x66, 0x66, 0x00, 0x02, 0x00, 0x66, 0x10, 0x01};
+        auto same = [&](const Enc& e, const Bytes& want, const char* label) {
+            bool ok = e.ok && e.frame.size() == want.size();
+            for (std::size_t i = 0; ok && i < want.size(); ++i) ok = i == 3 || e.frame[i] == want[i];
+            check(ok, label);
+        };
+        same(encode(*v4, "th_heater", bval(true), ctx), heater_on, "access_t10: WB v.4 th_heater true -> msRelativeHumidity 0x6600 BOOLEAN 1, manufacturer 0x6666");
+        same(encode(*v4, "th_heater", str("ON"), ctx), heater_on, "access_t10: WB v.4 th_heater \"ON\" -> 1 (the hub's word rule; z2m's m.binary writes 0 for it)");
+        const Bytes baud = {0x14, 0x66, 0x66, 0x00, 0x02, 0x01, 0x66, 0x23, 0x80, 0x25, 0x00, 0x00};
+        same(encode(*v4, "uart_baud_rate", str("9600"), ctx), baud, "access_t10: WB v.4 uart_baud_rate \"9600\" -> sprutDevice 0x6600 attr 0x6601 UINT32 9600");
+        same(encode(*v4, "uart_baud_rate", real(9600), ctx), baud, "access_t10: WB v.4 uart_baud_rate 9600 (a number) -> the same");
+        check(!encode(*v4, "uart_baud_rate", str("1200"), ctx).ok && !encode(*v4, "uart_baud_rate", real(4800), ctx).ok, "access_t10: WB v.4 refuses uart_baud_rate 1200 / 4800 (z2m throws: not in its lookup)");
+        // the attribute reports of the v.4 sprutDevice cluster decode with its own cluster name
+        check(s_is(zcl(*v4, 0x6600, acc_bytes("1C666601" "0A0166" "2380250000"), test_ctx()), "uart_baud_rate", "9600"), "access_t10: WB v.4 sprutDevice report UartBaudRate 9600 -> uart_baud_rate \"9600\"");
+        // the official firmware's status_led (valueOn "ON" / 1): the hub's Bool and words
+        const Bytes led_on = {0x10, 0x00, 0x02, 0x55, 0x00, 0x10, 0x01};
+        same(encode(*of, "status_led", bval(true), ctx), led_on, "access_t10: WB official status_led true -> genBinaryOutput presentValue BOOLEAN 1, no manufacturer code");
+        same(encode(*of, "status_led", str("ON"), ctx), led_on, "access_t10: WB official status_led \"ON\" -> 1 (z2m)");
+        // The default endpoint (1) is unsuffixed (z2m `{default: 1, ...}`): the sensor keys of v.4 and of the official firmware are the bare names the exposes list (they were `temperature_default` ...).
+        check(has(zcl(*v4, 0x0402, acc_bytes("18010A" "0000" "29" "3408"), test_ctx()), "temperature") && has(zcl(*of, 0x0402, acc_bytes("18010A" "0000" "29" "3408"), test_ctx()), "temperature") &&
+              !has(zcl(*of, 0x0402, acc_bytes("18010A" "0000" "29" "3408"), test_ctx()), "temperature_default"),
+              "access_t10: WB v.4 / official publish temperature (no _default suffix on the default endpoint)");
+        // The Sprut attributes only decode from frames that carry the manufacturer code: the same attribute id without it is another vendor's (the occupancy sensitivity 0x6601).
+        check(!has(zcl(*v4, 0x0406, acc_bytes("1801" "0A0166" "21" "3200"), test_ctx()), "occupancy_sensitivity"), "access_t10: WB v.4 occupancy_sensitivity needs the manufacturer code 0x6666 on the report");
+    }
+    // GDC311ZBQ1: `trigger` is listed read-only (owner ruling 2026-12-11, z2m lists it STATE_SET) and no write goes out; TS0603 `state` likewise (all four fingerprints, one shape).
+    if (const PreparedDefinition* d = acc_resolve("access_t10", "GDC311ZBQ1", "TS0601", "_TZE200_wfxuhoea")) {
+        const Expose* x = find_expose(*d, "trigger");
+        check(x && x->type == ExposeType::Binary && x->access == Access::State && x->description && std::strcmp(x->description, "Trigger the door movement") == 0 &&
+              !encode(*d, "trigger", bval(true), ctx).ok && !encode(*d, "action", str("trigger"), ctx).ok, "access_t10: GDC311ZBQ1 lists trigger read-only (z2m's description) and writes nothing");
+    }
+    for (const char* mfr : {"_TZE608_c75zqghm", "_TZE608_xkr8gep3", "_TZE608_lapuuoke", "_TZE608_fmemczv1"}) {
+        const PreparedDefinition* d = resolve("TS0603", mfr);
+        std::snprintf(what, sizeof what, "access_t10: TS0603 %s lists state read-only (owner ruling) and refuses a write", mfr);
+        const Expose* x = d ? find_expose(*d, "state") : nullptr;
+        check(d && is(d, "TS0603") && x && x->type == ExposeType::Binary && x->access == Access::State && !encode(*d, "state", bval(true), ctx).ok, what);
+    }
+    // TS0601_temperature_humidity_sensor_2: the other twenty fingerprints list temperature_unit already (writable); `_TZE204_upagmta9` was the one without.
+    for (const char* mfr : {"_TZE204_upagmta9", "_TZE200_upagmta9", "_TZE284_upagmta9", "_TZE204_utkemkbs", "_TZE284_d7lpruvi"}) {
+        const PreparedDefinition* d = resolve("TS0601", mfr);
+        const Expose* x = d ? find_expose(*d, "temperature_unit") : nullptr;
+        std::snprintf(what, sizeof what, "access_t10: TS0601_temperature_humidity_sensor_2 %s lists temperature_unit (enum, writable)", mfr);
+        check(d && is(d, "TS0601_temperature_humidity_sensor_2") && x && x->type == ExposeType::Enum && x->access == Access::StateSet, what);
+    }
+}
+
 int main() {
     access_rows_resolve();
     // ZHC_ACCESS_TASK=N (or "all") runs a task's rows before it is wired below: a task's own red/green loop.
@@ -17355,6 +17478,8 @@ int main() {
     access_t5();
     access_task(8);
     access_t8();
+    access_task(10);
+    access_t10();
     t1_ae720k_state();
     t2_pa44z_match();
     t2_sa12izl();
