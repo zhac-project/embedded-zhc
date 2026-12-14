@@ -5,6 +5,7 @@
 // devices/tuya.ts spm01v25Thresholds / spm02Thresholds (:826-992), the data_report_duration templates (:19144, :19455, :19622),
 // tzLocal.TS0601_rcbo_threshold (:1441-1495); lib/legacy.ts fromZigbee.hoch_din (:2793-2830).
 #include "definitions/tuya/raw_write.hpp"
+#include "definitions/tuya/dp_extra.hpp"
 
 #include "zhc/runtime/dispatch.hpp"   // tz_take
 #include "zhc/runtime/json_text.hpp"
@@ -1131,6 +1132,23 @@ bool encode_schedule_legacy(const TuyaDpMapEntry&, std::string_view, const Value
     return true;
 }
 
+// ── HY607W-3A: mode_state (DP128) ──────────────────────────────────────────────────────────────────────────────────────────────────────────
+// z2m `to`: a string found in {manual 0, auto 1, temp_override 3} sends the raw datapoint [n]; anything else is undefined and nothing is sent.
+const char* const kKeysFirstByte[] = { "mode_state" };
+bool encode_first_byte_lookup(const TuyaDpMapEntry& e, std::string_view, const Value& in, RuntimeContext&,
+                              std::uint8_t* payload, std::uint16_t cap, std::uint16_t& len) {
+    const auto* c = static_cast<const TuyaFirstByteCfg*>(e.expand_cfg);
+    if (!c || cap < 1 || in.type != ValueType::StringRef || !in.str) return false;
+    for (std::uint8_t i = 0; i < c->n; ++i) {
+        if (std::strcmp(in.str, c->tbl[i].label) == 0) {
+            payload[0] = static_cast<std::uint8_t>(c->tbl[i].value);
+            len = 1;
+            return true;
+        }
+    }
+    return false;
+}
+
 // ── legacy TS0601_thermostat: window_detection (DP104) ───────────────────────────────────────────────────────────────────────────────────────
 // z2m tuya_thermostat_window_detection sends the one byte [value === "ON" ? 1 : 0]; the report is [on, temperature, minutes].
 bool encode_window_detection_legacy(const TuyaDpMapEntry&, std::string_view, const Value& in, RuntimeContext&,
@@ -1695,6 +1713,7 @@ extern const TuyaRawWriter kTuyaRawWriters[] = {
     { &tuya_dp_expand_holiday_boco,      &encode_holiday_boco,      kKeysHolidayStartStop, std::size(kKeysHolidayStartStop), kTuyaRawWriterHolidayBoco, &schedule_row_has_key },
     { &tuya_dp_expand_schedules_list,    &encode_schedules_list,    kKeysSchedulesList, std::size(kKeysSchedulesList), kTuyaRawWriterSchedulesList, &schedule_row_has_key, 3 },
     { &tuya_dp_expand_thermosphere,      &encode_thermosphere,      kKeysSchedule, std::size(kKeysSchedule), kTuyaRawWriterThermosphere, nullptr },   // no key of its own: the seven days are the keys
+    { &tuya_dp_expand_first_byte_lookup, &encode_first_byte_lookup, kKeysFirstByte, std::size(kKeysFirstByte), kTuyaRawWriterFirstByteLookup, nullptr },   // the row has a key of its own (mode_state)
 };
 extern const std::size_t kTuyaRawWritersCount = std::size(kTuyaRawWriters);
 

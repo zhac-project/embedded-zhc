@@ -8,7 +8,11 @@
 // DP128 mode_state = first byte of a raw DP {0 manual, 1 auto, 3 temp_override};
 // DP102 running_state (true -> heat, else idle).
 // z2m-source: tuya.ts #HY607W-3A.
+// Hand-fixed (z2m v26.139.0): the exposes are z2m's list for the keys this definition decodes (access, unit, bounds, description, category), without the generator's
+// placeholder `state` / `action` rows.
 #include "definitions/tuya/_shared.hpp"
+#include "definitions/tuya/dp_extra.hpp"
+#include "definitions/tuya/raw_write.hpp"
 #include "definitions/tuya/dp.hpp"
 #include "definitions/tuya/extend.hpp"
 #include "definitions/tuya/factories.hpp"
@@ -20,25 +24,9 @@ namespace {
 using ::zhc::tuya::TuyaDpMapEntry;
 using ::zhc::tuya::TuyaEnumEntry;
 
-// z2m extractFirstNumericByte + lookup: raw buffer -> first byte, or a plain number.
-bool first_byte_lookup(const TuyaDpMapEntry& e, const Value& raw, RuntimeContext&,
-                       FixedPayload<ZHC_FIXED_PAYLOAD_CAP>& out) {
-    std::uint64_t b = 0;
-    if (raw.type == ValueType::BytesRef && !raw.bytes.empty()) b = raw.bytes[0];
-    else if (raw.type == ValueType::Uint)                      b = raw.u;
-    else if (raw.type == ValueType::Int && raw.i >= 0)         b = static_cast<std::uint64_t>(raw.i);
-    else return false;
-    for (std::uint8_t i = 0; i < e.enum_count; ++i) {
-        if (e.enum_table[i].value == b) {
-            Value v{}; v.type = ValueType::StringRef; v.str = e.enum_table[i].label;
-            out.put(e.out_key, v);
-            return true;
-        }
-    }
-    return false;  // unmapped, as upstream (undefined)
-}
-
+// z2m extractFirstNumericByte + lookup: raw buffer -> first byte, or a plain number (::zhc::tuya::tuya_dp_expand_first_byte_lookup); written as the one raw byte [n].
 constexpr TuyaEnumEntry kMode[]    = {{0, "manual"}, {1, "auto"}, {3, "temp_override"}};
+constexpr ::zhc::tuya::TuyaFirstByteCfg kModeCfg{ kMode, 3 };
 static constexpr const auto& kRunning = ::zhc::shared_tables::kTbl_TuyaEnumEntry_7b4cd53a1427;
 
 struct cfg {
@@ -46,24 +34,21 @@ struct cfg {
         ::zhc::tuya::dp::numeric(16, "local_temperature", 10),
         ::zhc::tuya::dp::numeric(50, "occupied_heating_setpoint", 10),
         ::zhc::tuya::dp::binary(125, "state"),
-        { 128, "mode_state", TuyaDpType::Raw, 1, kMode, 3, 0, 0.0f, &first_byte_lookup, nullptr },
+        { 128, "mode_state", TuyaDpType::Raw, 1, nullptr, ::zhc::tuya::kTuyaRawWriterFirstByteLookup, 0, 0.0f, &::zhc::tuya::tuya_dp_expand_first_byte_lookup, &kModeCfg },
         { 102, "running_state", TuyaDpType::Bool, 1, kRunning, 2, ::zhc::tuya::kTuyaDpFlagBoolEnum },
     };
     static constexpr ::zhc::tuya::TuyaDatapointMap dp_map{ e, sizeof(e) / sizeof(e[0]) };
 };
 using FX = ::zhc::tuya::factory::TuyaRw<cfg>;
 
-constexpr const char* kModeOpts[]    = {"manual", "auto", "temp_override"};
-constexpr const char* kRunningOpts[] = {"idle", "heat"};
+constexpr const char* kEnum_TZE200_khah2lkr_mode_state[] = { "manual", "auto", "temp_override" };
+constexpr const char* kEnum_TZE200_khah2lkr_running_state[] = { "idle", "heat" };
 constexpr Expose kExposes[] = {
-    {"local_temperature",         ExposeType::Numeric, Access::State,    "°C", nullptr, nullptr, 0},
-    {"occupied_heating_setpoint", ExposeType::Numeric, Access::StateSet, "°C", nullptr, nullptr, 0, ExposeCategory::State, 50, 350, 5, 1},
-    // Read-only here: upstream writes DP128 as a raw [n] payload, which
-    // tz_tuya_datapoints cannot send yet.
-    {"mode_state",    ExposeType::Enum,   Access::State,    nullptr, "Thermostat mode: manual, auto, or temp_override",
-     kModeOpts, 3},
-    {"state",         ExposeType::Binary, Access::StateSet, nullptr, "ON/OFF thermostat", nullptr, 0},
-    {"running_state", ExposeType::Enum,   Access::State,    nullptr, "State of heating", kRunningOpts, 2},
+    {"local_temperature", ExposeType::Numeric, Access::State, "\xc2\xb0""C", "Current temperature measured on the device", nullptr, 0},
+    {"occupied_heating_setpoint", ExposeType::Numeric, Access::StateSet, "\xc2\xb0""C", "Temperature setpoint", nullptr, 0, ExposeCategory::State, 50, 350, 5, 1},
+    {"mode_state", ExposeType::Enum, Access::StateSet, nullptr, "Thermostat mode: manual, auto, or temp_override", kEnum_TZE200_khah2lkr_mode_state, 3},
+    {"state", ExposeType::Binary, Access::StateSet, nullptr, "ON/OFF thermostat", nullptr, 0},
+    {"running_state", ExposeType::Enum, Access::State, nullptr, "State of heating", kEnum_TZE200_khah2lkr_running_state, 2},
 };
 
 constexpr const char* kModels_HY607W_3A[] = { "TS0601" };

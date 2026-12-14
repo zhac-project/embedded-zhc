@@ -4,6 +4,8 @@
 // GRADUATED from definitions/tuya/generated/Gen__TZE204_mpbki2zm.cpp: z2m v26.94.0 detect: _TZE204_qujphad5 is the same device.
 // Otherwise a verbatim copy of the generated file.
 // Auto-generated from z2m devices/tuya.ts (fingerprint TS0601 / _TZE204_mpbki2zm).
+// Hand-fixed (z2m v26.139.0): the exposes are z2m's list for the keys this definition decodes (access, unit, bounds, description, category), without the generator's
+// placeholder `state` / `action` rows; kept as they are: schedule_monday, schedule_tuesday, schedule_wednesday, schedule_thursday, schedule_friday, schedule_saturday, schedule_sunday.
 #include "definitions/tuya/_shared.hpp"
 #include "definitions/tuya/dp.hpp"
 #include "definitions/tuya/dp_extra.hpp"
@@ -77,21 +79,23 @@ const TzConverter* const kTz__TZE204_mpbki2zm[] = { &::zhc::tuya::Calibration409
 constexpr const char* kM__TZE204_mpbki2zm[] = { "TS0601" };
 constexpr const char* kN__TZE204_mpbki2zm[] = { "_TZE204_mpbki2zm", "_TZE204_qujphad5" };
 // Exposes: z2m's own list (tuya.ts #TYBAC-006), the keys this definition has a converter for (Task 36).
-constexpr const char* kExposeOpts_TZE204_mpbki2zm_fan_mode[] = {"low", "medium", "high", "auto"};
+constexpr const char* kEnum_TZE204_mpbki2zm_system_mode[] = { "off", "cool", "heat", "fan_only" };
+constexpr const char* kEnum_TZE204_mpbki2zm_fan_mode[] = { "low", "medium", "high", "auto" };
 constexpr Expose kExposes_TZE204_mpbki2zm[] = {
-    { "valve", ExposeType::Binary, Access::State, nullptr, "3-Way Valve State", nullptr, 0 },
-    { "local_temperature", ExposeType::Numeric, Access::State, "°C", nullptr, nullptr, 0 },
-    { "current_heating_setpoint", ExposeType::Numeric, Access::StateSet, "°C", nullptr, nullptr, 0, ExposeCategory::State, 50, 350, 5, 1 },
-    { "fan_mode", ExposeType::Enum, Access::StateSet, nullptr, nullptr, kExposeOpts_TZE204_mpbki2zm_fan_mode, 4 },
-    { "local_temperature_calibration", ExposeType::Numeric, Access::StateSet, "°C", nullptr, nullptr, 0, ExposeCategory::State, -90, 90, 5, 1 },
-    { "child_lock", ExposeType::Binary, Access::StateSet, nullptr, nullptr, nullptr, 0 },
-    { "min_temperature", ExposeType::Numeric, Access::StateSet, "°C", nullptr, nullptr, 0, ExposeCategory::State, 5, 15, 0 },
-    { "max_temperature", ExposeType::Numeric, Access::StateSet, "°C", nullptr, nullptr, 0, ExposeCategory::State, 15, 45, 0 },
-    { "eco_mode", ExposeType::Binary, Access::StateSet, nullptr, nullptr, nullptr, 0 },
-    { "max_temperature_limit", ExposeType::Numeric, Access::StateSet, "°C", nullptr, nullptr, 0, ExposeCategory::State, 15, 30, 0 },
-    { "min_temperature_limit", ExposeType::Numeric, Access::StateSet, "°C", nullptr, nullptr, 0, ExposeCategory::State, 15, 30, 0 },
-    { "deadzone_temperature", ExposeType::Numeric, Access::StateSet, "°C", nullptr, nullptr, 0, ExposeCategory::State, 0, 5, 1 },
-    { "manual_mode", ExposeType::Binary, Access::StateSet, nullptr, nullptr, nullptr, 0 },
+    {"local_temperature", ExposeType::Numeric, Access::State, "\xc2\xb0""C", "Current temperature measured on the device", nullptr, 0},
+    {"current_heating_setpoint", ExposeType::Numeric, Access::StateSet, "\xc2\xb0""C", "Temperature setpoint", nullptr, 0, ExposeCategory::State, 50, 350, 5, 1},
+    {"system_mode", ExposeType::Enum, Access::StateSet, nullptr, "Mode of this device", kEnum_TZE204_mpbki2zm_system_mode, 4},
+    {"fan_mode", ExposeType::Enum, Access::StateSet, nullptr, "Mode of the fan", kEnum_TZE204_mpbki2zm_fan_mode, 4},
+    {"local_temperature_calibration", ExposeType::Numeric, Access::StateSet, "\xc2\xb0""C", "Offset to add/subtract to the local temperature", nullptr, 0, ExposeCategory::State, -90, 90, 5, 1},
+    {"child_lock", ExposeType::Binary, Access::StateSet, nullptr, "Enables/disables physical input on the device", nullptr, 0},
+    {"min_temperature", ExposeType::Numeric, Access::StateSet, "\xc2\xb0""C", "Minimum temperature", nullptr, 0, ExposeCategory::State, 5, 15},
+    {"max_temperature", ExposeType::Numeric, Access::StateSet, "\xc2\xb0""C", "Maximum temperature", nullptr, 0, ExposeCategory::State, 15, 45},
+    {"eco_mode", ExposeType::Binary, Access::StateSet, nullptr, "ECO mode ON/OFF", nullptr, 0},
+    {"max_temperature_limit", ExposeType::Numeric, Access::StateSet, "\xc2\xb0""C", "ECO Heating energy-saving temperature (default: 20 \xc2\xba""C)", nullptr, 0, ExposeCategory::State, 15, 30},
+    {"min_temperature_limit", ExposeType::Numeric, Access::StateSet, "\xc2\xb0""C", "ECO Cooling energy-saving temperature (default: 26 \xc2\xba""C)", nullptr, 0, ExposeCategory::State, 15, 30},
+    {"deadzone_temperature", ExposeType::Numeric, Access::StateSet, "\xc2\xb0""C", "The delta between local_temperature and current_heating_setpoint to trigger Heat", nullptr, 0, ExposeCategory::State, 0, 5, 1},
+    {"valve", ExposeType::Binary, Access::State, nullptr, "3-Way Valve State", nullptr, 0},
+    {"manual_mode", ExposeType::Binary, Access::StateSet, nullptr, "Manual = ON or Schedule = OFF", nullptr, 0},
     { "schedule_monday", ExposeType::String, Access::StateSet, nullptr, "Schedule for monday, example: \"HH:MM/C HH:MM/C HH:MM/C HH:MM/C\"", nullptr, 0 },
     { "schedule_tuesday", ExposeType::String, Access::StateSet, nullptr, "Schedule for tuesday, example: \"HH:MM/C HH:MM/C HH:MM/C HH:MM/C\"", nullptr, 0 },
     { "schedule_wednesday", ExposeType::String, Access::StateSet, nullptr, "Schedule for wednesday, example: \"HH:MM/C HH:MM/C HH:MM/C HH:MM/C\"", nullptr, 0 },

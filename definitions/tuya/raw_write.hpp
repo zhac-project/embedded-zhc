@@ -78,6 +78,7 @@ inline constexpr std::uint8_t kTuyaRawWriterSchedulesList    = 22;  // TS0601_sm
 inline constexpr std::uint8_t kTuyaRawWriterThermosphere     = 23;  // thermosphere DP16: one slot per message, seven keys
 inline constexpr std::uint8_t kTuyaRawWriterWindowDetectionLegacy = 24;  // legacy TS0601_thermostat window_detection DP104: raw [on, temperature, minutes], written [on]
 inline constexpr std::uint8_t kTuyaRawWriterHolidayAr331Pro = 25;  // AR331Pro holiday_time DP106: [0][start LE32][end LE32] <-> "YYYY/MM/DD HH:MM | YYYY/MM/DD HH:MM" (UTC)
+inline constexpr std::uint8_t kTuyaRawWriterFirstByteLookup = 26;  // HY607W-3A DP128 mode_state: one raw byte [n] from a word (tuya_dp_expand_first_byte_lookup)
 
 struct TuyaRawWriter {
     TuyaDpExpandFn      expand;    // the expander of the rows this writer serves (the lookup key of a writer with no id)

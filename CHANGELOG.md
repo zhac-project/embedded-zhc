@@ -1692,6 +1692,18 @@ misaligned). The P4 rev3x image is about 94 % of its 6 MB app slot. The definiti
   placeholder `state` / `action` rows (nothing publishes them; EONE-230W, EONE-BATB, E25-BATB, E25-230 keep z2m's real `state` where z2m lists it).
   **Read-only now, as z2m:** ME168 `window_open`, TRV60 `out_door_sensor1..3` and `fault`, ECB62-ZB `zone_1..6`, `zone_a` / `zone_b`, `pump_state`, `boiler_state` and
   the `zone_N_linked` flags (they showed a switch).
+- **Thermostats 2: Mazda TR-M2Z, Tech VNTH-T2 v1 / v2, Haozee HZ-SL10, Tuya HY607W-3A and TYBAC-006, Heiwa HPZERAD-V1: the settings z2m lets you write are writable**
+  (access round 2026-12-14). Mazda TR-M2Z and Tech VNTH-T2: `current_heating_setpoint`, `local_temperature_calibration`, `comfort_` / `eco_` / `holiday_temperature`,
+  `temperature_sensitivity` (and VNTH-T2 `min_temperature_limit`) were read-only; they carry z2m's unit and bounds and write through the datapoint writer they already had (scales
+  checked against z2m's converters). **Mazda TR-M2Z `system_mode` and `preset` never worked:** DP2 was two raw rows that neither decoded nor wrote; they are the two enum rows of z2m's
+  thermostatSystemModeAndPresetMap now (wire 0..5 -> heat, 6 -> off; presets none, schedule, eco, comfort, frost_protection, holiday), written as z2m writes them (heat -> 0, off -> 6,
+  none -> 0). HZ-SL10 had no writer at all: `temperature_unit`, `temperature_calibration`, `soil_calibration`, `temperature_sampling`, `soil_sampling`, `soil_warning` (and
+  `illuminance_sampling` of the ZG-303L) write now; the unit keeps the hub's enum datapoint (z2m writes a value datapoint, the hub reads both). HY607W-3A `mode_state` writes the one raw
+  byte z2m sends ({manual 0, auto 1, temp_override 3}). TYBAC-006 lists `system_mode` (off / cool / heat / fan_only, DP1 power + DP2 mode, written since the Tuya round).
+  Heiwa HPZERAD-V1 `room_name` writes (at most 16 characters, a ZCL string attribute). **Removed:** the placeholder `state` / `action` rows (Mazda TR-M2Z, Tech VNTH-T2; VNTH-T2 keeps
+  `state`, a real datapoint) and TS0601_thermostat_14's `scale_protection` / `boost_heating`, which z2m lists without any datapoint (no frame can be written; nothing publishes them).
+  **Read-only now, as z2m:** `window_open` (TR-M2Z, VNTH-T2) and `alarm_switch` (TR-M2Z). Moes ADCBZI01 `custom_week_prog_1..4` stay read-only numbers (z2m's converter has no text form
+  for a raw datapoint).
 - **Malformed device reports can no longer overrun a decoder's text buffer**. A Bosch BTH-RA / BTH-RM / BTH-RM230Z `error_state` frame carrying a wider type than z2m's 8-bit bitmap (32-bit all ones, -1)
   wrote past the decoder's stack buffer; it now reads the 8 bits z2m reads ("E01 - … - E08"). Also bounded: Danfoss
   Ally `trigger_time`, SONOFF SWV `rain_delay_end_datetime` (a value wider than its 32-bit attribute is not decoded),

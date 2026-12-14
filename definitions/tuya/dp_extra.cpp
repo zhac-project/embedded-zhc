@@ -147,6 +147,25 @@ bool tuya_dp_expand_text(const TuyaDpMapEntry& e, const Value& raw, RuntimeConte
     return true;
 }
 
+bool tuya_dp_expand_first_byte_lookup(const TuyaDpMapEntry& e, const Value& raw, RuntimeContext&,
+                                      FixedPayload<ZHC_FIXED_PAYLOAD_CAP>& out) {
+    const auto* c = static_cast<const TuyaFirstByteCfg*>(e.expand_cfg);
+    if (!c || !e.out_key) return false;
+    std::uint64_t b = 0;
+    if (raw.type == ValueType::BytesRef && !raw.bytes.empty()) b = raw.bytes[0];
+    else if (raw.type == ValueType::Uint)                      b = raw.u;
+    else if (raw.type == ValueType::Int && raw.i >= 0)         b = static_cast<std::uint64_t>(raw.i);
+    else return false;
+    for (std::uint8_t i = 0; i < c->n; ++i) {
+        if (c->tbl[i].value == b) {
+            Value v{}; v.type = ValueType::StringRef; v.str = c->tbl[i].label;
+            out.put(e.out_key, v);
+            return true;
+        }
+    }
+    return false;   // an unmapped byte publishes nothing, as z2m (undefined)
+}
+
 bool tuya_dp_expand_value_is(const TuyaDpMapEntry& e, const Value& raw, RuntimeContext&,
                              FixedPayload<ZHC_FIXED_PAYLOAD_CAP>& out) {
     if (raw.type != ValueType::Int || !e.enum_table || !e.out_key) return false;

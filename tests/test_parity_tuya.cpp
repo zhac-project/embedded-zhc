@@ -10530,7 +10530,10 @@ void t36_expose_rows() {
         const PreparedDefinition* d = resolve(r.model_id, r.manufacturer);
         char what[200];
         std::snprintf(what, sizeof what, "t36_expose_rows: %s / %s lists exactly the %zu keys of the table", r.model_id, r.manufacturer, per_def[id]);
-        check(d && d->exposes_count == per_def[id], what);
+        // Access round 2026-12-14 (task 9): TYBAC-006 also lists `system_mode` (z2m tuya.ts:21911 .withSystemMode(["off", "cool", "heat", "fan_only"], ea.STATE_SET)): DP1 power + DP2 mode, no
+        // single datapoint, so no row of this table; access_t9 pins it (type, access, words, description).
+        const std::size_t extra = (std::strcmp(r.manufacturer, "_TZE204_mpbki2zm") == 0 || std::strcmp(r.manufacturer, "_TZE204_qujphad5") == 0) ? 1 : 0;
+        check(d && d->exposes_count == per_def[id] + extra, what);
     }
 }
 
@@ -16859,6 +16862,8 @@ void access_task(int task) {
                       x.keep ? " — kept read-only (owner)" : "");
         const PreparedDefinition* d = access_def(x.vendor, x.model);
         const Expose* e = d ? find_expose(*d, x.key) : nullptr;
+        // `absent`: z2m lists an expose it has no datapoint for (no frame can be written): the definition must not list it either (a fake row shown writable is a defect).
+        if (x.keep && std::strncmp(x.keep, "absent", 6) == 0) { check(d && !e && !encode(*d, x.key, bval(true), test_ctx()).ok, what); continue; }
         if (!e) { check(false, what); continue; }
         const ExposeType want_t = std::strcmp(x.type, "numeric") == 0 ? ExposeType::Numeric : std::strcmp(x.type, "enum") == 0 ? ExposeType::Enum
                                   : std::strcmp(x.type, "text") == 0 ? ExposeType::String : ExposeType::Binary;
@@ -17094,6 +17099,88 @@ void access_t3() {
     }
 }
 
+// ── Access round, task 9: thermostats 2 (tuya.ts TYBAC-006 / TS0601_thermostat_14 / HZ-SL10 / HY607W-3A, mazda.ts TR-M2Z, tech.ts VNTH-T2 v1 / v2, heiwa.ts, moes.ts) ────────────
+// z2m's exposes (the keys each definition decodes; kept rows are counted) and z2m's frames and decodes for every written key. TYBAC-006 lists `system_mode` (DP1 power + DP2
+// mode, written since Task 36 / 43); TR-M2Z DP2 was two Raw rows (never decoded, never written): thermostatSystemModeAndPresetMap as two enum rows; HZ-SL10 had no writer;
+// HY607W-3A DP128 mode_state is written as the one raw byte [n]; TS0601_thermostat_14 `scale_protection` / `boost_heating` are z2m exposes without a datapoint (not listed);
+// Heiwa `room_name` is a CHAR_STR attribute (at most 16 characters); ADCBZI01 custom_week_prog_N stays read-only numbers (no text form for a raw datapoint).
+#include "test_parity_access_t9.inc"
+void access_t9() {
+    access_exposes("access_t9", k_access_t9_exposes, sizeof k_access_t9_exposes / sizeof k_access_t9_exposes[0], true, k_access_t9_keeps, sizeof k_access_t9_keeps / sizeof k_access_t9_keeps[0]);
+    access_vectors("access_t9", k_access_t9, sizeof k_access_t9 / sizeof k_access_t9[0]);
+    RuntimeContext& ctx = test_ctx();
+    char what[240];
+    // TYBAC-006 (tuya.ts:21934-21987): system_mode cool / heat / fan_only = DP1 bool true, then DP2 enum 0 / 1 / 2 (z2m sends both without a pause); off = DP1 bool false alone.
+    for (const char* mfr : {"_TZE204_mpbki2zm", "_TZE204_qujphad5"}) {
+        const PreparedDefinition* d = acc_resolve("access_t9", "TYBAC-006", "TS0601", mfr);
+        if (!d) continue;
+        for (const auto& m : {std::pair<const char*, std::uint8_t>{"cool", 0}, std::pair<const char*, std::uint8_t>{"heat", 1}, std::pair<const char*, std::uint8_t>{"fan_only", 2}}) {
+            std::snprintf(what, sizeof what, "access_t9: TYBAC-006 %s system_mode %s -> DP1 bool true first (z2m)", mfr, m.first);
+            const Enc3 e0 = encode_n(*d, "system_mode", str(m.first), ctx, 0);
+            bytes_are(e0, t24_frame(1, kT42Bool, {1}), what);
+            check(e0.ok && e0.before == 0 && e0.after == 1, what);
+            std::snprintf(what, sizeof what, "access_t9: TYBAC-006 %s system_mode %s -> then DP2 enum %d (z2m)", mfr, m.first, m.second);
+            bytes_are(encode_n(*d, "system_mode", str(m.first), ctx, 1), t24_frame(2, kT42Enum, {m.second}), what);
+        }
+        std::snprintf(what, sizeof what, "access_t9: TYBAC-006 %s system_mode off -> DP1 bool false alone (z2m)", mfr);
+        const Enc3 off = encode_n(*d, "system_mode", str("off"), ctx, 0);
+        bytes_are(off, t24_frame(1, kT42Bool, {0}), what);
+        check(off.ok && off.after == 0 && !encode_n(*d, "system_mode", str("off"), ctx, 1).ok, what);
+        check(!encode(*d, "system_mode", str("foo"), ctx).ok, "access_t9: TYBAC-006 refuses system_mode foo");
+        const T42Dec rows[] = {{2, kT42Enum, {0}, "system_mode", 's', 0, "cool"}, {2, kT42Enum, {1}, "system_mode", 's', 0, "heat"}, {2, kT42Enum, {2}, "system_mode", 's', 0, "fan_only"}};
+        t42_decode_rows(*d, "access_t9 TYBAC-006", rows, sizeof rows / sizeof rows[0]);
+    }
+    // TS0601_thermostat_14: z2m lists scale_protection / boost_heating with no datapoint row; neither definition (TZE204 and TZE284) lists or writes them.
+    for (const char* mfr : {"_TZE204_vjpaih9f", "_TZE284_vjpaih9f"}) {
+        const PreparedDefinition* d = acc_resolve("access_t9", "TS0601_thermostat_14", "TS0601", mfr);
+        if (!d) continue;
+        for (const char* k : {"scale_protection", "boost_heating"}) {
+            std::snprintf(what, sizeof what, "access_t9: TS0601_thermostat_14 %s lists no %s and refuses a write (z2m: no datapoint defined)", mfr, k);
+            check(find_expose(*d, k) == nullptr && !encode(*d, k, bval(true), ctx).ok, what);
+        }
+    }
+    // Mazda TR-M2Z (mazda.ts:60-93): DP2 wire 0..5 -> system_mode heat, 6 -> off; preset 0 / 6 none, 1 schedule, 2 eco, 3 comfort, 4 frost_protection, 5 holiday.
+    for (const char* mfr : {"_TZE204_k6rdmisz", "_TZE284_k6rdmisz"}) {
+        const PreparedDefinition* d = acc_resolve("access_t9", "TR-M2Z", "TS0601", mfr);
+        if (!d) continue;
+        const char* const presets[] = {"none", "schedule", "eco", "comfort", "frost_protection", "holiday", "none"};
+        for (std::uint8_t w = 0; w < 7; ++w) {
+            const T42Dec rows[] = {{2, kT42Enum, {w}, "system_mode", 's', 0, w == 6 ? "off" : "heat"}, {2, kT42Enum, {w}, "preset", 's', 0, presets[w]}};
+            t42_decode_rows(*d, "access_t9 TR-M2Z", rows, 2);
+        }
+        std::snprintf(what, sizeof what, "access_t9: TR-M2Z %s refuses system_mode auto / preset foo (z2m: not in the map)", mfr);
+        check(!encode(*d, "system_mode", str("auto"), ctx).ok && !encode(*d, "preset", str("foo"), ctx).ok, what);
+    }
+    // HZ-SL10: z2m's temperatureUnit is a value datapoint: its own report decodes (the write keeps the enum datapoint, house rule Q4).
+    if (const PreparedDefinition* d = acc_resolve("access_t9", "HZ-SL10", "ZG-303B", nullptr)) {
+        const T42Dec rows[] = {{9, kT42Value, t42_i32(0), "temperature_unit", 's', 0, "celsius"}, {9, kT42Value, t42_i32(1), "temperature_unit", 's', 0, "fahrenheit"}};
+        t42_decode_rows(*d, "access_t9 HZ-SL10", rows, 2);
+        check(!encode(*d, "temperature_unit", str("kelvin"), ctx).ok, "access_t9: HZ-SL10 refuses temperature_unit kelvin");
+    }
+    // HY607W-3A: DP128 mode_state is the one raw byte [n] ({manual 0, auto 1, temp_override 3}); another word sends nothing (z2m: undefined); another byte publishes nothing.
+    if (const PreparedDefinition* d = acc_resolve("access_t9", "HY607W-3A", "TS0601", "_TZE200_khah2lkr")) {
+        check(!encode(*d, "mode_state", str("foo"), ctx).ok && !encode(*d, "mode_state", real(1), ctx).ok, "access_t9: HY607W-3A refuses mode_state foo / 1 (z2m sends nothing)");
+        const T42Dec rows[] = {{128, 0, {2}, "mode_state", 'n', 0, nullptr}};
+        t42_decode_rows(*d, "access_t9 HY607W-3A", rows, 1);
+    }
+    // Heiwa HPZERAD-V1 room_name (heiwa.ts:538-546): hvacThermostat 0x0428 as CHAR_STR 0x42, z2m's frame for "Kitchen" is {1064: {value: "Kitchen", type: 66}}; more than 16 characters or a
+    // non-string is refused (z2m throws). Write Attributes, frame control 0x10 (no default response), as the other writes of the definition.
+    if (const PreparedDefinition* d = acc_resolve("access_t9", "HPZERAD-V1", "Thermostat_RF_Model_00000000000", "Eurevia")) {
+        for (const char* text : {"Kitchen", "A", "", "0123456789abcdef"}) {
+            const Enc e = encode(*d, "room_name", str(text), ctx);
+            Bytes want = {0x10, 0x00, 0x02, 0x28, 0x04, 0x42, static_cast<std::uint8_t>(std::strlen(text))};
+            for (const char* c = text; *c; ++c) want.push_back(static_cast<std::uint8_t>(*c));
+            std::snprintf(what, sizeof what, "access_t9: Heiwa room_name \"%s\" -> hvacThermostat 0x0428 CHAR_STR (z2m)", text);
+            check(e.ok && e.cluster == 0x0201 && e.frame.size() == want.size() && e.frame[0] == want[0] && std::equal(want.begin() + 2, want.end(), e.frame.begin() + 2), what);
+        }
+        check(encode(*d, "room_name", str("\xd0\x9a\xd1\x83\xd1\x85\xd0\xbd\xd1\x8f"), ctx).ok, "access_t9: Heiwa room_name takes 5 characters of 2 bytes (z2m counts characters)");
+        check(!encode(*d, "room_name", str("0123456789abcdefg"), ctx).ok && !encode(*d, "room_name", real(5), ctx).ok, "access_t9: Heiwa room_name refuses 17 characters and a number (z2m throws)");
+        const Expose* x = find_expose(*d, "room_name");
+        check(x && x->type == ExposeType::String && x->access == Access::StateSet && x->category == ExposeCategory::Config && x->description &&
+                  std::strcmp(x->description, "Room name shown by the stock UI; maximum 16 characters") == 0, "access_t9: Heiwa room_name is a StateSet text config expose (z2m m.text)");
+    }
+}
+
 int main() {
     access_rows_resolve();
     // ZHC_ACCESS_TASK=N (or "all") runs a task's rows before it is wired below: a task's own red/green loop.
@@ -17109,6 +17196,8 @@ int main() {
     access_t7();
     access_task(3);
     access_t3();
+    access_task(9);
+    access_t9();
     t1_ae720k_state();
     t2_pa44z_match();
     t2_sa12izl();

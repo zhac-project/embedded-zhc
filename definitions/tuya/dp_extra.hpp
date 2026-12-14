@@ -103,6 +103,11 @@ bool tuya_dp_expand_error_or_battery_low(const TuyaDpMapEntry& e, const Value& r
                                          FixedPayload<ZHC_FIXED_PAYLOAD_CAP>& out);
 bool tuya_dp_expand_none_presence_move(const TuyaDpMapEntry& e, const Value& raw, RuntimeContext& ctx,
                                        FixedPayload<ZHC_FIXED_PAYLOAD_CAP>& out);
+// HY607W-3A DP128 `mode_state` (z2m tuya.ts:26906): a raw datapoint whose FIRST byte is the mode {0 manual, 1 auto, 3 temp_override}; a plain number is read as that byte, any other
+// byte publishes nothing. Written as the one raw byte [n] (a word that is no mode sends nothing: raw_write.cpp, kTuyaRawWriterFirstByteLookup). `expand_cfg` is the table.
+struct TuyaFirstByteCfg { const TuyaEnumEntry* tbl; std::uint8_t n; };
+bool tuya_dp_expand_first_byte_lookup(const TuyaDpMapEntry& e, const Value& raw, RuntimeContext& ctx,
+                                      FixedPayload<ZHC_FIXED_PAYLOAD_CAP>& out);
 
 // ── system_mode from a power datapoint and a mode datapoint ──────────
 //

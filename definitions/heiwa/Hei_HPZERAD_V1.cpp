@@ -29,8 +29,8 @@
 //
 // NOT reproduced: upstream's read-back confirmation after each write (it
 // re-reads the attribute and throws on mismatch), the `refresh` pseudo-key
-// (a read burst) and the initial read-all at configure; `room_name` is
-// read-only here (no string attribute write path).
+// (a read burst) and the initial read-all at configure. `room_name` is written as
+// z2m writes it: a CHAR_STR attribute, at most 16 characters (access round 2026-12-14).
 //
 // z2m-source: heiwa.ts #HPZERAD-V1.
 #include <cmath>
@@ -266,6 +266,26 @@ bool write_records(std::span<std::uint8_t> out_frame, std::size_t& out_size,
     return true;
 }
 
+// room_name (0x0428, ZCL CHAR_STR 0x42): z2m `m.text` + validate: a string of at most 16 characters (code points, not bytes); the write is [attr][0x42][byte length][UTF-8 bytes].
+bool tz_room_name(std::string_view key, const Value& input, const TzConverter&,
+                  const PreparedDefinition&, RuntimeContext&,
+                  std::span<std::uint8_t> out_frame, std::size_t& out_size) {
+    if (key != "room_name") return false;
+    if (input.type != ValueType::StringRef || !input.str) return false;
+    const std::size_t n = std::strlen(input.str);
+    std::size_t chars = 0;
+    for (std::size_t i = 0; i < n; ++i)
+        if ((static_cast<std::uint8_t>(input.str[i]) & 0xC0) != 0x80) ++chars;   // a code point = a byte that is not a continuation byte
+    if (chars > 16 || n > 255 || out_frame.size() < 7 + n) return false;
+    std::size_t p = 0;
+    out_frame[p++] = 0x10; out_frame[p++] = 0x00; out_frame[p++] = 0x02;
+    out_frame[p++] = 0x28; out_frame[p++] = 0x04; out_frame[p++] = 0x42;
+    out_frame[p++] = static_cast<std::uint8_t>(n);
+    std::memcpy(out_frame.data() + p, input.str, n);
+    out_size = p + n;
+    return true;
+}
+
 // current_heating_setpoint: cooling = (v - 1.5) * 100, heating = (v + 1.5) * 100.
 bool tz_setpoint(std::string_view key, const Value& input, const TzConverter&,
                  const PreparedDefinition&, RuntimeContext&,
@@ -334,13 +354,14 @@ HEIWA_TZ(kTzSetpointMaximum,   "setpoint_maximum",           &tz_scaled, &kScale
 HEIWA_TZ(kTzSetpointStep,      "setpoint_step",              &tz_setpoint_step, nullptr)
 HEIWA_TZ(kTzSetpoint,          "current_heating_setpoint",   &tz_setpoint, nullptr)
 HEIWA_TZ(kTzZoneDemandIcon,    "zone_demand_icon",           &tz_zone_demand_icon, nullptr)
+HEIWA_TZ(kTzRoomName,          "room_name",                  &tz_room_name, nullptr)
 #undef HEIWA_TZ
 
 const TzConverter* const kTz[] = {
     &kTzSetpoint, &kTzProfile, &kTzZoneDemandIcon,
     &kTzTemperatureOffset, &kTzHumidityOffset, &kTzCo2Offset, &kTzDisplayBrightness,
     &kTzLanguage, &kTzUnit, &kTzHumDisplay, &kTzCo2Display, &kTzSource, &kTzOnlyUi,
-    &kTzSetpointCentral, &kTzSetpointMinimum, &kTzSetpointMaximum, &kTzSetpointStep,
+    &kTzSetpointCentral, &kTzSetpointMinimum, &kTzSetpointMaximum, &kTzSetpointStep, &kTzRoomName,
 };
 
 constexpr const char* kDeg = "\xC2\xB0""C";
@@ -369,7 +390,7 @@ constexpr Expose kExposes[] = {
     { "setpoint_minimum",         ExposeType::Numeric, Access::StateSet, kDeg, "Minimum local setpoint", nullptr, 0, ExposeCategory::Config, 18, 27, 1 },
     { "setpoint_maximum",         ExposeType::Numeric, Access::StateSet, kDeg, "Maximum local setpoint", nullptr, 0, ExposeCategory::Config, 18, 27, 1 },
     { "setpoint_step",            ExposeType::Numeric, Access::StateSet, kDeg, "Local setpoint increment (0.5 or 1)", nullptr, 0, ExposeCategory::Config, 0, 1, 1 },
-    { "room_name",                ExposeType::String,  Access::State,    nullptr, "Room name shown by the stock UI", nullptr, 0, ExposeCategory::Config },
+    { "room_name",                ExposeType::String,  Access::StateSet, nullptr, "Room name shown by the stock UI; maximum 16 characters", nullptr, 0, ExposeCategory::Config },
     { "battery",                  ExposeType::Numeric, Access::State,    "%",  "Estimated remaining battery percentage", nullptr, 0, ExposeCategory::Diagnostic },
     { "battery_voltage",          ExposeType::Numeric, Access::State,    "V",  "Reported battery voltage", nullptr, 0, ExposeCategory::Diagnostic },
 };
