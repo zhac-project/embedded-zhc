@@ -165,10 +165,11 @@ const FzConverter* const kFzTiltCover[] = {
 constexpr const char* kTiltN[]={"_TZE204_wzre8hu2"};
 constexpr Expose kTiltExp[]={
     {"state",      ExposeType::Enum,    Access::StateSet, nullptr, nullptr, kStateOpts, 3},
-    {"position",   ExposeType::Numeric, Access::StateSet, "%",     nullptr, nullptr,    0},
-    {"tilt",       ExposeType::Numeric, Access::StateSet, "%",     nullptr, nullptr,    0},
+    // z2m tuya.ts:10517-10530 (te.coverPosition().withTilt() + flip_angle, only for _TZE204_wzre8hu2): the bounds and descriptions are z2m's (access round 2026-12-14).
+    {"position",   ExposeType::Numeric, Access::StateSet, "%",     "Position of this cover", nullptr, 0, ExposeCategory::State, 0, 100},
+    {"tilt",       ExposeType::Numeric, Access::StateSet, "%",     "Tilt of this cover", nullptr, 0, ExposeCategory::State, 0, 100},
     {"options",    ExposeType::String,  Access::StateSet, nullptr, "{\"motor_speed\": 0..255, \"reverse_direction\": true / false}", nullptr, 0},
-    {"flip_angle", ExposeType::Numeric, Access::StateSet, "\xC2\xB0", "Slat angle in degrees, same as tilt on a 0-180 scale",
+    {"flip_angle", ExposeType::Numeric, Access::StateSet, "\xC2\xB0", "Slat angle in degrees, same as tilt (0-100 %) on a 0-180\xC2\xB0"" scale (only _TZE204_wzre8hu2)",
      nullptr, 0, ExposeCategory::State, 0, 180, 1}};
 }
 static constexpr const auto& kWL_kDef_TS0601_cover_1_tilt = ::zhc::tuya::z2m_white_labels::kTS0601_cover_1;

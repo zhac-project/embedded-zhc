@@ -1704,6 +1704,16 @@ misaligned). The P4 rev3x image is about 94 % of its 6 MB app slot. The definiti
   `state`, a real datapoint) and TS0601_thermostat_14's `scale_protection` / `boost_heating`, which z2m lists without any datapoint (no frame can be written; nothing publishes them).
   **Read-only now, as z2m:** `window_open` (TR-M2Z, VNTH-T2) and `alarm_switch` (TR-M2Z). Moes ADCBZI01 `custom_week_prog_1..4` stay read-only numbers (z2m's converter has no text form
   for a raw datapoint).
+- **Tuya dimmers, switches and covers: the settings z2m lets you write are writable** (access round 2026-12-14). **Avatto ZDMS16-1 / -2 / -US-W2 dimmers: `brightness`, `min_brightness`
+  and `max_brightness` were read-only and the raw count:** the device counts 0..1000, z2m's scale0_254to0_1000 publishes 0..254 and writes `round(v * 1000 / 254)`; the hub now does the same
+  (a rule that read the old 0..1000 value sees 0..254; the expose bounds are z2m's 0..254 and 1..255), and `countdown` (0..43200 s) writes. Neo NAS-WV03B (and its white labels) /
+  NAS-WV03B2: `countdown`, `on_with_countdown` (1..240 min) and `quantitative_watering` (gal or liters as z2m lists per manufacturer) write. Zemismart ZMS-206EU-3 / -206US-1:
+  `backlight_brightness` (0..100 %) and `countdown` / `countdown_lN` (0..43200 s); ZMS-208US-2 / -3 `countdown_lN`; ZM16B and ZMP1 cover `position` writes (0..100 %).
+  TS0601_multifunction_switch lists and writes `on_color` / `off_color` (DP103 / DP104). ZM-AM02_cover lists `state` (OPEN / CLOSE / STOP). TS0601_cover_1 `_TZE204_wzre8hu2` (tilt) carries z2m's
+  bounds for `tilt` / `flip_angle`. The 6-gang switch `_TZE204_gxbdnfrh` already listed its `countdown_lN` (z2m lists them for that manufacturer name only): its writes are pinned now.
+  **Removed:** the placeholder `action` rows (all of the above) and the placeholder `state` of ZDMS16-2 / -US-W2 (they list `state_l1` / `state_l2`). **Read-only now, as z2m:** `fault` (NAS-WV03B / B2).
+  **Not listed:** TS0601_cover_4 `set_upper_limit` / `set_bottom_limit` (z2m writes the word SET as a string datapoint: no verified frame), the multifunction switch's `inching` features
+  (`minutes` / `seconds`, one composite datapoint), and Zemismart ZMS-206US-1 `relay_status` (z2m writes it through a raw row, the word as a string): it stays read-only numbers.
 - **Malformed device reports can no longer overrun a decoder's text buffer**. A Bosch BTH-RA / BTH-RM / BTH-RM230Z `error_state` frame carrying a wider type than z2m's 8-bit bitmap (32-bit all ones, -1)
   wrote past the decoder's stack buffer; it now reads the 8 bits z2m reads ("E01 - … - E08"). Also bounded: Danfoss
   Ally `trigger_time`, SONOFF SWV `rain_delay_end_datetime` (a value wider than its 32-bit attribute is not decoded),
