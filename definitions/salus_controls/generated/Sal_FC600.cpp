@@ -4,9 +4,11 @@
 // Adds occupancy report + setpoint raise/lower beyond the generic
 // thermostat bundle. z2m-source: salus_controls.ts #FC600 — fz.thermostat,
 // fz.fan, tz.thermostat_*, tz.fan_mode. Manuspecific cluster 0xfc04
-// (manuSpecificSalus / COMPUTIME) holdType "preset" enum is NOT yet
-// wired here; would require a vendor _shared module — deferred (single
-// device in vendor, low value).
+// (manuSpecificSalus / COMPUTIME 0x1078) holdType attribute 0x000A is z2m's
+// `preset` enum {schedule 0, temporary_override 1, permanent_override 2,
+// standby 7, eco 10}: read and written (access round 2026-12-14); z2m also
+// configures its reporting, the hub does not (the device's own reports and
+// reads keep it current).
 // W6-T4: z2m fz.thermostat names / tz.thermostat_* writers (z2m-source: salus_controls.ts #FC600).
 #include "definitions/_generic/_shared.hpp"
 #include "definitions/_generic/thermostat_extra.hpp"
@@ -14,11 +16,21 @@
 
 namespace zhc::devices::salus_controls {
 namespace {
+constexpr ::zhc::generic::ZclWriteLookup kHoldTypeLut[] = {
+    {"schedule", 0}, {"temporary_override", 1}, {"permanent_override", 2}, {"standby", 7}, {"eco", 10} };
+constexpr ::zhc::generic::ZclAttrRow kHoldTypeRows[] = {
+    { 0x000A, "preset", 1, kHoldTypeLut, sizeof(kHoldTypeLut)/sizeof(kHoldTypeLut[0]) } };
+constexpr ::zhc::generic::ZclAttrMap kHoldTypeMap{ kHoldTypeRows, sizeof(kHoldTypeRows)/sizeof(kHoldTypeRows[0]), 0x1078 };
+constexpr FzConverter kFzHoldType = ::zhc::generic::zcl_attr_fz("manuSpecificSalus", &kHoldTypeMap);
+constexpr ::zhc::generic::ZclWriteSpec kHoldTypeSpec{
+    "preset", 0x000A, 0x20, 0x1078, kHoldTypeLut, sizeof(kHoldTypeLut)/sizeof(kHoldTypeLut[0]) };
+constexpr TzConverter kTzHoldType = ::zhc::generic::zcl_write_tz("manuSpecificSalus", 0xFC04, &kHoldTypeSpec);
 const FzConverter* const kFz_FC600[] = {
     &::zhc::generic::kFzThermostatZ2m,
     &::zhc::generic::kFzFanMode,
     &::zhc::generic::kFzOccupancy,
     &::zhc::generic::kFzHvacUserInterface,
+    &kFzHoldType,
 };
 const TzConverter* const kTz_FC600[] = {
     &::zhc::generic::kTzThermostatSystemModeZ2m,
@@ -27,6 +39,7 @@ const TzConverter* const kTz_FC600[] = {
     &::zhc::generic::kTzKeypadLockout,
     &::zhc::generic::kTzThermostat,
     &::zhc::generic::kTzSetpointRaiseLower,
+    &kTzHoldType,
 };
 constexpr const char* kModels_FC600[] = { "FC600", "FC600NH" };
 
@@ -38,6 +51,7 @@ constexpr const char* kW6V_FC600_running_mode[] = {"off", "cool", "heat"};
 constexpr const char* kW6V_FC600_running_state[] = {"idle", "heat", "cool"};
 constexpr const char* kW6V_FC600_keypad_lockout[] = {"unlock", "lock1", "lock2"};
 constexpr const char* kW6V_FC600_sm_system_mode[] = {"off", "heat", "cool", "auto"};
+constexpr const char* kEnum_FC600_preset[] = { "schedule", "temporary_override", "permanent_override", "standby", "eco" };
 constexpr Expose kAutoExposes[] = {
     {"local_temperature", ExposeType::Numeric, Access::State, "°C", nullptr, nullptr, 0},
     {"occupied_heating_setpoint", ExposeType::Numeric, Access::StateSet, "°C", nullptr, nullptr, 0},
@@ -47,6 +61,7 @@ constexpr Expose kAutoExposes[] = {
     {"running_state", ExposeType::Enum, Access::State, nullptr, nullptr, kW6V_FC600_running_state, sizeof(kW6V_FC600_running_state) / sizeof(kW6V_FC600_running_state[0])},
     {"local_temperature_calibration", ExposeType::Numeric, Access::StateSet, "°C", nullptr, nullptr, 0, ExposeCategory::State, -3, 3},
     {"keypad_lockout", ExposeType::Enum, Access::StateSet, nullptr, nullptr, kW6V_FC600_keypad_lockout, sizeof(kW6V_FC600_keypad_lockout) / sizeof(kW6V_FC600_keypad_lockout[0])},
+    {"preset", ExposeType::Enum, Access::StateSet, nullptr, "Operation mode", kEnum_FC600_preset, 5},
 };
 
 static constexpr const auto& kAutoBindings = ::zhc::shared_tables::kTbl_BindingSpec_76d179a932a8;

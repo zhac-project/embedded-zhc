@@ -17,7 +17,7 @@
 // localTemp {MIN, 1 h, 0.1 °C}, systemMode / runningState {MIN, MAX, 0}, activePower
 // {10 s, MAX, 5 W}, currentSummDelivered {10 s, MAX, 0.1 kWh}; read the calibration,
 // hold duration and setpoint limits.
-// Deferred: the ntc_sensor_type write (two writes, r25 + beta), identify.
+// ntc_sensor_type writes r25 then beta (two frames; custom takes ntc_r25 / ntc_beta from the message or the kept state, as z2m's meta.message / meta.state); deferred: identify.
 #include <cmath>
 #include <cstdlib>
 #include <cstring>
@@ -133,39 +133,20 @@ constexpr FzConverter kFzNtc{
 // ntc_r25: a whole number of kΩ, 1-999, as u32. ntc_beta: 1000-9999, sent as the
 // float32 (not a whole number) closest to it whose low 16 bits are the beta
 // (w500Ntc.encodeBeta).
+bool whole_num(double d, std::uint32_t lo, std::uint32_t hi, std::uint32_t& out) {
+    if (std::floor(d) != d || d < lo || d > hi) return false;
+    out = static_cast<std::uint32_t>(d);
+    return true;
+}
 bool whole(const Value& in, std::uint32_t lo, std::uint32_t hi, std::uint32_t& out) {
     double d = 0;
     if (in.type == ValueType::Uint)       d = static_cast<double>(in.u);
     else if (in.type == ValueType::Int)   d = static_cast<double>(in.i);
     else if (in.type == ValueType::Float) d = in.f;
     else return false;
-    if (std::floor(d) != d || d < lo || d > hi) return false;
-    out = static_cast<std::uint32_t>(d);
-    return true;
+    return whole_num(d, lo, hi, out);
 }
-bool tz_ntc(std::string_view key, const Value& in, const TzConverter&, const PreparedDefinition&, RuntimeContext&,
-            std::span<std::uint8_t> out, std::size_t& out_size) {
-    out_size = 0;
-    std::uint32_t v = 0, wire = 0;
-    std::uint8_t type = 0x23;
-    std::uint16_t attr = 0x0315;
-    if (key == "ntc_r25") {
-        if (!whole(in, 1, 999, v)) return false;
-        wire = v;
-    } else {
-        if (!whole(in, 1000, 9999, v)) return false;
-        type = 0x39;
-        attr = 0x0316;
-        double best = -1;
-        for (std::uint32_t high = 0x3F80; high <= 0x47FF; ++high) {
-            const std::uint32_t bits = (high << 16) | v;
-            float f = 0;
-            std::memcpy(&f, &bits, sizeof(f));
-            if (std::floor(f) == f) continue;
-            const double dist = std::fabs(static_cast<double>(f) - v);
-            if (best < 0 || dist < best) { best = dist; wire = bits; }
-        }
-    }
+bool ntc_frame(std::uint16_t attr, std::uint8_t type, std::uint32_t wire, std::span<std::uint8_t> out, std::size_t& out_size) {
     if (out.size() < 12) return false;
     const std::uint8_t f[] = {0x14, 0x5F, 0x11, 0x00, 0x02, std::uint8_t(attr), std::uint8_t(attr >> 8), type,
                               std::uint8_t(wire), std::uint8_t(wire >> 8), std::uint8_t(wire >> 16),
@@ -174,12 +155,66 @@ bool tz_ntc(std::string_view key, const Value& in, const TzConverter&, const Pre
     out_size = sizeof(f);
     return true;
 }
+bool ntc_r25_frame(std::uint32_t r25, std::span<std::uint8_t> out, std::size_t& out_size) {
+    return ntc_frame(0x0315, 0x23, r25, out, out_size);
+}
+bool ntc_beta_frame(std::uint32_t beta, std::span<std::uint8_t> out, std::size_t& out_size) {
+    std::uint32_t wire = 0;
+    double best = -1;
+    for (std::uint32_t high = 0x3F80; high <= 0x47FF; ++high) {
+        const std::uint32_t bits = (high << 16) | beta;
+        float f = 0;
+        std::memcpy(&f, &bits, sizeof(f));
+        if (std::floor(f) == f) continue;
+        const double dist = std::fabs(static_cast<double>(f) - beta);
+        if (best < 0 || dist < best) { best = dist; wire = bits; }
+    }
+    return ntc_frame(0x0316, 0x39, wire, out, out_size);
+}
+bool tz_ntc(std::string_view key, const Value& in, const TzConverter&, const PreparedDefinition&, RuntimeContext&,
+            std::span<std::uint8_t> out, std::size_t& out_size) {
+    out_size = 0;
+    std::uint32_t v = 0;
+    if (key == "ntc_r25") return whole(in, 1, 999, v) && ntc_r25_frame(v, out, out_size);
+    return whole(in, 1000, 9999, v) && ntc_beta_frame(v, out, out_size);
+}
+// z2m w500NtcSensor ntc_sensor_type: a preset writes its R25 and a beta of 3950, `custom` the message's ntc_r25 / ntc_beta (else the kept ones: meta.message ?? meta.state;
+// either one missing throws); r25 first, then beta. The sibling keys of the message are taken, so the sender does not write them again.
+bool tz_ntc_type(std::string_view, const Value& in, const TzConverter&, const PreparedDefinition&, RuntimeContext& ctx,
+                 std::span<std::uint8_t> out, std::size_t& out_size) {
+    out_size = 0;
+    if (in.type != ValueType::StringRef || !in.str) return false;
+    int idx = -1;
+    for (std::size_t i = 0; i < std::size(kNtcTypes); ++i)
+        if (std::strcmp(in.str, kNtcTypes[i]) == 0) idx = static_cast<int>(i);
+    if (idx < 0) return false;
+    std::uint32_t r25 = 0, beta = 0;
+    if (idx < 3) {
+        r25 = static_cast<std::uint32_t>(kNtcPresetR25[idx]);
+        beta = static_cast<std::uint32_t>(kNtcPresetBeta);
+    } else {
+        double d25 = 0, dbeta = 0;
+        const Value* m25 = tz_take(ctx, "ntc_r25");
+        const Value* mbeta = tz_take(ctx, "ntc_beta");
+        const bool has25 = m25 ? whole(*m25, 1, 999, r25) : (state_number(ctx, "ntc_r25", d25) && whole_num(d25, 1, 999, r25));
+        const bool hasbeta = mbeta ? whole(*mbeta, 1000, 9999, beta) : (state_number(ctx, "ntc_beta", dbeta) && whole_num(dbeta, 1000, 9999, beta));
+        if (!has25 || !hasbeta) return false;
+    }
+    if (ctx.tz_frame == 0) {
+        ctx.tz_frames_after = 1;
+        return ntc_r25_frame(r25, out, out_size);
+    }
+    return ntc_beta_frame(beta, out, out_size);
+}
 constexpr TzConverter kTzNtcR25{
     .key = "ntc_r25", .cluster = "manuSpecificLumi", .cluster_id = 0xFCC0, .command_id = 0x02,
     .fn = tz_ntc, .user_config = nullptr};
 constexpr TzConverter kTzNtcBeta{
     .key = "ntc_beta", .cluster = "manuSpecificLumi", .cluster_id = 0xFCC0, .command_id = 0x02,
     .fn = tz_ntc, .user_config = nullptr};
+constexpr TzConverter kTzNtcType{
+    .key = "ntc_sensor_type", .cluster = "manuSpecificLumi", .cluster_id = 0xFCC0, .command_id = 0x02,
+    .fn = tz_ntc_type, .user_config = nullptr};
 
 const FzConverter* const kFz[] = {
     &::zhc::generic::kFzThermostatZ2m,
@@ -199,7 +234,7 @@ const TzConverter* const kTz[] = {
     &::zhc::generic::kTzMinHeatSetpointLimit,
     &::zhc::generic::kTzMaxHeatSetpointLimit,
     &kTzPreset, &kTzSensor, &kTzWindowDetection, &::zhc::lumi::kTzLumiPowerOutageMemory, &kTzChildLock,
-    &kTzHysteresis, &kTzNtcR25, &kTzNtcBeta,
+    &kTzHysteresis, &kTzNtcR25, &kTzNtcBeta, &kTzNtcType,
 };
 constexpr const char* kModels[] = { "lumi.airrtc.aeu001" };
 constexpr const char* kSystemModes[] = { "off", "heat" };
@@ -234,7 +269,7 @@ constexpr Expose kExposes[] = {
     {"state", ExposeType::Enum, Access::State, nullptr, "State", kStatesV, std::size(kStatesV)},
     {"humidity", ExposeType::Numeric, Access::State, "%", "Measured relative humidity", nullptr, 0},
     {"sensor", ExposeType::Enum, Access::StateSet, nullptr, "Temperature sensor source", kSensors, std::size(kSensors)},
-    {"ntc_sensor_type", ExposeType::Enum, Access::State, nullptr, "NTC sensor type (k - kOhm)", kNtcTypes,
+    {"ntc_sensor_type", ExposeType::Enum, Access::StateSet, nullptr, "NTC sensor type (k - kOhm), the presets use a beta of 3950. For other sensors set 'ntc_r25' and 'ntc_beta', the type then becomes custom", kNtcTypes,
      std::size(kNtcTypes)},
     {"ntc_r25", ExposeType::Numeric, Access::StateSet, "kΩ", "Resistance of the NTC sensor at 25 °C (R25)", nullptr, 0,
      ExposeCategory::Config, 1, 999, 1},

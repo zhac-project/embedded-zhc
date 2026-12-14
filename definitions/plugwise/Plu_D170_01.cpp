@@ -45,11 +45,9 @@
 // active preset (0x0051) and its ten heating / cooling setpoints (0x0052..
 // 0x0059, 0x0060 / 0x0061). All mfg 0x1172, decoded with or without it.
 //
-// Not yet ported: occupied_cooling_setpoint and local_temperature_calibration
-// WRITES — the generic kTzThermostat only handles 0x0012/0x001C, so a richer
-// "tz_thermostat_full" or dedicated ZclWriteSpec instances would be needed.
-// These are manuSpec-free standard writes w/o an existing converter = INFRA,
-// deferred. Reads of both attrs now decode (above).
+// occupied_cooling_setpoint (generic kTzThermostatOccupiedCoolingSetpoint) and
+// local_temperature_calibration (kTzPlugwiseCalibration, +-12.5 °C) write as z2m's
+// m.thermostat converters (access round 2026-12-14). Reads of both attrs decode (above).
 // W6-T4: z2m fz.thermostat names / tz.thermostat_* writers (z2m-source: plugwise.ts #170-01).
 #include "definitions/_generic/_shared.hpp"
 #include "definitions/_generic/thermostat_extra.hpp"
@@ -166,6 +164,10 @@ const FzConverter* const kFz_D170_01[] = {
 constexpr ::zhc::generic::ZclWriteLookup kH3KeypadLockout[] = {{"no_lockout", 0}, {"level_1", 1}, {"level_2", 2}};
 constexpr ::zhc::generic::ZclWriteSpec kSpecH3KeypadLockout{"keypad_lockout", 0x0001, 0x30, 0, kH3KeypadLockout, sizeof(kH3KeypadLockout) / sizeof(kH3KeypadLockout[0]), 0, 1, INT32_MIN, 5};
 constexpr TzConverter kTzH3KeypadLockout = ::zhc::generic::zcl_write_tz("hvacUserInterfaceCfg", 0x0204, &kSpecH3KeypadLockout);
+// z2m m.thermostat localTemperatureCalibration {min: -12.5, max: 12.5, step: 0.1}: tz.thermostat_local_temperature_calibration writes round(value x 10) as an int8
+// and the Plugwise cluster's attribute allows -125..125 (the generic spec stops at +-2.5 °C); access round 2026-12-14.
+constexpr ::zhc::generic::ZclWriteSpec kSpecPlugwiseCalibration{"local_temperature_calibration", 0x0010, 0x28, 0, nullptr, 0, 0, 10, -125, 125};
+constexpr TzConverter kTzPlugwiseCalibration = ::zhc::generic::zcl_write_tz("hvacThermostat", 0x0201, &kSpecPlugwiseCalibration);
 const TzConverter* const kTz_D170_01[] = {
     &::zhc::generic::kTzThermostatSystemModeZ2m,
     &::zhc::generic::kTzMinCoolSetpointLimit,
@@ -174,6 +176,8 @@ const TzConverter* const kTz_D170_01[] = {
     &::zhc::generic::kTzMaxHeatSetpointLimit,
     &kTzH3KeypadLockout,
     &::zhc::generic::kTzThermostatOccupiedHeatingSetpoint, &::zhc::generic::kTzThermostat,
+    &::zhc::generic::kTzThermostatOccupiedCoolingSetpoint,   // tz.thermostat_occupied_cooling_setpoint (half degrees, 0.01 °C)
+    &kTzPlugwiseCalibration,
     &kTzPlugwiseMaxDhwSetpoint,
     &kTzPlugwiseMaxBoilerSetpoint,
     &kTzPlugwiseExternalHeatDemand,
@@ -225,8 +229,8 @@ constexpr Expose kAutoExposes[] = {
     ZHC_EMMA_SETPOINT("no_frost", "heating", "Heating"),
     ZHC_EMMA_SETPOINT("no_frost", "cooling", "Cooling"),
     {"occupied_heating_setpoint",  ExposeType::Numeric, Access::StateSet, "°C", nullptr, nullptr, 0},
-    {"occupied_cooling_setpoint",  ExposeType::Numeric, Access::State,    "°C", nullptr, nullptr, 0},
-    {"local_temperature_calibration", ExposeType::Numeric, Access::State, "°C", nullptr, nullptr, 0},
+    {"occupied_cooling_setpoint",  ExposeType::Numeric, Access::StateSet, "\xc2\xb0""C", "Temperature setpoint", nullptr, 0, ExposeCategory::State, 0, 300, 5, 1},
+    {"local_temperature_calibration", ExposeType::Numeric, Access::StateSet, "\xc2\xb0""C", "Offset to add/subtract to the local temperature", nullptr, 0, ExposeCategory::State, -125, 125, 1, 1},
     {"system_mode", ExposeType::Enum, Access::StateSet, nullptr, nullptr, kW6V_170_01_sm_system_mode, sizeof(kW6V_170_01_sm_system_mode) / sizeof(kW6V_170_01_sm_system_mode[0])},
     {"running_state",              ExposeType::Enum,    Access::State,    nullptr, nullptr, nullptr, 0},
     {"boiler_setpoint",            ExposeType::Numeric, Access::State,    "°C", nullptr, nullptr, 0},

@@ -21,6 +21,7 @@
 #include <cstdint>
 #include <cstring>
 #include <span>
+#include <string_view>
 
 #include "zhc/runtime/definition.hpp"
 #include "zhc/runtime/dispatch.hpp"
@@ -126,8 +127,10 @@ static void test_decodes_programming_operation_mode() {
 
     assert(result.any_matched);
     const Value* p = result.merged.find("programming_operation_mode");
-    assert(p && p->type == ValueType::Uint);
-    assert(p->u == 4);  // raw enum; SPA maps 4 -> "eco"
+    // z2m fz.thermostat publishes constants.thermostatProgrammingOperationModes[4] = "eco" (access round 2026-12-14: the key is writable now,
+    // so the state is the word the write takes; it was the raw enum 4 before)
+    assert(p && p->type == ValueType::StringRef);
+    assert(std::string_view(p->str) == "eco");
 }
 
 static void test_local_temperature_still_decodes() {

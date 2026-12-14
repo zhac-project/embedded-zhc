@@ -867,9 +867,9 @@ const Row kRowsT1d[] = {
     {"MIR-SR100", "x", "MIR-SR100", {{"warning", W}, {"state", SS}, {"alarm", S}, {"tamper", S}}},
     {"POK018", "x", "POK018", {{"status", S}, {"num_tracks", S}, {"track", W}, {"volume", W}, {"battery", S},
         {"voltage", S}}},
-    {"SQ610RFNH", "x", "SQ610RFNH", {{"current_heating_setpoint", SS}, {"local_temperature", S}, {"system_mode", S},
+    {"SQ610RFNH", "x", "SQ610RFNH", {{"current_heating_setpoint", SS}, {"local_temperature", S}, {"system_mode", SS},
         {"running_state", S}, {"humidity", S}, {"battery", S}, {"child_lock", SS}}},
-    {"SQ610NH", "x", "SQ610NH", {{"current_heating_setpoint", SS}, {"local_temperature", S}, {"system_mode", S},
+    {"SQ610NH", "x", "SQ610NH", {{"current_heating_setpoint", SS}, {"local_temperature", S}, {"system_mode", SS},
         {"running_state", S}, {"humidity", S}, {"child_lock", SS}}},
     {"S1-M", "HEIMAN", "S1-M", {{"battery", S}, {"temperature", S}, {"humidity", S}, {"smoke", S}, {"battery_low", S},
         {"test", S}, {"alarm_state", S}, HEIMAN_COMMON, {"smoke_level", S}, {"smoke_unit", S},
@@ -932,7 +932,10 @@ void w5_t1_batch_d() {
     const Encoded ws = encode(sq, "current_heating_setpoint", real(21.5f));
     check(ws.ok && ws.frame.size() == 10 && ws.frame[6] == 'B' && ws.frame[7] == '3' && ws.frame[8] == '4' &&
           ws.frame[9] == 43 + 0x20, "SQ610RFNH setpoint write (heat)");
-    check(!encode(sq, "system_mode", str("off")).ok, "SQ610RFNH system_mode write deferred");
+    // z2m tzLocal.it600_system_mode (salus_controls.ts:168): off -> B20 7; the write is no longer deferred (access round 2026-12-14; z2m's frames: test_parity_tuya access_t4)
+    const Encoded wm = encode(sq, "system_mode", str("off"));
+    check(wm.ok && wm.frame.size() == 10 && wm.frame[6] == 'B' && wm.frame[7] == '2' && wm.frame[8] == '0' && wm.frame[9] == 7, "SQ610RFNH system_mode off writes B20 7 (z2m it600_system_mode)");
+    check(!encode(sq, "system_mode", str("auto")).ok, "SQ610RFNH system_mode: a word z2m's list does not carry is refused");
 
     // Heiman S1-M / C1-M.
     const PreparedDefinition& s1 = def_for("S1-M", "HEIMAN");

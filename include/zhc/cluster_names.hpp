@@ -290,6 +290,7 @@ inline constexpr VendorCluster kVendorClusters[] = {
     {0xFC02, "manuSpecificYokisInput"},
     {0xFC03, "manuSpecificYokisEntryConfigurator"},
     {0xFC04, "manuSpecificYokisSubSystem"},
+    {0xFC04, "manuSpecificSalus"},                 // Salus FC600 holdType (z2m salus_controls.ts custom cluster, code 0x1078)
     {0xFC04, "visaConfiguration"},                 // Schneider Wiser
     {0xFC04, "manuSpecificSchneiderFanSwitchConfiguration"},   // Schneider fan controller / sockets (0x105E)
     {0xFC06, "manuSpecificYokisLightControl"},

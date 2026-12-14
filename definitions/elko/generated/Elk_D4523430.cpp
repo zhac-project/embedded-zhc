@@ -37,12 +37,16 @@
 //     separately; consumer overlays. UNPORTED.
 //   * z2m's derived "power" (load*relay_state) is NOT computed in fz —
 //     UNPORTED.
-//   * elkoDisplayText is a CHAR_STR write; tz_zcl_write_attr only
-//     supports up to u32 scalar values. BLOCKED — see TODO below.
+//   * elkoDisplayText is a CHAR_STR: kTzElkoDisplayText below writes it (z2m m.text,
+//     at most 14 characters) and the map above decodes it (access round 2026-12-14).
 
 #include "definitions/_generic/_shared.hpp"
+#include "zhc/runtime/dispatch.hpp"
 #include <cmath>
 #include <cstdio>
+#include <cstring>
+#include <span>
+#include <string_view>
 #include "definitions/_shared_tables/tables.hpp"
 
 namespace zhc::devices::elko {
@@ -64,6 +68,7 @@ enum class ElkoFzKind : std::uint8_t {
     Bool,   // numeric → bool
     Enum,   // numeric → label
     Mode,   // numeric → "heat"/"off" (PowerStatus) or "idle"/"heat" (Relay)
+    Text,   // CHAR_STR → text (the frame's bytes copied, NUL-terminated, into the dispatch arena)
 };
 
 struct ElkoEnumPair {
@@ -97,6 +102,7 @@ constexpr ElkoEnumPair kEnumRelayState[] = {
 
 constexpr ElkoFzEntry kElkoFzMap[] = {
     { 0x0401, "load",                ElkoFzKind::Raw,  nullptr,             0 },
+    { 0x0402, "display_text",        ElkoFzKind::Text, nullptr,             0 },   // CHAR_STR, z2m m.text
     { 0x0403, "sensor",              ElkoFzKind::Enum, kEnumSensor,         3 },
     { 0x0404, "regulator_time",      ElkoFzKind::Raw,  nullptr,             0 },
     { 0x0405, "regulator_mode",      ElkoFzKind::Enum, kEnumRegulatorMode,  2 },
@@ -120,6 +126,8 @@ bool elko_decode_value(const ElkoFzEntry& e,
         case ElkoFzKind::Raw:
             o = v;
             break;
+        case ElkoFzKind::Text:   // handled by the caller (it needs the context's arena)
+            return false;
         case ElkoFzKind::Celsius:
             return ::zhc::generic::put_thermostat_celsius(out, e.out_key, &v, 100, false);
         case ElkoFzKind::Calibration: {
@@ -164,7 +172,7 @@ bool elko_decode_value(const ElkoFzEntry& e,
 bool fz_elko_thermostat(const DecodedMessage& msg,
                          const FzConverter&,
                          const PreparedDefinition&,
-                         RuntimeContext&,
+                         RuntimeContext& ctx,
                          FixedPayload<ZHC_FIXED_PAYLOAD_CAP>& out) {
     bool emitted = false;
     constexpr std::size_t kMapCount = sizeof(kElkoFzMap) / sizeof(kElkoFzMap[0]);
@@ -175,6 +183,15 @@ bool fz_elko_thermostat(const DecodedMessage& msg,
                        static_cast<unsigned>(e.attr_id));
         const Value* v = msg.payload.find(keybuf);
         if (!v) continue;
+        if (e.kind == ElkoFzKind::Text) {
+            if (v->type != ValueType::BytesRef) continue;
+            const char* text = ctx.alloc_str(reinterpret_cast<const char*>(v->bytes.data()), v->bytes.size());
+            if (!text) continue;
+            Value o{}; o.type = ValueType::StringRef; o.str = text;
+            out.put(e.out_key, o);
+            emitted = true;
+            continue;
+        }
         if (elko_decode_value(e, *v, out)) emitted = true;
     }
     return emitted;
@@ -265,9 +282,32 @@ ZHC_ELKO_TZ(kTzElkoMaxFloorTemp,    kSpecMaxFloorTemp,    "max_floor_temp")
 ZHC_ELKO_TZ(kTzElkoCalibration,     kSpecCalibration,     "local_temperature_calibration")
 #undef ZHC_ELKO_TZ
 
-// TODO(parity): BLOCKED — display_text (elkoDisplayText 0x0402, CHAR_STR)
-// requires a string-aware writeAttributes encoder; tz_zcl_write_attr
-// only handles scalar 1-4 byte values. Filed under z2m parity gap.
+// display_text (elkoDisplayText 0x0402, ZCL CHAR_STR 0x42): z2m m.text with validate(value.length > 14 throws): a string of at most 14 characters
+// (JavaScript length: UTF-16 code units, so a character outside the BMP counts two); the write is [attr][0x42][byte length][UTF-8 bytes], no manufacturer code.
+namespace {
+bool tz_elko_display_text(std::string_view, const Value& input, const TzConverter&, const PreparedDefinition&, RuntimeContext&,
+                          std::span<std::uint8_t> out_frame, std::size_t& out_size) {
+    out_size = 0;
+    if (input.type != ValueType::StringRef || !input.str) return false;
+    const std::size_t n = std::strlen(input.str);
+    std::size_t units = 0;
+    for (std::size_t i = 0; i < n; ++i) {
+        const std::uint8_t b = static_cast<std::uint8_t>(input.str[i]);
+        if ((b & 0xC0) == 0x80) continue;   // a continuation byte
+        units += b >= 0xF0 ? 2 : 1;
+    }
+    if (units > 14 || n > 255 || out_frame.size() < 7 + n) return false;
+    const std::uint8_t h[] = {0x10, 0x00, 0x02, 0x02, 0x04, 0x42, static_cast<std::uint8_t>(n)};
+    std::memcpy(out_frame.data(), h, sizeof(h));
+    std::memcpy(out_frame.data() + sizeof(h), input.str, n);
+    out_size = sizeof(h) + n;
+    return true;
+}
+}  // namespace
+extern const TzConverter kTzElkoDisplayText{
+    .key = "display_text", .cluster = "hvacThermostat", .cluster_id = 0x0201, .command_id = 0x02,
+    .fn = &tz_elko_display_text, .user_config = nullptr,
+};
 
 namespace {
 
@@ -290,6 +330,7 @@ const TzConverter* const kTz_D4523430[] = {
     &kTzElkoFrostGuard,
     &kTzElkoChildLock,
     &kTzElkoMaxFloorTemp,
+    &kTzElkoDisplayText,
 };
 
 constexpr const char* kModels_D4523430[] = { "Super TR" };
@@ -316,6 +357,7 @@ constexpr Expose kExp_D4523430[] = {
     { "frost_guard",                ExposeType::Enum,    Access::StateSet, nullptr, nullptr, kEnumOnOffStr,         2 },
     { "child_lock",                 ExposeType::Binary,  Access::StateSet, nullptr, nullptr, nullptr,               0 },
     { "night_switching",            ExposeType::Enum,    Access::StateSet, nullptr, nullptr, kEnumOnOffStr,         2 },
+    { "display_text",               ExposeType::String,  Access::StateSet, nullptr, "Displayed text on thermostat display (zone). Max 14 characters", nullptr, 0, ExposeCategory::Config },
 };
 
 static constexpr const auto& kBind_D4523430 = ::zhc::shared_tables::kTbl_BindingSpec_dae2f7da3bcf;

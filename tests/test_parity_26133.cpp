@@ -2055,7 +2055,8 @@ void w3_h3_micro_duo() {
     check(is_write(encode(d, "pilot_wire_mode", str("comfort_-1")), 0xFC00, 0x0000, 0x20, 4),
           "micro-duo pilot_wire_mode comfort_-1 -> write 0xFC00 attr 0 uint8 4 (no manufacturer code)");
     check(encode(d, "state", str("ON")).ok, "micro-duo state ON encodes (genOnOff)");
-    check(!encode(d, "ble_ota", str("ON")).ok && !has_expose(d, "ble_ota"), "micro-duo ble_ota switch deferred (BLE OTA commands)");
+    // z2m heatzy.ts bleOtaControl (access round 2026-12-14): the ble_ota switch is listed and writes startBleOta / stopBleOta (0xFC01 command 0 / 1, endpoint 11); the frames are pinned in test_parity_tuya access_t4.
+    check(encode(d, "ble_ota", str("ON")).ok && encode(d, "ble_ota", str("OFF")).ok && has_expose(d, "ble_ota"), "micro-duo ble_ota switch (startBleOta / stopBleOta, z2m bleOtaControl)");
     check(has_expose(d, "state_relay") && has_expose(d, "power_relay") && has_expose(d, "energy_relay") &&
           has_expose(d, "pilot_wire_mode_pilot_wire") && has_expose(d, "ble_ota_status_ble_ota"),
           "micro-duo exposes carry the z2m endpoint suffixes");

@@ -15,9 +15,9 @@
 //   syncResponse (0x81, a command response: server to client, Computime's code, default response off) carrying
 //   the local time; sent from the decoder (to the asking endpoint), on Device Announce and after the interview
 //   (the configure the hub runs then) to endpoint 9; only once the hub clock is set (no 2000-01-01 clock).
+//   system_mode (it600_system_mode) -> off: B20 7 (standby); heat / cool: two writes, B20 2 (permanent hold)
+//   then B48 4 / 3, the second as the extra frame of the write (access round 2026-12-14).
 // Deferred, with the reason:
-//   - system_mode writes: heat / cool are two writes (B20 2 permanent hold, then B48 3 / 4) — multi-frame
-//     writes are deferred, so system_mode is read-only here.
 //   - wiring_centre_zones: pairs with the wiring centre (KL08RF) whose network address z2m keeps globally;
 //     the hub has no cross-device store for it.
 //   - addGatewayBasic (the coordinator's own genBasic answers), OTA.
@@ -153,12 +153,34 @@ bool tz_child_lock(std::string_view, const Value& input, const TzConverter&, con
 constexpr TzConverter kTzSetpoint{
     .key = "current_heating_setpoint", .cluster = "manuSpecificSalusIt600", .cluster_id = 0xFC00,
     .command_id = 0x32, .fn = tz_setpoint, .user_config = nullptr };
+// it600_system_mode: off -> B20 7; heat / cool -> B20 2, then B48 4 (heat) / 3 (cool). A word z2m's list does not carry is refused (z2m would write heat for any
+// other string); each frame takes the next handle, as z2m's module-wide counter does per write.
+bool tz_system_mode(std::string_view, const Value& input, const TzConverter&, const PreparedDefinition&,
+                    RuntimeContext& ctx, std::span<std::uint8_t> out, std::size_t& out_size) {
+    out_size = 0;
+    if (input.type != ValueType::StringRef || !input.str) return false;
+    const bool off = std::strcmp(input.str, "off") == 0, cool = std::strcmp(input.str, "cool") == 0;
+    if (!off && !cool && std::strcmp(input.str, "heat") != 0) return false;
+    std::uint8_t arg;
+    const char* command;
+    if (ctx.tz_frame == 0) {
+        command = "B20"; arg = off ? 7 : 2;
+        if (!off) ctx.tz_frames_after = 1;
+    } else {
+        command = "B48"; arg = cool ? 3 : 4;
+    }
+    out_size = it600_write(out, command, &arg, 1);
+    return out_size != 0;
+}
+constexpr TzConverter kTzSystemMode{
+    .key = "system_mode", .cluster = "manuSpecificSalusIt600", .cluster_id = 0xFC00, .command_id = 0x32,
+    .fn = tz_system_mode, .user_config = nullptr };
 constexpr TzConverter kTzChildLock{
     .key = "child_lock", .cluster = "manuSpecificSalusIt600", .cluster_id = 0xFC00, .command_id = 0x32,
     .fn = tz_child_lock, .user_config = nullptr };
 
 const FzConverter* const kFz[] = { &kFzStatus, &kFzSyncRequest };
-const TzConverter* const kTz[] = { &kTzSetpoint, &kTzChildLock };
+const TzConverter* const kTz[] = { &kTzSetpoint, &kTzChildLock, &kTzSystemMode };
 constexpr const char* kModes[] = { "off", "heat", "cool" };
 constexpr const char* kRunning[] = { "idle", "heat" };
 #define SQ610_CLIMATE                                                                                          \
@@ -166,7 +188,7 @@ constexpr const char* kRunning[] = { "idle", "heat" };
      nullptr, 0, ExposeCategory::State, 5, 40, 0},                                                             \
     {"local_temperature", ExposeType::Numeric, Access::State, "\xC2\xB0""C",                                   \
      "Current temperature measured on the device", nullptr, 0},                                                \
-    {"system_mode", ExposeType::Enum, Access::State, nullptr, "Mode of this device", kModes,                    \
+    {"system_mode", ExposeType::Enum, Access::StateSet, nullptr, "Mode of this device", kModes,                 \
      sizeof(kModes) / sizeof(kModes[0])},                                                                      \
     {"running_state", ExposeType::Enum, Access::State, nullptr, "The current running state", kRunning,         \
      sizeof(kRunning) / sizeof(kRunning[0])},                                                                  \

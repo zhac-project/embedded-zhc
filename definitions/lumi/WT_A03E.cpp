@@ -25,7 +25,10 @@
 //     schedule → auto, heating without → heat; the half a report lacks from the hub's
 //     kept system_mode / schedule, as z2m from meta.state) and w600Schedule's
 //     `schedule` ON / OFF; heating off also publishes schedule OFF, override_active
-//     false, running_state idle. Read only: z2m writes it as up to three frames.
+//     false, running_state idle. The write is z2m's three frames (access round 2026-12-14):
+//     0x0271 heating (off 0 / heat, auto 1), 0x027D schedule (auto 1, else 0), hvacThermostat
+//     tempSetpointHold = 0; z2m's state it returns (system_mode, schedule, override_active,
+//     running_state) comes back from the device's reports.
 //   * w600ExternalTempSensor's read side (endpoint 1): sensor 0x0280 {0 internal,
 //     1 external}, external_temperature_problem = 0x027E == 2. The sensor /
 //     external_temperature_input writes are 0xFFF2 binding sequences: deferred.
@@ -34,8 +37,10 @@
 //     presets not written from the hub's kept state (z2m: its cache or meta.state),
 //     5-30 °C in 0.5 °C steps.
 // Deferred: weekly_schedule_* / save_schedule / clear_schedule / schedule_upload_status
-// (an OTA-image upload), customTimeResponse, the heating-off follow-up writes (schedule
-// 0, tempSetpointHold 0) z2m sends from its converter, identify.
+// (an OTA-image upload), customTimeResponse, identify. The sensor / external_temperature_input
+// writes: z2m's createW600ExternalTempSensor arms an external-sensor binding (0xFFF2 frames
+// with the device's IEEE address, request / answer cycles, timers), the hub has no device
+// address in the write context: `sensor` stays read-only (PROGRESS.md of the access round).
 #include <cctype>
 #include <cmath>
 #include <cstdio>
@@ -324,6 +329,45 @@ constexpr TzConverter kTzHoldDuration{.key = "temperature_setpoint_hold_duration
                                       .cluster_id = 0x0201, .command_id = 0x03, .fn = tz_hold_duration,
                                       .user_config = &kSpecHoldDuration};
 
+// z2m systemModeConverter (createW600Thermostat): parseW600EnumName {off, heat, auto} (trim, lower case); off -> 0x0271 = 0, 0x027D = 0, tempSetpointHold = 0;
+// heat -> 1, 0, hold 0; auto -> 1, 1, hold 0: three frames in this order (the main frame is the first, the other two follow it).
+bool tz_system_mode(std::string_view, const Value& in, const TzConverter&, const PreparedDefinition&, RuntimeContext& ctx,
+                    std::span<std::uint8_t> out, std::size_t& n) {
+    n = 0;
+    if (in.type != ValueType::StringRef || !in.str) return false;
+    // normalizeW600EnumKey: trim, lower case ("heat", " Heat ", "HEAT" are one word)
+    const char* p = in.str;
+    while (*p == ' ' || *p == '\t' || *p == '\n' || *p == '\r') ++p;
+    std::size_t len = std::strlen(p);
+    while (len && (p[len - 1] == ' ' || p[len - 1] == '\t' || p[len - 1] == '\n' || p[len - 1] == '\r')) --len;
+    char w[8] = {};
+    if (len == 0 || len >= sizeof(w)) return false;
+    for (std::size_t k = 0; k < len; ++k) w[k] = static_cast<char>(std::tolower(static_cast<unsigned char>(p[k])));
+    int mode;
+    if (std::strcmp(w, "off") == 0) mode = 0;
+    else if (std::strcmp(w, "heat") == 0) mode = 1;
+    else if (std::strcmp(w, "auto") == 0) mode = 2;
+    else return false;
+    if (ctx.tz_frame == 0) ctx.tz_frames_after = 2;
+    if (ctx.tz_frame == 2) {   // tempSetpointHold = 0 (enum8) on hvacThermostat, a plain write
+        static constexpr std::uint8_t kHold[] = {0x10, 0x00, 0x02, 0x23, 0x00, 0x30, 0x00};
+        if (out.size() < sizeof(kHold)) return false;
+        std::memcpy(out.data(), kHold, sizeof(kHold));
+        ctx.tz_cluster_override = 0x0201;
+        n = sizeof(kHold);
+        return true;
+    }
+    const std::uint16_t attr = ctx.tz_frame == 0 ? 0x0271 : 0x027D;
+    const std::uint8_t value = ctx.tz_frame == 0 ? (mode == 0 ? 0 : 1) : (mode == 2 ? 1 : 0);
+    const std::uint8_t f[] = {0x14, 0x5F, 0x11, 0x00, 0x02, std::uint8_t(attr), std::uint8_t(attr >> 8), 0x20, value};
+    if (out.size() < sizeof(f)) return false;
+    std::memcpy(out.data(), f, sizeof(f));
+    n = sizeof(f);
+    return true;
+}
+constexpr TzConverter kTzSystemMode{.key = "system_mode", .cluster = "manuSpecificLumi", .cluster_id = 0xFCC0, .command_id = 0x02,
+                                    .fn = tz_system_mode, .user_config = nullptr};
+
 const FzConverter* const kFz[] = {
     &kFzW600Thermostat,
     &kFzW600Lumi,
@@ -335,6 +379,7 @@ const TzConverter* const kTz[] = {
     &::zhc::generic::kTzThermostatOccupiedHeatingSetpoint,
     &::zhc::generic::kTzThermostatLocalTemperatureCalibrationPm5,
     &kTzHoldDuration,
+    &kTzSystemMode,
     &kTzPreset, &kTzCalibrate, &kTzAbnormal, &kTzDisplayFlip, &kTzWindowDetection, &kTzChildLock, &kTzAntiFreeze,
     &kTzPresetTemperatures[0], &kTzPresetTemperatures[1], &kTzPresetTemperatures[2], &kTzPresetTemperatures[3],
     &kTzPresetTemperatures[4],
@@ -387,7 +432,7 @@ constexpr Expose kExposes[] = {
      "Minimum temperature limit for frost protection", nullptr, 0, ExposeCategory::Config, 5, 15},
     {"position", ExposeType::Numeric, Access::State, "%", "Position of the valve, 100% is fully open", nullptr, 0,
      ExposeCategory::State, 0, 100},
-    {"system_mode", ExposeType::Enum, Access::State, nullptr, "Mode of this device", kSystemModes,
+    {"system_mode", ExposeType::Enum, Access::StateSet, nullptr, "Mode of this device", kSystemModes,
      std::size(kSystemModes)},
     {"sensor", ExposeType::Enum, Access::State, nullptr,
      "Choose whether the thermostat uses its internal sensor or data provided via 'External Sensor Temperature'",

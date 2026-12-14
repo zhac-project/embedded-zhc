@@ -1754,6 +1754,17 @@ misaligned). The P4 rev3x image is about 94 % of its 6 MB app slot. The definiti
   numbers) and a value-typed report decodes too. **GDC311ZBQ1** lists `trigger`, read-only (z2m lists it writable; the owner decision keeps the garage door unmoved: nothing is written). **Not changed, as
   z2m / the owner:** Tuya TS0603 `state` stays read-only; TS0601_soil `temperature_unit` was writable already (the audit probed `_TZE200_5f7xqvkh`, a fingerprint z2m does not list); it also decodes a
   value-typed report now.
+- **ZCL thermostats and others: Namron 4512752/4512753, Atlantic GW003-AS-IN-TE-FC, Plugwise 170-01, Elko 4523430, Salus FC600 / SQ610NH / SQ610RFNH, Aqara WT-A03E / UT-A01E, Heatzy micro-duo:
+  the settings z2m lets you write are writable** (access round 2026-12-14). Namron (a Tuya datapoint thermostat): `regulator_set_point` (0..95 %), `local_temperature_calibration` (-9..9),
+  `current_heating_setpoint` (5..35), `hysteresis` (1..9) and `max_temperature_protection` (20..95) were read-only; the exposes carry z2m's units, bounds and descriptions.
+  **Scale fix:** Namron `local_temperature_calibration` is whole degrees (z2m raw): the hub divided the datapoint by 100 and wrote it times 100. **Removed:** Namron's placeholder `state` / `action` rows (nothing
+  decoded or wrote them). Atlantic `programming_operation_mode` writes setpoint / schedule / schedule_with_preheat / eco and **now publishes the word** (it published the raw number 0 .. 4: a rule that
+  read `4` reads `eco`). Plugwise `local_temperature_calibration` (-12.5 .. 12.5 °C) and `occupied_cooling_setpoint` (half degrees); Elko `display_text` (at most 14 characters, read and written); Salus FC600
+  `preset` (schedule / temporary_override / permanent_override / standby / eco, read and written) and SQ610NH / SQ610RFNH `system_mode` (off: one command; heat / cool: two, as z2m); Aqara WT-A03E `system_mode`
+  (off / heat / auto: z2m's three writes, heating, schedule and the manual hold released) and UT-A01E `ntc_sensor_type` (the preset's R25 then beta; custom takes `ntc_r25` / `ntc_beta` from the message or the
+  kept values); Heatzy micro-duo `ble_ota` (start / stop on endpoint 11, the state read back, published as `ble_ota`). **Stay read-only, no safe write:** Aqara ZNYB01LM `night_light_mode` (z2m rewrites a 32-bit
+  field of which the hub keeps one bit), SRTS-A01 / WT-A03E `sensor` (frames carrying the device's IEEE address), NodOn TRV-4-1-00 `child_lock` / `mirror_display` (one bit of hostFlags, whose other bits hold the
+  operating mode), Schneider MEG5779 `pi_heating_demand` (z2m lists it writable but its converter has no set) and SONOFF TRV-ZBT `start` (a feature of the read_temperature_control_history composite, not ported).
 - **Malformed device reports can no longer overrun a decoder's text buffer**. A Bosch BTH-RA / BTH-RM / BTH-RM230Z `error_state` frame carrying a wider type than z2m's 8-bit bitmap (32-bit all ones, -1)
   wrote past the decoder's stack buffer; it now reads the 8 bits z2m reads ("E01 - … - E08"). Also bounded: Danfoss
   Ally `trigger_time`, SONOFF SWV `rain_delay_end_datetime` (a value wider than its 32-bit attribute is not decoded),

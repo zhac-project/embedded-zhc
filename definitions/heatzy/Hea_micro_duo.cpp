@@ -18,11 +18,17 @@
 // (W6-T3: genOnOff / seMetering / pilot_wire_mode are no longer wrapped).
 // Meter reporting: z2m scales each change by the divisor/multiplier it reads at
 // configure time; the rows assume 1/1 (power 5, energy 1 raw unit).
-// Not ported: the bleOtaControl extend (ble_ota switch: startBleOta /
-// stopBleOta commands on 0xFC01 + re-read); ota.
+// ble_ota (z2m bleOtaControl): the state attribute reads as ON (any state but disabled) / OFF under the bare key `ble_ota` (endpoint_skip_keys: z2m's fz carries no
+// endpoint name), and the switch writes the startBleOta (0x00) / stopBleOta (0x01) command of 0xFC01 on endpoint 11 and reads the state back (access round 2026-12-14).
+// Not ported: ota.
 // z2m-source: heatzy.ts #micro-duo.
+#include <cstring>
+#include <span>
+#include <string_view>
+
 #include "definitions/_generic/_shared.hpp"
 #include "definitions/_generic/metering.hpp"
+#include "zhc/runtime/dispatch.hpp"
 #include "definitions/_shared_tables/tables.hpp"
 
 namespace zhc::devices::heatzy {
@@ -69,6 +75,7 @@ constexpr g::ZclWriteLookup kBleOtaStates[] = {
     {"disabled", 0}, {"advertising", 1}, {"connected", 2}, {"receiving", 3}, {"verifying", 4} };
 constexpr g::ZclAttrRow kBleOtaRows[] = {
     { 0x0000, "ble_ota_status", 1, kBleOtaStates, sizeof(kBleOtaStates)/sizeof(kBleOtaStates[0]) },
+    { 0x0000, "ble_ota", 1, nullptr, 0, g::kZclAttrFlagBool },   // bleOtaControl fz: state != disabled -> ON
 };
 constexpr g::ZclAttrMap kBleOtaMap{ kBleOtaRows, sizeof(kBleOtaRows)/sizeof(kBleOtaRows[0]) };
 constexpr FzConverter kFzBleOtaRaw = g::zcl_attr_fz(nullptr, &kBleOtaMap);
@@ -85,10 +92,33 @@ const FzConverter* const kFz[] = {
     &kFzPilot,
     &kFzBleOta,
 };
+// bleOtaControl toZigbee: "ON" / "OFF" (a Bool too) -> the startBleOta / stopBleOta command (cluster-specific, no payload, no mfr code) of 0xFC01 on endpoint 11, then
+// z2m reads the state back.
+bool tz_ble_ota(std::string_view, const Value& in, const TzConverter&, const PreparedDefinition&, RuntimeContext& ctx,
+                std::span<std::uint8_t> out, std::size_t& out_size) {
+    out_size = 0;
+    bool on;
+    if (in.type == ValueType::Bool) on = in.b;
+    else if (in.type == ValueType::StringRef && in.str && std::strcmp(in.str, "ON") == 0) on = true;
+    else if (in.type == ValueType::StringRef && in.str && std::strcmp(in.str, "OFF") == 0) on = false;
+    else return false;   // z2m: "ble_ota accepts only ON or OFF"
+    if (out.size() < 3) return false;
+    out[0] = 0x01; out[1] = 0x00; out[2] = on ? 0x00 : 0x01;
+    out_size = 3;
+    ctx.read_back.cluster[0] = 0xFC01;
+    ctx.read_back.attr[0] = 0x0000;
+    ctx.read_back.count = 1;
+    return true;
+}
+constexpr TzConverter kTzBleOta{
+    .key = "ble_ota", .cluster = "heatzyBleOta", .cluster_id = 0xFC01, .command_id = 0x00,
+    .fn = tz_ble_ota, .user_config = nullptr, .endpoint = kEpBleOta };
 const TzConverter* const kTz[] = {
     &g::kTzOnOff,
     &kTzPilot,
+    &kTzBleOta,
 };
+constexpr const char* kSkipKeys[] = { "ble_ota" };   // z2m's bleOtaControl fz publishes `ble_ota` without the endpoint name
 constexpr const char* kPilotWireLabels[] = {
     "off", "comfort", "eco", "frost_protection", "comfort_-1", "comfort_-2" };
 constexpr const char* kBleOtaLabels[] = { "disabled", "advertising", "connected", "receiving", "verifying" };
@@ -100,6 +130,7 @@ constexpr Expose kExp[] = {
      kPilotWireLabels, 6},
     {"ble_ota_status_ble_ota", ExposeType::Enum, Access::State, nullptr, "Current Bluetooth OTA state",
      kBleOtaLabels, 5},
+    {"ble_ota", ExposeType::Binary, Access::StateSet, nullptr, "Open or close the Bluetooth OTA window", nullptr, 0},
 };
 constexpr ::zhc::EndpointLabel kEndpoints[] = {
     {"relay", kEpRelay}, {"pilot_wire", kEpPilotWire}, {"ble_ota", kEpBleOta} };
@@ -137,6 +168,7 @@ extern const PreparedDefinition kDef_micro_duo{
     .config_steps=kMeterSteps_Def_micro_duo,
     .config_steps_count=sizeof(kMeterSteps_Def_micro_duo)/sizeof(kMeterSteps_Def_micro_duo[0]),
     .endpoint_map=kEndpoints, .endpoint_map_count=sizeof(kEndpoints)/sizeof(kEndpoints[0]),
+    .endpoint_skip_keys=kSkipKeys, .endpoint_skip_keys_count=sizeof(kSkipKeys)/sizeof(kSkipKeys[0]),
 };
 
 }  // namespace zhc::devices::heatzy

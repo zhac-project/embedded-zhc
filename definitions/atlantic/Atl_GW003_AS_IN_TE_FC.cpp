@@ -157,7 +157,7 @@ extern const TzConverter kTzAtlanticPresetEcoOper{
 //   * 0x0011 OccupiedCoolingSetpoint (s16) → occupied_cooling_setpoint
 //   * 0x0025 ProgrammingOperationMode (u8 map) → programming_operation_mode
 // The cooling setpoint is °C (s16 / 100) like kFzThermostat's setpoint;
-// programming_operation_mode stays the raw u8 like its system_mode (z2m
+// programming_operation_mode is decoded by kFzThermostatZ2m (z2m
 // thermostatProgrammingOperationModes: 0 setpoint / 1 schedule /
 // 3 schedule_with_preheat / 4 eco).
 bool fz_atlantic_thermostat_extras(
@@ -171,15 +171,8 @@ bool fz_atlantic_thermostat_extras(
     if (::zhc::generic::put_thermostat_celsius(out, "occupied_cooling_setpoint",
                                                msg.payload.find("17"), 100, false))
         emitted = true;
-    // attr 0x0025 (decimal 37) — ProgrammingOperationMode (u8 enum).
-    if (const ::zhc::Value* v = msg.payload.find("37")) {
-        if (v->type == ::zhc::ValueType::Uint || v->type == ::zhc::ValueType::Int) {
-            ::zhc::Value o{}; o.type = ::zhc::ValueType::Uint;
-            o.u = v->type == ::zhc::ValueType::Uint
-                    ? v->u : static_cast<std::uint64_t>(v->i);
-            out.put("programming_operation_mode", o); emitted = true;
-        }
-    }
+    // attr 0x0025 (ProgrammingOperationMode) is kFzThermostatZ2m's: z2m's fz.thermostat publishes the word (setpoint / schedule /
+    // schedule_with_preheat / eco), the expose lists them and the writer takes them (access round 2026-12-14).
     return emitted;
 }
 
@@ -244,6 +237,7 @@ const TzConverter* const kTz_GW003_AS_IN_TE_FC[] = {
     &kTzAtlanticPresetBoost,
     &kTzAtlanticPresetActivity,
     &kTzAtlanticPresetEcoOper,
+    &::zhc::generic::kTzThermostatProgrammingOperationMode,   // tz.thermostat_programming_operation_mode: 0x0025 bitmap8, z2m's words
 };
 constexpr const char* kModels_GW003_AS_IN_TE_FC[] = { "Adapter Zigbee FUJITSU" };
 
@@ -276,9 +270,9 @@ constexpr Expose kAutoExposes[] = {
     {"preset_boost",               ExposeType::Binary,  Access::StateSet, nullptr,
         "Boost leg of TS preset (attr 0x4270). Activity (attr 0x4275) + eco (programingOperMode) legs not wired",
         nullptr, 0},
-    {"programming_operation_mode", ExposeType::Enum,    Access::State,    nullptr,
-        "Decoded from hvacThermostat attr 0x0025 via kFzAtlanticThermostatExtras "
-        "(raw u8 enum). Outbound Tz still rides the preset legs only",
+    {"programming_operation_mode", ExposeType::Enum,    Access::StateSet, nullptr,
+        "Controls how programming affects the thermostat. Possible values: setpoint (only use specified setpoint), schedule (follow programmed setpoint schedule), "
+        "schedule_with_preheat (follow programmed setpoint schedule with pre-heating). Changing this value does not clear programmed schedules.",
         kProgOperModeValues, sizeof(kProgOperModeValues)/sizeof(kProgOperModeValues[0])},
 };
 

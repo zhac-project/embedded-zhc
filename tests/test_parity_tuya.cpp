@@ -17487,6 +17487,140 @@ void access_t10() {
     }
 }
 
+// ── Access round, task 4: ZCL climate and others (Namron, Atlantic, Plugwise, Elko, Salus, Lumi W600 / W500, Heatzy; the keys kept read-only are rows of test_parity_access.inc) ──────────
+// Namron 4512752/4512753 is a Tuya datapoint device (z2m's frames through AccVec). The ZCL devices: z2m's converters run on a mocked endpoint and every write / command becomes the frame
+// herdsman's own ZclFrame builds (acc4_z2m_vectors.js); AccZ = one frame of a write in z2m's order, AccZf = a write z2m refuses, AccZr = a report and what z2m's fromZigbee publishes,
+// AccAx = the access of every key z2m lists for those definitions (compared for the keys the hub lists too: z2m's access is the access).
+struct AccZ { const char* model; const char* model_id; const char* mfr; const char* key; char kind; double num; const char* word; const char* kept; int idx; int total; int skip; const char* hex; };
+struct AccZf { const char* model; const char* model_id; const char* mfr; const char* key; char kind; double num; const char* word; };
+struct AccAx { const char* model; const char* model_id; const char* mfr; const char* key; const char* type; unsigned access; };
+#include "test_parity_access_t4.inc"
+
+// "key=text|key=text": the state the hub keeps for the device ("k:" in AccZ.kept) or the sibling keys of the message ("m:"): a number or a word, as the shadow answers.
+struct AccSetup {
+    std::vector<std::string> keys, texts;
+    std::vector<KeyValue> message;
+    std::vector<T21Kept> kept;
+};
+void acc_setup(AccSetup& a, const char* spec, const char* main_key, const Value& main_value) {
+    if (!spec || !spec[0]) return;
+    const bool is_kept = spec[0] == 'k';
+    std::string rest(spec + 2);
+    std::size_t pos = 0;
+    while (pos < rest.size()) {
+        const std::size_t end = rest.find('|', pos);
+        const std::string kv = rest.substr(pos, end == std::string::npos ? std::string::npos : end - pos);
+        const std::size_t eq = kv.find('=');
+        a.keys.push_back(kv.substr(0, eq)); a.texts.push_back(kv.substr(eq + 1));
+        pos = end == std::string::npos ? rest.size() : end + 1;
+    }
+    if (is_kept) for (std::size_t i = 0; i < a.keys.size(); ++i) a.kept.push_back({a.keys[i].c_str(), a.texts[i].c_str()});
+    else {
+        a.message.push_back({main_key, main_value});
+        for (std::size_t i = 0; i < a.keys.size(); ++i) a.message.push_back({a.keys[i].c_str(), real(static_cast<float>(std::atof(a.texts[i].c_str())))});
+    }
+}
+
+// The frame at `idx` of a write: frame 0 first (it sets how many frames follow), then the one asked for, with the same context.
+Enc3 acc_frame(const PreparedDefinition& d, const char* key, const Value& v, const char* spec, int idx) {
+    AccSetup a;
+    acc_setup(a, spec, key, v);
+    g_t21_kept.assign(a.kept.begin(), a.kept.end());
+    RuntimeContext& ctx = test_ctx();
+    if (!a.kept.empty()) ctx.state_text = &t21_kept_text;
+    if (!a.message.empty()) { ctx.tz_message = a.message.data(); ctx.tz_message_count = static_cast<std::uint8_t>(a.message.size()); }
+    const Enc3 first = encode_n(d, key, v, ctx, 0);
+    return idx == 0 || !first.ok ? first : encode_n(d, key, v, ctx, static_cast<std::uint8_t>(idx));
+}
+
+void access_t4() {
+    access_exposes("access_t4", k_access_t4_exposes, sizeof k_access_t4_exposes / sizeof k_access_t4_exposes[0], false);
+    access_vectors("access_t4", k_access_t4, sizeof k_access_t4 / sizeof k_access_t4[0]);
+    char what[360];
+    // Namron lists exactly z2m's 17 exposes for the keys it decodes: the generator's placeholder `state` / `action` rows are gone (nothing decodes or writes them).
+    if (const PreparedDefinition* d = acc_resolve("access_t4", "4512752/4512753", "TS0601", "_TZE204_p3lqqy2r"))
+        check(d->exposes_count == 17 && !find_expose(*d, "state") && !find_expose(*d, "action"), "access_t4: Namron 4512752/4512753 lists z2m's 17 exposes, no placeholder `state` / `action`");
+    // ZCL writes: the frames z2m sends, in z2m's order; the tsn (and a counter byte named by `skip`) is not compared.
+    for (const AccZ& r : k_access_t4_zw) {
+        const PreparedDefinition* d = acc_resolve("access_t4", r.model, r.model_id, r.mfr);
+        if (!d) continue;
+        const Value v = r.kind == 'b' ? bval(r.num != 0) : r.kind == 's' ? str(r.word) : real(static_cast<float>(r.num));
+        std::snprintf(what, sizeof what, "access_t4: %s write %s %s%s%s -> frame %d of %d, ZCL %s (z2m)", r.model, r.key, r.kind == 's' ? r.word : std::to_string(r.num).c_str(),
+                      r.kept[0] ? " with " : "", r.kept, r.idx, r.total, r.hex);
+        const Enc3 e = acc_frame(*d, r.key, v, r.kept, r.idx);
+        const Bytes want = acc_bytes(r.hex);
+        const std::size_t tsn = (want[0] & 0x04) ? 3 : 1;
+        bool ok = e.ok && e.frame.size() == want.size();
+        for (std::size_t i = 0; ok && i < want.size(); ++i) ok = i == tsn || static_cast<int>(i) == r.skip || e.frame[i] == want[i];
+        if (ok && r.idx == 0) ok = e.before == 0 && e.after + 1 == r.total;   // z2m's order: the main frame first, the hub sends as many frames as z2m
+        if (!ok) { std::printf("  %s: got %s (before %d after %d):", what, e.ok ? "" : "(refused)", e.before, e.after); print_frame(e.frame); }
+        check(ok, what);
+    }
+    for (const AccZf& r : k_access_t4_zf) {
+        const PreparedDefinition* d = acc_resolve("access_t4", r.model, r.model_id, r.mfr);
+        if (!d) continue;
+        const Value v = r.kind == 'b' ? bval(r.num != 0) : r.kind == 's' ? str(r.word) : real(static_cast<float>(r.num));
+        std::snprintf(what, sizeof what, "access_t4: %s write %s %s is refused, nothing sent (z2m throws)", r.model, r.key, r.kind == 's' ? r.word : std::to_string(r.num).c_str());
+        check(!encode(*d, r.key, v, test_ctx()).ok, what);
+    }
+    for (const AccZr& r : k_access_t4_zr) {
+        const PreparedDefinition* d = acc_resolve("access_t4", r.model, r.model_id, std::strcmp(r.model, "micro-duo") == 0 ? "Heatzy" : nullptr);
+        if (!d) continue;
+        InboundApsFrame raw{};
+        const Bytes frame = acc_bytes(r.hex);
+        raw.cluster_id = static_cast<std::uint16_t>(r.cluster); raw.src_endpoint = std::strcmp(r.model, "micro-duo") == 0 ? 11 : 1; raw.dst_endpoint = 1; raw.linkquality = 200;
+        raw.data = std::span<const std::uint8_t>(frame.data(), frame.size());
+        DecodedMessage msg{};
+        RuntimeContext& ctx = test_ctx();
+        DispatchResult res{};
+        if (decode_frame(raw, {}, msg)) res = dispatch_from_zigbee(msg, {}, *d, raw, ctx);
+        bool ok = false;
+        switch (r.kind) {
+            case 'f': ok = has(res, r.key) && approx(f_of(res, r.key), r.num, 1e-4); std::snprintf(what, sizeof what, "access_t4: %s report %s -> %s %g (z2m)", r.model, r.hex, r.key, r.num); break;
+            case 'b': ok = b_is(res, r.key, r.num != 0); std::snprintf(what, sizeof what, "access_t4: %s report %s -> %s %s (z2m)", r.model, r.hex, r.key, r.num != 0 ? "true" : "false"); break;
+            case 's': ok = s_is(res, r.key, r.word); std::snprintf(what, sizeof what, "access_t4: %s report %s -> %s \"%s\" (z2m)", r.model, r.hex, r.key, r.word); break;
+            default:  ok = !has(res, r.key); std::snprintf(what, sizeof what, "access_t4: %s report %s publishes no %s (z2m)", r.model, r.hex, r.key); break;
+        }
+        if (!ok) { std::printf("   published:"); for (unsigned i = 0; i < res.merged.count; ++i) std::printf(" %s", res.merged.items[i].key); std::printf("\n"); }
+        check(ok, what);
+    }
+    // Heatzy micro-duo ble_ota (heatzy.ts bleOtaControl): the command goes to endpoint 11, cluster 0xFC01, and z2m reads the state back; only ON / OFF (the hub takes a Bool too).
+    if (const PreparedDefinition* d = acc_resolve("access_t4", "micro-duo", "micro-duo", "Heatzy")) {
+        std::uint8_t buf[16] = {};
+        const TzDispatchResult r = dispatch_to_zigbee(*d, "ble_ota", str("ON"), test_ctx(), std::span<std::uint8_t>(buf, sizeof buf));
+        check(r.ok && r.endpoint == 11 && r.cluster_id == 0xFC01 && r.read_back.count == 1 && r.read_back.cluster[0] == 0xFC01 && r.read_back.attr[0] == 0x0000,
+              "access_t4: micro-duo ble_ota goes to endpoint 11, cluster 0xFC01, and reads the state back (z2m)");
+        check(!encode(*d, "ble_ota", str("on"), test_ctx()).ok && !encode(*d, "ble_ota", str("maybe"), test_ctx()).ok && !encode(*d, "ble_ota", real(1), test_ctx()).ok &&
+              encode(*d, "ble_ota", bval(false), test_ctx()).ok, "access_t4: micro-duo ble_ota takes ON / OFF (and a Bool) only (z2m: \"ble_ota accepts only ON or OFF\")");
+    }
+    // A thermostat word z2m does not list must never silently do something else: refused (SQ610 `auto`, W600 `on` / a word with other text, W500 an unknown type or a custom type
+    // with nothing kept for ntc_r25 / ntc_beta: z2m throws "Set 'ntc_r25' and 'ntc_beta' to use a custom NTC sensor").
+    for (const char* m : {"SQ610NH", "SQ610RFNH"})
+        if (const PreparedDefinition* d = acc_resolve("access_t4", m, m, nullptr))
+            check(!encode(*d, "system_mode", str("auto"), test_ctx()).ok && !encode(*d, "system_mode", bval(true), test_ctx()).ok, "access_t4: SQ610 system_mode refuses auto / a Bool (z2m's list is off / heat / cool)");
+    if (const PreparedDefinition* d = acc_resolve("access_t4", "WT-A03E", "lumi.airrtc.aeu005", nullptr)) {
+        check(!encode(*d, "system_mode", str("on"), test_ctx()).ok && !encode(*d, "system_mode", str("heater"), test_ctx()).ok && encode(*d, "system_mode", str(" Heat "), test_ctx()).ok,
+              "access_t4: WT-A03E system_mode refuses a word outside off / heat / auto (z2m parseW600EnumName trims and lower-cases)");
+    }
+    if (const PreparedDefinition* d = acc_resolve("access_t4", "UT-A01E", "lumi.airrtc.aeu001", nullptr)) {
+        check(!encode(*d, "ntc_sensor_type", str("ntc_20k"), test_ctx()).ok && !encode(*d, "ntc_sensor_type", str("custom"), test_ctx()).ok && !encode(*d, "ntc_sensor_type", bval(true), test_ctx()).ok,
+              "access_t4: UT-A01E ntc_sensor_type refuses an unknown type and custom without ntc_r25 / ntc_beta");
+    }
+    // z2m's access of every key it lists for these definitions, for the keys the hub lists too (a presence / occupancy shown writable, a setting shown read-only are defects).
+    std::size_t compared = 0;
+    for (const AccAx& r : k_access_t4_ax) {
+        const PreparedDefinition* d = acc_resolve("access_t4", r.model, r.model_id, r.mfr);
+        const Expose* e = d ? find_expose(*d, r.key) : nullptr;
+        if (!e) continue;
+        ++compared;
+        const bool ok = acc_bits(e->access) == r.access;   // the access only: a binary z2m words ("regulator" / "thermostat") the hub lists as an enum is a representation, not an access defect
+        std::snprintf(what, sizeof what, "access_t4: %s lists %s with z2m's access %u", r.model, r.key, r.access);
+        if (!ok) std::printf("  %s: hub access %u\n", what, acc_bits(e->access));
+        check(ok, what);
+    }
+    check(compared > 100, "access_t4: the type / access comparison covers the keys the ZCL definitions list");
+}
+
 int main() {
     access_rows_resolve();
     // ZHC_ACCESS_TASK=N (or "all") runs a task's rows before it is wired below: a task's own red/green loop.
@@ -17510,6 +17644,8 @@ int main() {
     access_t8();
     access_task(10);
     access_t10();
+    access_task(4);
+    access_t4();
     t1_ae720k_state();
     t2_pa44z_match();
     t2_sa12izl();
