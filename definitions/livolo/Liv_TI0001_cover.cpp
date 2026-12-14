@@ -19,17 +19,20 @@ const FzConverter* const kFz_TI0001_cover[] = {
     &::zhc::devices::livolo::kFzLivoloCoverState,
 };
 constexpr const char* kMotorDirection[] = { "FORWARD", "REVERSE" };
+constexpr const char* kCoverStates[] = { "OPEN", "CLOSE", "STOP" };
 constexpr const char* kModels_TI0001_cover[] = { "TI0001-cover" };
 
 }  // namespace
 
 
 constexpr Expose kAutoExposes[] = {
-    {"state",           ExposeType::Binary,  Access::State, nullptr, nullptr, nullptr, 0},
-    {"position",        ExposeType::Numeric, Access::State, "%",     nullptr, nullptr, 0},
+    // z2m's types and bounds (te.coverPosition(), the `options` composite); read-only here: z2m's writes are Livolo's own frames (a genOnOff toggle, then a manufacturer-specific
+    // writeUndiv / writeStructured on genPowerCfg with the fixed tsn 0xE9), which the send path cannot make and nothing can verify without the device (Ruling, access round 2026-12-14).
+    {"state",           ExposeType::Enum,    Access::State, nullptr, nullptr, kCoverStates, 3},
+    {"position",        ExposeType::Numeric, Access::State, "%",     "Position of this cover", nullptr, 0, ExposeCategory::State, 0, 100},
     {"moving",          ExposeType::Binary,  Access::State, nullptr, nullptr, nullptr, 0},
-    {"motor_speed",     ExposeType::Numeric, Access::State, "rpm",   nullptr, nullptr, 0},
-    {"motor_direction", ExposeType::Enum,    Access::State, nullptr, nullptr, kMotorDirection, 2},
+    {"motor_speed",     ExposeType::Numeric, Access::State, "rpm",   "Motor speed", nullptr, 0, ExposeCategory::State, 20, 40},
+    {"motor_direction", ExposeType::Enum,    Access::State, nullptr, "Motor direction", kMotorDirection, 2},
 };
 
 constexpr BindingSpec kAutoBindings[] = {

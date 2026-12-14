@@ -1478,7 +1478,7 @@ void w5_t2_batch_a() {
 
 // Batch B: Sunricher, TERNCY, Candeo, DiY (ELECRAM / MakeDIY / AirWick), DAEWOO, DEVI, easyiot, EFEKTA, Ubisys.
 #define DALI(n) {"state_l" #n, SS}, {"brightness_l" #n, SS}, {"color_temp_l" #n, SS}
-#define WS07(n) {"operation_mode_l" #n, SS}, {"wireless_led_status_l" #n, SS}, {"led_feedback_mode_l" #n, S}, \
+#define WS07(n) {"operation_mode_l" #n, SS}, {"wireless_led_status_l" #n, SS}, {"led_feedback_mode_l" #n, SS}, \
     {"state_l" #n, SS}, {"power_on_behavior_l" #n, SS}
 #define AIRWICK_DAY(d) {"program_" d "_enabled", SS}, {"program_" d "_start", SS}, {"program_" d "_end", SS}, \
     {"program_" d "_interval_min", SS}

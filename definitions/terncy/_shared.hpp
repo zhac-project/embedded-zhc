@@ -146,11 +146,12 @@ inline constexpr const char* kTerncyWs01Actions[] = {
 //   cfgButtonLedPolarity 0x001F UINT8 -> led_feedback_mode positive / negative
 // Written through the cluster's commands, manufacturer code 0x1228: operation_mode by
 // enablePureInput (0x1D), wireless_led_status by setButtonLedStatus (0x1F), {value: uint8}.
-// led_feedback_mode is decoded only: z2m writes cfgButtonLedPolarity from source endpoint 110, which
-// the hub's send path cannot set.
+// led_feedback_mode is written as an attribute write of cfgButtonLedPolarity from the hub's source endpoint 110 (z2m srcEndpoint: 110; TzConverter::src_endpoint),
+// manufacturer code 0x1228, default response on (access round 2026-12-14); the gang label of the key (led_feedback_mode_l2) picks the destination endpoint, as for the others.
 extern const FzConverter kFzTerncyWs01Config;
 extern const TzConverter kTzTerncyWs01OperationMode;
 extern const TzConverter kTzTerncyWs01WirelessLedStatus;
+extern const TzConverter kTzTerncyWs01LedFeedbackMode;
 inline constexpr const char* kTerncyWs01OperationModeValues[] = { "control_relay", "wireless" };
 inline constexpr const char* kTerncyWs01LedStatusValues[] = { "off", "on" };
 inline constexpr const char* kTerncyWs01LedFeedbackValues[] = { "positive", "negative" };

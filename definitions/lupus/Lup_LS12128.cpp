@@ -24,7 +24,13 @@ constexpr const char* kModels_LS12128[] = { "SCM-3-OTA_00.00.03.16TC", "SCM-6-OT
 }  // namespace
 
 
-static constexpr const auto& kAutoExposes = ::zhc::shared_tables::kTbl_Expose_6c68ae4dde6c;
+// z2m e.cover_position().setAccess("state", ea.ALL): state OPEN / CLOSE / STOP and position, both writable (access round 2026-12-14; the shared kTbl_Expose_6c68ae4dde6c listed `state` as a
+// read-only binary although the converters publish and take the words).
+constexpr const char* kCoverStates_LS12128[] = {"OPEN", "CLOSE", "STOP"};
+constexpr Expose kAutoExposes[] = {
+    {"state", ExposeType::Enum, Access::StateSet, nullptr, nullptr, kCoverStates_LS12128, 3},
+    {"position", ExposeType::Numeric, Access::StateSet, "%", "Position of this cover", nullptr, 0, ExposeCategory::State, 0, 100},
+};
 
 static constexpr const auto& kAutoBindings = ::zhc::shared_tables::kTbl_BindingSpec_5a1b58bc63c4;
 

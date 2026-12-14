@@ -22,7 +22,13 @@ static constexpr const auto& kFz_SCM_S1 = ::zhc::shared_tables::kTbl_FzPtr_743a6
 static constexpr const auto& kTz_SCM_S1 = ::zhc::shared_tables::kTbl_TzPtr_8e9a69d10b73;
 constexpr const char* kModels_SCM_S1[] = { "SCM-2_00.00.03.15", "SCM-R_00.00.03.15TC", "SCM_00.00.03.14TC", "SCM_00.00.03.05TC" };
 
-static constexpr const auto& kExp_SCM_S1 = ::zhc::shared_tables::kTbl_Expose_6c68ae4dde6c;
+// z2m e.cover_position().setAccess("state", ea.ALL): state OPEN / CLOSE / STOP and position, both writable (access round 2026-12-14; the shared kTbl_Expose_6c68ae4dde6c listed `state` as a
+// read-only binary although the converters publish and take the words).
+constexpr const char* kCoverStates_SCM_S1[] = {"OPEN", "CLOSE", "STOP"};
+constexpr Expose kExp_SCM_S1[] = {
+    {"state", ExposeType::Enum, Access::StateSet, nullptr, nullptr, kCoverStates_SCM_S1, 3},
+    {"position", ExposeType::Numeric, Access::StateSet, "%", "Position of this cover", nullptr, 0, ExposeCategory::State, 0, 100},
+};
 
 static constexpr const auto& kBind_SCM_S1 = ::zhc::shared_tables::kTbl_BindingSpec_5a1b58bc63c4;
 

@@ -69,8 +69,9 @@ constexpr const char* kCoverStates[] = { "OPEN", "CLOSE", "STOP" };   // z2m cov
 constexpr Expose kAutoExposes[] = {
     {"state", ExposeType::Enum, Access::StateSet, nullptr, nullptr, kCoverStates,
      sizeof(kCoverStates) / sizeof(kCoverStates[0])},
-    {"position", ExposeType::Numeric, Access::StateSet, "%", nullptr, nullptr, 0},
-    {"tilt",     ExposeType::Numeric, Access::State,    "%", nullptr, nullptr, 0},
+    // z2m cover_position_tilt: position and tilt are ea.ALL, 0..100 % (tilt writes goToTiltPercentage: access round 2026-12-14)
+    {"position", ExposeType::Numeric, Access::StateSet, "%", "Position of this cover", nullptr, 0, ExposeCategory::State, 0, 100},
+    {"tilt",     ExposeType::Numeric, Access::StateSet, "%", "Tilt of this cover", nullptr, 0, ExposeCategory::State, 0, 100},
     {"action",   ExposeType::Enum,    Access::State,    nullptr, nullptr, nullptr, 0},
 };
 

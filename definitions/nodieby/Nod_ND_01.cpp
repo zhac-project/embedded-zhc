@@ -69,6 +69,8 @@ constexpr const char* kSensitivityValues_ND_01[] = { "low", "medium", "high" };
 constexpr Expose kExposes_ND_01[] = {
     {"occupancy",      ExposeType::Binary,  Access::State,    nullptr, nullptr, nullptr,                  0},
     {"state",          ExposeType::Binary,  Access::StateSet, nullptr, nullptr, nullptr,                  0},
+    // z2m m.onOff({endpointNames: ["alarm", "siren"]}): the siren is endpoint 2, key state_siren (the sender splits the `siren` label off and writes `state` to endpoint 2).
+    {"state_siren",    ExposeType::Binary,  Access::StateSet, nullptr, "On/off state of the switch", nullptr, 0},
     // Config settings on vendor cluster 0xFC00 — write-only (SET), see header.
     {"led_brightness", ExposeType::Numeric, Access::StateSet, "%",     "Brightness of the status LED",                    nullptr,                  0, ExposeCategory::Config},
     {"volume",         ExposeType::Numeric, Access::StateSet, "%",     "Siren volume",                                    nullptr,                  0, ExposeCategory::Config},

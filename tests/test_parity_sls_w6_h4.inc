@@ -186,12 +186,17 @@ void w6h4_gap() {
           "w6h4: 07703L away_mode ON: DP1 now, DP4 500 ms later (etop_thermostat_away_mode)");
     const Encoded off = encode(*d, "system_mode", str("off"), ctx, 0);
     check(off.r.ok && off.r.gap_ms == 0 && off.r.frames_after == 0, "w6h4: 07703L system_mode off: one frame, no gap");
-    // Only EER53000's converters send from another endpoint than the hub's default.
-    int src = 0;
+    // Only EER53000's converters send from endpoint 11, and only the Terncy WS01 led_feedback_mode converter from 110 (z2m srcEndpoint: 110; access round 2026-12-14).
+    int src = 0, terncy = 0, other = 0;
     for (const PreparedDefinition* p : registries())
-        for (std::size_t i = 0; i < p->to_zigbee_count; ++i)
-            if (p->to_zigbee[i] && p->to_zigbee[i]->src_endpoint) ++src;
-    check(src == 5, "w6h4: five converters send from another endpoint (EER53000's, src 11)");
+        for (std::size_t i = 0; i < p->to_zigbee_count; ++i) {
+            const TzConverter* c = p->to_zigbee[i];
+            if (!c || !c->src_endpoint) continue;
+            if (c->src_endpoint == 11) ++src;
+            else if (c->src_endpoint == 110 && c->key && std::strcmp(c->key, "led_feedback_mode") == 0) ++terncy;
+            else ++other;
+        }
+    check(src == 5 && other == 0 && terncy > 0, "w6h4: five converters send from endpoint 11 (EER53000's), the Terncy led_feedback_mode ones from 110, no other");
 }
 
 // legacy.fz.tuya_cover: running false 3 s after the last running true; the hub's timer (device_shadow) does it.

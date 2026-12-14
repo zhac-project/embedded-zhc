@@ -20,7 +20,11 @@ constexpr TzConverter kTzWrite_YNDX_00591_min_position{
     .cluster_id=0x0102, .command_id=0x02,
     .fn=::zhc::generic::tz_zcl_write_attr,
     .user_config=&kWriteSpec_YNDX_00591_min_position };
-static constexpr const auto& kFz_YNDX_00591 = ::zhc::shared_tables::kTbl_FzPtr_9dccc2cd273a;
+// z2m m.numeric max_position / min_position (closuresWindowCovering 0xF001 / 0xF002, uint8 %, manufacturer code 0x132F): read as well as written (access round 2026-12-14).
+constexpr ::zhc::generic::ZclAttrRow kPositionLimitRows[] = { {0xF001, "max_position"}, {0xF002, "min_position"} };
+constexpr ::zhc::generic::ZclAttrMap kPositionLimitMap{ kPositionLimitRows, sizeof(kPositionLimitRows)/sizeof(kPositionLimitRows[0]), 0x132F };
+constexpr FzConverter kFzPositionLimits = ::zhc::generic::zcl_attr_fz("closuresWindowCovering", &kPositionLimitMap);
+const FzConverter* const kFz_YNDX_00591[] = { &::zhc::generic::kFzCoverPositionTiltZ2m, &kFzPositionLimits };
 const TzConverter* const kTz_YNDX_00591[] = {
     &::zhc::generic::kTzCoverPositionZ2m,
     &::zhc::generic::kTzCoverState,
@@ -38,6 +42,8 @@ constexpr Expose kAutoExposes[] = {
     {"state", ExposeType::Enum, Access::StateSet, nullptr, nullptr, kCoverStates,
      sizeof(kCoverStates) / sizeof(kCoverStates[0])},
     {"position", ExposeType::Numeric, Access::StateSet, "%", nullptr, nullptr, 0},
+    {"max_position", ExposeType::Numeric, Access::StateSet, "%", "Max position", nullptr, 0, ExposeCategory::State, 0, 100},
+    {"min_position", ExposeType::Numeric, Access::StateSet, "%", "Min position", nullptr, 0, ExposeCategory::State, 0, 100},
 };
 
 static constexpr const auto& kAutoBindings = ::zhc::shared_tables::kTbl_BindingSpec_90d30210627a;

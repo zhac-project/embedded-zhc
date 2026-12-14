@@ -14,7 +14,16 @@
 
 namespace zhc::devices::yandex {
 namespace {
-static constexpr const auto& kFz_YNDX_00528 = ::zhc::shared_tables::kTbl_FzPtr_09c796a96b32;
+// z2m m.enumLookup sensitivity {low 0, medium 1, high 2}: msOccupancySensing attribute 0xF000 (enum8), manufacturer code 0x132F; read and written (access round 2026-12-14).
+constexpr ::zhc::generic::ZclWriteLookup kSensitivityLut[] = { {"low", 0}, {"medium", 1}, {"high", 2} };
+constexpr ::zhc::generic::ZclAttrRow kSensitivityRows[] = { {0xF000, "sensitivity", 1, kSensitivityLut, 3} };
+constexpr ::zhc::generic::ZclAttrMap kSensitivityMap{ kSensitivityRows, 1, 0x132F };
+constexpr FzConverter kFzSensitivity = ::zhc::generic::zcl_attr_fz("msOccupancySensing", &kSensitivityMap);
+constexpr ::zhc::generic::ZclWriteSpec kSensitivitySpec{ "sensitivity", 0xF000, 0x30, 0x132F, kSensitivityLut, 3 };
+constexpr TzConverter kTzSensitivity = ::zhc::generic::zcl_write_tz("msOccupancySensing", 0x0406, &kSensitivitySpec);
+// kTbl_FzPtr_09c796a96b32 (kFzOccupancy, kFzIlluminance, kFzBattery) plus the sensitivity decoder
+const FzConverter* const kFz_YNDX_00528[] = { &::zhc::generic::kFzOccupancy, &::zhc::generic::kFzIlluminance, &::zhc::generic::kFzBattery, &kFzSensitivity };
+const TzConverter* const kTz_YNDX_00528[] = { &kTzSensitivity };
 
 constexpr const char* kModels_YNDX_00528[] = { "YNDX-00528" };
 
@@ -23,13 +32,12 @@ constexpr const char* kModels_YNDX_00528[] = { "YNDX-00528" };
 
 // --- hand-authored exposes / bindings (parity sweep 2026-04-28) ---
 // occupancy + illuminance + battery. The mfg `sensitivity` enum
-// (msOccupancySensing attr 0xF000, manu 0x132F) is exposed read-only;
-// per-cluster manu-specific tz helper not yet available — see
-// docs/YANDEX_PARITY.md.
+// (msOccupancySensing attr 0xF000, manu 0x132F) is read and written (kFzSensitivity / kTzSensitivity above).
+constexpr const char* kSensitivityWords[] = { "low", "medium", "high" };
 constexpr Expose kAutoExposes[] = {
     {"occupancy",   ExposeType::Binary,  Access::State, nullptr, nullptr, nullptr, 0},
     {"illuminance", ExposeType::Numeric, Access::State, nullptr, nullptr, nullptr, 0},
-    {"sensitivity", ExposeType::Enum,    Access::State, nullptr, nullptr, nullptr, 0},
+    {"sensitivity", ExposeType::Enum,    Access::StateSet, nullptr, "Sensor sensitivity", kSensitivityWords, 3},
     {"battery",     ExposeType::Numeric, Access::State, "%",     nullptr, nullptr, 0},
     {"voltage",     ExposeType::Numeric, Access::State, "mV",    nullptr, nullptr, 0},
 };
@@ -49,7 +57,7 @@ extern const PreparedDefinition kDef_YNDX_00528{
     .meta=nullptr, .exposes=kAutoExposes, .exposes_count=sizeof(kAutoExposes)/sizeof(kAutoExposes[0]),
     .white_labels=nullptr, .white_labels_count=0,
     .from_zigbee=kFz_YNDX_00528, .from_zigbee_count=sizeof(kFz_YNDX_00528)/sizeof(kFz_YNDX_00528[0]),
-    .to_zigbee=nullptr, .to_zigbee_count=0,
+    .to_zigbee=kTz_YNDX_00528, .to_zigbee_count=sizeof(kTz_YNDX_00528)/sizeof(kTz_YNDX_00528[0]),
     .configure=nullptr, .on_event=nullptr,
 .bindings=kAutoBindings,.bindings_count=sizeof(kAutoBindings)/sizeof(kAutoBindings[0]),
 };

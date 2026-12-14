@@ -381,12 +381,31 @@ bool tz_terncy_ws01_command(std::string_view key, const Value& in, const TzConve
     }
     return false;
 }
+// z2m tzLocal.ws01_led_feedback_mode: lookupNumber(value, WS07_LED_FEEDBACK_MODE {positive 0, negative 1}) (exactly a word), then write cfgButtonLedPolarity (0x001F, uint8) of the
+// cluster with manufacturer code 0x1228 and the default response ON (frame control 0x04), sent from the hub's endpoint 110.
+bool tz_terncy_ws01_led_feedback(std::string_view key, const Value& in, const TzConverter& self, const PreparedDefinition&,
+                                 RuntimeContext&, std::span<std::uint8_t> out, std::size_t& n) {
+    n = 0;
+    if (key != self.key || in.type != ValueType::StringRef || !in.str || out.size() < 9) return false;
+    for (std::uint8_t i = 0; i < sizeof(kWs01LedFeedback) / sizeof(kWs01LedFeedback[0]); ++i) {
+        if (std::strcmp(kWs01LedFeedback[i].label, in.str) != 0) continue;
+        const std::uint8_t f[] = {0x04, 0x28, 0x12, 0x00, 0x02, 0x1F, 0x00, 0x20, static_cast<std::uint8_t>(kWs01LedFeedback[i].value)};
+        std::memcpy(out.data(), f, sizeof(f));
+        n = sizeof(f);
+        return true;
+    }
+    return false;
+}
 }  // namespace
 
 extern const FzConverter kFzTerncyWs01Config = g::zcl_attr_fz("manuSpecificClusterAduroSmart", &kWs01ConfigMap);
 extern const TzConverter kTzTerncyWs01OperationMode{
     .key = "operation_mode", .cluster = "manuSpecificClusterAduroSmart", .cluster_id = 0xFCCC, .command_id = 0x1D,
     .fn = tz_terncy_ws01_command, .user_config = &kWs01PureInput,
+};
+extern const TzConverter kTzTerncyWs01LedFeedbackMode{
+    .key = "led_feedback_mode", .cluster = "manuSpecificClusterAduroSmart", .cluster_id = 0xFCCC, .command_id = 0x02,
+    .fn = tz_terncy_ws01_led_feedback, .user_config = nullptr, .endpoint = 0, .src_endpoint = 110,
 };
 extern const TzConverter kTzTerncyWs01WirelessLedStatus{
     .key = "wireless_led_status", .cluster = "manuSpecificClusterAduroSmart", .cluster_id = 0xFCCC,

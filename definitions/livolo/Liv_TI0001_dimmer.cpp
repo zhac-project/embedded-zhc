@@ -29,7 +29,7 @@ constexpr const char* kModels_TI0001_dimmer[] = { "TI0001-dimmer" };
 
 constexpr Expose kAutoExposes[] = {
     {"state", ExposeType::Binary, Access::StateSet, nullptr, nullptr, nullptr, 0},
-    {"brightness", ExposeType::Numeric, Access::State, nullptr, nullptr, nullptr, 0},
+    {"brightness", ExposeType::Numeric, Access::State, nullptr, nullptr, nullptr, 0, ExposeCategory::State, 0, 254},   // z2m light_brightness 0..254; read-only here (Ruling: Livolo's own write frames)
 };
 
 static constexpr const auto& kAutoBindings = ::zhc::shared_tables::kTbl_BindingSpec_fac588940e7e;

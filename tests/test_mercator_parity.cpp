@@ -50,8 +50,8 @@ InboundApsFrame make_frame(std::uint16_t cluster, std::uint8_t src_ep,
     return f;
 }
 
-bool u_eq(const Value* v, std::uint64_t want) {
-    return v && v->type == ValueType::Uint && v->u == want;
+bool s_eq(const Value* v, const char* want) {
+    return v && v->type == ValueType::StringRef && v->str && std::strcmp(v->str, want) == 0;
 }
 bool b_true(const Value* v)  { return v && v->type == ValueType::Bool && v->b; }
 bool b_false(const Value* v) { return v && v->type == ValueType::Bool && !v->b; }
@@ -107,18 +107,18 @@ void test_fan_decode() {
     // off (0): fan_mode==0, fan_state==false
     auto off = dispatch_fan(def, 0);
     check(off.any_matched,                       "fan off matched");
-    check(u_eq(off.merged.find("fan_mode"), 0),  "fan off fan_mode==0");
+    check(s_eq(off.merged.find("fan_mode"), "off"),  "fan off fan_mode==\"off\" (z2m fz.fan: constants.fanMode)");
     check(b_false(off.merged.find("fan_state")), "fan off fan_state==false");
 
     // medium (2): fan_mode==2, fan_state==true
     auto med = dispatch_fan(def, 2);
     check(med.any_matched,                        "fan medium matched");
-    check(u_eq(med.merged.find("fan_mode"), 2),   "fan medium fan_mode==2");
+    check(s_eq(med.merged.find("fan_mode"), "medium"), "fan medium fan_mode==\"medium\"");
     check(b_true(med.merged.find("fan_state")),   "fan medium fan_state==true");
 
     // high (3): fan_state still true
     auto high = dispatch_fan(def, 3);
-    check(u_eq(high.merged.find("fan_mode"), 3),  "fan high fan_mode==3");
+    check(s_eq(high.merged.find("fan_mode"), "high"),  "fan high fan_mode==\"high\"");
     check(b_true(high.merged.find("fan_state")),  "fan high fan_state==true");
 }
 
