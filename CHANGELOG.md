@@ -1704,7 +1704,7 @@ misaligned). The P4 rev3x image is about 94 % of its 6 MB app slot. The definiti
   none -> 0). HZ-SL10 had no writer at all: `temperature_unit`, `temperature_calibration`, `soil_calibration`, `temperature_sampling`, `soil_sampling`, `soil_warning` (and
   `illuminance_sampling` of the ZG-303L) write now; the unit keeps the hub's enum datapoint (z2m writes a value datapoint, the hub reads both). HY607W-3A `mode_state` writes the one raw
   byte z2m sends ({manual 0, auto 1, temp_override 3}). TYBAC-006 lists `system_mode` (off / cool / heat / fan_only, DP1 power + DP2 mode, written since the Tuya round).
-  Heiwa HPZERAD-V1 `room_name` writes (at most 16 characters, a ZCL string attribute). **Removed:** the placeholder `state` / `action` rows (Mazda TR-M2Z, Tech VNTH-T2; VNTH-T2 keeps
+  Heiwa HPZERAD-V1 `room_name` writes (at most 16 characters, a ZCL string attribute) and now shows the stored name (the report was never decoded: the key stayed empty). **Removed:** the placeholder `state` / `action` rows (Mazda TR-M2Z, Tech VNTH-T2; VNTH-T2 keeps
   `state`, a real datapoint) and TS0601_thermostat_14's `scale_protection` / `boost_heating`, which z2m lists without any datapoint (no frame can be written; nothing publishes them).
   **Read-only now, as z2m:** `window_open` (TR-M2Z, VNTH-T2) and `alarm_switch` (TR-M2Z). Moes ADCBZI01 `custom_week_prog_1..4` stay read-only numbers (z2m's converter has no text form
   for a raw datapoint). **Changed (review fixes):** Tech VNTH-T2 v1 `system_mode` lists `heat` and `off` only (z2m also lists `auto`, but its own converter cannot write it,
@@ -1730,7 +1730,8 @@ misaligned). The P4 rev3x image is about 94 % of its 6 MB app slot. The definiti
   the values the hub kept; a key whose pair is not known yet is refused (z2m would send an empty datapoint). The kept values go back out in the device's own form (z2m re-sends a kept
   baud rate 4800 or a halved interval as it is, which is its flaw). **Changed (D4Z, D4Z-M):** `rs485_baud_rate` was the raw exponent, it is the word 2400 / 4800 / 9600 / 19200 / 38400
   now (z2m's 1200 * 2^raw, an enum); `rs485_data_format` was the code 81..84, it is N81 / E81 / O81 / N82; `data_reporting_interval` was the raw half-seconds, it is seconds now (5..600,
-  step 0.5, z2m halves it); a flag byte outside 0 / 1 publishes no flag. **Nous D5Z was a generator stub and is rebuilt on the D1Z map** (same z2m datapoints): its keys are z2m's now
+  step 0.5, z2m halves it; a value stored before the update is still the raw number until the meter's next report, so a write of another key before that report can re-send it doubled - a stored
+  value above 600 is left out of the set instead). **Changed (D1Z, D5Z, D4Z, D4Z-M):** a flag byte outside 0 / 1 publishes no flag (D1Z's old decoder published ON for any non-zero byte). **Nous D5Z was a generator stub and is rebuilt on the D1Z map** (same z2m datapoints): its keys are z2m's now
   (`faults`, `device_temperature`, `countdown`, `reclosing`, `reclosing_delay`, `prepayment`, `energy_balance`, `energy_balance_add`, `energy_balance_reset`, `power_on_behavior`,
   `energy_produced`, `over_current_threshold_time`, `lost_flow_threshold_time`, `status` as words, voltage / current / power from DP6, the alarm sets flat); **`leakage_current` was divided
   by 10** (z2m: raw mA) and DP6, the packed phase blob, was read as `current`. **Removed (D5Z):** `fault`, `temperature`, `timer`, `reclosing_enable`, `switch_prepayment`, `balance_energy`,
@@ -1759,21 +1760,21 @@ misaligned). The P4 rev3x image is about 94 % of its 6 MB app slot. The definiti
   `current_heating_setpoint` (5..35), `hysteresis` (1..9) and `max_temperature_protection` (20..95) were read-only; the exposes carry z2m's units, bounds and descriptions.
   **Scale fix:** Namron `local_temperature_calibration` is whole degrees (z2m raw): the hub divided the datapoint by 100 and wrote it times 100. **Removed:** Namron's placeholder `state` / `action` rows (nothing
   decoded or wrote them). Atlantic `programming_operation_mode` writes setpoint / schedule / schedule_with_preheat / eco and **now publishes the word** (it published the raw number 0 .. 4: a rule that
-  read `4` reads `eco`). Plugwise `local_temperature_calibration` (-12.5 .. 12.5 °C) and `occupied_cooling_setpoint` (half degrees); Elko `display_text` (at most 14 characters, read and written); Salus FC600
+  read `4` reads `eco`). Plugwise `local_temperature_calibration` (-12.5 .. 12.5 °C) and `occupied_cooling_setpoint` (half degrees); Elko `display_text` (at most 14 characters, read and written; a reported text that is not valid UTF-8 or holds a control byte is not published, an embedded NUL ends it); Salus FC600
   `preset` (schedule / temporary_override / permanent_override / standby / eco, read and written) and SQ610NH / SQ610RFNH `system_mode` (off: one command; heat / cool: two, as z2m); Aqara WT-A03E `system_mode`
   (off / heat / auto: z2m's three writes, heating, schedule and the manual hold released) and UT-A01E `ntc_sensor_type` (the preset's R25 then beta; custom takes `ntc_r25` / `ntc_beta` from the message or the
   kept values); Heatzy micro-duo `ble_ota` (start / stop on endpoint 11, the state read back, published as `ble_ota`). **Stay read-only, no safe write:** Aqara ZNYB01LM `night_light_mode` (z2m rewrites a 32-bit
   field of which the hub keeps one bit), SRTS-A01 / WT-A03E `sensor` (frames carrying the device's IEEE address), NodOn TRV-4-1-00 `child_lock` / `mirror_display` (one bit of hostFlags, whose other bits hold the
   operating mode), Schneider MEG5779 `pi_heating_demand` (z2m lists it writable but its converter has no set) and SONOFF TRV-ZBT `start` (a feature of the read_temperature_control_history composite, not ported).
-- **Switches, covers and others: Terncy wall switches, the SCM roller shutters, Insta 57008000, Lidl PSBZS A1, Mercator SSWF01G, Yandex YNDX-00591 / YNDX_00528, NoDieby ND-01, Silabs series 2 router:
-  the settings z2m lets you write are writable** (access round 2026-12-14). Terncy TERNCY-WS01-S1 .. S4 / D1 .. D4 and WS07-D3 `led_feedback_mode_l1 .. l4` (positive / negative, written from the hub's own
-  endpoint 110 as z2m does). Blaupunkt SCM-S1, Climax SCM-5ZBS and Lupus 12031 / LS12128 (roller shutters) list `state` as the OPEN / CLOSE / STOP enum (the shared list showed a read-only binary although the
+- **Switches, covers and others: the SCM roller shutters, Insta 57008000, Lidl PSBZS A1, Mercator SSWF01G, Yandex YNDX-00591 / YNDX_00528, NoDieby ND-01, Silabs series 2 router:
+  the settings z2m lets you write are writable** (access round 2026-12-14). Blaupunkt SCM-S1, Climax SCM-5ZBS and Lupus 12031 / LS12128 (roller shutters) list `state` as the OPEN / CLOSE / STOP enum (the shared list showed a read-only binary although the
   converters took the words) and `position` 0..100 %. Insta 57008000 `tilt`; Lidl PSBZS A1 `timer` (1..599 min; `frost_lock` is read-only as z2m lists it, it showed a switch; the placeholder `action` row is
   gone); Mercator SSWF01G `fan_mode` (off / low / medium / high / on) and `fan_state` (nothing wrote them before) - `fan_mode` now **publishes z2m's word** (it published the raw number 0 .. 4: a rule that read `2`
-  reads `medium`); Yandex YNDX-00591 `max_position` / `min_position` (listed and read back) and YNDX_00528 `sensitivity` (low / medium / high); NoDieby ND-01 `state_siren`; Silabs series 2 router `reset`
+  reads `medium`); Yandex YNDX-00591 `max_position` / `min_position` (listed and read back) and YNDX_00528 `sensitivity` (low / medium / high); NoDieby ND-01 `state_siren` (a Bool or ON / OFF / TOGGLE; a number is refused, as z2m); Silabs series 2 router `reset`
   (resets the adapter and launches the bootloader: only the word `reset` does it, z2m's converter resets on any value). **Stay read-only, no safe write:** the Livolo TI0001 cover (`state`, `position`,
   `motor_speed`, `motor_direction`) and dimmer `brightness` (Livolo's own frames with a fixed transaction number and a toggle first) and the Terncy DC01 `contact` (z2m's `m.binary` lists it writable, it is a
-  sensor's genBinaryInput presentValue).
+  sensor's genBinaryInput presentValue) and the Terncy TERNCY-WS01-S1 .. S4 / D1 .. D4 and WS07-D3 `led_feedback_mode_l1 .. l4` (positive / negative: z2m writes it from the hub's endpoint 110, the
+  hub's radio registers only its endpoints 1 and 11, so a write would never leave; it becomes writable when the hub registers endpoint 110).
 - **Malformed device reports can no longer overrun a decoder's text buffer**. A Bosch BTH-RA / BTH-RM / BTH-RM230Z `error_state` frame carrying a wider type than z2m's 8-bit bitmap (32-bit all ones, -1)
   wrote past the decoder's stack buffer; it now reads the 8 bits z2m reads ("E01 - … - E08"). Also bounded: Danfoss
   Ally `trigger_time`, SONOFF SWV `rain_delay_end_datetime` (a value wider than its 32-bit attribute is not decoded),

@@ -212,19 +212,24 @@ const char* const kKeysAlarm[] = {
 
 const TuyaAlarmTable* alarm_table(const TuyaDpMapEntry& e) { return static_cast<const TuyaAlarmTable*>(e.expand_cfg); }
 
+bool alarm_listed(std::string_view key) {
+    for (const char* k : kKeysAlarm)
+        if (key == k) return true;
+    return false;
+}
+
 bool alarm_has_key(const TuyaDpMapEntry& row, std::string_view key) {
     const TuyaAlarmTable* t = alarm_table(row);
-    if (!t || !t->defs) return false;
-    bool listed = false;
-    for (const char* k : kKeysAlarm) listed |= key == k;
-    if (!listed) return false;
+    if (!t || !t->defs || !alarm_listed(key)) return false;
     for (std::uint8_t i = 0; i < t->count; ++i)
         if ((t->defs[i].enabled_key && key == t->defs[i].enabled_key) || (t->defs[i].value_key && key == t->defs[i].value_key)) return true;
     return false;
 }
 
-// The record value of a message / kept value (z2m `to`, then Buffer.writeUInt16BE: a fraction is cut, outside 0 .. 65535 throws).
-bool alarm_raw_value(TuyaAlarmXform x, const Value& v, unsigned& out) {
+// The record value of a message / kept value (z2m `to`, then Buffer.writeUInt16BE: a fraction is cut, outside 0 .. 65535 throws). `from_kept`: the hub's own
+// copy, not the user's: a kept data_reporting_interval above the expose range (600 s) is a value stored before the halving (raw half-seconds), re-sent it would be
+// doubled, so it counts as unknown (its record is left out). A stored value inside the range cannot be told from a new one; the meter's next report replaces it.
+bool alarm_raw_value(TuyaAlarmXform x, const Value& v, unsigned& out, bool from_kept) {
     double n = 0;
     switch (x) {
         case TuyaAlarmXform::DataFormat:
@@ -240,6 +245,7 @@ bool alarm_raw_value(TuyaAlarmXform x, const Value& v, unsigned& out) {
         case TuyaAlarmXform::Div10:
         case TuyaAlarmXform::Div2: {
             if (!number_of(v, n)) return false;
+            if (x == TuyaAlarmXform::Div2 && from_kept && n > 600.0) return false;
             const double r = std::round(n * (x == TuyaAlarmXform::Div10 ? 10.0 : 2.0));   // a float32 0.1 step: rounded, z2m's product is cut
             if (!(r >= 0.0 && r <= 65535.0)) return false;
             out = static_cast<unsigned>(r);
@@ -252,23 +258,47 @@ bool alarm_raw_value(TuyaAlarmXform x, const Value& v, unsigned& out) {
     }
 }
 
+// A sibling key of the message WITHOUT consuming it: its value, and its index (the bit of tz_consumed). A record that goes out takes its message siblings; a record
+// that is dropped leaves them alone, so the sender writes them on their own (a consumed key is reported as sent and lands in the shadow).
+const Value* peek(const RuntimeContext& ctx, const char* name, int& at) {
+    for (std::uint8_t i = 0; ctx.tz_message && i < ctx.tz_message_count && i < 32; ++i)
+        if (ctx.tz_message[i].key && std::strcmp(ctx.tz_message[i].key, name) == 0) { at = i; return &ctx.tz_message[i].value; }
+    return nullptr;
+}
+
+// One half of a record (its flag or its value) as this write sees it: the key written, a sibling of the message (a write key only: the id 9 record, device_locating, is no write
+// key, a `device_locating` in the message is its own DP101 write), else the kept state. `user`: the user gave it (written or in the message), so a value that is no value refuses
+// the write; a kept one that is no value is just unknown. `at`: the message index to consume once the record is emitted.
+struct AlarmSrc { Value v{}; char buf[48]; int at = -1; bool user = false; };
+bool alarm_src(RuntimeContext& ctx, std::string_view key, const Value& in, const char* name, AlarmSrc& s) {
+    if (key == name) { s.v = in; s.user = true; return true; }
+    if (alarm_listed(name))
+        if (const Value* m = peek(ctx, name, s.at)) { s.v = *m; s.user = true; return true; }
+    return kept(ctx, name, s.v, s.buf);
+}
+
 bool encode_alarm_set(const TuyaDpMapEntry& e, std::string_view key, const Value& in, RuntimeContext& ctx,
                       std::uint8_t* payload, std::uint16_t cap, std::uint16_t& len) {
     const TuyaAlarmTable* tbl = alarm_table(e);
     if (!tbl || !tbl->defs || tbl->count == 0 || !alarm_has_key(e, key)) return false;
     std::uint16_t n = 0;
+    std::uint32_t take = 0;   // the message keys whose record is in the frame
     bool wrote = false;
     for (std::uint8_t i = 0; i < tbl->count; ++i) {
         const TuyaAlarmDef& d = tbl->defs[i];
         if (!d.enabled_key) continue;
         const bool mine = key == d.enabled_key || (d.value_key && key == d.value_key);
-        char fb[48], vb[48];
-        Value fv{}, vv{};
+        AlarmSrc f, s;
         bool on = false;
         unsigned value = 0;
-        // z2m leaves a record out when its flag or its value is unknown (message and state both lack it); a kept value that is no value is unknown too.
-        if (!value_for(ctx, key, in, d.enabled_key, fv, fb) || !value_as_bool(fv, on)) { if (mine) return false; continue; }
-        if (d.value_key && (!value_for(ctx, key, in, d.value_key, vv, vb) || !alarm_raw_value(d.xform, vv, value))) { if (mine) return false; continue; }
+        // z2m leaves a record out when its flag or its value is unknown (message and state both lack it); a kept value that is no value is unknown too. A value the user gave
+        // (written, or a sibling of the message) that is no value makes z2m throw: the whole write is refused, nothing goes out and nothing is consumed.
+        if (!alarm_src(ctx, key, in, d.enabled_key, f)) { if (mine) return false; continue; }
+        if (!value_as_bool(f.v, on)) { if (mine || f.user) return false; continue; }
+        if (d.value_key) {
+            if (!alarm_src(ctx, key, in, d.value_key, s)) { if (mine) return false; continue; }
+            if (!alarm_raw_value(d.xform, s.v, value, !s.user)) { if (mine || s.user) return false; continue; }
+        }
         if (static_cast<unsigned>(n) + 4u > cap) return false;
         payload[n]     = d.id;
         payload[n + 1] = on ? 1 : 0;
@@ -276,8 +306,11 @@ bool encode_alarm_set(const TuyaDpMapEntry& e, std::string_view key, const Value
         payload[n + 3] = static_cast<std::uint8_t>(value);
         n += 4;
         wrote |= mine;
+        if (f.at >= 0) take |= std::uint32_t{1} << f.at;
+        if (s.at >= 0) take |= std::uint32_t{1} << s.at;
     }
     if (!wrote) return false;
+    ctx.tz_consumed |= take;
     len = n;
     return true;
 }

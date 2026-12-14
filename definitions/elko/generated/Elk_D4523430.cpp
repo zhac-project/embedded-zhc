@@ -41,6 +41,7 @@
 //     at most 14 characters) and the map above decodes it (access round 2026-12-14).
 
 #include "definitions/_generic/_shared.hpp"
+#include "zhc/runtime/device_text.hpp"
 #include "zhc/runtime/dispatch.hpp"
 #include <cmath>
 #include <cstdio>
@@ -185,7 +186,9 @@ bool fz_elko_thermostat(const DecodedMessage& msg,
         if (!v) continue;
         if (e.kind == ElkoFzKind::Text) {
             if (v->type != ValueType::BytesRef) continue;
-            const char* text = ctx.alloc_str(reinterpret_cast<const char*>(v->bytes.data()), v->bytes.size());
+            std::size_t n = 0;
+            if (!device_text(v->bytes, n)) continue;   // device bytes into a JSON string: valid UTF-8 only
+            const char* text = ctx.alloc_str(reinterpret_cast<const char*>(v->bytes.data()), n);
             if (!text) continue;
             Value o{}; o.type = ValueType::StringRef; o.str = text;
             out.put(e.out_key, o);

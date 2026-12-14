@@ -11,9 +11,9 @@
 // (system_mode). z2m's fz.thermostat additionally decodes
 // occupiedCoolingSetpoint (attr 0x0011) -> occupied_cooling_setpoint and
 // programingOperMode (attr 0x0025) -> programming_operation_mode, both of
-// which this def EXPOSES. Without the extras converter those two reports were
-// dead on read. kFzAtlanticThermostatExtras closes that gap (the setpoint in
-// °C and the enum raw, same convention as kFzThermostat).
+// which this def EXPOSES. The generic kFzThermostat drops the first:
+// kFzAtlanticThermostatExtras decodes it (in °C, same convention as
+// kFzThermostat); the second is kFzThermostatZ2m's (z2m's words).
 //
 // Wire format notes:
 //   * Default device endpoint is 1 for all hvacFanCtrl/hvacThermostat
@@ -218,8 +218,8 @@ constexpr const char* kProgOperModeValues[] = {
 const FzConverter* const kFz_GW003_AS_IN_TE_FC[] = {
     &::zhc::generic::kFzThermostatZ2m,
     &::zhc::generic::kFzFanMode,
-    // Adds occupied_cooling_setpoint (attr 0x0011) +
-    // programming_operation_mode (attr 0x0025) that kFzThermostat drops.
+    // Adds occupied_cooling_setpoint (attr 0x0011), which kFzThermostat drops
+    // (programming_operation_mode, attr 0x0025, is kFzThermostatZ2m's).
     &kFzAtlanticThermostatExtras,
 };
 const TzConverter* const kTz_GW003_AS_IN_TE_FC[] = {
@@ -227,9 +227,9 @@ const TzConverter* const kTz_GW003_AS_IN_TE_FC[] = {
     &::zhc::generic::kTzThermostatOccupiedHeatingSetpoint,
     // kTzThermostat covers occupied_heating_setpoint +
     // current_heating_setpoint + system_mode (off/auto/cool/heat).
-    // Cool setpoint, dry/fan_only modes, programming_operation_mode
-    // and tz.fan_mode are not yet covered by generic Tz — see PARITY
-    // doc for the gap list.
+    // Cool setpoint, dry/fan_only modes and tz.fan_mode are not yet
+    // covered by generic Tz — see PARITY doc for the gap list
+    // (programming_operation_mode is written by the last entry below).
     &::zhc::generic::kTzThermostat,
     &kTzAtlanticQuietFan,
     &kTzAtlanticLouverPos,

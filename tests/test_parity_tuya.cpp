@@ -17196,6 +17196,16 @@ void access_t9() {
         }
         check(encode(*d, "room_name", str("\xd0\x9a\xd1\x83\xd1\x85\xd0\xbd\xd1\x8f"), ctx).ok, "access_t9: Heiwa room_name takes 5 characters of 2 bytes (z2m counts characters)");
         check(!encode(*d, "room_name", str("0123456789abcdefg"), ctx).ok && !encode(*d, "room_name", real(5), ctx).ok, "access_t9: Heiwa room_name refuses 17 characters and a number (z2m throws)");
+        // Fix wave (review b4-M8): the report of room_name (the ZCL decoder gives a CHAR_STR as bytes, the decode read a string and never published it) publishes z2m's text; a text that is no
+        // UTF-8 or holds a control byte publishes nothing (device text goes into a JSON string).
+        const struct { const char* hex; const char* text; } room[] = {
+            {"18000a280442074b69746368656e", "Kitchen"}, {"18000a28044202c3a9", "\xc3\xa9"}, {"18000a2804420341ff42", nullptr}, {"18000a28044202c341", nullptr},
+            {"18000a28044202e282", nullptr}, {"18000a28044203410142", nullptr}, {"18000a28044203410042", "A"} };
+        for (const auto& r : room) {
+            const DispatchResult res = t19_send(*d, 0x0201, 25, acc_bytes(r.hex), test_ctx());
+            std::snprintf(what, sizeof what, "access_t9: Heiwa room_name report %s %s", r.hex, r.text ? "publishes the text (z2m)" : "publishes no room_name (not text)");
+            check(r.text ? s_is(res, "room_name", r.text) : !has(res, "room_name"), what);
+        }
         const Expose* x = find_expose(*d, "room_name");
         check(x && x->type == ExposeType::String && x->access == Access::StateSet && x->category == ExposeCategory::Config && x->description &&
                   std::strcmp(x->description, "Room name shown by the stock UI; maximum 16 characters") == 0, "access_t9: Heiwa room_name is a StateSet text config expose (z2m m.text)");
@@ -17295,6 +17305,52 @@ void access_t8() {
         std::snprintf(what, sizeof what, "access_t8: %s refuses leakage_current_alarm when its value is not kept (the other record alone would go out: z2m loses the change)", d->model);
         check(!encode(*d, "leakage_current_alarm", bval(true), t22_ctx({{"device_temperature_alarm", "0"}, {"device_temperature_threshold", "80"}})).ok, what);
     }
+    // Fix wave (review b3-I1): a message sibling is consumed only when its record goes out (the sender writes a key that is not consumed on its own), and a value of the message
+    // that is no value refuses the whole write (z2m throws). Kept: only the over-voltage pair, so a sibling flag of another record has no threshold and its record is dropped.
+    for (const PreparedDefinition* d : {d1z, d5z}) {
+        if (!d) continue;
+        const T22Kept ov = {{"over_voltage_alarm", "1"}, {"over_voltage_threshold", "275"}};
+        const T22Kept ov_uv = {{"over_voltage_alarm", "1"}, {"over_voltage_threshold", "275"}, {"under_voltage_alarm", "1"}, {"under_voltage_threshold", "175"}};
+        const Bytes ov_off = t44_record(18, 0, {3, 0, 0x01, 0x13});
+        const KeyValue flag_only[] = {{"over_voltage_alarm", bval(false)}, {"under_voltage_alarm", bval(true)}};
+        RuntimeContext& c1 = t22_ctx(ov);
+        c1.tz_message = flag_only; c1.tz_message_count = 2;
+        std::snprintf(what, sizeof what, "access_t8: %s over_voltage_alarm false + a sibling flag with no threshold -> the over-voltage record only, the sibling is not carried", d->model);
+        bytes_are(encode(*d, "over_voltage_alarm", bval(false), c1), ov_off, what);
+        check((c1.tz_consumed & 2u) == 0, what);
+        RuntimeContext& c2 = t22_ctx(ov);
+        c2.tz_message = flag_only; c2.tz_message_count = 2;
+        std::snprintf(what, sizeof what, "access_t8: %s the sibling flag with no threshold is refused on its own write and consumes nothing", d->model);
+        check(!encode(*d, "under_voltage_alarm", bval(true), c2).ok && c2.tz_consumed == 0, what);
+        // an out-of-range number / a flag that is no flag in the message: z2m throws, nothing goes out, nothing is consumed
+        const KeyValue big[] = {{"over_voltage_alarm", bval(false)}, {"under_voltage_threshold", real(99999)}};
+        const KeyValue odd[] = {{"over_voltage_alarm", bval(false)}, {"under_voltage_alarm", str("maybe")}};
+        const KeyValue good[] = {{"over_voltage_alarm", bval(false)}, {"under_voltage_threshold", real(150)}};
+        RuntimeContext& c3 = t22_ctx(ov_uv);
+        c3.tz_message = big; c3.tz_message_count = 2;
+        std::snprintf(what, sizeof what, "access_t8: %s refuses a write whose message carries under_voltage_threshold 99999 (z2m: writeUInt16BE throws) and consumes nothing", d->model);
+        check(!encode(*d, "over_voltage_alarm", bval(false), c3).ok && c3.tz_consumed == 0, what);
+        RuntimeContext& c4 = t22_ctx(ov_uv);
+        c4.tz_message = odd; c4.tz_message_count = 2;
+        std::snprintf(what, sizeof what, "access_t8: %s refuses a write whose message carries under_voltage_alarm \"maybe\" and consumes nothing", d->model);
+        check(!encode(*d, "over_voltage_alarm", bval(false), c4).ok && c4.tz_consumed == 0, what);
+        RuntimeContext& c5 = t22_ctx(ov_uv);
+        c5.tz_message = good; c5.tz_message_count = 2;
+        std::snprintf(what, sizeof what, "access_t8: %s a valid sibling value goes in the frame and is consumed (under_voltage 150 -> 0x0096)", d->model);
+        bytes_are(encode(*d, "over_voltage_alarm", bval(false), c5), t44_record(18, 0, {3, 0, 0x01, 0x13, 4, 1, 0x00, 0x96}), what);
+        check((c5.tz_consumed & 2u) != 0 && (c5.tz_consumed & 1u) == 0, what);
+        // message order must not matter: the refused key first, then the key that goes out; the refused one never flips to carried
+        const KeyValue swapped[] = {{"under_voltage_alarm", bval(true)}, {"over_voltage_alarm", bval(false)}};
+        RuntimeContext& c6 = t22_ctx(ov);
+        c6.tz_message = swapped; c6.tz_message_count = 2;
+        std::snprintf(what, sizeof what, "access_t8: %s message [under_voltage_alarm, over_voltage_alarm]: the first is refused and consumes nothing", d->model);
+        check(!encode(*d, "under_voltage_alarm", bval(true), c6).ok && c6.tz_consumed == 0, what);
+        RuntimeContext& c7 = t22_ctx(ov);
+        c7.tz_message = swapped; c7.tz_message_count = 2;
+        std::snprintf(what, sizeof what, "access_t8: %s message [under_voltage_alarm, over_voltage_alarm]: the second goes out and does not carry the refused first", d->model);
+        bytes_are(encode(*d, "over_voltage_alarm", bval(false), c7), ov_off, what);
+        check((c7.tz_consumed & 1u) == 0, what);
+    }
     if (d4z && d4zm) {
         for (const PreparedDefinition* d : {d4z, d4zm}) {
             std::snprintf(what, sizeof what, "access_t8: %s refuses rs485_address 5 / data_reporting_interval 7.5 with no kept set", d->model);
@@ -17330,6 +17386,25 @@ void access_t8() {
         // device_locating on the D4Z-M is its own datapoint (DP101, z2m `[101, "device_locating", onOff]`), not the id 9 record of DP18; the record's own value key is no write key.
         bytes_are(encode(*d4zm, "device_locating", bval(true), ctx), t44_record(101, 1, {1}), "access_t8: D4Z-M device_locating true -> DP101 bool 1 (z2m), not the alarm set");
         check(!encode(*d4z, "device_locating_threshold", real(5), t22_ctx({{"device_locating", "0"}})).ok, "access_t8: D4Z device_locating_threshold is no write key (z2m lists no expose for it)");
+        // Fix wave (review b3-I1): the id 9 record (device_locating) is no write key: it echoes the KEPT pair, a `device_locating` in the same message is the DP101 write of its own and stays the sender's.
+        const T22Kept oc = {{"over_current_alarm", "0"}, {"over_current_threshold", "100"}, {"device_locating", "0"}, {"device_locating_threshold", "5"}};
+        const KeyValue locate[] = {{"over_current_alarm", bval(true)}, {"device_locating", bval(true)}};
+        RuntimeContext& l1 = t22_ctx(oc);
+        l1.tz_message = locate; l1.tz_message_count = 2;
+        bytes_are(encode(*d4zm, "over_current_alarm", bval(true), l1), t44_record(18, 0, {1, 1, 0, 100, 9, 0, 0, 5}), "access_t8: D4Z-M over_current_alarm + device_locating in one message: record 9 keeps the kept locate state, not the message's");
+        check((l1.tz_consumed & 2u) == 0, "access_t8: D4Z-M over_current_alarm + device_locating in one message: device_locating is not consumed");
+        RuntimeContext& l2 = t22_ctx(oc);
+        l2.tz_message = locate; l2.tz_message_count = 2;
+        bytes_are(encode(*d4zm, "device_locating", bval(true), l2), t44_record(101, 1, {1}), "access_t8: D4Z-M device_locating in a message with an alarm key still goes out as DP101 bool 1");
+        // Fix wave (review b3-M2): a kept data_reporting_interval above the expose range (600 s) is an old raw value (the key held raw half-seconds before the halving): it counts as unknown and
+        // its record is left out, never re-sent doubled; a kept value in range, and a written one, go out as before.
+        for (const PreparedDefinition* d : {d4z, d4zm}) {
+            const T22Kept old_raw = {{"over_current_alarm", "0"}, {"over_current_threshold", "100"}, {"custom_data_reporting_interval", "1"}, {"data_reporting_interval", "900"}};
+            std::snprintf(what, sizeof what, "access_t8: %s a kept data_reporting_interval 900 (an old raw value) is left out of the set, not re-sent as 1800", d->model);
+            bytes_are(encode(*d, "over_current_alarm", bval(true), t22_ctx(old_raw)), t44_record(18, 0, {1, 1, 0, 100}), what);
+            std::snprintf(what, sizeof what, "access_t8: %s a written data_reporting_interval 5 still goes out as 10 next to the same kept set", d->model);
+            bytes_are(encode(*d, "data_reporting_interval", real(5), t22_ctx(old_raw)), t44_record(18, 0, {1, 0, 0, 100, 8, 1, 0, 10}), what);
+        }
     }
     // D5Z, rebuilt on the D1Z map: DP15 leakage_current is z2m's raw mA (the stub divided by 10), DP110 energy_produced /100, DP125 raw seconds; the fake generated keys are gone.
     if (d5z) {
@@ -17614,6 +17689,19 @@ void access_t4() {
         check(d->exposes_count == 17 && !find_expose(*d, "state") && !find_expose(*d, "action"), "access_t4: Namron 4512752/4512753 lists z2m's 17 exposes, no placeholder `state` / `action`");
     access_zcl("access_t4", k_access_t4_zw, sizeof k_access_t4_zw / sizeof k_access_t4_zw[0], k_access_t4_zf, sizeof k_access_t4_zf / sizeof k_access_t4_zf[0],
                k_access_t4_zr, sizeof k_access_t4_zr / sizeof k_access_t4_zr[0], k_access_t4_ax, sizeof k_access_t4_ax / sizeof k_access_t4_ax[0]);
+    // Fix wave (review b4-M7): display_text of a report is device text for a JSON string. A text with invalid UTF-8 (a lone 0xFF, a cut or interrupted sequence) or a control byte publishes
+    // nothing; an embedded NUL ends the text (a C string); valid multi-byte text is published as it is.
+    if (const PreparedDefinition* d = acc_resolve("access_t4", "4523430", "Super TR", nullptr)) {
+        const struct { const char* hex; const char* text; } disp[] = {
+            {"18000a0204420568656c6c6f", "hello"}, {"18000a02044203c3a97a", "\xc3\xa9z"}, {"18000a0204420341ff42", nullptr}, {"18000a02044202c341", nullptr},
+            {"18000a02044202e282", nullptr}, {"18000a02044203410142", nullptr}, {"18000a02044203410042", "A"}, {"18000a02044202c080", nullptr}, {"18000a02044203eda080", nullptr} };
+        for (const auto& r : disp) {
+            const DispatchResult res = t19_send(*d, 0x0201, 1, acc_bytes(r.hex), test_ctx());
+            char what[200];
+            std::snprintf(what, sizeof what, "access_t4: Elko 4523430 display_text report %s %s", r.hex, r.text ? "publishes the text" : "publishes no display_text (not text)");
+            check(r.text ? s_is(res, "display_text", r.text) : !has(res, "display_text"), what);
+        }
+    }
     // Heatzy micro-duo ble_ota (heatzy.ts bleOtaControl): the command goes to endpoint 11, cluster 0xFC01, and z2m reads the state back; only ON / OFF (the hub takes a Bool too).
     if (const PreparedDefinition* d = acc_resolve("access_t4", "micro-duo", "micro-duo", "Heatzy")) {
         std::uint8_t buf[16] = {};
@@ -17692,6 +17780,27 @@ void access_t6() {
         check(e && e->type == ExposeType::Binary && e->access == Access::StateSet, "access_t6: ND-01 lists state_siren as a writable binary (z2m m.onOff endpoint siren)");
         check(!encode(*d, "state", str("maybe"), test_ctx()).ok && !encode(*d, "state", str(""), test_ctx()).ok && !encode(*d, "state", real(7), test_ctx()).ok,
               "access_t6: ND-01 `state` (the siren's too) refuses an unknown word and a stray number: the siren sounds only for ON / true / TOGGLE");
+        // Fix wave (review b4-M1): z2m's tz.on_off throws for ANY number (value.toLowerCase()), so the siren (endpoint 2) takes only a Bool or the words ON / OFF / TOGGLE: a Uint / Int 7 started it
+        // through the generic writer (every non-zero number but 2 was ON). The alarm's own `state` (endpoint 1) keeps the generic writer's numbers.
+        for (const Value& v : {uval(7), ival(7), real(7), uval(1), uval(0), ival(2), ival(-1)}) {
+            RuntimeContext& c = test_ctx();
+            c.tz_endpoint = 2;
+            std::snprintf(what, sizeof what, "access_t6: ND-01 siren (endpoint 2) refuses the number %s %g (z2m throws)", v.type == ValueType::Uint ? "Uint" : v.type == ValueType::Int ? "Int" : "Float",
+                          v.type == ValueType::Uint ? static_cast<double>(v.u) : v.type == ValueType::Int ? static_cast<double>(v.i) : static_cast<double>(v.f));
+            check(!encode(*d, "state", v, c).ok, what);
+        }
+        for (const Value& v : {bval(true), bval(false), str("ON"), str("OFF"), str("TOGGLE"), str("off")}) {
+            RuntimeContext& c = test_ctx();
+            c.tz_endpoint = 2;
+            const Enc e = encode(*d, "state", v, c);
+            std::snprintf(what, sizeof what, "access_t6: ND-01 siren (endpoint 2) still takes a Bool and ON / OFF / TOGGLE (genOnOff command)");
+            check(e.ok && e.cluster == 0x0006 && e.frame.size() == 3, what);
+        }
+        {
+            RuntimeContext& c = test_ctx();
+            c.tz_endpoint = 1;
+            check(encode(*d, "state", uval(1), c).ok, "access_t6: ND-01 `state` (the alarm, endpoint 1) is unchanged: the generic writer");
+        }
     }
     // The rows kept read-only stay listed and refuse writes: Livolo (own frames, fixed tsn), DC01 contact (a sensor's presentValue).
     for (const auto& c : {std::pair<const char*, const char*>{"TI0001-cover", "state"}, {"TI0001-cover", "position"}, {"TI0001-cover", "motor_speed"}, {"TI0001-cover", "motor_direction"},

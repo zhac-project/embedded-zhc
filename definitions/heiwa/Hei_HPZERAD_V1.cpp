@@ -39,6 +39,8 @@
 #include <span>
 #include <string_view>
 #include "definitions/_generic/_shared.hpp"
+#include "zhc/runtime/device_text.hpp"
+#include "zhc/runtime/dispatch.hpp"
 
 namespace zhc::devices::heiwa {
 namespace {
@@ -113,7 +115,7 @@ constexpr EnumAttr kEnums[] = {
 };
 
 bool fz_heiwa_thermostat(const DecodedMessage& msg, const FzConverter&,
-                         const PreparedDefinition&, RuntimeContext&,
+                         const PreparedDefinition&, RuntimeContext& ctx,
                          FixedPayload<ZHC_FIXED_PAYLOAD_CAP>& out) {
     bool emitted = false;
     std::int64_t raw = 0;
@@ -169,10 +171,14 @@ bool fz_heiwa_thermostat(const DecodedMessage& msg, const FzConverter&,
             emitted = true;
         }
     }
-    // 0x0428 room name — read-only string.
-    if (const Value* v = msg.payload.find("1064"); v && v->type == ValueType::StringRef && v->str) {
-        put_s(out, "room_name", v->str);
-        emitted = true;
+    // 0x0428 room name — a ZCL CHAR_STR: the decoder gives its bytes (BytesRef), published as text when they are valid UTF-8 (z2m publishes the string).
+    if (const Value* v = msg.payload.find("1064"); v && v->type == ValueType::BytesRef) {
+        std::size_t n = 0;
+        if (device_text(v->bytes, n))
+            if (const char* t = ctx.alloc_str(reinterpret_cast<const char*>(v->bytes.data()), n)) {
+                put_s(out, "room_name", t);
+                emitted = true;
+            }
     }
     return emitted;
 }
