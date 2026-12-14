@@ -1680,6 +1680,18 @@ misaligned). The P4 rev3x image is about 94 % of its 6 MB app slot. The definiti
   The datapoint writer still takes them. z2m keys with no datapoint here stay unlisted (EZCP04 / A08-Z10T `alarm_state`, E02C-Z10T `charge_status`,
   EZC04 `co2_state`, E04CF-Z10T `gas_sensor_state` / `co_state`, R12LM-Z11T `scan_result`, NAS-PS10B2 `human_motion_state` / `presence_time`,
   NAS-STH02B2 `battery_state`).
+- **Thermostats: Avatto TRV26 / ME168 / TRV60, Engo EONE-230W / EONE-BATB / E25-BATB / E25-230 / EONE / E40 / ECB62-ZB: the settings z2m lets you write are
+  writable** (access round 2026-12-14). They were exposed read-only (Access::State, no unit, no bounds), although every datapoint already had its writer. Each
+  definition now lists z2m's exposes for the keys it decodes, with z2m's unit, bounds and description: `current_heating_setpoint`, `local_temperature_calibration`
+  (TRV26 / TRV60 / Engo, ME168), `eco_` / `comfort_` / `holiday_temperature`, `boost_time`, `max_` / `min_temperature_limit`, `open_window_temperature`,
+  `window_detection`, `scale_protection` (TRV26), `max_temperature` / `min_temperature`, `backlight` / `brightness`, `frost_set`, `holiday_days`,
+  the floor limits (EONE-230W, EONE-BATB), `delta_t_rcwc_alg`, `trv_frost_protection` (E25-BATB) and the ECB62-ZB zone names. Every scale was checked against
+  z2m's converters (divideBy10 / raw, negative calibrations, 0.5 steps): none was wrong. **Changed:** the ECB62-ZB zone names (DP111-118) are string datapoints, read and
+  written as text (the shared map had value rows); TRV26 DP14 / DP39 and E25-BATB DP128 (z2m `raw` behind a binary expose) are bool rows now (z2m itself sends the
+  words ON / OFF as a string datapoint there, which a bool datapoint ignores; the hub writes the bool), a value report still decodes as 0 / 1. **Removed:** the
+  placeholder `state` / `action` rows (nothing publishes them; EONE-230W, EONE-BATB, E25-BATB, E25-230 keep z2m's real `state` where z2m lists it).
+  **Read-only now, as z2m:** ME168 `window_open`, TRV60 `out_door_sensor1..3` and `fault`, ECB62-ZB `zone_1..6`, `zone_a` / `zone_b`, `pump_state`, `boiler_state` and
+  the `zone_N_linked` flags (they showed a switch).
 - **Malformed device reports can no longer overrun a decoder's text buffer**. A Bosch BTH-RA / BTH-RM / BTH-RM230Z `error_state` frame carrying a wider type than z2m's 8-bit bitmap (32-bit all ones, -1)
   wrote past the decoder's stack buffer; it now reads the 8 bits z2m reads ("E01 - … - E08"). Also bounded: Danfoss
   Ally `trigger_time`, SONOFF SWV `rain_delay_end_datetime` (a value wider than its 32-bit attribute is not decoded),

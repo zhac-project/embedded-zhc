@@ -16895,6 +16895,8 @@ void access_task(int task) {
 struct AccVec { const char* model; const char* model_id; const char* mfr; char op; const char* key; char kind; double num; const char* word; int dp; int type; const char* hex; };
 struct AccExp { const char* model; const char* model_id; const char* mfr; const char* key; const char* type; unsigned access; const char* unit; double min, max, step;
                 const char* values; const char* desc; const char* cat; };
+// A row the definition lists on purpose although it is not z2m's (a decoded key z2m lists no row for, or one whose words the hub keeps): counted by access_exposes' exact check.
+struct AccKeep { const char* model; const char* model_id; const char* mfr; const char* key; };
 
 Bytes acc_bytes(const char* h) {
     Bytes b;
@@ -16928,9 +16930,17 @@ void access_vectors(const char* tag, const AccVec* rows, std::size_t n) {
     }
 }
 
-// The definition lists z2m's exposes (exactly them unless `exact` is off, a definition that keeps its placeholder rows): keys, types, access, units, bounds, enum words, descriptions, categories.
-void access_exposes(const char* tag, const AccExp* rows, std::size_t n, bool exact = true) {
+// The definition lists z2m's exposes (exactly them plus its AccKeep rows, unless `exact` is off, a definition that keeps its placeholder rows): keys, types, access, units, bounds, enum words, descriptions, categories.
+void access_exposes(const char* tag, const AccExp* rows, std::size_t n, bool exact = true, const AccKeep* keeps = nullptr, std::size_t nk = 0) {
     std::map<const PreparedDefinition*, std::size_t> count;
+    for (std::size_t i = 0; i < nk; ++i) {
+        const PreparedDefinition* d = acc_resolve(tag, keeps[i].model, keeps[i].model_id, keeps[i].mfr);
+        if (!d) continue;
+        ++count[d];
+        char what[260];
+        std::snprintf(what, sizeof what, "%s_exposes: %s keeps its own row %s", tag, keeps[i].model, keeps[i].key);
+        check(find_expose(*d, keeps[i].key) != nullptr, what);
+    }
     for (std::size_t i = 0; i < n; ++i) {
         const AccExp& x = rows[i];
         const PreparedDefinition* d = acc_resolve(tag, x.model, x.model_id, x.mfr);
@@ -17054,6 +17064,36 @@ void access_t7() {
     }
 }
 
+// ── Access round, task 3: thermostats (avatto.ts TRV26 / ME168 / TRV60, engo.ts EONE-230W / EONE-BATB / E25-BATB / E25-230 / EONE / E40 / ECB62-ZB) ─────────────────────────
+// The setpoints, calibrations, limits and temperatures were exposed read-only (Access::State, no unit or bounds) although every datapoint already had its writer; each
+// definition now lists z2m's expose list for the keys it decodes (the fake `state` / `action` rows are gone; zone_N / window_open read-only as z2m; rows the hub keeps on purpose
+// are counted: ME168 / TRV26 / TRV60 `system_mode` and `preset` words, `error_status`, `open_window_time`, TRV60 `fault` (read-only) and its schedules, EONE-230W / EONE-BATB
+// `min_floor_temp_cooling` (z2m's expose names it `min_floor_temp_coolnig`, a typo that names no datapoint key)). z2m's frames and decodes for every written key. TRV26
+// DP14 window_detection and DP39 scale_protection are `valueConverter.raw` behind binary exposes: z2m writes the words ON / OFF as a STRING datapoint (garbage for a bool one)
+// and true / false as a bool datapoint; the hub takes ON / OFF as on / off and writes the bool (the frames below are z2m's for true / false). ECB62-ZB zone names are string
+// datapoints (z2m raw behind e.text): the shared map had them as value rows.
+#include "test_parity_access_t3.inc"
+void access_t3() {
+    access_exposes("access_t3", k_access_t3_exposes, sizeof k_access_t3_exposes / sizeof k_access_t3_exposes[0], true, k_access_t3_keeps, sizeof k_access_t3_keeps / sizeof k_access_t3_keeps[0]);
+    access_vectors("access_t3", k_access_t3, sizeof k_access_t3 / sizeof k_access_t3[0]);
+    // TRV26: a value-typed DP14 / DP39 report decodes too (z2m raw publishes the number), and ON / OFF are on / off.
+    if (const PreparedDefinition* d = acc_resolve("access_t3", "TRV26", "TS0601", "_TZE204_xdtnpp1a")) {
+        const T42Dec rows[] = {
+            {14, 2, t42_i32(1), "window_detection", 'f', 1, nullptr}, {14, 2, t42_i32(0), "window_detection", 'f', 0, nullptr},
+            {39, 2, t42_i32(1), "scale_protection", 'f', 1, nullptr}, {39, 2, t42_i32(0), "scale_protection", 'f', 0, nullptr},
+        };
+        t42_decode_rows(*d, "access_t3 TRV26", rows, sizeof rows / sizeof rows[0]);
+        for (const char* k : {"window_detection", "scale_protection"}) {
+            const std::uint8_t dp = std::strcmp(k, "window_detection") == 0 ? 14 : 39;
+            char what[160];
+            std::snprintf(what, sizeof what, "access_t3: TRV26 %s ON -> bool datapoint 1", k);
+            bytes_are(encode(*d, k, str("ON"), test_ctx()), t44_record(dp, 0x01, {1}), what);
+            std::snprintf(what, sizeof what, "access_t3: TRV26 %s OFF -> bool datapoint 0", k);
+            bytes_are(encode(*d, k, str("OFF"), test_ctx()), t44_record(dp, 0x01, {0}), what);
+        }
+    }
+}
+
 int main() {
     access_rows_resolve();
     // ZHC_ACCESS_TASK=N (or "all") runs a task's rows before it is wired below: a task's own red/green loop.
@@ -17067,6 +17107,8 @@ int main() {
     access_t2();
     access_task(7);
     access_t7();
+    access_task(3);
+    access_t3();
     t1_ae720k_state();
     t2_pa44z_match();
     t2_sa12izl();
