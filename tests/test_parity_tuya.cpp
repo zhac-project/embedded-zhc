@@ -16908,8 +16908,13 @@ void access_task(int task) {
 struct AccVec { const char* model; const char* model_id; const char* mfr; char op; const char* key; char kind; double num; const char* word; int dp; int type; const char* hex; };
 struct AccExp { const char* model; const char* model_id; const char* mfr; const char* key; const char* type; unsigned access; const char* unit; double min, max, step;
                 const char* values; const char* desc; const char* cat; };
-// A row the definition lists on purpose although it is not z2m's (a decoded key z2m lists no row for, or one whose words the hub keeps): counted by access_exposes' exact check.
-struct AccKeep { const char* model; const char* model_id; const char* mfr; const char* key; };
+// A row the definition lists on purpose although it is not z2m's (a decoded key z2m lists no row for, or one whose words the hub keeps): counted by access_exposes' exact check,
+// and pinned: type ("binary" / "numeric" / "enum" / "text") and access (1 state / 2 set / 3 both) must stay as they are (item 0 of batch [4, 6], review b2-M5).
+struct AccKeep { const char* model; const char* model_id; const char* mfr; const char* key; const char* type; unsigned access; };
+ExposeType acc_etype(const char* t) {
+    return std::strcmp(t, "numeric") == 0 ? ExposeType::Numeric : std::strcmp(t, "enum") == 0 ? ExposeType::Enum : std::strcmp(t, "text") == 0 ? ExposeType::String : ExposeType::Binary;
+}
+unsigned acc_bits(Access a) { return a == Access::State ? 1u : a == Access::Set ? 2u : 3u; }
 
 Bytes acc_bytes(const char* h) {
     Bytes b;
@@ -16951,8 +16956,11 @@ void access_exposes(const char* tag, const AccExp* rows, std::size_t n, bool exa
         if (!d) continue;
         ++count[d];
         char what[260];
-        std::snprintf(what, sizeof what, "%s_exposes: %s keeps its own row %s", tag, keeps[i].model, keeps[i].key);
-        check(find_expose(*d, keeps[i].key) != nullptr, what);
+        std::snprintf(what, sizeof what, "%s_exposes: %s keeps its own row %s (%s, access %u)", tag, keeps[i].model, keeps[i].key, keeps[i].type, keeps[i].access);
+        const Expose* e = find_expose(*d, keeps[i].key);
+        const bool pinned = e && e->type == acc_etype(keeps[i].type) && acc_bits(e->access) == keeps[i].access;
+        if (e && !pinned) std::printf("  %s: type %d access %u\n", what, static_cast<int>(e->type), acc_bits(e->access));
+        check(pinned, what);
     }
     for (std::size_t i = 0; i < n; ++i) {
         const AccExp& x = rows[i];
@@ -17031,6 +17039,11 @@ void access_t2() {
         const Expose* e = find_expose(*z, "state");
         check(e && e->type == ExposeType::Binary && e->access == Access::StateSet && e->description && std::strcmp(e->description, "On/off state of the switch") == 0,
               "access_t2: ZG-301Z lists state (binary, access ALL, \"On/off state of the switch\")");
+        // z2m's list is state, countdown, power_on_behavior, switch_type (hobeian.ts:992, tuya.ts:854): no `action`, switch_type is the config enum "Type of the switch".
+        const Expose* st = find_expose(*z, "switch_type");
+        check(find_expose(*z, "action") == nullptr && z->exposes_count == 2, "access_t2: ZG-301Z lists no placeholder `action` (state and switch_type only)");
+        check(st && st->type == ExposeType::Enum && st->access == Access::StateSet && st->category == ExposeCategory::Config && st->description && std::strcmp(st->description, "Type of the switch") == 0,
+              "access_t2: ZG-301Z switch_type is a config enum, StateSet, \"Type of the switch\" (tuya.ts:854)");
         t41_cmd_check(*z, "ZG-301Z", "state", bval(true), 0x0006, 0x01, {}, "true (z2m ON -> command on)");
         t41_cmd_check(*z, "ZG-301Z", "state", bval(false), 0x0006, 0x00, {}, "false (z2m OFF -> command off)");
         t41_cmd_check(*z, "ZG-301Z", "state", str("TOGGLE"), 0x0006, 0x02, {}, "TOGGLE (z2m -> command toggle)");
@@ -17208,6 +17221,23 @@ void access_t5() {
     // TS0601_cover_4: set_upper_limit / set_bottom_limit are not listed (z2m sends the word SET as a string datapoint), the cover keeps its own writers.
     if (const PreparedDefinition* d = acc_resolve("access_t5", "TS0601_cover_4", "TS0601", "_TZE200_zah67ekd"))
         check(find_expose(*d, "set_upper_limit") == nullptr && find_expose(*d, "set_bottom_limit") == nullptr, "access_t5: TS0601_cover_4 lists no set_upper_limit / set_bottom_limit (z2m writes a string, unverified)");
+    // Neo NAS-WV03B / NAS-WV03B2 `refresh` (neo.ts te.refresh: enum ["refresh"], valueConverter.refresh): the word "refresh" writes DP107 bool 01 (the vector rows), the old toggle `true` still does;
+    // a report publishes the word for true and nothing for false (z2m publishes "idle" for every report: Ruling in PROGRESS.md, item 0 b2-I1).
+    for (const auto& f : {std::pair<const char*, const char*>{"NAS-WV03B", "_TZE204_nnhwcvbk"}, {"NAS-WV03B", "_TZE204_rzrrjkz2"}, {"NAS-WV03B", "_TZE204_uab532m0"}, {"NAS-WV03B", "_TZE204_z7a2jmyy"},
+                          {"NAS-WV03B", "_TZE284_nnhwcvbk"}, {"NAS-WV03B", "_TZE284_rzrrjkz2"}, {"NAS-WV03B", "_TZE284_uab532m0"}, {"NAS-WV03B", "_TZE284_z7a2jmyy"},
+                          {"NAS-WV03B2", "_TZE204_a9ojznj8"}, {"NAS-WV03B2", "_TZE284_a9ojznj8"}}) {
+        const PreparedDefinition* d = acc_resolve("access_t5", f.first, "TS0601", f.second);
+        if (!d) continue;
+        char who[120];
+        std::snprintf(who, sizeof who, "access_t5 %s %s", f.first, f.second);
+        const T42Dec rows[] = {{107, kT42Bool, {1}, "refresh", 's', 0, "refresh"}, {107, kT42Bool, {0}, "refresh", 'n', 0, nullptr}};
+        t42_decode_rows(*d, who, rows, sizeof rows / sizeof rows[0]);
+        char what[200];
+        std::snprintf(what, sizeof what, "access_t5: %s refresh true -> DP107 bool 01 (the old toggle)", who);
+        bytes_are(encode(*d, "refresh", bval(true), ctx), t44_record(107, 0x01, {1}), what);
+        std::snprintf(what, sizeof what, "access_t5: %s refresh \"idle\" is refused (not a word of the expose)", who);
+        check(!encode(*d, "refresh", str("idle"), ctx).ok, what);
+    }
     (void)ctx;
 }
 

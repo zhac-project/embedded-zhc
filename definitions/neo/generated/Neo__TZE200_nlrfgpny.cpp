@@ -34,7 +34,7 @@ constexpr ::zhc::tuya::TuyaDpMapEntry kEntries__TZE200_nlrfgpny[] = {
     { 21, "alarm_melody", ::zhc::TuyaDpType::Enum, 1, kEnum__TZE200_nlrfgpny_alarm_melody_dp21, sizeof(kEnum__TZE200_nlrfgpny_alarm_melody_dp21)/sizeof(kEnum__TZE200_nlrfgpny_alarm_melody_dp21[0]) },
     { 102, "alarm_mode", ::zhc::TuyaDpType::Enum, 1, kEnum__TZE200_nlrfgpny_alarm_mode_dp102, sizeof(kEnum__TZE200_nlrfgpny_alarm_mode_dp102)/sizeof(kEnum__TZE200_nlrfgpny_alarm_mode_dp102[0]) },
     { 7, "alarm_time", ::zhc::TuyaDpType::Numeric, 1, nullptr, 0, 0 },
-    { 6, "charging", ::zhc::TuyaDpType::Numeric, 1, nullptr, 0, 0 },
+    { 6, "charging", ::zhc::TuyaDpType::Bool, 1, nullptr, 0, 0 },
     { 15, "battery", ::zhc::TuyaDpType::Numeric, 1, nullptr, 0, 0, 0.0f, &battery_zero_full, nullptr },
 };
 constexpr ::zhc::tuya::TuyaDatapointMap kMap__TZE200_nlrfgpny{ kEntries__TZE200_nlrfgpny, 9 };

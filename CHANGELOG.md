@@ -1661,8 +1661,12 @@ misaligned). The P4 rev3x image is about 94 % of its 6 MB app slot. The definiti
   `vibration_siren`, `sensitivity`), ZG-302ZL and ZG-302ZM (the three switches, `sensitivity`, `distance`, `backlight`, `trigger_hold`,
   `power_outage_memory`, `auto_on`, `auto_off`, `trigger_switch`) listed one placeholder expose (`action`), so the hub showed every
   datapoint read-only; each now lists z2m's exposes with their bounds and descriptions. ZG-301Z gets `state` (on / off / toggle, as
-  z2m's tuyaOnOff). **Value fix:** ZG-302ZM `auto_on` / `auto_off` counted `ch1` .. `ch1_3` one too low (the table repeated the
-  ZG-302ZL's, `ch1` = 1 = `all`); z2m's are 2 .. 7, so a write of `ch1` switched on all three channels.
+  z2m's tuyaOnOff; it relies on the device's own onOff reports, the hub configures no onOff reporting for it) and z2m's description for
+  `switch_type`; its placeholder `action` row is gone (z2m lists none, nothing publishes it: a rule on `action` of the ZG-301Z never
+  matched). **Value fix:** ZG-302ZM `auto_on` / `auto_off` counted `ch1` .. `ch1_3` one too low (the table repeated the
+  ZG-302ZL's, `ch1` = 1 = `all`); z2m's are 2 .. 7, so a write of `ch1` switched on all three channels. **Kept as z2m:** ZG-302ZL
+  `auto_on` / `auto_off` use z2m's table, in which `ch1` and `all` are both 1 (hobeian.ts:1249 / 1263, probably an upstream slip): a
+  write of `ch1` switches on every channel and a report of 1 reads `all`; `ch2` .. `ch1_and_ch3` are 2 .. 6 (waiting for a ZL capture).
 - **Lincukoo and NEO sensors, MultIR HE300_ZB and Immax 07504L: the settings z2m lets you write are writable** (access round 2026-12-14).
   The hub showed these as read-only (Access::State) although z2m writes them: Lincukoo SZLR08T (`installation_height`), SZLMR10 and SZR07
   (`detection_distance`), both with `radar_sensitivity` and `fading_time`, SZLM04U (`fading_time`), R12LM-Z11T (`set_detection_distance`),
@@ -1679,7 +1683,7 @@ misaligned). The P4 rev3x image is about 94 % of its 6 MB app slot. The definiti
   NAS-PS10B2), `occupancy`, `usb_power` and `switch` (SZLM04U), `co2_alarm` (E02C-Z10T), `tamper_alarm` (NAS-AB06B2) were shown as writable.
   The datapoint writer still takes them. z2m keys with no datapoint here stay unlisted (EZCP04 / A08-Z10T `alarm_state`, E02C-Z10T `charge_status`,
   EZC04 `co2_state`, E04CF-Z10T `gas_sensor_state` / `co_state`, R12LM-Z11T `scan_result`, NAS-PS10B2 `human_motion_state` / `presence_time`,
-  NAS-STH02B2 `battery_state`).
+  NAS-STH02B2 `battery_state`). NAS-AB06B2 `charging` is read from a boolean datapoint now (as z2m; the row was numeric, so a boolean report published nothing).
 - **Thermostats: Avatto TRV26 / ME168 / TRV60, Engo EONE-230W / EONE-BATB / E25-BATB / E25-230 / EONE / E40 / ECB62-ZB: the settings z2m lets you write are
   writable** (access round 2026-12-14). They were exposed read-only (Access::State, no unit, no bounds), although every datapoint already had its writer. Each
   definition now lists z2m's exposes for the keys it decodes, with z2m's unit, bounds and description: `current_heating_setpoint`, `local_temperature_calibration`
@@ -1703,7 +1707,8 @@ misaligned). The P4 rev3x image is about 94 % of its 6 MB app slot. The definiti
   Heiwa HPZERAD-V1 `room_name` writes (at most 16 characters, a ZCL string attribute). **Removed:** the placeholder `state` / `action` rows (Mazda TR-M2Z, Tech VNTH-T2; VNTH-T2 keeps
   `state`, a real datapoint) and TS0601_thermostat_14's `scale_protection` / `boost_heating`, which z2m lists without any datapoint (no frame can be written; nothing publishes them).
   **Read-only now, as z2m:** `window_open` (TR-M2Z, VNTH-T2) and `alarm_switch` (TR-M2Z). Moes ADCBZI01 `custom_week_prog_1..4` stay read-only numbers (z2m's converter has no text form
-  for a raw datapoint).
+  for a raw datapoint). **Changed (review fixes):** Tech VNTH-T2 v1 `system_mode` lists `heat` and `off` only (z2m also lists `auto`, but its own converter cannot write it,
+  and its description sends users to `auto`; the v2 text "Mode of this device" is used).
 - **Tuya dimmers, switches and covers: the settings z2m lets you write are writable** (access round 2026-12-14). **Avatto ZDMS16-1 / -2 / -US-W2 dimmers: `brightness`, `min_brightness`
   and `max_brightness` were read-only and the raw count:** the device counts 0..1000, z2m's scale0_254to0_1000 publishes 0..254 and writes `round(v * 1000 / 254)`; the hub now does the same
   (a rule that read the old 0..1000 value sees 0..254; the expose bounds are z2m's 0..254 and 1..255), and `countdown` (0..43200 s) writes. Neo NAS-WV03B (and its white labels) /
@@ -1712,6 +1717,9 @@ misaligned). The P4 rev3x image is about 94 % of its 6 MB app slot. The definiti
   TS0601_multifunction_switch lists and writes `on_color` / `off_color` (DP103 / DP104). ZM-AM02_cover lists `state` (OPEN / CLOSE / STOP). TS0601_cover_1 `_TZE204_wzre8hu2` (tilt) carries z2m's
   bounds for `tilt` / `flip_angle`. The 6-gang switch `_TZE204_gxbdnfrh` already listed its `countdown_lN` (z2m lists them for that manufacturer name only): its writes are pinned now.
   **Removed:** the placeholder `action` rows (all of the above) and the placeholder `state` of ZDMS16-2 / -US-W2 (they list `state_l1` / `state_l2`). **Read-only now, as z2m:** `fault` (NAS-WV03B / B2).
+  NAS-WV03B / B2 `refresh` is the one-word enum z2m lists: writing `refresh` sends datapoint 107 true (as z2m), a report of true reads `refresh`, a report of false publishes nothing (z2m
+  publishes `idle` for every report). **Read-only enums, not switches:** NAS-WV03B / B2 `weather_delay` (24h / 48h / 72h / cancel) and ZM16B `border` (the travel-limit words): the generator
+  listed them as switches, which could not write a word.
   **Not listed:** TS0601_cover_4 `set_upper_limit` / `set_bottom_limit` (z2m writes the word SET as a string datapoint: no verified frame), the multifunction switch's `inching` features
   (`minutes` / `seconds`, one composite datapoint), and Zemismart ZMS-206US-1 `relay_status` (z2m writes it through a raw row, the word as a string): it stays read-only numbers.
 - **Energy meters and sensors: Nous D1Z / D4Z / D4Z-M / D5Z / E6 / SZ-T04, Chayo TOWSMR1, CTL-Mini-DTP: the settings z2m lets you write are writable** (access round 2026-12-14).

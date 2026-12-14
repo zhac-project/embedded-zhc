@@ -9,7 +9,7 @@
 // z2m v26.139.0 (z2m#33832): DP20 click_control up 0 / down 1, "Step control".
 // Auto-generated from z2m devices/zemismart.ts (fingerprint TS0601 / _TZE284_3mzb0sdz).
 // Hand-fixed (z2m v26.139.0): the exposes are z2m's list for the keys this definition decodes (access, unit, bounds, description, category), without the generator's
-// placeholder `state` / `action` rows; kept as they are: border; z2m also lists cover_limit, which no datapoint here decodes (not exposed).
+// placeholder `state` / `action` rows; kept as it is: border (a read-only enum: it is DP16, z2m's `cover_limit`, whose words set or delete a travel limit, and the generator's switch could not write a word); z2m's `cover_limit` itself is not listed.
 #include "definitions/tuya/_shared.hpp"
 #include "definitions/tuya/extend.hpp"
 #include "definitions/_shared_tables/tables.hpp"
@@ -70,13 +70,14 @@ constexpr const char* kN__TZE284_3mzb0sdz[] = { "_TZE284_3mzb0sdz" };
 constexpr const char* kEnum_TZE284_3mzb0sdz_state[] = { "OPEN", "CLOSE", "STOP" };
 constexpr const char* kEnum_TZE284_3mzb0sdz_motor_direction[] = { "normal", "reversed" };
 constexpr const char* kEnum_TZE284_3mzb0sdz_click_control[] = { "up", "down" };
+constexpr const char* kEnum_TZE284_3mzb0sdz_border[] = { "up", "down", "up_delete", "down_delete", "remove_top_bottom" };
 constexpr Expose kAutoExposes[] = {
     {"state", ExposeType::Enum, Access::StateSet, nullptr, nullptr, kEnum_TZE284_3mzb0sdz_state, 3},
     {"position", ExposeType::Numeric, Access::StateSet, "%", "Position of this cover", nullptr, 0, ExposeCategory::State, 0, 100},
     {"motor_direction", ExposeType::Enum, Access::StateSet, nullptr, "Motor rotation direction", kEnum_TZE284_3mzb0sdz_motor_direction, 2, ExposeCategory::Config},
     {"battery", ExposeType::Numeric, Access::State, "%", "Remaining battery in %, can take up to 24 hours before reported", nullptr, 0, ExposeCategory::Diagnostic, 0, 100},
     {"click_control", ExposeType::Enum, Access::StateSet, nullptr, "Step control", kEnum_TZE284_3mzb0sdz_click_control, 2},
-    {"border", ExposeType::Binary, Access::StateSet, nullptr, nullptr, nullptr, 0},
+    {"border", ExposeType::Enum, Access::State, nullptr, nullptr, kEnum_TZE284_3mzb0sdz_border, 5},   // travel-limit words, read-only: z2m lists them as cover_limit and a wrong limit is not undone
 };
 
 static constexpr const auto& kAutoBindings = ::zhc::shared_tables::kTbl_BindingSpec_e5042bbc549b;

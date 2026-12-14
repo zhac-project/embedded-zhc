@@ -191,14 +191,20 @@ const AccVec k_access_t7[] = {
     {"NAS-AB06B2", "TS0601", "_TZE200_nlrfgpny", 'd', "alarm_time", 'f', 10, nullptr, 7, 2, "0000000a"},
     {"NAS-AB06B2", "TS0601", "_TZE200_nlrfgpny", 'w', "alarm_time", 'f', 60, nullptr, 7, 2, "0000003c"},
     {"NAS-AB06B2", "TS0601", "_TZE200_nlrfgpny", 'd', "alarm_time", 'f', 60, nullptr, 7, 2, "0000003c"},
+    {"NAS-AB06B2", "TS0601", "_TZE200_nlrfgpny", 'd', "charging", 'b', 1, nullptr, 6, 1, "01"},
+    {"NAS-AB06B2", "TS0601", "_TZE200_nlrfgpny", 'd', "charging", 'b', 0, nullptr, 6, 1, "00"},
     {"NAS-AB06B2", "TS0601", "_TZE204_nlrfgpny", 'w', "alarm_time", 'f', 1, nullptr, 7, 2, "00000001"},
     {"NAS-AB06B2", "TS0601", "_TZE204_nlrfgpny", 'd', "alarm_time", 'f', 1, nullptr, 7, 2, "00000001"},
     {"NAS-AB06B2", "TS0601", "_TZE204_nlrfgpny", 'w', "alarm_time", 'f', 60, nullptr, 7, 2, "0000003c"},
     {"NAS-AB06B2", "TS0601", "_TZE204_nlrfgpny", 'd', "alarm_time", 'f', 60, nullptr, 7, 2, "0000003c"},
+    {"NAS-AB06B2", "TS0601", "_TZE204_nlrfgpny", 'd', "charging", 'b', 1, nullptr, 6, 1, "01"},
+    {"NAS-AB06B2", "TS0601", "_TZE204_nlrfgpny", 'd', "charging", 'b', 0, nullptr, 6, 1, "00"},
     {"NAS-AB06B2", "TS0601", "_TZE284_nlrfgpny", 'w', "alarm_time", 'f', 1, nullptr, 7, 2, "00000001"},
     {"NAS-AB06B2", "TS0601", "_TZE284_nlrfgpny", 'd', "alarm_time", 'f', 1, nullptr, 7, 2, "00000001"},
     {"NAS-AB06B2", "TS0601", "_TZE284_nlrfgpny", 'w', "alarm_time", 'f', 60, nullptr, 7, 2, "0000003c"},
     {"NAS-AB06B2", "TS0601", "_TZE284_nlrfgpny", 'd', "alarm_time", 'f', 60, nullptr, 7, 2, "0000003c"},
+    {"NAS-AB06B2", "TS0601", "_TZE284_nlrfgpny", 'd', "charging", 'b', 1, nullptr, 6, 1, "01"},
+    {"NAS-AB06B2", "TS0601", "_TZE284_nlrfgpny", 'd', "charging", 'b', 0, nullptr, 6, 1, "00"},
     {"NAS-PS10B2", "TS0601", "_TZE204_1youk3hj", 'w', "motion_far_detection", 'f', 150, nullptr, 13, 2, "00000096"},
     {"NAS-PS10B2", "TS0601", "_TZE204_1youk3hj", 'd', "motion_far_detection", 'f', 150, nullptr, 13, 2, "00000096"},
     {"NAS-PS10B2", "TS0601", "_TZE204_1youk3hj", 'w', "motion_far_detection", 'f', 300, nullptr, 13, 2, "0000012c"},
@@ -276,7 +282,7 @@ const AccVec k_access_t7[] = {
     {"NAS-STH02B2", "TS0601", "_TZE284_rqcuwlsa", 'w', "schedule_periodic", 'f', 60, nullptr, 109, 2, "0000003c"},
     {"NAS-STH02B2", "TS0601", "_TZE284_rqcuwlsa", 'd', "schedule_periodic", 'f', 60, nullptr, 109, 2, "0000003c"},
 };
-// z2m's exposes of each definition (AccExp): the list is exactly this, descriptions and categories included.
+// z2m's exposes of each definition (AccExp): the list is exactly this, descriptions and categories included, plus the rows kept on purpose (AccKeep).
 const AccExp k_access_t7_exposes[] = {
     {"SZLR08T", "TS0601", "_TZE204_b8vxct9l", "presence", "binary", 1, nullptr, kT38None, kT38None, kT38None, "", "Indicates whether the device detected presence", nullptr},
     {"SZLR08T", "TS0601", "_TZE204_b8vxct9l", "illuminance", "numeric", 1, "lx", kT38None, kT38None, kT38None, "", "Measured illuminance", nullptr},

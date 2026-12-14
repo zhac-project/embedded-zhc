@@ -130,10 +130,10 @@ const AccExp k_access_t10_exposes[] = {
     {"WB-MSW-ZIGBEE_v.4_official", "WB-MSW-ZIGBEE v.4", nullptr, "voc", "numeric", 1, "\xc2\xb5""g/m\xc2\xb3", kT38None, kT38None, kT38None, "", "Measured VOC concentration", nullptr},
 };
 const AccKeep k_access_t10_keeps[] = {
-    {"GDC311ZBQ1", "TS0601", "_TZE200_wfxuhoea", "action"},
-    {"GDC311ZBQ1", "TS0601", "_TZE200_wfxuhoea", "trigger"},
-    {"WB-MSW-ZIGBEE v.4", "WBMSW4", nullptr, "state_indicator"},
-    {"WB-MSW-ZIGBEE v.4", "WBMSW4", nullptr, "is_connected"},
+    {"GDC311ZBQ1", "TS0601", "_TZE200_wfxuhoea", "action", "enum", 1},
+    {"GDC311ZBQ1", "TS0601", "_TZE200_wfxuhoea", "trigger", "binary", 1},
+    {"WB-MSW-ZIGBEE v.4", "WBMSW4", nullptr, "state_indicator", "binary", 3},
+    {"WB-MSW-ZIGBEE v.4", "WBMSW4", nullptr, "is_connected", "binary", 1},
 };
 // ME201WZ (z2m me201wzSetting): the write of installation_height / liquid_depth_max sends DP115 / DP116 first, then DP19 / DP21, the same s32 value Math.round(v * 100) on both.
 const AccTwin k_access_t10_twin[] = {

@@ -11,6 +11,8 @@ const AccVec k_access_t2[] = {
     {"ZG-225Z", "TS0601", "_TZE200_8isdky6j", 'd', "ring", 's', 0, "ring1", 6, 4, "00"},
     {"ZG-225Z", "TS0601", "_TZE200_8isdky6j", 'w', "ring", 's', 0, "ring2", 6, 4, "01"},
     {"ZG-225Z", "TS0601", "_TZE200_8isdky6j", 'd', "ring", 's', 0, "ring2", 6, 4, "01"},
+    {"ZG-225Z", "TS0601", "_TZE200_8isdky6j", 'd', "gas", 'b', 1, nullptr, 1, 4, "00"},
+    {"ZG-225Z", "TS0601", "_TZE200_8isdky6j", 'd', "gas", 'b', 0, nullptr, 1, 4, "01"},
     {"ZG-225Z", "TS0225", "_TZE200_p6fuhvez", 'w', "sensitivity", 's', 0, "low", 101, 4, "00"},
     {"ZG-225Z", "TS0225", "_TZE200_p6fuhvez", 'd', "sensitivity", 's', 0, "low", 101, 4, "00"},
     {"ZG-225Z", "TS0225", "_TZE200_p6fuhvez", 'w', "sensitivity", 's', 0, "medium", 101, 4, "01"},
@@ -49,6 +51,8 @@ const AccVec k_access_t2[] = {
     {"ZG-226Z", "ZG-226Z", nullptr, 'd', "alarm_ring", 's', 0, "beep", 103, 4, "01"},
     {"ZG-226Z", "ZG-226Z", nullptr, 'w', "alarm_ring", 's', 0, "music", 103, 4, "02"},
     {"ZG-226Z", "ZG-226Z", nullptr, 'd', "alarm_ring", 's', 0, "music", 103, 4, "02"},
+    {"ZG-226Z", "ZG-226Z", nullptr, 'd', "water_leak", 'b', 1, nullptr, 1, 4, "00"},
+    {"ZG-226Z", "ZG-226Z", nullptr, 'd', "water_leak", 'b', 0, nullptr, 1, 4, "01"},
     {"ZG-228Z", "ZG-228Z", nullptr, 'w', "vibration_siren", 's', 0, "OFF", 101, 4, "00"},
     {"ZG-228Z", "ZG-228Z", nullptr, 'd', "vibration_siren", 's', 0, "OFF", 101, 4, "00"},
     {"ZG-228Z", "ZG-228Z", nullptr, 'w', "vibration_siren", 's', 0, "ON", 101, 4, "01"},
@@ -274,7 +278,7 @@ const AccVec k_access_t2[] = {
     {"ZG-302ZM", "TS0601", "_TZE200_ahpcyzth", 'w', "trigger_switch", 's', 0, "ch3", 108, 4, "02"},
     {"ZG-302ZM", "TS0601", "_TZE200_ahpcyzth", 'd', "trigger_switch", 's', 0, "ch3", 108, 4, "02"},
 };
-// z2m's exposes of each definition (AccExp): the list is exactly this, descriptions and categories included.
+// z2m's exposes of each definition (AccExp): the list is exactly this, descriptions and categories included, plus the rows kept on purpose (AccKeep).
 const AccExp k_access_t2_exposes[] = {
     {"ZG-225Z", "TS0601", "_TZE200_8isdky6j", "gas", "binary", 1, nullptr, kT38None, kT38None, kT38None, "", "Indicates whether the device detected gas", nullptr},
     {"ZG-225Z", "TS0601", "_TZE200_8isdky6j", "gas_value", "numeric", 1, "ppm", kT38None, kT38None, kT38None, "", "Measured gas concentration", nullptr},
