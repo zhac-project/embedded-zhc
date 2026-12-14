@@ -16829,7 +16829,72 @@ void zg204zv() {
     });
 }
 
+// ── Access round 2026-12-14: keys z2m can write that ZHAC showed read-only or not at all ─────────────────────────────────────────────────────
+// Rows: tests/test_parity_access.inc (zhac-tools/parity/access_2026_12_14/gen_inc.py, from the z2m v26.139.0 oracle). Each task adds its
+// `access_task(N);` to main() once its definitions pass; `access_rows_resolve()` runs always and keeps every row pointed at a real definition.
+#include "test_parity_access.inc"
+
+const PreparedDefinition* access_def(const char* vendor, const char* model) {
+    for (const PreparedDefinition* d : registries())
+        if (d && d->model && d->vendor && std::strcmp(d->model, model) == 0 && std::strcmp(d->vendor, vendor) == 0) return d;
+    return nullptr;
+}
+
+void access_rows_resolve() {
+    for (const AccessRow& x : kAccessRows) {
+        char what[240];
+        std::snprintf(what, sizeof what, "access_rows: %s / %s (task %d) is a definition", x.vendor, x.model, x.task);
+        check(access_def(x.vendor, x.model) != nullptr, what);
+    }
+}
+
+// The expose matches z2m's (type, access, unit, bounds, enum words); a writable one also encodes a sample value into a frame.
+void access_task(int task) {
+    std::size_t n = 0;
+    for (const AccessRow& x : kAccessRows) {
+        if (x.task != task) continue;
+        ++n;
+        char what[320];
+        std::snprintf(what, sizeof what, "access_t%d: %s / %s lists %s (%s, z2m access %u)%s", task, x.vendor, x.model, x.key, x.type, x.access,
+                      x.keep ? " — kept read-only (owner)" : "");
+        const PreparedDefinition* d = access_def(x.vendor, x.model);
+        const Expose* e = d ? find_expose(*d, x.key) : nullptr;
+        if (!e) { check(false, what); continue; }
+        const ExposeType want_t = std::strcmp(x.type, "numeric") == 0 ? ExposeType::Numeric : std::strcmp(x.type, "enum") == 0 ? ExposeType::Enum
+                                  : std::strcmp(x.type, "text") == 0 ? ExposeType::String : ExposeType::Binary;
+        const unsigned acc = e->access == Access::State ? 1u : e->access == Access::Set ? 2u : 3u;
+        const unsigned want_acc = x.keep ? 1u : x.access;
+        bool ok = e->type == want_t && acc == want_acc && ((x.unit == nullptr) == (e->unit == nullptr)) && (!x.unit || std::strcmp(x.unit, e->unit) == 0);
+        if (x.min != kT38None) ok = ok && approx(expose_min(*e), x.min, 1e-9);
+        if (x.max != kT38None) ok = ok && approx(expose_max(*e), x.max, 1e-9);
+        if (x.step != kT38None) ok = ok && approx(expose_step(*e), x.step, 1e-9);
+        else ok = ok && e->value_step == 0;
+        if (x.min == kT38None && x.max == kT38None) ok = ok && e->value_min == 0 && e->value_max == 0;
+        if (want_t == ExposeType::Enum) ok = ok && t38_words(*e, x.values);
+        if (!ok) std::printf("  %s: type %d access %u unit %s min %g max %g step %g\n", what, static_cast<int>(e->type), acc, e->unit ? e->unit : "-",
+                             expose_min(*e), expose_max(*e), expose_step(*e));
+        check(ok, what);
+        if (!x.probe || !(want_acc & 2u)) continue;
+        std::string word;
+        Value v = bval(true);
+        if (want_t == ExposeType::Numeric) v = real(static_cast<float>(x.min != kT38None ? x.min : x.max != kT38None ? x.max : 1.0));
+        else if (want_t == ExposeType::Enum) { word = std::string(x.values).substr(0, std::string(x.values).find(',')); v = str(word.c_str()); }
+        else if (want_t == ExposeType::String) v = str("test");
+        char probe[340];
+        std::snprintf(probe, sizeof probe, "access_t%d: %s / %s write %s encodes a frame", task, x.vendor, x.model, x.key);
+        check(encode(*d, x.key, v, test_ctx()).ok, probe);
+    }
+    char what[120];
+    std::snprintf(what, sizeof what, "access_t%d: has rows", task);
+    check(n > 0, what);
+}
+
 int main() {
+    access_rows_resolve();
+    // ZHC_ACCESS_TASK=N (or "all") runs a task's rows before it is wired below: a task's own red/green loop.
+    if (const char* t = std::getenv("ZHC_ACCESS_TASK")) {
+        for (int k = 1; k <= 10; ++k) if (std::strcmp(t, "all") == 0 || std::atoi(t) == k) access_task(k);
+    }
     zg204zv();
     t1_ae720k_state();
     t2_pa44z_match();
