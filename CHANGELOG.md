@@ -1641,6 +1641,11 @@ misaligned). The P4 rev3x image is about 94 % of its 6 MB app slot. The definiti
 - `README.md`: the library holds 5 226 device definitions from 436 manufacturers, as the supported-devices list says (the README still said 4 989 from 400).
 
 ### Fixed
+- **HOBEIAN ZG-204ZV settings are writable** (owner report 2026-12-14). The definition exposed only `action`, so the hub showed
+  every datapoint read-only; it now lists z2m's twelve exposes with their bounds (`temperature_calibration` -2..2 step 0.1,
+  `humidity_calibration` -30..30, `fading_time` 0..28800 s, `illuminance_interval` 1..720 min, `motion_detection_sensitivity`
+  0..19, `indicator`, `temperature_unit`). DP105 `temperature_calibration` is now tenths (z2m divideBy10) and DP104
+  `humidity_calibration` whole percent (z2m raw): a write of -1.5 °C sent -1 and 5 % sent 500 before.
 - **Malformed device reports can no longer overrun a decoder's text buffer**. A Bosch BTH-RA / BTH-RM / BTH-RM230Z `error_state` frame carrying a wider type than z2m's 8-bit bitmap (32-bit all ones, -1)
   wrote past the decoder's stack buffer; it now reads the 8 bits z2m reads ("E01 - … - E08"). Also bounded: Danfoss
   Ally `trigger_time`, SONOFF SWV `rain_delay_end_datetime` (a value wider than its 32-bit attribute is not decoded),

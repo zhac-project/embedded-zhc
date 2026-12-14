@@ -16767,7 +16767,70 @@ void t63_text_codecs() {
 
 }  // namespace
 
+// ── HOBEIAN ZG-204ZV (hobeian.ts:1469, z2m v26.139.0) ─────────────────────────────────────────────────────────────────────────────────────────
+// The definition exposed only `action`, so every DP the device reports showed up read-only on the hub. z2m's twelve exposes (the oracle dump,
+// zhac-tools/parity/z2m_oracle/z2m_exposes.json), DP105 temperature_calibration divideBy10 and DP104 humidity_calibration raw.
+void zg204zv() {
+    const char* who = "ZG-204ZV";
+    const PreparedDefinition* d = resolve("TS0601", "_TZE200_uli8wasj");
+    if (!d) { check(false, "zg204zv: _TZE200_uli8wasj resolves"); return; }
+    check(is(d, "ZG-204ZV"), "zg204zv: _TZE200_uli8wasj is ZG-204ZV");
+    struct Row { T38Expose x; bool diagnostic; };
+    const Row rows[] = {
+        {{who, "presence", "binary", 1, nullptr, kT38None, kT38None, kT38None, ""}, false},
+        {{who, "illuminance", "numeric", 1, "lx", kT38None, kT38None, kT38None, ""}, false},
+        {{who, "temperature", "numeric", 1, "\xc2\xb0""C", kT38None, kT38None, kT38None, ""}, false},
+        {{who, "humidity", "numeric", 1, "%", kT38None, kT38None, kT38None, ""}, false},
+        {{who, "temperature_unit", "enum", 3, nullptr, kT38None, kT38None, kT38None, "celsius,fahrenheit"}, false},
+        {{who, "temperature_calibration", "numeric", 3, "\xc2\xb0""C", -2.0, 2.0, 0.1, ""}, false},
+        {{who, "humidity_calibration", "numeric", 3, "%", -30.0, 30.0, 1.0, ""}, false},
+        {{who, "battery", "numeric", 1, "%", 0.0, 100.0, kT38None, ""}, true},
+        {{who, "fading_time", "numeric", 3, "s", 0.0, 28800.0, 1.0, ""}, false},
+        {{who, "indicator", "binary", 3, nullptr, kT38None, kT38None, kT38None, ""}, false},
+        {{who, "illuminance_interval", "numeric", 3, "minutes", 1.0, 720.0, 1.0, ""}, false},
+        {{who, "motion_detection_sensitivity", "numeric", 3, nullptr, 0.0, 19.0, 1.0, ""}, false},
+    };
+    for (const Row& r : rows) {
+        const T38Expose& x = r.x;
+        char what[240];
+        std::snprintf(what, sizeof what, "zg204zv_exposes: lists %s (%s, access %u)", x.key, x.type, x.access);
+        const Expose* e = find_expose(*d, x.key);
+        if (!e) { check(false, what); continue; }
+        const ExposeType want_t = std::strcmp(x.type, "numeric") == 0 ? ExposeType::Numeric : std::strcmp(x.type, "enum") == 0 ? ExposeType::Enum : ExposeType::Binary;
+        const unsigned acc = e->access == Access::State ? 1u : e->access == Access::Set ? 2u : 3u;
+        bool ok = e->type == want_t && acc == x.access && ((x.unit == nullptr) == (e->unit == nullptr)) && (!x.unit || std::strcmp(x.unit, e->unit) == 0) &&
+                  e->category == (r.diagnostic ? ExposeCategory::Diagnostic : ExposeCategory::State);
+        if (x.min != kT38None) ok = ok && approx(expose_min(*e), x.min, 1e-9);
+        if (x.max != kT38None) ok = ok && approx(expose_max(*e), x.max, 1e-9);
+        if (x.step != kT38None) ok = ok && approx(expose_step(*e), x.step, 1e-9);
+        else ok = ok && e->value_step == 0;
+        if (x.min == kT38None && x.max == kT38None) ok = ok && e->value_min == 0 && e->value_max == 0;
+        if (want_t == ExposeType::Enum) ok = ok && t38_words(*e, x.values);
+        check(ok, what);
+    }
+    check(d->exposes_count == sizeof rows / sizeof rows[0], "zg204zv_exposes: exactly z2m's 12 exposes (no `action`)");
+    const T42Dec dec[] = {
+        {105, kT42Value, t42_i32(-15), "temperature_calibration", 'f', -1.5, nullptr}, {105, kT42Value, t42_i32(20), "temperature_calibration", 'f', 2.0, nullptr},
+        {104, kT42Value, t42_i32(-30), "humidity_calibration", 'f', -30.0, nullptr}, {104, kT42Value, t42_i32(5), "humidity_calibration", 'f', 5.0, nullptr},
+        {111, kT42Value, t42_i32(215), "temperature", 'f', 21.5, nullptr}, {101, kT42Value, t42_i32(48), "humidity", 'f', 48.0, nullptr},
+        {102, kT42Value, t42_i32(30), "fading_time", 'f', 30.0, nullptr}, {2, kT42Value, t42_i32(10), "motion_detection_sensitivity", 'f', 10.0, nullptr},
+        {107, kT42Value, t42_i32(5), "illuminance_interval", 'f', 5.0, nullptr}, {108, kT42Bool, {1}, "indicator", 'b', 1, nullptr},
+        {109, kT42Enum, {1}, "temperature_unit", 's', 0, "fahrenheit"}, {1, kT42Bool, {1}, "presence", 'b', 1, nullptr},
+    };
+    t42_decode_rows(*d, who, dec, sizeof dec / sizeof dec[0]);
+    const Bytes ON = {1}, OFF = {0};
+    t44_writes(*d, who, {
+        {"temperature_calibration", real(-1.5f), 105, 0x02, t42_i32(-15)}, {"temperature_calibration", real(2), 105, 0x02, t42_i32(20)},
+        {"humidity_calibration", real(-30), 104, 0x02, t42_i32(-30)}, {"humidity_calibration", real(5), 104, 0x02, t42_i32(5)},
+        {"fading_time", real(30), 102, 0x02, t42_i32(30)}, {"motion_detection_sensitivity", real(19), 2, 0x02, t42_i32(19)},
+        {"illuminance_interval", real(720), 107, 0x02, t42_i32(720)},
+        {"indicator", bval(true), 108, 0x01, ON}, {"indicator", bval(false), 108, 0x01, OFF},
+        {"temperature_unit", str("fahrenheit"), 109, 0x04, {1}}, {"temperature_unit", str("celsius"), 109, 0x04, {0}},
+    });
+}
+
 int main() {
+    zg204zv();
     t1_ae720k_state();
     t2_pa44z_match();
     t2_sa12izl();
