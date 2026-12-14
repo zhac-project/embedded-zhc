@@ -10,22 +10,27 @@
 //             circuitBreakerFaults1 on D4Z / D4Z-M), joined into one string.
 //   dp12      reset — publishes "idle" whatever arrives; writing "RESET"
 //             sends Bool false, as upstream.
-//   dp17/18/126 threshold_4/5/6 — packed [id, enabled, value_be16] records.
-//             threshold_5 divides over_current_threshold by 10 and threshold_6
-//             lost_flow_threshold by 10, so 18 and 126 use a local expander.
-//             Upstream nests them under alarm_set_1/2/3 composites; ZHC has
-//             no composite, so the record keys are published flat. READ-ONLY:
-//             upstream writes are a read-modify-write over the whole blob (see
-//             the D4Z-M header for why that is not done here).
+//   dp17/18/126 threshold_4/5/6 — packed [id, enabled, value_be16] records
+//             (nous/alarm_sets.hpp). threshold_5 divides over_current_threshold by
+//             10 and threshold_6 lost_flow_threshold by 10. Upstream nests them
+//             under alarm_set_1/2/3 composites; ZHC has no composite, so the
+//             record keys are flat. WRITABLE (access round 2026-12-14): one key
+//             re-sends the whole set as upstream's encodeThresholds does, the other
+//             records from the message or the kept state (tuya/raw_write.hpp,
+//             writer kTuyaRawWriterAlarmSet).
 //
 // NOT PORTED: dp106 cycle_schedule (schedule codec) and dp109 inching
 // (inchingSwitch2 composite) — no codec for either in this tree.
 //
 // z2m-source: nous.ts #D1Z.
+// Hand-fixed (z2m v26.139.0): the exposes are z2m's list for the keys this definition decodes (access, unit, bounds, description, category), without the generator's
+// placeholder `state` / `action` rows; kept as they are: faults; z2m also lists inching, which no datapoint here decodes (not exposed).
 #include "definitions/tuya/_shared.hpp"
 #include "definitions/tuya/dp.hpp"
 #include "definitions/tuya/extend.hpp"
 #include "definitions/tuya/factories.hpp"
+#include "definitions/tuya/raw_write.hpp"
+#include "definitions/nous/alarm_sets.hpp"
 #include "definitions/_shared_tables/tables_tuya.hpp"
 
 namespace zhc::devices::nous {
@@ -41,73 +46,6 @@ constexpr const char* kFaultNames[] = {
 };
 constexpr ::zhc::tuya::TuyaFaultTable kFaultTable{
     kFaultNames, sizeof(kFaultNames)/sizeof(kFaultNames[0]) };
-
-// dp17 — z2m `alarmSet1ThresholdDefinitions` (threshold_4, no scaling).
-constexpr ::zhc::tuya::TuyaThresholdDef kAlarmSet1Defs[] = {
-    { 4, "leakage_current_alarm",    "leakage_current_threshold"    },
-    { 5, "device_temperature_alarm", "device_temperature_threshold" },
-};
-constexpr ::zhc::tuya::TuyaThresholdTable kAlarmSet1{
-    kAlarmSet1Defs, sizeof(kAlarmSet1Defs)/sizeof(kAlarmSet1Defs[0]) };
-
-// threshold_5 / threshold_6: parseThresholds plus one value divided by 10.
-struct ScaledThreshold {
-    std::uint8_t id;
-    const char*  enabled_key;
-    const char*  value_key;   // null for a flag-only record
-    std::uint8_t divisor;     // 1 = raw Int, 10 = Float /10
-};
-struct ScaledThresholdTable {
-    const ScaledThreshold* defs;
-    std::uint8_t           count;
-};
-
-bool expand_scaled_thresholds(const ::zhc::tuya::TuyaDpMapEntry& e, const Value& raw,
-                              RuntimeContext&, FixedPayload<ZHC_FIXED_PAYLOAD_CAP>& out) {
-    if (raw.type != ValueType::BytesRef) return false;
-    const auto* t = static_cast<const ScaledThresholdTable*>(e.expand_cfg);
-    const auto b = raw.bytes;
-    bool emitted = false;
-    for (std::size_t i = 0; i + 4 <= b.size(); i += 4) {
-        for (std::uint8_t j = 0; j < t->count; ++j) {
-            const ScaledThreshold& d = t->defs[j];
-            if (d.id != b[i]) continue;       // unknown record id — skip, as upstream
-            Value flag{}; flag.type = ValueType::Bool; flag.b = b[i + 1] != 0;
-            out.put(d.enabled_key, flag);
-            if (d.value_key) {
-                const int v = (b[i + 2] << 8) | b[i + 3];
-                Value x{};
-                if (d.divisor > 1) { x.type = ValueType::Float; x.f = static_cast<float>(v) / d.divisor; }
-                else               { x.type = ValueType::Int;   x.i = v; }
-                out.put(d.value_key, x);
-            }
-            emitted = true;
-            break;
-        }
-    }
-    return emitted;
-}
-
-// dp18 — z2m `alarmSet2ThresholdDefinitions` (threshold_5). Ids 5 and 7 are
-// flag-only; upstream exposes only ids 1, 3 and 4 but decodes them all.
-constexpr ScaledThreshold kAlarmSet2Defs[] = {
-    { 1, "over_current_alarm",             "over_current_threshold",    10 },
-    { 2, "unbalanced_load_alarm",          "unbalanced_load_threshold", 1  },
-    { 3, "over_voltage_alarm",             "over_voltage_threshold",    1  },
-    { 4, "under_voltage_alarm",            "under_voltage_threshold",   1  },
-    { 5, "phase_loss_alarm",               nullptr,                     1  },
-    { 7, "negative_active_power_alarm",    nullptr,                     1  },
-    { 8, "custom_data_reporting_interval", "data_reporting_interval",   1  },
-    { 9, "device_locating",                "device_locating_threshold", 1  },
-};
-constexpr ScaledThresholdTable kAlarmSet2{
-    kAlarmSet2Defs, sizeof(kAlarmSet2Defs)/sizeof(kAlarmSet2Defs[0]) };
-
-// dp126 — z2m `alarmSet3ThresholdDefinitions` (threshold_6).
-constexpr ScaledThreshold kAlarmSet3Defs[] = {
-    { 3, "lost_flow_alarm", "lost_flow_threshold", 10 },
-};
-constexpr ScaledThresholdTable kAlarmSet3{ kAlarmSet3Defs, 1 };
 
 // z2m tuya.valueConverter.reset.from: always "idle".
 bool static_label(const ::zhc::tuya::TuyaDpMapEntry& e, const Value&, RuntimeContext&,
@@ -133,8 +71,8 @@ struct cfg_d1z {
         ::zhc::tuya::dp::numeric(13, "energy_balance", 100),
         ::zhc::tuya::dp::numeric(14, "energy_balance_add", 100),
         ::zhc::tuya::dp::binary(16, "state"),
-        ::zhc::tuya::dp::thresholds(17, &kAlarmSet1),
-        { 18, nullptr, ::zhc::TuyaDpType::Raw, 1, nullptr, 0, 0, 0.0f, &expand_scaled_thresholds, &kAlarmSet2 },
+        ::zhc::tuya::dp::alarm_set(17, &kAlarmThreshold4),
+        ::zhc::tuya::dp::alarm_set(18, &kAlarmThreshold5),
         ::zhc::tuya::dp::ignored(101),   // deprecated in the device schema
         ::zhc::tuya::dp::numeric(102, "reclosing_count", 1),
         ::zhc::tuya::dp::numeric(103, "device_temperature", 1),
@@ -143,7 +81,7 @@ struct cfg_d1z {
         ::zhc::tuya::dp::numeric(107, "reclosing_delay", 1),
         ::zhc::tuya::dp::numeric(108, "random_timing", 1),
         ::zhc::tuya::dp::numeric(119, "power_on_delay", 1),
-        { 126, nullptr, ::zhc::TuyaDpType::Raw, 1, nullptr, 0, 0, 0.0f, &expand_scaled_thresholds, &kAlarmSet3 },
+        ::zhc::tuya::dp::alarm_set(126, &kAlarmThreshold6),
         ::zhc::tuya::dp::enum_lookup(127, "status", kStatus, 3),
         ::zhc::tuya::dp::enum_lookup(134, "power_on_behavior", kPowerOnBehavior, 3),
     };
@@ -151,54 +89,41 @@ struct cfg_d1z {
 };
 using FX = ::zhc::tuya::factory::TuyaRw<cfg_d1z>;
 
-constexpr const char* kPobOpts[]    = { "off", "on", "previous" };
-constexpr const char* kStatusOpts[] = { "off", "consumption", "production" };
-constexpr const char* kResetOpts[]  = { "RESET" };
 
+constexpr const char* kEnum_D1Z_power_on_behavior[] = { "off", "on", "previous" };
+constexpr const char* kEnum_D1Z_status[] = { "off", "consumption", "production" };
+constexpr const char* kEnum_D1Z_energy_balance_reset[] = { "RESET" };
 constexpr Expose kExposes[] = {
-    { "state",     ExposeType::Binary,  ::zhc::Access::StateSet, nullptr, "On/off state of the switch", nullptr, 0 },
-    { "countdown", ExposeType::Numeric, ::zhc::Access::StateSet, "s",
-      "Toggle the device after a set duration (one time action)", nullptr, 0, ExposeCategory::State, 0, 86400, 1 },
-    { "power_on_behavior", ExposeType::Enum, ::zhc::Access::StateSet, nullptr, "Power on behavior state",
-      kPobOpts, 3, ExposeCategory::Config },
-    { "status", ExposeType::Enum, ::zhc::Access::State, nullptr, "Current operating status",
-      kStatusOpts, 3, ExposeCategory::Diagnostic },
-    { "voltage", ExposeType::Numeric, ::zhc::Access::State, "V",   nullptr, nullptr, 0 },
-    { "current", ExposeType::Numeric, ::zhc::Access::State, "A",   nullptr, nullptr, 0 },
-    { "power",   ExposeType::Numeric, ::zhc::Access::State, "W",   nullptr, nullptr, 0 },
-    { "energy",  ExposeType::Numeric, ::zhc::Access::State, "kWh", nullptr, nullptr, 0 },
-    { "device_temperature", ExposeType::Numeric, ::zhc::Access::State, "°C", "Temperature of the device",
-      nullptr, 0, ExposeCategory::Diagnostic },
+    {"state", ExposeType::Binary, Access::StateSet, nullptr, "On/off state of the switch", nullptr, 0},
+    {"countdown", ExposeType::Numeric, Access::StateSet, "s", "Toggle the device after a set duration (one time action)", nullptr, 0, ExposeCategory::State, 0, 86400, 1},
+    {"power_on_behavior", ExposeType::Enum, Access::StateSet, nullptr, "Power on behavior state", kEnum_D1Z_power_on_behavior, 3, ExposeCategory::Config},
+    {"status", ExposeType::Enum, Access::State, nullptr, "Current operating status", kEnum_D1Z_status, 3, ExposeCategory::Diagnostic},
+    {"voltage", ExposeType::Numeric, Access::State, "V", "Measured electrical potential value", nullptr, 0},
+    {"current", ExposeType::Numeric, Access::State, "A", "Instantaneous measured electrical current", nullptr, 0},
+    {"power", ExposeType::Numeric, Access::State, "W", "Instantaneous measured power", nullptr, 0},
+    {"energy", ExposeType::Numeric, Access::State, "kWh", "Sum of consumed energy", nullptr, 0},
+    {"device_temperature", ExposeType::Numeric, Access::State, "\xc2\xb0""C", "Temperature of the device", nullptr, 0, ExposeCategory::Diagnostic},
     { "faults", ExposeType::String, ::zhc::Access::State, nullptr,
       "Active faults, comma separated; empty when none", nullptr, 0, ExposeCategory::Diagnostic },
-    { "reclosing", ExposeType::Binary, ::zhc::Access::StateSet, nullptr,
-      "Automatically attempt switching ON the circuit after it was turned OFF by a detected fault",
-      nullptr, 0, ExposeCategory::Config },
-    { "reclosing_delay", ExposeType::Numeric, ::zhc::Access::StateSet, "s",
-      "Time to wait after the fault is cleared, before attempting reclose", nullptr, 0, ExposeCategory::Config, 1, 99, 1 },
-    { "reclosing_count", ExposeType::Numeric, ::zhc::Access::StateSet, nullptr,
-      "Number of allowed reclosing attempts per fault", nullptr, 0, ExposeCategory::Config, 1, 99, 1 },
-    { "prepayment", ExposeType::Binary, ::zhc::Access::StateSet, nullptr,
-      "Automatically switch OFF the circuit when the energy balance reaches zero", nullptr, 0, ExposeCategory::Config },
-    { "energy_balance", ExposeType::Numeric, ::zhc::Access::State, "kWh",
-      "Amount of energy allowed for consumption (Decreases when Prepayment is enabled)", nullptr, 0, ExposeCategory::Diagnostic },
-    { "energy_balance_add", ExposeType::Numeric, ::zhc::Access::StateSet, "kWh",
-      "Add an amount of energy to the balance", nullptr, 0, ExposeCategory::Config, 0, 9999, 0 },
-    { "energy_balance_reset", ExposeType::Enum, ::zhc::Access::StateSet, nullptr, "Set the energy balance to zero",
-      kResetOpts, 1, ExposeCategory::Config },
-    // alarm_set_1/2/3 features, flat and read-only — see the header note.
-    { "leakage_current_alarm",        ExposeType::Binary,  ::zhc::Access::State, nullptr, nullptr, nullptr, 0, ExposeCategory::Config },
-    { "leakage_current_threshold",    ExposeType::Numeric, ::zhc::Access::State, "mA", nullptr, nullptr, 0, ExposeCategory::Config, 1, 99, 1 },
-    { "device_temperature_alarm",     ExposeType::Binary,  ::zhc::Access::State, nullptr, nullptr, nullptr, 0, ExposeCategory::Config },
-    { "device_temperature_threshold", ExposeType::Numeric, ::zhc::Access::State, "°C", nullptr, nullptr, 0, ExposeCategory::Config, 10, 85, 1 },
-    { "over_current_alarm",      ExposeType::Binary,  ::zhc::Access::State, nullptr, nullptr, nullptr, 0, ExposeCategory::Config },
-    { "over_current_threshold",  ExposeType::Numeric, ::zhc::Access::State, "A", nullptr, nullptr, 0, ExposeCategory::Config, 1, 80, 0 },
-    { "over_voltage_alarm",      ExposeType::Binary,  ::zhc::Access::State, nullptr, nullptr, nullptr, 0, ExposeCategory::Config },
-    { "over_voltage_threshold",  ExposeType::Numeric, ::zhc::Access::State, "V", nullptr, nullptr, 0, ExposeCategory::Config, 120, 300, 1 },
-    { "under_voltage_alarm",     ExposeType::Binary,  ::zhc::Access::State, nullptr, nullptr, nullptr, 0, ExposeCategory::Config },
-    { "under_voltage_threshold", ExposeType::Numeric, ::zhc::Access::State, "V", nullptr, nullptr, 0, ExposeCategory::Config, 80, 210, 1 },
-    { "lost_flow_alarm",         ExposeType::Binary,  ::zhc::Access::State, nullptr, nullptr, nullptr, 0, ExposeCategory::Config },
-    { "lost_flow_threshold",     ExposeType::Numeric, ::zhc::Access::State, "A", nullptr, nullptr, 0, ExposeCategory::Config, 1, 100, 0 },
+    {"reclosing", ExposeType::Binary, Access::StateSet, nullptr, "Automatically attempt switching ON the circuit after it was turned OFF by a detected fault", nullptr, 0, ExposeCategory::Config},
+    {"reclosing_delay", ExposeType::Numeric, Access::StateSet, "s", "Time to wait after the fault is cleared, before attempting reclose", nullptr, 0, ExposeCategory::Config, 1, 99, 1},
+    {"reclosing_count", ExposeType::Numeric, Access::StateSet, nullptr, "Number of allowed reclosing attempts per fault", nullptr, 0, ExposeCategory::Config, 1, 99, 1},
+    {"prepayment", ExposeType::Binary, Access::StateSet, nullptr, "Automatically switch OFF the circuit when the energy balance reaches zero", nullptr, 0, ExposeCategory::Config},
+    {"energy_balance", ExposeType::Numeric, Access::State, "kWh", "Amount of energy allowed for consumption (Decreases when Prepayment is enabled)", nullptr, 0, ExposeCategory::Diagnostic},
+    {"energy_balance_add", ExposeType::Numeric, Access::StateSet, "kWh", "Add an amount of energy to the balance", nullptr, 0, ExposeCategory::Config, 0, 999999, 1, 2},
+    {"energy_balance_reset", ExposeType::Enum, Access::StateSet, nullptr, "Set the energy balance to zero", kEnum_D1Z_energy_balance_reset, 1, ExposeCategory::Config},
+    {"leakage_current_alarm", ExposeType::Binary, Access::StateSet, nullptr, "Automatically switch OFF the circuit when the leakage current is above the limit (Default ON)", nullptr, 0, ExposeCategory::Config},
+    {"leakage_current_threshold", ExposeType::Numeric, Access::StateSet, "mA", "Leakage current limit (Default 50mA)", nullptr, 0, ExposeCategory::Config, 1, 99, 1},
+    {"device_temperature_alarm", ExposeType::Binary, Access::StateSet, nullptr, "Automatically switch OFF the circuit when the measured temperature exceeds the limit (Default ON)", nullptr, 0, ExposeCategory::Config},
+    {"device_temperature_threshold", ExposeType::Numeric, Access::StateSet, "\xc2\xb0""C", "Temperature limit (Default 80\xc2\xb0""C)", nullptr, 0, ExposeCategory::Config, 10, 85, 1},
+    {"over_current_alarm", ExposeType::Binary, Access::StateSet, nullptr, "Automatically switch OFF the circuit when the circuit draws more current than the limit (Default ON)", nullptr, 0, ExposeCategory::Config},
+    {"over_current_threshold", ExposeType::Numeric, Access::StateSet, "A", "Current upper limit (Default 63A)", nullptr, 0, ExposeCategory::Config, 10, 800, 1, 1},
+    {"over_voltage_alarm", ExposeType::Binary, Access::StateSet, nullptr, "Automatically switch OFF the circuit when the voltage is above the limit (Default ON)", nullptr, 0, ExposeCategory::Config},
+    {"over_voltage_threshold", ExposeType::Numeric, Access::StateSet, "V", "Voltage upper limit (Default 275V)", nullptr, 0, ExposeCategory::Config, 120, 300, 1},
+    {"under_voltage_alarm", ExposeType::Binary, Access::StateSet, nullptr, "Automatically switch OFF the circuit when the voltage is below the limit (Default ON)", nullptr, 0, ExposeCategory::Config},
+    {"under_voltage_threshold", ExposeType::Numeric, Access::StateSet, "V", "Voltage lower limit (Default 175V)", nullptr, 0, ExposeCategory::Config, 80, 210, 1},
+    {"lost_flow_alarm", ExposeType::Binary, Access::StateSet, nullptr, "Unknown", nullptr, 0, ExposeCategory::Config},
+    {"lost_flow_threshold", ExposeType::Numeric, Access::StateSet, "A", "Unknown", nullptr, 0, ExposeCategory::Config, 10, 1000, 1, 1},
 };
 
 constexpr const char* kModels[] = { "TS0601" };

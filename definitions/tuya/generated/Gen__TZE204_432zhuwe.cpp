@@ -1,6 +1,8 @@
 // SPDX-FileCopyrightText: 2025-2026 Evgenij Cjura and project contributors
 // SPDX-License-Identifier: Apache-2.0
 // Auto-generated from z2m devices/tuya.ts (fingerprint TS0601 / _TZE204_432zhuwe).
+// Hand-fixed (z2m v26.139.0): the exposes are z2m's list for the keys this definition decodes (access, unit, bounds, description, category), without the generator's
+// placeholder `state` / `action` rows.
 #include "definitions/tuya/_shared.hpp"
 #include "definitions/tuya/extend.hpp"
 #include "definitions/tuya/energy_meter.hpp"
@@ -52,32 +54,39 @@ const TzConverter* const kTz__TZE204_432zhuwe[] = { &kTzDp__TZE204_432zhuwe };
 constexpr const char* kM__TZE204_432zhuwe[] = { "TS0601" };
 constexpr const char* kN__TZE204_432zhuwe[] = { "_TZE204_432zhuwe" };
 // --- auto-generated exposes by zhac-tools/emit/emit_exposes.py (26.105.0) ---
-constexpr const char* kAutoOpts__TZE204_432zhuwe_6[] = {"normal", "over_current_trip", "over_power_trip", "high_temp_trip", "over_voltage_trip", "under_voltage_trip", "over_current_alarm", "over_power_alarm", "high_temp_alarm", "over_voltage_alarm", "under_voltage_alarm", "remote_on", "remote_off", "manual_on", "manual_off", "leakage_trip", "leakage_alarm", "restore_default", "automatic_closing", "electricity_shortage", "electricity_shortage_alarm", "timing_switch_On", "timing_switch_off"};
-constexpr const char* kAutoOpts__TZE204_432zhuwe_7[] = {"Ignore", "Alarm", "Trip"};
-constexpr const char* kAutoOpts__TZE204_432zhuwe_9[] = {"Ignore", "Alarm", "Trip"};
-constexpr const char* kAutoOpts__TZE204_432zhuwe_11[] = {"Ignore", "Alarm", "Trip"};
-constexpr const char* kAutoOpts__TZE204_432zhuwe_13[] = {"Ignore", "Alarm", "Trip"};
+constexpr const char* kEnum_TTZE204432zhuwe_event[] = { "normal", "over_current_trip", "over_power_trip", "high_temp_trip", "over_voltage_trip", "under_voltage_trip", "over_current_alarm", "over_power_alarm", "high_temp_alarm", "over_voltage_alarm", "under_voltage_alarm", "remote_on", "remote_off", "manual_on", "manual_off", "leakage_trip", "leakage_alarm", "restore_default", "automatic_closing", "electricity_shortage", "electricity_shortage_alarm", "timing_switch_On", "timing_switch_off" };
+constexpr const char* kEnum_TTZE204432zhuwe_over_voltage_setting[] = { "Ignore", "Alarm", "Trip" };
+constexpr const char* kEnum_TTZE204432zhuwe_under_voltage_setting[] = { "Ignore", "Alarm", "Trip" };
+constexpr const char* kEnum_TTZE204432zhuwe_temperature_setting[] = { "Ignore", "Alarm", "Trip" };
+constexpr const char* kEnum_TTZE204432zhuwe_over_power_setting[] = { "Ignore", "Alarm", "Trip" };
+constexpr const char* kEnum_TTZE204432zhuwe_over_current_setting[] = { "Ignore", "Alarm", "Trip" };
+constexpr const char* kEnum_TTZE204432zhuwe_leakage_setting[] = { "Ignore", "Alarm", "Trip" };
 constexpr Expose kAutoExposes__TZE204_432zhuwe[] = {
-    {"state", ExposeType::Binary, Access::StateSet, nullptr, nullptr, nullptr, 0},
-    {"temperature", ExposeType::Numeric, Access::State, "°C", nullptr, nullptr, 0},
-    {"current", ExposeType::Numeric, Access::State, "A", nullptr, nullptr, 0},
-    {"power", ExposeType::Numeric, Access::State, "W", nullptr, nullptr, 0},
-    {"voltage", ExposeType::Numeric, Access::State, "V", nullptr, nullptr, 0},
-    {"energy", ExposeType::Numeric, Access::State, "kWh", nullptr, nullptr, 0},
-    {"event", ExposeType::Enum, Access::State, nullptr, nullptr, kAutoOpts__TZE204_432zhuwe_6, 23},
-    {"over_voltage_setting", ExposeType::Enum, Access::StateSet, nullptr, nullptr, kAutoOpts__TZE204_432zhuwe_7, 3},
-    {"over_voltage_threshold", ExposeType::Numeric, Access::StateSet, "V", nullptr, nullptr, 0, ExposeCategory::State, 240, 295, 0},
-    {"under_voltage_setting", ExposeType::Enum, Access::StateSet, nullptr, nullptr, kAutoOpts__TZE204_432zhuwe_9, 3},
-    {"under_voltage_threshold", ExposeType::Numeric, Access::StateSet, "V", nullptr, nullptr, 0, ExposeCategory::State, 145, 220, 0},
-    {"temperature_setting", ExposeType::Enum, Access::StateSet, nullptr, nullptr, kAutoOpts__TZE204_432zhuwe_11, 3},
-    {"temperature_threshold", ExposeType::Numeric, Access::StateSet, "°C", nullptr, nullptr, 0, ExposeCategory::State, -25, 100, 0},
-    {"over_power_setting", ExposeType::Enum, Access::StateSet, nullptr, nullptr, kAutoOpts__TZE204_432zhuwe_13, 3},
-    {"over_power_threshold", ExposeType::Numeric, Access::StateSet, "W", nullptr, nullptr, 0, ExposeCategory::State, 5, 25000, 10},
-    {"auto_reclosing", ExposeType::Binary, Access::StateSet, nullptr, nullptr, nullptr, 0},
-    {"restore_default", ExposeType::Binary, Access::StateSet, nullptr, nullptr, nullptr, 0},
-    {"overcurrent_recloser", ExposeType::Binary, Access::StateSet, nullptr, nullptr, nullptr, 0},
-    {"leakage_recloser", ExposeType::Binary, Access::StateSet, nullptr, nullptr, nullptr, 0},
-    {"overpower_recloser", ExposeType::Binary, Access::StateSet, nullptr, nullptr, nullptr, 0},
+    {"state", ExposeType::Binary, Access::StateSet, nullptr, "On/off state of the switch", nullptr, 0},
+    {"temperature", ExposeType::Numeric, Access::State, "\xc2\xb0""C", "Measured temperature value", nullptr, 0},
+    {"current", ExposeType::Numeric, Access::State, "A", "Instantaneous measured electrical current", nullptr, 0},
+    {"power", ExposeType::Numeric, Access::State, "W", "Instantaneous measured power", nullptr, 0},
+    {"voltage", ExposeType::Numeric, Access::State, "V", "Measured electrical potential value", nullptr, 0},
+    {"energy", ExposeType::Numeric, Access::State, "kWh", "Sum of consumed energy", nullptr, 0},
+    {"event", ExposeType::Enum, Access::State, nullptr, "Last event of the device", kEnum_TTZE204432zhuwe_event, 23},
+    {"over_voltage_setting", ExposeType::Enum, Access::StateSet, nullptr, "Over voltage setting", kEnum_TTZE204432zhuwe_over_voltage_setting, 3},
+    {"over_voltage_threshold", ExposeType::Numeric, Access::StateSet, "V", "Setup value on the device", nullptr, 0, ExposeCategory::State, 240, 295},
+    {"under_voltage_setting", ExposeType::Enum, Access::StateSet, nullptr, "Under voltage setting", kEnum_TTZE204432zhuwe_under_voltage_setting, 3},
+    {"under_voltage_threshold", ExposeType::Numeric, Access::StateSet, "V", "Setup value on the device", nullptr, 0, ExposeCategory::State, 145, 220},
+    {"temperature_setting", ExposeType::Enum, Access::StateSet, nullptr, "Temperature setting", kEnum_TTZE204432zhuwe_temperature_setting, 3},
+    {"temperature_threshold", ExposeType::Numeric, Access::StateSet, "\xc2\xb0""C", "Setup value on the device", nullptr, 0, ExposeCategory::State, -25, 100},
+    {"over_power_setting", ExposeType::Enum, Access::StateSet, nullptr, "Over power setting", kEnum_TTZE204432zhuwe_over_power_setting, 3},
+    {"over_power_threshold", ExposeType::Numeric, Access::StateSet, "W", "Setup value on the device", nullptr, 0, ExposeCategory::State, 5, 25000, 10},
+    {"auto_reclosing", ExposeType::Binary, Access::StateSet, nullptr, "When the circuit breaker trips due to voltage protection, it will automatically close when the circuit voltage returns to normal", nullptr, 0},
+    {"restore_default", ExposeType::Binary, Access::StateSet, nullptr, "Turn ON to restore default settings", nullptr, 0},
+    {"overcurrent_recloser", ExposeType::Binary, Access::StateSet, nullptr, "When the circuit breaker trips due to overcurrent protection, it will automatically close when the circuit voltage returns to normal", nullptr, 0},
+    {"leakage_recloser", ExposeType::Binary, Access::StateSet, nullptr, "When the circuit breaker trips due to leakage protection, it will automatically close when the circuit voltage returns to normal", nullptr, 0},
+    {"overpower_recloser", ExposeType::Binary, Access::StateSet, nullptr, "When the circuit breaker trips due to overpower protection, it will automatically close when the circuit voltage returns to normal", nullptr, 0},
+    {"leakage_current", ExposeType::Numeric, Access::State, "mA", "Measured current difference between live and neutral wires", nullptr, 0, ExposeCategory::Diagnostic},
+    {"over_current_setting", ExposeType::Enum, Access::StateSet, nullptr, "Over current setting", kEnum_TTZE204432zhuwe_over_current_setting, 3},
+    {"over_current_threshold", ExposeType::Numeric, Access::StateSet, "A", "Setup the value on the device", nullptr, 0, ExposeCategory::State, 1, 40},
+    {"leakage_setting", ExposeType::Enum, Access::StateSet, nullptr, "Leakage setting", kEnum_TTZE204432zhuwe_leakage_setting, 3},
+    {"leakage_threshold", ExposeType::Numeric, Access::StateSet, "mA", "Setup value on the device", nullptr, 0, ExposeCategory::State, 30, 100, 5},
 };
 // --- end auto-generated exposes ---
 }  // namespace

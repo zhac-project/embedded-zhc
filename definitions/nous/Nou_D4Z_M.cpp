@@ -22,33 +22,19 @@
 //             over/under voltage, over-current, unbalanced-load, phase-loss
 //             and negative-power alarms.
 //
-// TWO UPSTREAM POST-PROCESSING STEPS ARE NOT REPRODUCED, both on dp17/18,
-// and both are unit conversions on a value that is otherwise correct:
-//   * `rs485_baud_rate` — z2m publishes `1200 * 2^raw`; here the raw
-//     exponent is published.
-//   * `data_reporting_interval` — z2m halves it; here the raw value is
-//     published.
-// The threshold expander is table-driven and deliberately has no per-key
-// arithmetic hook; adding one for two RS-485 config fields on a single meter
-// is not worth the surface. Both are recorded on the exposes below.
-//
-// WRITE PATH: the threshold datapoints are read-only here. Upstream's
-// `encodeThresholds` is a read-modify-write over the WHOLE blob — it merges
-// the key being set with the last published values of every sibling key and
-// re-emits the entire record set. A ZHC tz converter gets the one key it was
-// called with and 32 bytes of per-device scratch, which is not enough to hold
-// both blobs (dp17 is 4 records, dp18 is 8 — 48 bytes together). Emitting
-// only the changed record would probably work, since the device parses by
-// record id and upstream itself skips records whose state it does not know,
-// but "probably" is not a good enough basis for writing protection
-// thresholds on a breaker. Left read-only until it can be tested on real
-// hardware.
+// Thresholds (access round 2026-12-14): the alarm sets (nous/alarm_sets.hpp) decode as upstream does, `rs485_baud_rate` as the word 2400 .. 38400 (z2m: 1200 * 2^raw),
+// `rs485_data_format` as N81 / E81 / O81 / N82, `data_reporting_interval` halved; and they WRITE: one key re-sends the whole set as upstream's encodeThresholds does,
+// the other records from the message or the kept state (tuya/raw_write.hpp, writer kTuyaRawWriterAlarmSet).
 //
 // z2m-source: nous.ts #D4Z-M.
+// Hand-fixed (z2m v26.139.0): the exposes are z2m's list for the keys this definition decodes (access, unit, bounds, description, category), without the generator's
+// placeholder `state` / `action` rows; kept as they are: faults.
 #include "definitions/tuya/_shared.hpp"
 #include "definitions/tuya/dp.hpp"
 #include "definitions/tuya/extend.hpp"
 #include "definitions/tuya/factories.hpp"
+#include "definitions/tuya/raw_write.hpp"
+#include "definitions/nous/alarm_sets.hpp"
 
 namespace zhc::devices::nous {
 namespace {
@@ -70,30 +56,6 @@ constexpr const char* kFaultNames[] = {
 constexpr ::zhc::tuya::TuyaFaultTable kFaultTable{
     kFaultNames, sizeof(kFaultNames)/sizeof(kFaultNames[0]) };
 
-// dp17 — z2m `alarmSet1BThresholdDefinitions`.
-constexpr ::zhc::tuya::TuyaThresholdDef kAlarmSet1Defs[] = {
-    { 3, "rs485_baud_rate_enabled",   "rs485_baud_rate"    },
-    { 4, "rs485_address_enabled",     "rs485_address"      },
-    { 5, "rs485_data_format_enabled", "rs485_data_format"  },
-    { 7, "high_power_alarm",          "high_power_threshold" },
-};
-constexpr ::zhc::tuya::TuyaThresholdTable kAlarmSet1{
-    kAlarmSet1Defs, sizeof(kAlarmSet1Defs)/sizeof(kAlarmSet1Defs[0]) };
-
-// dp18 — z2m `alarmSet2ThresholdDefinitions`. Ids 5 and 7 are flag-only.
-constexpr ::zhc::tuya::TuyaThresholdDef kAlarmSet2Defs[] = {
-    { 1, "over_current_alarm",           "over_current_threshold"     },
-    { 2, "unbalanced_load_alarm",        "unbalanced_load_threshold"  },
-    { 3, "over_voltage_alarm",           "over_voltage_threshold"     },
-    { 4, "under_voltage_alarm",          "under_voltage_threshold"    },
-    { 5, "phase_loss_alarm",             nullptr                      },
-    { 7, "negative_active_power_alarm",  nullptr                      },
-    { 8, "custom_data_reporting_interval", "data_reporting_interval"  },
-    { 9, "device_locating",              "device_locating_threshold"  },
-};
-constexpr ::zhc::tuya::TuyaThresholdTable kAlarmSet2{
-    kAlarmSet2Defs, sizeof(kAlarmSet2Defs)/sizeof(kAlarmSet2Defs[0]) };
-
 struct cfg_d4z_m {
     static constexpr ::zhc::tuya::TuyaDpMapEntry e[] = {
         ::zhc::tuya::dp::numeric(1, "energy", 100),
@@ -101,8 +63,8 @@ struct cfg_d4z_m {
         ::zhc::tuya::dp::phase_variant2_with_phase(7, &kPhaseB),
         ::zhc::tuya::dp::phase_variant2_with_phase(8, &kPhaseC),
         ::zhc::tuya::dp::fault_bitmap(9, "faults", &kFaultTable),
-        ::zhc::tuya::dp::thresholds(17, &kAlarmSet1),
-        ::zhc::tuya::dp::thresholds(18, &kAlarmSet2),
+        ::zhc::tuya::dp::alarm_set(17, &kAlarmThreshold7),
+        ::zhc::tuya::dp::alarm_set(18, &kAlarmThreshold8),
         ::zhc::tuya::dp::numeric(23, "produced_energy", 100),
         ::zhc::tuya::dp::numeric(29, "power", 1),
         ::zhc::tuya::dp::numeric(32, "ac_frequency", 100),
@@ -123,64 +85,57 @@ struct cfg_d4z_m {
 };
 using FXD4zM = ::zhc::tuya::factory::TuyaRw<cfg_d4z_m>;
 
+constexpr const char* kEnum_D4Z_M_rs485_baud_rate[] = { "2400", "4800", "9600", "19200", "38400" };
+constexpr const char* kEnum_D4Z_M_rs485_data_format[] = { "N81", "E81", "O81", "N82" };
 constexpr Expose kExposes_D4Z_M[] = {
-    // Totals
-    { "energy",          ExposeType::Numeric, ::zhc::Access::State, "kWh", "Total forward active energy", nullptr, 0 },
-    { "produced_energy", ExposeType::Numeric, ::zhc::Access::State, "kWh", "Total reverse active energy", nullptr, 0 },
-    { "power",           ExposeType::Numeric, ::zhc::Access::State, "W",   "Total active power",          nullptr, 0 },
-    { "power_factor",    ExposeType::Numeric, ::zhc::Access::State, "%",   "Total power factor",          nullptr, 0 },
-    { "ac_frequency",    ExposeType::Numeric, ::zhc::Access::State, "Hz",  nullptr, nullptr, 0 },
-    // Per phase
-    { "voltage_a", ExposeType::Numeric, ::zhc::Access::State, "V", "Phase A voltage", nullptr, 0 },
-    { "voltage_b", ExposeType::Numeric, ::zhc::Access::State, "V", "Phase B voltage", nullptr, 0 },
-    { "voltage_c", ExposeType::Numeric, ::zhc::Access::State, "V", "Phase C voltage", nullptr, 0 },
-    { "current_a", ExposeType::Numeric, ::zhc::Access::State, "A", "Phase A current", nullptr, 0 },
-    { "current_b", ExposeType::Numeric, ::zhc::Access::State, "A", "Phase B current", nullptr, 0 },
-    { "current_c", ExposeType::Numeric, ::zhc::Access::State, "A", "Phase C current", nullptr, 0 },
-    { "power_a",   ExposeType::Numeric, ::zhc::Access::State, "W", "Phase A active power", nullptr, 0 },
-    { "power_b",   ExposeType::Numeric, ::zhc::Access::State, "W", "Phase B active power", nullptr, 0 },
-    { "power_c",   ExposeType::Numeric, ::zhc::Access::State, "W", "Phase C active power", nullptr, 0 },
-    { "energy_a",  ExposeType::Numeric, ::zhc::Access::State, "kWh", "Phase A forward energy", nullptr, 0 },
-    { "energy_b",  ExposeType::Numeric, ::zhc::Access::State, "kWh", "Phase B forward energy", nullptr, 0 },
-    { "energy_c",  ExposeType::Numeric, ::zhc::Access::State, "kWh", "Phase C forward energy", nullptr, 0 },
-    { "energy_produced_a", ExposeType::Numeric, ::zhc::Access::State, "kWh", "Phase A reverse energy", nullptr, 0 },
-    { "energy_produced_b", ExposeType::Numeric, ::zhc::Access::State, "kWh", "Phase B reverse energy", nullptr, 0 },
-    { "energy_produced_c", ExposeType::Numeric, ::zhc::Access::State, "kWh", "Phase C reverse energy", nullptr, 0 },
-    { "power_factor_a",    ExposeType::Numeric, ::zhc::Access::State, "%", "Phase A power factor", nullptr, 0 },
-    { "power_factor_b",    ExposeType::Numeric, ::zhc::Access::State, "%", "Phase B power factor", nullptr, 0 },
-    { "power_factor_c",    ExposeType::Numeric, ::zhc::Access::State, "%", "Phase C power factor", nullptr, 0 },
-    // Diagnostics
+    {"voltage_a", ExposeType::Numeric, Access::State, "V", "Measured electrical potential value (phase A)", nullptr, 0},
+    {"voltage_b", ExposeType::Numeric, Access::State, "V", "Measured electrical potential value (phase B)", nullptr, 0},
+    {"voltage_c", ExposeType::Numeric, Access::State, "V", "Measured electrical potential value (phase C)", nullptr, 0},
+    {"power_a", ExposeType::Numeric, Access::State, "W", "Instantaneous measured power (phase A)", nullptr, 0},
+    {"power_b", ExposeType::Numeric, Access::State, "W", "Instantaneous measured power (phase B)", nullptr, 0},
+    {"power_c", ExposeType::Numeric, Access::State, "W", "Instantaneous measured power (phase C)", nullptr, 0},
+    {"current_a", ExposeType::Numeric, Access::State, "A", "Instantaneous measured electrical current (phase A)", nullptr, 0},
+    {"current_b", ExposeType::Numeric, Access::State, "A", "Instantaneous measured electrical current (phase B)", nullptr, 0},
+    {"current_c", ExposeType::Numeric, Access::State, "A", "Instantaneous measured electrical current (phase C)", nullptr, 0},
+    {"energy", ExposeType::Numeric, Access::State, "kWh", "Total forward active energy", nullptr, 0},
+    {"produced_energy", ExposeType::Numeric, Access::State, "kWh", "Total reverse active energy", nullptr, 0},
+    {"power_factor", ExposeType::Numeric, Access::State, "%", "Total power factor", nullptr, 0},
+    {"power", ExposeType::Numeric, Access::State, "W", "Total active power", nullptr, 0},
+    {"ac_frequency", ExposeType::Numeric, Access::State, "Hz", "Measured electrical AC frequency", nullptr, 0},
+    {"device_locating", ExposeType::Binary, Access::Set, nullptr, "Locate device", nullptr, 0},
+    {"energy_a", ExposeType::Numeric, Access::State, "kWh", "Sum of consumed energy (phase A)", nullptr, 0},
+    {"energy_b", ExposeType::Numeric, Access::State, "kWh", "Sum of consumed energy (phase B)", nullptr, 0},
+    {"energy_c", ExposeType::Numeric, Access::State, "kWh", "Sum of consumed energy (phase C)", nullptr, 0},
+    {"energy_produced_a", ExposeType::Numeric, Access::State, "kWh", "Sum of produced energy (phase A)", nullptr, 0},
+    {"energy_produced_b", ExposeType::Numeric, Access::State, "kWh", "Sum of produced energy (phase B)", nullptr, 0},
+    {"energy_produced_c", ExposeType::Numeric, Access::State, "kWh", "Sum of produced energy (phase C)", nullptr, 0},
+    {"power_factor_a", ExposeType::Numeric, Access::State, "%", "Instantaneous measured power factor (phase A)", nullptr, 0},
+    {"power_factor_b", ExposeType::Numeric, Access::State, "%", "Instantaneous measured power factor (phase B)", nullptr, 0},
+    {"power_factor_c", ExposeType::Numeric, Access::State, "%", "Instantaneous measured power factor (phase C)", nullptr, 0},
+    {"rs485_baud_rate_enabled", ExposeType::Binary, Access::StateSet, nullptr, nullptr, nullptr, 0, ExposeCategory::Config},
+    {"rs485_baud_rate", ExposeType::Enum, Access::StateSet, nullptr, nullptr, kEnum_D4Z_M_rs485_baud_rate, 5, ExposeCategory::Config},
+    {"rs485_address_enabled", ExposeType::Binary, Access::StateSet, nullptr, nullptr, nullptr, 0, ExposeCategory::Config},
+    {"rs485_address", ExposeType::Numeric, Access::StateSet, nullptr, nullptr, nullptr, 0, ExposeCategory::Config, 1, 100, 1},
+    {"rs485_data_format_enabled", ExposeType::Binary, Access::StateSet, nullptr, nullptr, nullptr, 0, ExposeCategory::Config},
+    {"rs485_data_format", ExposeType::Enum, Access::StateSet, nullptr, nullptr, kEnum_D4Z_M_rs485_data_format, 4, ExposeCategory::Config},
+    {"high_power_alarm", ExposeType::Binary, Access::StateSet, nullptr, "Trigger alarm when power draw exceeds the limit (Default OFF)", nullptr, 0, ExposeCategory::Config},
+    {"high_power_threshold", ExposeType::Numeric, Access::StateSet, "kW", "Power limit (Default 25 kW)", nullptr, 0, ExposeCategory::Config, 0, 65535, 1},
+    {"over_current_alarm", ExposeType::Binary, Access::StateSet, nullptr, "Trigger alarm when current is higher than the limit (Default OFF)", nullptr, 0, ExposeCategory::Config},
+    {"over_current_threshold", ExposeType::Numeric, Access::StateSet, "A", "Current upper limit (Default 100A)", nullptr, 0, ExposeCategory::Config, 0, 65535, 1},
+    {"over_voltage_alarm", ExposeType::Binary, Access::StateSet, nullptr, "Trigger alarm when the voltage is above the limit (Default ON)", nullptr, 0, ExposeCategory::Config},
+    {"over_voltage_threshold", ExposeType::Numeric, Access::StateSet, "V", "Voltage upper limit (Default 253V)", nullptr, 0, ExposeCategory::Config, 0, 65535, 1},
+    {"under_voltage_alarm", ExposeType::Binary, Access::StateSet, nullptr, "Trigger alarm when the voltage is below the limit (Default OFF)", nullptr, 0, ExposeCategory::Config},
+    {"under_voltage_threshold", ExposeType::Numeric, Access::StateSet, "V", "Voltage lower limit (Default 180V)", nullptr, 0, ExposeCategory::Config, 0, 65535, 1},
+    {"unbalanced_load_alarm", ExposeType::Binary, Access::StateSet, nullptr, "Trigger alarm when power factor is below the limit (Default 15%)", nullptr, 0, ExposeCategory::Config},
+    {"unbalanced_load_threshold", ExposeType::Numeric, Access::StateSet, "%", "Power factor lower limit (Default 15%)", nullptr, 0, ExposeCategory::Config, 0, 100, 1},
+    {"phase_loss_alarm", ExposeType::Binary, Access::StateSet, nullptr, "Trigger alarm when one phase is unavailable (Default OFF)", nullptr, 0, ExposeCategory::Config},
+    {"negative_active_power_alarm", ExposeType::Binary, Access::StateSet, nullptr, "Trigger alarm when the active power is negative (Default ON)", nullptr, 0, ExposeCategory::Config},
+    {"custom_data_reporting_interval", ExposeType::Binary, Access::StateSet, nullptr, nullptr, nullptr, 0, ExposeCategory::Config},
+    {"data_reporting_interval", ExposeType::Numeric, Access::StateSet, "s", "How often the device should report measurements (Default 5s)", nullptr, 0, ExposeCategory::Config, 50, 6000, 5, 1},
+    {"update_frequency", ExposeType::Numeric, Access::StateSet, "s", "Update frequency", nullptr, 0, ExposeCategory::State, 5, 3600},
     { "faults", ExposeType::String, ::zhc::Access::State, nullptr,
       "Active faults, comma separated; empty when none", nullptr, 0, ExposeCategory::Diagnostic },
     // Controls
-    { "device_locating",  ExposeType::Binary,  ::zhc::Access::StateSet, nullptr, "Locate device", nullptr, 0, ExposeCategory::Config },
-    { "update_frequency", ExposeType::Numeric, ::zhc::Access::StateSet, "s", "Update frequency", nullptr, 0,
-      ExposeCategory::Config, 5, 3600, 1 },
-    // Alarm flags and thresholds — read-only, see the header note on writes.
-    { "over_current_alarm",      ExposeType::Binary,  ::zhc::Access::State, nullptr, nullptr, nullptr, 0, ExposeCategory::Config },
-    { "over_current_threshold",  ExposeType::Numeric, ::zhc::Access::State, "A", nullptr, nullptr, 0, ExposeCategory::Config },
-    { "unbalanced_load_alarm",     ExposeType::Binary,  ::zhc::Access::State, nullptr, nullptr, nullptr, 0, ExposeCategory::Config },
-    { "unbalanced_load_threshold", ExposeType::Numeric, ::zhc::Access::State, "%", nullptr, nullptr, 0, ExposeCategory::Config },
-    { "over_voltage_alarm",      ExposeType::Binary,  ::zhc::Access::State, nullptr, nullptr, nullptr, 0, ExposeCategory::Config },
-    { "over_voltage_threshold",  ExposeType::Numeric, ::zhc::Access::State, "V", nullptr, nullptr, 0, ExposeCategory::Config },
-    { "under_voltage_alarm",     ExposeType::Binary,  ::zhc::Access::State, nullptr, nullptr, nullptr, 0, ExposeCategory::Config },
-    { "under_voltage_threshold", ExposeType::Numeric, ::zhc::Access::State, "V", nullptr, nullptr, 0, ExposeCategory::Config },
-    { "phase_loss_alarm",            ExposeType::Binary, ::zhc::Access::State, nullptr, nullptr, nullptr, 0, ExposeCategory::Config },
-    { "negative_active_power_alarm", ExposeType::Binary, ::zhc::Access::State, nullptr, nullptr, nullptr, 0, ExposeCategory::Config },
-    { "high_power_alarm",     ExposeType::Binary,  ::zhc::Access::State, nullptr, nullptr, nullptr, 0, ExposeCategory::Config },
-    { "high_power_threshold", ExposeType::Numeric, ::zhc::Access::State, "W", nullptr, nullptr, 0, ExposeCategory::Config },
-    { "custom_data_reporting_interval", ExposeType::Binary, ::zhc::Access::State, nullptr, nullptr, nullptr, 0, ExposeCategory::Config },
-    { "data_reporting_interval", ExposeType::Numeric, ::zhc::Access::State, nullptr,
-      "Raw device value — z2m halves this before publishing", nullptr, 0, ExposeCategory::Config },
-    // RS-485 gateway config
-    { "rs485_baud_rate_enabled",   ExposeType::Binary,  ::zhc::Access::State, nullptr, nullptr, nullptr, 0, ExposeCategory::Config },
-    { "rs485_baud_rate",           ExposeType::Numeric, ::zhc::Access::State, nullptr,
-      "Raw exponent — the baud rate is 1200 * 2^value", nullptr, 0, ExposeCategory::Config },
-    { "rs485_address_enabled",     ExposeType::Binary,  ::zhc::Access::State, nullptr, nullptr, nullptr, 0, ExposeCategory::Config },
-    { "rs485_address",             ExposeType::Numeric, ::zhc::Access::State, nullptr, nullptr, nullptr, 0, ExposeCategory::Config },
-    { "rs485_data_format_enabled", ExposeType::Binary,  ::zhc::Access::State, nullptr, nullptr, nullptr, 0, ExposeCategory::Config },
-    { "rs485_data_format",         ExposeType::Numeric, ::zhc::Access::State, nullptr,
-      "Raw code: 81=N81, 82=E81, 83=O81, 84=N82", nullptr, 0, ExposeCategory::Config },
 };
 
 constexpr const char* kM_D4zM[] = { "TS0601" };

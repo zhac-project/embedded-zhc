@@ -79,6 +79,7 @@ inline constexpr std::uint8_t kTuyaRawWriterThermosphere     = 23;  // thermosph
 inline constexpr std::uint8_t kTuyaRawWriterWindowDetectionLegacy = 24;  // legacy TS0601_thermostat window_detection DP104: raw [on, temperature, minutes], written [on]
 inline constexpr std::uint8_t kTuyaRawWriterHolidayAr331Pro = 25;  // AR331Pro holiday_time DP106: [0][start LE32][end LE32] <-> "YYYY/MM/DD HH:MM | YYYY/MM/DD HH:MM" (UTC)
 inline constexpr std::uint8_t kTuyaRawWriterFirstByteLookup = 26;  // HY607W-3A DP128 mode_state: one raw byte [n] from a word (tuya_dp_expand_first_byte_lookup)
+inline constexpr std::uint8_t kTuyaRawWriterAlarmSet        = 27;  // Nous D1Z / D4Z / D4Z-M / D5Z alarm_set_N (z2m threshold_4 .. threshold_8): [id, on, hi, lo] records, read-modify-write
 
 struct TuyaRawWriter {
     TuyaDpExpandFn      expand;    // the expander of the rows this writer serves (the lookup key of a writer with no id)
@@ -120,6 +121,33 @@ bool tuya_dp_expand_threshold_3(const TuyaDpMapEntry& e, const Value& raw, Runti
                                 FixedPayload<ZHC_FIXED_PAYLOAD_CAP>& out);
 bool tuya_dp_expand_threshold_blocks(const TuyaDpMapEntry& e, const Value& raw, RuntimeContext& ctx,
                                      FixedPayload<ZHC_FIXED_PAYLOAD_CAP>& out);
+
+// ── Nous alarm sets (z2m lib/tuya.ts threshold_4 / threshold_5 / threshold_6 / threshold_7 / threshold_8, devices/nous.ts) ──
+//
+// The same [id, enabled, value_be16] records, with one post-processing step on one record of some sets (`xform`): threshold_5 divides over_current_threshold by 10 and
+// threshold_6 lost_flow_threshold by 10, threshold_7 publishes rs485_baud_rate as 1200 * 2^raw and rs485_data_format as N81 / E81 / O81 / N82 for 81 .. 84,
+// threshold_8 halves data_reporting_interval. z2m applies each only to a value that is truthy (a raw 0 stays 0). The decoder publishes the keys flat (the hub has no
+// composite); a baud rate of 2400 .. 38400 is published as that word (the enum expose), any other as the number; a data format code outside 81 .. 84 publishes nothing
+// of the datapoint (z2m throws).
+// Write (`encodeThresholds`): ONE datapoint holds every record, so a write of one key re-sends the whole set: each record of the table, in table order, with its flag and
+// value from the message (a sibling key of the same message, tz_take) else the kept state; a record whose flag or value neither has is left out (z2m does the same). The
+// records come out in the device's form: a value of the message AND a kept value (which the hub holds as published) both go through the inverse step. (z2m only converts
+// the message's values and re-sends a kept 4800 baud rate / halved interval / tenth-scaled current as it is: its own flaw, not copied.) A write whose own record cannot be
+// built (the other half of its pair is unknown) is refused (z2m sends an empty datapoint); a baud rate outside 2400 .. 38400, a data format word outside N81 / E81 / O81 /
+// N82 or a value outside 0 .. 65535 refuses the write (z2m: getFromLookup throws, a Buffer write throws, a fractional baud exponent is cut).
+enum class TuyaAlarmXform : std::uint8_t { None, Div10, Div2, BaudExp, DataFormat };
+struct TuyaAlarmDef {
+    std::uint8_t   id;
+    const char*    enabled_key;
+    const char*    value_key;               // null: a flag-only record
+    TuyaAlarmXform xform{TuyaAlarmXform::None};
+};
+struct TuyaAlarmTable {
+    const TuyaAlarmDef* defs;
+    std::uint8_t        count;
+};
+bool tuya_dp_expand_alarm_set(const TuyaDpMapEntry& e, const Value& raw, RuntimeContext& ctx,
+                              FixedPayload<ZHC_FIXED_PAYLOAD_CAP>& out);
 
 // The full alarm tables of z2m's threshold_2 / threshold_3 `from` (lib/tuya.ts:1976-1985, :2066-2075), every record
 // writable: STB3L-125-ZJ / ZXB3-125, whose z2m definition has a row for every key.
@@ -337,6 +365,10 @@ constexpr TuyaDpMapEntry threshold_2(std::uint8_t dp_id, const TuyaThresholdTabl
 // z2m valueConverter.threshold_3.
 constexpr TuyaDpMapEntry threshold_3(std::uint8_t dp_id, const TuyaThresholdTable* table) {
     return { dp_id, nullptr, TuyaDpType::Raw, 1, nullptr, kTuyaRawWriterThreshold3, 0, 0.0f, &tuya_dp_expand_threshold_3, table };
+}
+// z2m threshold_4 .. threshold_8 (Nous alarm sets, see above): `table` lists the records in z2m's order.
+constexpr TuyaDpMapEntry alarm_set(std::uint8_t dp_id, const TuyaAlarmTable* table) {
+    return { dp_id, nullptr, TuyaDpType::Raw, 1, nullptr, kTuyaRawWriterAlarmSet, 0, 0.0f, &tuya_dp_expand_alarm_set, table };
 }
 // z2m valueConverterBasic.thresholdBlocks(alarms): `table` lists the alarms in z2m's order.
 constexpr TuyaDpMapEntry threshold_blocks(std::uint8_t dp_id, const TuyaThresholdTable* table) {

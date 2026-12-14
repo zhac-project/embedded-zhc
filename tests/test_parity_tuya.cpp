@@ -17209,6 +17209,131 @@ void access_t5() {
     (void)ctx;
 }
 
+// ── Access round, task 8: meters (Nous D1Z / D4Z / D4Z-M / D5Z / E6 / SZ-T04, Chayo TOWSMR1, CTL-Mini-DTP) ───────────────────────────────────────────────
+// z2m's frames and exposes (acc8_z2m_vectors.js; PROGRESS.md "Task 8"). The Nous alarm sets are ONE raw datapoint of [id, on, hi, lo] records: a flat key re-sends the whole set (the other
+// records from the message or the kept state, as z2m's encodeThresholds), so a write is checked with the kept state of the set (AccKw: "key=text|key=text" as the shadow answers: a flag "1" / "0",
+// a number as text, a word as it is). The oracle ran z2m with the same set in its raw form (z2m re-sends a kept value untouched, a published baud rate 4800 would go out as 4800).
+struct AccKw { const char* model; const char* model_id; const char* mfr; const char* kept; const char* key; char kind; double num; const char* word; int dp; const char* hex; };
+#include "test_parity_access_t8.inc"
+
+T22Kept acc_kept(const char* text, std::vector<std::pair<std::string, std::string>>& store) {
+    store.clear();
+    for (const char* p = text; *p;) {
+        const char* bar = std::strchr(p, '|');
+        const std::string item(p, bar ? static_cast<std::size_t>(bar - p) : std::strlen(p));
+        const std::size_t eq = item.find('=');
+        store.emplace_back(item.substr(0, eq), item.substr(eq + 1));
+        p = bar ? bar + 1 : p + item.size();
+    }
+    T22Kept kept;
+    for (const auto& kv : store) kept.push_back({kv.first.c_str(), kv.second.c_str()});
+    return kept;
+}
+
+void access_kept_writes(const char* tag, const AccKw* rows, std::size_t n) {
+    std::vector<std::pair<std::string, std::string>> store;
+    for (std::size_t i = 0; i < n; ++i) {
+        const AccKw& r = rows[i];
+        const PreparedDefinition* d = acc_resolve(tag, r.model, r.model_id, r.mfr);
+        if (!d) continue;
+        const Value v = r.kind == 'b' ? bval(r.num != 0) : r.kind == 's' ? str(r.word) : real(static_cast<float>(r.num));
+        char what[300];
+        std::snprintf(what, sizeof what, "%s: %s write %s %s (set kept: %s) -> DP%d raw %s (z2m)", tag, r.model, r.key, r.kind == 's' ? r.word : r.kind == 'b' ? (r.num != 0 ? "true" : "false") : std::to_string(r.num).c_str(), r.kept, r.dp, r.hex);
+        const T22Kept kept = acc_kept(r.kept, store);
+        bytes_are(encode(*d, r.key, v, t22_ctx(kept)), t44_record(static_cast<std::uint8_t>(r.dp), 0, acc_bytes(r.hex)), what);
+    }
+}
+
+void access_t8() {
+    access_exposes("access_t8", k_access_t8_exposes, sizeof k_access_t8_exposes / sizeof k_access_t8_exposes[0], true, k_access_t8_keeps, sizeof k_access_t8_keeps / sizeof k_access_t8_keeps[0]);
+    access_vectors("access_t8", k_access_t8, sizeof k_access_t8 / sizeof k_access_t8[0]);
+    access_vectors("access_t8", k_access_t8_alarm_decode, sizeof k_access_t8_alarm_decode / sizeof k_access_t8_alarm_decode[0]);
+    access_kept_writes("access_t8", k_access_t8_kw, sizeof k_access_t8_kw / sizeof k_access_t8_kw[0]);
+    RuntimeContext& ctx = test_ctx();
+    char what[300];
+    const PreparedDefinition* d1z = acc_resolve("access_t8", "D1Z", "TS0601", "_TZE204_vfnf7zhq");
+    const PreparedDefinition* d5z = acc_resolve("access_t8", "D5Z", "TS0601", "_TZE204_t9ffmdin");
+    const PreparedDefinition* d4z = acc_resolve("access_t8", "D4Z", "TS0601", "_TZE204_loejka0i");
+    const PreparedDefinition* d4zm = acc_resolve("access_t8", "D4Z-M", "TS0601", "_TZE204_agjqiu4h");
+    // A write that cannot build its own record is refused (z2m sends an empty datapoint: [17, 0, ""] for {rs485_address: 5} with no state), whichever alarm set it is.
+    for (const PreparedDefinition* d : {d1z, d5z}) {
+        if (!d) continue;
+        std::snprintf(what, sizeof what, "access_t8: %s refuses over_current_threshold 40 with no kept set (z2m: an empty datapoint)", d->model);
+        check(!encode(*d, "over_current_threshold", real(40), ctx).ok && !encode(*d, "lost_flow_alarm", bval(true), ctx).ok, what);
+        std::snprintf(what, sizeof what, "access_t8: %s refuses leakage_current_alarm when its value is not kept (the other record alone would go out: z2m loses the change)", d->model);
+        check(!encode(*d, "leakage_current_alarm", bval(true), t22_ctx({{"device_temperature_alarm", "0"}, {"device_temperature_threshold", "80"}})).ok, what);
+    }
+    if (d4z && d4zm) {
+        for (const PreparedDefinition* d : {d4z, d4zm}) {
+            std::snprintf(what, sizeof what, "access_t8: %s refuses rs485_address 5 / data_reporting_interval 7.5 with no kept set", d->model);
+            check(!encode(*d, "rs485_address", real(5), ctx).ok && !encode(*d, "data_reporting_interval", real(7.5), ctx).ok, what);
+            const T22Kept set7 = {{"rs485_baud_rate_enabled", "1"}, {"rs485_baud_rate", "9600"}, {"rs485_address_enabled", "1"}, {"rs485_address", "1"},
+                                  {"rs485_data_format_enabled", "1"}, {"rs485_data_format", "N81"}, {"high_power_alarm", "0"}, {"high_power_threshold", "25"}};
+            // z2m: the baud rate is Math.log2(v / 1200) (a number or its text), the data format is getFromLookup; a value outside the enum throws or is cut: refused here.
+            std::snprintf(what, sizeof what, "access_t8: %s rs485_baud_rate 4800 as a number and as text -> the same exponent frame", d->model);
+            bytes_are(encode(*d, "rs485_baud_rate", real(4800), t22_ctx(set7)), t44_record(17, 0, {3, 1, 0, 2, 4, 1, 0, 1, 5, 1, 0, 81, 7, 0, 0, 25}), what);
+            bytes_are(encode(*d, "rs485_baud_rate", str("4800"), t22_ctx(set7)), t44_record(17, 0, {3, 1, 0, 2, 4, 1, 0, 1, 5, 1, 0, 81, 7, 0, 0, 25}), what);
+            std::snprintf(what, sizeof what, "access_t8: %s refuses rs485_baud_rate 5000 / 1200 / 76800, rs485_data_format N83, rs485_address -1 / 65536, high_power_threshold 65536", d->model);
+            check(!encode(*d, "rs485_baud_rate", real(5000), t22_ctx(set7)).ok && !encode(*d, "rs485_baud_rate", real(1200), t22_ctx(set7)).ok && !encode(*d, "rs485_baud_rate", real(76800), t22_ctx(set7)).ok &&
+                  !encode(*d, "rs485_data_format", str("N83"), t22_ctx(set7)).ok && !encode(*d, "rs485_data_format", real(81), t22_ctx(set7)).ok &&
+                  !encode(*d, "rs485_address", real(-1), t22_ctx(set7)).ok && !encode(*d, "rs485_address", real(65536), t22_ctx(set7)).ok &&
+                  !encode(*d, "high_power_threshold", real(65536), t22_ctx(set7)).ok, what);
+            // A sibling of the same message supplies the other half of the pair, as z2m's composite does ({rs485_baud_rate: 4800, rs485_baud_rate_enabled: "ON"} with no state -> 03010002).
+            const KeyValue pair[] = {{"rs485_baud_rate", str("4800")}, {"rs485_baud_rate_enabled", bval(true)}};
+            RuntimeContext& c = t22_ctx({});
+            c.tz_message = pair; c.tz_message_count = 2;
+            std::snprintf(what, sizeof what, "access_t8: %s rs485_baud_rate 4800 + rs485_baud_rate_enabled true in one message -> [3,1,0,2] (z2m), the sibling is consumed", d->model);
+            bytes_are(encode(*d, "rs485_baud_rate", str("4800"), c), t44_record(17, 0, {3, 1, 0, 2}), what);
+            check((c.tz_consumed & 2u) != 0, what);
+            // The decode of a baud rate: the word of the enum for 1..5, the number past it (z2m 1200 * 2^raw); a raw 0 stays 0; a data format outside 81 .. 84 publishes nothing of the datapoint.
+            const T42Dec rows[] = {{17, kT42Raw, {3, 1, 0, 6}, "rs485_baud_rate", 'f', 76800, nullptr}, {17, kT42Raw, {3, 1, 0, 0}, "rs485_baud_rate", 'f', 0, nullptr},
+                                   {17, kT42Raw, {5, 1, 0, 85}, "rs485_data_format", 'n', 0, nullptr}, {17, kT42Raw, {5, 1, 0, 85, 4, 1, 0, 9}, "rs485_address", 'n', 0, nullptr},
+                                   {17, kT42Raw, {5, 1, 0, 0}, "rs485_data_format", 'f', 0, nullptr}};
+            t42_decode_rows(*d, d->model, rows, sizeof rows / sizeof rows[0]);
+            std::snprintf(what, sizeof what, "access_t8: %s lists rs485_baud_rate as the enum 2400 .. 38400 and data_reporting_interval 5 .. 600 step 0.5 (z2m)", d->model);
+            const Expose* br = find_expose(*d, "rs485_baud_rate");
+            const Expose* di = find_expose(*d, "data_reporting_interval");
+            check(br && br->type == ExposeType::Enum && br->access == Access::StateSet && di && di->access == Access::StateSet && approx(expose_min(*di), 5.0) && approx(expose_max(*di), 600.0) && approx(expose_step(*di), 0.5), what);
+        }
+        // device_locating on the D4Z-M is its own datapoint (DP101, z2m `[101, "device_locating", onOff]`), not the id 9 record of DP18; the record's own value key is no write key.
+        bytes_are(encode(*d4zm, "device_locating", bval(true), ctx), t44_record(101, 1, {1}), "access_t8: D4Z-M device_locating true -> DP101 bool 1 (z2m), not the alarm set");
+        check(!encode(*d4z, "device_locating_threshold", real(5), t22_ctx({{"device_locating", "0"}})).ok, "access_t8: D4Z device_locating_threshold is no write key (z2m lists no expose for it)");
+    }
+    // D5Z, rebuilt on the D1Z map: DP15 leakage_current is z2m's raw mA (the stub divided by 10), DP110 energy_produced /100, DP125 raw seconds; the fake generated keys are gone.
+    if (d5z) {
+        const T42Dec rows[] = {{15, kT42Value, t42_i32(120), "leakage_current", 'f', 120, nullptr}, {110, kT42Value, t42_i32(12345), "energy_produced", 'f', 123.45, nullptr},
+                               {125, kT42Value, t42_i32(30), "lost_flow_threshold_time", 'f', 30, nullptr}, {124, kT42Value, t42_i32(5), "over_current_threshold_time", 'f', 5, nullptr},
+                               {9, 5, {0x00, 0x00, 0x40, 0x01}, "faults", 's', 0, "short_circuit,magnetism"}, {105, kT42Value, t42_i32(60), "countdown", 'f', 60, nullptr},
+                               {6, kT42Raw, {0x09, 0x01, 0x01, 0x11, 0x70, 0x00, 0x3F, 0x07}, "voltage", 'f', 230.5, nullptr}};
+        t42_decode_rows(*d5z, "access_t8 D5Z", rows, sizeof rows / sizeof rows[0]);
+        // z2m `energyBalanceAdd`: the value x 100 (its `from` publishes 0, so the write is pinned here and not as a report); the hub holds a float32, so a value past 167772 kWh is not exact (z2m's bound 999999.99)
+        for (const auto& w : {std::pair<double, std::int32_t>{0, 0}, {12.5, 1250}, {9999.99, 999999}}) {
+            std::snprintf(what, sizeof what, "access_t8: D5Z energy_balance_add %g -> DP14 value %d (z2m)", w.first, static_cast<int>(w.second));
+            bytes_are(encode(*d5z, "energy_balance_add", real(static_cast<float>(w.first)), ctx), t44_record(14, 2, t42_i32(w.second)), what);
+        }
+        check(find_expose(*d5z, "fault") == nullptr && find_expose(*d5z, "reclosing_enable") == nullptr && find_expose(*d5z, "alarm_set_1") == nullptr && find_expose(*d5z, "action") == nullptr,
+              "access_t8: D5Z lists none of the stub's rows (fault / reclosing_enable / alarm_set_N / action)");
+    }
+    // TOWSMR1: z2m's expose list differs per manufacturer name (tuya.ts:22463 exposes(device)): the settings of the over current and the leakage protection only where it lists them.
+    struct Towsmr { const char* mfr; bool over; bool leak; double over_max; };
+    for (const Towsmr& w : {Towsmr{"_TZE204_432zhuwe", true, true, 40}, Towsmr{"_TZE284_432zhuwe", true, true, 40}, Towsmr{"_TZE204_kobbcyum", true, true, 40}, Towsmr{"_TZE284_kobbcyum", false, false, 0},
+                            Towsmr{"_TZE284_s5vuaadg", true, false, 40}, Towsmr{"_TZE204_tuhfx7tf", true, true, 20}, Towsmr{"_TZE284_tuhfx7tf", true, true, 20}, Towsmr{"_TZE284_hecsejsb", false, false, 0}}) {
+        const PreparedDefinition* d = acc_resolve("access_t8", "TOWSMR1", "TS0601", w.mfr);
+        if (!d) continue;
+        const Expose* oc = find_expose(*d, "over_current_threshold");
+        std::snprintf(what, sizeof what, "access_t8: TOWSMR1 %s lists over_current_setting / threshold %s (z2m, max %g A)", w.mfr, w.over ? "yes" : "no", w.over_max);
+        check(w.over ? (oc && find_expose(*d, "over_current_setting") && approx(expose_min(*oc), 1.0) && approx(expose_max(*oc), w.over_max)) : (!oc && !find_expose(*d, "over_current_setting")), what);
+        std::snprintf(what, sizeof what, "access_t8: TOWSMR1 %s lists leakage_setting / threshold / leakage_current %s (z2m)", w.mfr, w.leak ? "yes" : "no");
+        check(w.leak ? (find_expose(*d, "leakage_setting") && find_expose(*d, "leakage_threshold") && find_expose(*d, "leakage_current"))
+                     : (!find_expose(*d, "leakage_setting") && !find_expose(*d, "leakage_threshold") && !find_expose(*d, "leakage_current")), what);
+        // The write path is the shared map's on every fingerprint: the settings are enum datapoints 0 / 1 / 2, the thresholds raw values.
+        if (std::strcmp(w.mfr, "_TZE284_hecsejsb") == 0 || std::strcmp(w.mfr, "_TZE284_kobbcyum") == 0) {
+            std::snprintf(what, sizeof what, "access_t8: TOWSMR1 %s still writes over_current_setting Trip (the datapoint is mapped, only the expose is z2m's)", w.mfr);
+            bytes_are(encode(*d, "over_current_setting", str("Trip"), ctx), t44_record(104, 4, {2}), what);
+        }
+    }
+}
+
 int main() {
     access_rows_resolve();
     // ZHC_ACCESS_TASK=N (or "all") runs a task's rows before it is wired below: a task's own red/green loop.
@@ -17228,6 +17353,8 @@ int main() {
     access_t9();
     access_task(5);
     access_t5();
+    access_task(8);
+    access_t8();
     t1_ae720k_state();
     t2_pa44z_match();
     t2_sa12izl();

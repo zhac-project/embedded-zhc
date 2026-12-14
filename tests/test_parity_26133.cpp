@@ -1264,7 +1264,7 @@ void w2_d2_d1z() {
     check(is_dp(encode(d, "energy_balance_reset", str("RESET")), 12, 0x01, 0), "D1Z energy_balance_reset RESET -> DP12 bool false");
     check(is_dp(encode(d, "energy_balance_add", num(12.5)), 14, 0x02, 1250), "D1Z energy_balance_add 12.5 -> DP14 value 1250");
     check(is_dp(encode(d, "power_on_behavior", str("previous")), 134, 0x04, 2), "D1Z power_on_behavior previous -> DP134 enum 2");
-    check(!encode(d, "over_current_threshold", num(40)).ok, "D1Z alarm thresholds are read-only (RMW write deferred)");
+    check(!encode(d, "over_current_threshold", num(40)).ok, "D1Z over_current_threshold with no kept alarm set is refused (z2m sends an empty datapoint; the writes with a kept set: access_t8)");
 
     const Expose* x = find_expose(d, "countdown");
     check(x && x->value_max == 86400 && has_expose(d, "lost_flow_threshold") && !has_expose(d, "inching"),

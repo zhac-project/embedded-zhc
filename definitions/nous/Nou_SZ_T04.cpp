@@ -13,6 +13,8 @@
 //   13=min_humidity, 14=temperature_alarm, 15=humidity_alarm,
 //   17=temperature_report_interval, 18=humidity_report_interval,
 //   19=temperature_sensitivity/10, 20=humidity_sensitivity.
+// Hand-fixed (z2m v26.139.0): the exposes are z2m's list for the keys this definition decodes (access, unit, bounds, description, category), without the generator's
+// placeholder `state` / `action` rows.
 #include "definitions/tuya/_shared.hpp"
 #include "definitions/_shared_tables/tables.hpp"
 #include "definitions/_shared_tables/tables_tuya.hpp"
@@ -64,16 +66,24 @@ constexpr const char* kManus_SZ_T04[] = {
     "_TZE200_snloy4rw", "_TZE200_eanjj2pa", "_TZE200_ydrdfkim", "_TZE284_locansqn",
 };
 
+constexpr const char* kEnum_SZ_T04_temperature_unit_convert[] = { "celsius", "fahrenheit" };
+constexpr const char* kEnum_SZ_T04_temperature_alarm[] = { "canceled", "lower_alarm", "upper_alarm" };
+constexpr const char* kEnum_SZ_T04_humidity_alarm[] = { "canceled", "lower_alarm", "upper_alarm" };
 constexpr Expose kExp_SZ_T04[] = {
-    { "temperature",                ExposeType::Numeric, ::zhc::Access::State,    "°C",  nullptr, nullptr, 0 },
-    { "humidity",                   ExposeType::Numeric, ::zhc::Access::State,    "%",   nullptr, nullptr, 0 },
-    { "battery",                    ExposeType::Numeric, ::zhc::Access::State,    "%",   nullptr, nullptr, 0 },
-    { "temperature_report_interval",ExposeType::Numeric, ::zhc::Access::StateSet, "min", nullptr, nullptr, 0 },
-    { "humidity_report_interval",   ExposeType::Numeric, ::zhc::Access::StateSet, "min", nullptr, nullptr, 0 },
-    { "max_temperature",            ExposeType::Numeric, ::zhc::Access::StateSet, "°C",  nullptr, nullptr, 0 },
-    { "min_temperature",            ExposeType::Numeric, ::zhc::Access::StateSet, "°C",  nullptr, nullptr, 0 },
-    { "max_humidity",               ExposeType::Numeric, ::zhc::Access::StateSet, "%",   nullptr, nullptr, 0 },
-    { "min_humidity",               ExposeType::Numeric, ::zhc::Access::StateSet, "%",   nullptr, nullptr, 0 },
+    {"temperature", ExposeType::Numeric, Access::State, "\xc2\xb0""C", "Measured temperature value", nullptr, 0},
+    {"humidity", ExposeType::Numeric, Access::State, "%", "Measured relative humidity", nullptr, 0},
+    {"battery", ExposeType::Numeric, Access::State, "%", "Remaining battery in %, can take up to 24 hours before reported", nullptr, 0, ExposeCategory::Diagnostic, 0, 100},
+    {"temperature_report_interval", ExposeType::Numeric, Access::StateSet, "min", "Temperature Report interval", nullptr, 0, ExposeCategory::State, 5, 120, 5},
+    {"humidity_report_interval", ExposeType::Numeric, Access::StateSet, "min", "Humidity Report interval", nullptr, 0, ExposeCategory::State, 5, 120, 5},
+    {"temperature_unit_convert", ExposeType::Enum, Access::StateSet, nullptr, "Current display unit", kEnum_SZ_T04_temperature_unit_convert, 2},
+    {"temperature_alarm", ExposeType::Enum, Access::State, nullptr, "Temperature alarm status", kEnum_SZ_T04_temperature_alarm, 3},
+    {"max_temperature", ExposeType::Numeric, Access::StateSet, "\xc2\xb0""C", "Alarm temperature max", nullptr, 0, ExposeCategory::State, -20, 60},
+    {"min_temperature", ExposeType::Numeric, Access::StateSet, "\xc2\xb0""C", "Alarm temperature min", nullptr, 0, ExposeCategory::State, -20, 60},
+    {"temperature_sensitivity", ExposeType::Numeric, Access::StateSet, "\xc2\xb0""C", "Temperature sensitivity", nullptr, 0, ExposeCategory::State, 1, 500, 1, 1},
+    {"humidity_alarm", ExposeType::Enum, Access::State, nullptr, "Humidity alarm status", kEnum_SZ_T04_humidity_alarm, 3},
+    {"max_humidity", ExposeType::Numeric, Access::StateSet, "%", "Alarm humidity max", nullptr, 0, ExposeCategory::State, 0, 100},
+    {"min_humidity", ExposeType::Numeric, Access::StateSet, "%", "Alarm humidity min", nullptr, 0, ExposeCategory::State, 0, 100},
+    {"humidity_sensitivity", ExposeType::Numeric, Access::StateSet, "%", "Humidity sensitivity", nullptr, 0, ExposeCategory::State, 1, 100, 1},
 };
 static constexpr const auto& kBind_SZ_T04 = ::zhc::shared_tables::kTbl_BindingSpec_47f6a834d481;
 constexpr TzConverter kTzDp_SZ_T04{

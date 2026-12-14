@@ -197,6 +197,91 @@ bool encode_threshold_blocks(const TuyaDpMapEntry& e, std::string_view key, cons
     return true;
 }
 
+// ── Nous alarm sets (threshold_4 .. threshold_8, see raw_write.hpp) ──────────────────────────────
+
+constexpr const char* kBaudWords[]   = { "2400", "4800", "9600", "19200", "38400" };   // 1200 * 2^1 .. 2^5
+constexpr const char* kFormatWords[] = { "N81", "E81", "O81", "N82" };                 // raw 81 .. 84
+// The keys a write may name (a record of a table that is not here, device_locating, decodes and is re-sent, never written by its own key).
+const char* const kKeysAlarm[] = {
+    "leakage_current_alarm", "leakage_current_threshold", "device_temperature_alarm", "device_temperature_threshold",
+    "over_current_alarm", "over_current_threshold", "over_voltage_alarm", "over_voltage_threshold", "under_voltage_alarm", "under_voltage_threshold",
+    "unbalanced_load_alarm", "unbalanced_load_threshold", "phase_loss_alarm", "negative_active_power_alarm",
+    "custom_data_reporting_interval", "data_reporting_interval", "lost_flow_alarm", "lost_flow_threshold",
+    "rs485_baud_rate_enabled", "rs485_baud_rate", "rs485_address_enabled", "rs485_address", "rs485_data_format_enabled", "rs485_data_format",
+    "high_power_alarm", "high_power_threshold" };
+
+const TuyaAlarmTable* alarm_table(const TuyaDpMapEntry& e) { return static_cast<const TuyaAlarmTable*>(e.expand_cfg); }
+
+bool alarm_has_key(const TuyaDpMapEntry& row, std::string_view key) {
+    const TuyaAlarmTable* t = alarm_table(row);
+    if (!t || !t->defs) return false;
+    bool listed = false;
+    for (const char* k : kKeysAlarm) listed |= key == k;
+    if (!listed) return false;
+    for (std::uint8_t i = 0; i < t->count; ++i)
+        if ((t->defs[i].enabled_key && key == t->defs[i].enabled_key) || (t->defs[i].value_key && key == t->defs[i].value_key)) return true;
+    return false;
+}
+
+// The record value of a message / kept value (z2m `to`, then Buffer.writeUInt16BE: a fraction is cut, outside 0 .. 65535 throws).
+bool alarm_raw_value(TuyaAlarmXform x, const Value& v, unsigned& out) {
+    double n = 0;
+    switch (x) {
+        case TuyaAlarmXform::DataFormat:
+            if (v.type != ValueType::StringRef || !v.str) return false;
+            for (unsigned k = 0; k < 4; ++k)
+                if (std::strcmp(v.str, kFormatWords[k]) == 0) { out = 81 + k; return true; }
+            return false;
+        case TuyaAlarmXform::BaudExp:
+            if (!number_of(v, n)) return false;
+            for (unsigned k = 0; k < 5; ++k)
+                if (n == 1200.0 * static_cast<double>(2u << k)) { out = k + 1; return true; }
+            return false;
+        case TuyaAlarmXform::Div10:
+        case TuyaAlarmXform::Div2: {
+            if (!number_of(v, n)) return false;
+            const double r = std::round(n * (x == TuyaAlarmXform::Div10 ? 10.0 : 2.0));   // a float32 0.1 step: rounded, z2m's product is cut
+            if (!(r >= 0.0 && r <= 65535.0)) return false;
+            out = static_cast<unsigned>(r);
+            return true;
+        }
+        default:
+            if (!number_of(v, n) || !(n >= 0.0 && n <= 65535.0)) return false;
+            out = static_cast<unsigned>(n);
+            return true;
+    }
+}
+
+bool encode_alarm_set(const TuyaDpMapEntry& e, std::string_view key, const Value& in, RuntimeContext& ctx,
+                      std::uint8_t* payload, std::uint16_t cap, std::uint16_t& len) {
+    const TuyaAlarmTable* tbl = alarm_table(e);
+    if (!tbl || !tbl->defs || tbl->count == 0 || !alarm_has_key(e, key)) return false;
+    std::uint16_t n = 0;
+    bool wrote = false;
+    for (std::uint8_t i = 0; i < tbl->count; ++i) {
+        const TuyaAlarmDef& d = tbl->defs[i];
+        if (!d.enabled_key) continue;
+        const bool mine = key == d.enabled_key || (d.value_key && key == d.value_key);
+        char fb[48], vb[48];
+        Value fv{}, vv{};
+        bool on = false;
+        unsigned value = 0;
+        // z2m leaves a record out when its flag or its value is unknown (message and state both lack it); a kept value that is no value is unknown too.
+        if (!value_for(ctx, key, in, d.enabled_key, fv, fb) || !value_as_bool(fv, on)) { if (mine) return false; continue; }
+        if (d.value_key && (!value_for(ctx, key, in, d.value_key, vv, vb) || !alarm_raw_value(d.xform, vv, value))) { if (mine) return false; continue; }
+        if (static_cast<unsigned>(n) + 4u > cap) return false;
+        payload[n]     = d.id;
+        payload[n + 1] = on ? 1 : 0;
+        payload[n + 2] = static_cast<std::uint8_t>(value >> 8);
+        payload[n + 3] = static_cast<std::uint8_t>(value);
+        n += 4;
+        wrote |= mine;
+    }
+    if (!wrote) return false;
+    len = n;
+    return true;
+}
+
 // ── energy meter settings (SPM01V2.5, SPM02) ─────────────────────────
 
 // The value of `name` for one frame: the key being written, else the same message (tz_take, consumed), else the kept state. `user` tells a value
@@ -461,6 +546,52 @@ bool tuya_dp_expand_threshold_3(const TuyaDpMapEntry& e, const Value& raw, Runti
 bool tuya_dp_expand_threshold_blocks(const TuyaDpMapEntry& e, const Value& raw, RuntimeContext&,
                                      FixedPayload<ZHC_FIXED_PAYLOAD_CAP>& out) {
     return decode_records(e, raw, out, true);
+}
+
+// Nous alarm sets: the records as z2m's parseThresholds publishes them, then the one post-processing step of the table (the baud rate and the data format
+// are published as words of their enum expose).
+bool tuya_dp_expand_alarm_set(const TuyaDpMapEntry& e, const Value& raw, RuntimeContext&, FixedPayload<ZHC_FIXED_PAYLOAD_CAP>& out) {
+    if (raw.type != ValueType::BytesRef || raw.bytes.size() < 4) return false;
+    const TuyaAlarmTable* tbl = alarm_table(e);
+    if (!tbl || !tbl->defs || tbl->count == 0) return false;
+    const auto find = [tbl](std::uint8_t id) -> const TuyaAlarmDef* {
+        for (std::uint8_t j = 0; j < tbl->count; ++j)
+            if (tbl->defs[j].id == id) return &tbl->defs[j];
+        return nullptr;
+    };
+    for (std::size_t i = 0; i + 4 <= raw.bytes.size(); i += 4) {   // a data format z2m's lookup lacks throws: the datapoint publishes nothing
+        const TuyaAlarmDef* d = find(raw.bytes[i]);
+        const unsigned v = (static_cast<unsigned>(raw.bytes[i + 2]) << 8) | raw.bytes[i + 3];
+        if (d && d->value_key && d->xform == TuyaAlarmXform::DataFormat && v != 0 && (v < 81 || v > 84)) return false;
+    }
+    bool emitted = false;
+    for (std::size_t i = 0; i + 4 <= raw.bytes.size(); i += 4) {
+        const std::uint8_t* r = raw.bytes.data() + i;
+        const TuyaAlarmDef* d = find(r[0]);
+        if (!d) continue;
+        if (d->enabled_key && r[1] <= 1) {
+            Value flag{}; flag.type = ValueType::Bool; flag.b = r[1] == 1;
+            out.put(d->enabled_key, flag);
+        }
+        emitted = true;
+        if (!d->value_key) continue;
+        const unsigned v = (static_cast<unsigned>(r[2]) << 8) | r[3];
+        Value x{};
+        x.type = ValueType::Int; x.i = v;
+        switch (d->xform) {
+            case TuyaAlarmXform::Div10: if (v) { x.type = ValueType::Float; x.f = static_cast<float>(v) / 10.0f; } break;
+            case TuyaAlarmXform::Div2:  if (v) { x.type = ValueType::Float; x.f = static_cast<float>(v) / 2.0f; } break;
+            case TuyaAlarmXform::BaudExp:
+                if (v >= 1 && v <= 5) { x.type = ValueType::StringRef; x.str = kBaudWords[v - 1]; }
+                else if (v > 5 && v <= 20) x.i = static_cast<std::int64_t>(1200) << v;
+                else if (v > 20) continue;
+                break;
+            case TuyaAlarmXform::DataFormat: if (v) { x.type = ValueType::StringRef; x.str = kFormatWords[v - 81]; } break;
+            default: break;
+        }
+        out.put(d->value_key, x);
+    }
+    return emitted;
 }
 
 // The report of a settings block: spm01v25Thresholds / spm02Thresholds `from` (a flag is ON only for the byte 1, `{0: OFF, 1: ON}[b] ?? "OFF"`).
@@ -1714,6 +1845,7 @@ extern const TuyaRawWriter kTuyaRawWriters[] = {
     { &tuya_dp_expand_schedules_list,    &encode_schedules_list,    kKeysSchedulesList, std::size(kKeysSchedulesList), kTuyaRawWriterSchedulesList, &schedule_row_has_key, 3 },
     { &tuya_dp_expand_thermosphere,      &encode_thermosphere,      kKeysSchedule, std::size(kKeysSchedule), kTuyaRawWriterThermosphere, nullptr },   // no key of its own: the seven days are the keys
     { &tuya_dp_expand_first_byte_lookup, &encode_first_byte_lookup, kKeysFirstByte, std::size(kKeysFirstByte), kTuyaRawWriterFirstByteLookup, nullptr },   // the row has a key of its own (mode_state)
+    { &tuya_dp_expand_alarm_set,         &encode_alarm_set,         kKeysAlarm,    std::size(kKeysAlarm),    kTuyaRawWriterAlarmSet,        &alarm_has_key },
 };
 extern const std::size_t kTuyaRawWritersCount = std::size(kTuyaRawWriters);
 

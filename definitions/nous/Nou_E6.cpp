@@ -10,6 +10,8 @@
 //   DP 1=temperature/10, 2=humidity, 4=battery, 9=temperature_unit_convert,
 //   10=max_temperature/10, 11=min_temperature/10, 12=max_humidity,
 //   13=min_humidity, 14=temperature_alarm, 15=humidity_alarm.
+// Hand-fixed (z2m v26.139.0): the exposes are z2m's list for the keys this definition decodes (access, unit, bounds, description, category), without the generator's
+// placeholder `state` / `action` rows.
 #include "definitions/tuya/_shared.hpp"
 #include "definitions/_shared_tables/tables.hpp"
 #include "definitions/_shared_tables/tables_tuya.hpp"
@@ -57,15 +59,21 @@ constexpr const char* kManus_E6[] = {
     "_TZE2841000000_s4ihi63r",   // z2m v26.139.0 (no _TZE284_ base for the twin lookup)
 };
 
+constexpr const char* kEnum_E6_temperature_unit_convert[] = { "celsius", "fahrenheit" };
+constexpr const char* kEnum_E6_temperature_alarm[] = { "canceled", "lower_alarm", "upper_alarm" };
+constexpr const char* kEnum_E6_humidity_alarm[] = { "canceled", "lower_alarm", "upper_alarm" };
 constexpr Expose kExp_E6[] = {
-    { "temperature",     ExposeType::Numeric, ::zhc::Access::State,    "°C", nullptr, nullptr, 0 },
-    { "humidity",        ExposeType::Numeric, ::zhc::Access::State,    "%", nullptr, nullptr, 0 },
-    { "battery",         ExposeType::Numeric, ::zhc::Access::State,    "%", nullptr, nullptr, 0 },
-    { "battery_low",     ExposeType::Binary,  ::zhc::Access::State,    nullptr, nullptr, nullptr, 0 },
-    { "max_temperature", ExposeType::Numeric, ::zhc::Access::StateSet, "°C", nullptr, nullptr, 0 },
-    { "min_temperature", ExposeType::Numeric, ::zhc::Access::StateSet, "°C", nullptr, nullptr, 0 },
-    { "max_humidity",    ExposeType::Numeric, ::zhc::Access::StateSet, "%", nullptr, nullptr, 0 },
-    { "min_humidity",    ExposeType::Numeric, ::zhc::Access::StateSet, "%", nullptr, nullptr, 0 },
+    {"temperature", ExposeType::Numeric, Access::State, "\xc2\xb0""C", "Measured temperature value", nullptr, 0},
+    {"humidity", ExposeType::Numeric, Access::State, "%", "Measured relative humidity", nullptr, 0},
+    {"battery", ExposeType::Numeric, Access::State, "%", "Remaining battery in %, can take up to 24 hours before reported", nullptr, 0, ExposeCategory::Diagnostic, 0, 100},
+    {"battery_low", ExposeType::Binary, Access::State, nullptr, "Indicates if the battery of this device is almost empty", nullptr, 0, ExposeCategory::Diagnostic},
+    {"temperature_unit_convert", ExposeType::Enum, Access::StateSet, nullptr, "Current display unit", kEnum_E6_temperature_unit_convert, 2},
+    {"temperature_alarm", ExposeType::Enum, Access::State, nullptr, "Temperature alarm status", kEnum_E6_temperature_alarm, 3},
+    {"max_temperature", ExposeType::Numeric, Access::StateSet, "\xc2\xb0""C", "Alarm temperature max", nullptr, 0, ExposeCategory::State, -20, 60},
+    {"min_temperature", ExposeType::Numeric, Access::StateSet, "\xc2\xb0""C", "Alarm temperature min", nullptr, 0, ExposeCategory::State, -20, 60},
+    {"humidity_alarm", ExposeType::Enum, Access::State, nullptr, "Humidity alarm status", kEnum_E6_humidity_alarm, 3},
+    {"max_humidity", ExposeType::Numeric, Access::StateSet, "%", "Alarm humidity max", nullptr, 0, ExposeCategory::State, 1, 100},
+    {"min_humidity", ExposeType::Numeric, Access::StateSet, "%", "Alarm humidity min", nullptr, 0, ExposeCategory::State, 1, 100},
 };
 static constexpr const auto& kBind_E6 = ::zhc::shared_tables::kTbl_BindingSpec_e5042bbc549b;
 constexpr TzConverter kTzDp_E6{

@@ -1714,6 +1714,24 @@ misaligned). The P4 rev3x image is about 94 % of its 6 MB app slot. The definiti
   **Removed:** the placeholder `action` rows (all of the above) and the placeholder `state` of ZDMS16-2 / -US-W2 (they list `state_l1` / `state_l2`). **Read-only now, as z2m:** `fault` (NAS-WV03B / B2).
   **Not listed:** TS0601_cover_4 `set_upper_limit` / `set_bottom_limit` (z2m writes the word SET as a string datapoint: no verified frame), the multifunction switch's `inching` features
   (`minutes` / `seconds`, one composite datapoint), and Zemismart ZMS-206US-1 `relay_status` (z2m writes it through a raw row, the word as a string): it stays read-only numbers.
+- **Energy meters and sensors: Nous D1Z / D4Z / D4Z-M / D5Z / E6 / SZ-T04, Chayo TOWSMR1, CTL-Mini-DTP: the settings z2m lets you write are writable** (access round 2026-12-14).
+  **Nous alarm settings:** `leakage_current_*`, `device_temperature_*`, `over_current_*`, `over_voltage_*`, `under_voltage_*`, `lost_flow_*` (D1Z, D5Z) and `rs485_baud_rate_*`,
+  `rs485_address_*`, `rs485_data_format_*`, `high_power_*`, `unbalanced_load_*`, `phase_loss_alarm`, `negative_active_power_alarm`, `custom_data_reporting_interval` /
+  `data_reporting_interval` (D4Z, D4Z-M) were read-only (the D1Z / D4Z / D4Z-M notes said a write is a read-modify-write over the whole datapoint, left for later); they write now. Each
+  alarm set is one raw datapoint of [id, on, value] records: a write of one flat key re-sends the whole set as z2m's `encodeThresholds` does, the other records from the same message or
+  the values the hub kept; a key whose pair is not known yet is refused (z2m would send an empty datapoint). The kept values go back out in the device's own form (z2m re-sends a kept
+  baud rate 4800 or a halved interval as it is, which is its flaw). **Changed (D4Z, D4Z-M):** `rs485_baud_rate` was the raw exponent, it is the word 2400 / 4800 / 9600 / 19200 / 38400
+  now (z2m's 1200 * 2^raw, an enum); `rs485_data_format` was the code 81..84, it is N81 / E81 / O81 / N82; `data_reporting_interval` was the raw half-seconds, it is seconds now (5..600,
+  step 0.5, z2m halves it); a flag byte outside 0 / 1 publishes no flag. **Nous D5Z was a generator stub and is rebuilt on the D1Z map** (same z2m datapoints): its keys are z2m's now
+  (`faults`, `device_temperature`, `countdown`, `reclosing`, `reclosing_delay`, `prepayment`, `energy_balance`, `energy_balance_add`, `energy_balance_reset`, `power_on_behavior`,
+  `energy_produced`, `over_current_threshold_time`, `lost_flow_threshold_time`, `status` as words, voltage / current / power from DP6, the alarm sets flat); **`leakage_current` was divided
+  by 10** (z2m: raw mA) and DP6, the packed phase blob, was read as `current`. **Removed (D5Z):** `fault`, `temperature`, `timer`, `reclosing_enable`, `switch_prepayment`, `balance_energy`,
+  `charge_energy`, `clear_energy`, `relay_status_on_power_on`, `reclose_recover_seconds`, `produced_energy`, `overcurrent_threshold_time`, `cycle_schedule`, `alarm_set_1` / `_2` / `_3`
+  and `action`. **Nous E6 / SZ-T04** list `temperature_unit_convert` (writable) with the alarm states and z2m's descriptions. **Chayo TOWSMR1** lists `over_current_setting` /
+  `over_current_threshold` and `leakage_setting` / `leakage_threshold` (and `leakage_current`) as z2m lists them per manufacturer name: both pairs for `_TZE204_432zhuwe`,
+  `_TZE284_432zhuwe`, `_TZE204_kobbcyum` (1..40 A) and `_TZE204_tuhfx7tf`, `_TZE284_tuhfx7tf` (1..20 A), the over current pair for `_TZE284_s5vuaadg`, neither for `_TZE284_hecsejsb` and
+  `_TZE284_kobbcyum` (z2m lists neither there). **CTL-Mini-DTP-TYZ/AC** lists `manual_annotation` (writable) and `program_function` (read-only). Every datapoint scale and enum was checked
+  against z2m's converters. **Not done:** the Nous E6 `temperature_report_interval`, `temperature_sensitivity` and `humidity_sensitivity` (z2m lists them; this E6 map has no datapoints for them).
 - **Malformed device reports can no longer overrun a decoder's text buffer**. A Bosch BTH-RA / BTH-RM / BTH-RM230Z `error_state` frame carrying a wider type than z2m's 8-bit bitmap (32-bit all ones, -1)
   wrote past the decoder's stack buffer; it now reads the 8 bits z2m reads ("E01 - … - E08"). Also bounded: Danfoss
   Ally `trigger_time`, SONOFF SWV `rain_delay_end_datetime` (a value wider than its 32-bit attribute is not decoded),
