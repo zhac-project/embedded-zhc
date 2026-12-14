@@ -53,12 +53,13 @@ constexpr TzConverter kTzAlarmDelay_ND_01{
     "alarm_delay", "nodiebyConfig", 0xFC00, 0x02,
     &::zhc::generic::tz_zcl_write_attr, &kSpecAlarmDelay_ND_01 };
 
-// The siren (endpoint 2, the sender's `state_siren`) takes a Bool or the words ON / OFF / TOGGLE only: z2m's tz.on_off throws for a number (value.toLowerCase()), the generic
-// writer turns every non-zero Uint / Int but 2 into ON, which would start the siren. The alarm's own `state` (endpoint 1) keeps the generic writer.
+// `state` on both endpoints (the alarm, 1, and the siren, 2 = the sender's `state_siren`) takes a Bool or the words ON / OFF / TOGGLE only: z2m's tz.on_off
+// (toZigbee.ts:16-20) validates `isString(state) ? state.toLowerCase() : null` and throws for a number; the generic writer turns every non-zero Uint / Int but 2
+// into ON, which would arm the alarm or start the siren.
 bool tz_state_ND_01(std::string_view key, const Value& in, const TzConverter&, const PreparedDefinition& def, RuntimeContext& ctx,
                     std::span<std::uint8_t> out, std::size_t& n) {
     n = 0;
-    if (ctx.tz_endpoint == 2 && in.type != ValueType::Bool && in.type != ValueType::StringRef) return false;
+    if (in.type != ValueType::Bool && in.type != ValueType::StringRef) return false;
     return ::zhc::generic::kTzOnOff.fn(key, in, ::zhc::generic::kTzOnOff, def, ctx, out, n);
 }
 constexpr TzConverter kTzState_ND_01{ "state", "genOnOff", 0x0006, 0x00, &tz_state_ND_01, nullptr };

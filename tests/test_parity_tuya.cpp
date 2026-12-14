@@ -17782,10 +17782,13 @@ void access_t6() {
               "access_t6: ND-01 `state` (the siren's too) refuses an unknown word and a stray number: the siren sounds only for ON / true / TOGGLE");
         // Fix wave (review b4-M1): z2m's tz.on_off throws for ANY number (value.toLowerCase()), so the siren (endpoint 2) takes only a Bool or the words ON / OFF / TOGGLE: a Uint / Int 7 started it
         // through the generic writer (every non-zero number but 2 was ON). The alarm's own `state` (endpoint 1) keeps the generic writer's numbers.
+        // Controller after the fix wave: the alarm's own `state` (endpoint 1) refuses numbers too — z2m's tz.on_off (toZigbee.ts:16-20) validates
+        // `isString(state) ? state.toLowerCase() : null` against toggle / off / on on every endpoint, so a number never arms or sounds anything.
+        for (const std::uint8_t ep : {std::uint8_t{1}, std::uint8_t{2}})
         for (const Value& v : {uval(7), ival(7), real(7), uval(1), uval(0), ival(2), ival(-1)}) {
             RuntimeContext& c = test_ctx();
-            c.tz_endpoint = 2;
-            std::snprintf(what, sizeof what, "access_t6: ND-01 siren (endpoint 2) refuses the number %s %g (z2m throws)", v.type == ValueType::Uint ? "Uint" : v.type == ValueType::Int ? "Int" : "Float",
+            c.tz_endpoint = ep;
+            std::snprintf(what, sizeof what, "access_t6: ND-01 endpoint %u refuses the number %s %g (z2m throws)", static_cast<unsigned>(ep), v.type == ValueType::Uint ? "Uint" : v.type == ValueType::Int ? "Int" : "Float",
                           v.type == ValueType::Uint ? static_cast<double>(v.u) : v.type == ValueType::Int ? static_cast<double>(v.i) : static_cast<double>(v.f));
             check(!encode(*d, "state", v, c).ok, what);
         }
@@ -17799,7 +17802,8 @@ void access_t6() {
         {
             RuntimeContext& c = test_ctx();
             c.tz_endpoint = 1;
-            check(encode(*d, "state", uval(1), c).ok, "access_t6: ND-01 `state` (the alarm, endpoint 1) is unchanged: the generic writer");
+            check(encode(*d, "state", bval(true), c).ok && encode(*d, "state", str("OFF"), c).ok,
+                  "access_t6: ND-01 `state` (the alarm, endpoint 1) still takes a Bool and the words (genOnOff command)");
         }
     }
     // The rows kept read-only stay listed and refuse writes: Livolo (own frames, fixed tsn), DC01 contact (a sensor's presentValue).
