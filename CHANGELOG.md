@@ -1641,6 +1641,14 @@ misaligned). The P4 rev3x image is about 94 % of its 6 MB app slot. The definiti
 - `README.md`: the library holds 5 226 device definitions from 436 manufacturers, as the supported-devices list says (the README still said 4 989 from 400).
 
 ### Fixed
+- **Access round, final review: a number no longer does what no word says; Home Assistant's 1 / 0 still works** (2026-12-15). The hub's Home Assistant bridge sends a switch as "1" / "0" (an
+  Int / Uint at the library), where z2m only ever receives a word. **Binary writers take a Bool, their words and a number that is exactly 0 or 1 (a Float only as 0.0 / 1.0) and refuse every other
+  number (7, 2, -1, 0.5):** NoDieby ND-01 `state` (arm / disarm, endpoint 1) and `state_siren` (the siren, endpoint 2) - a plain 1 / 0 from Home Assistant had been refused since the previous fix -,
+  Mercator SSWF01G `fan_state` and Heatzy micro-duo `ble_ota`. **Siren and thermostat-mode rows no longer take any number** (z2m refuses a number there): HOBEIAN ZG-226Z `alarm`, ZG-229Z `doorbell`
+  (a Bool, ON / OFF or exactly 0 / 1; `alarm: 7` switched the siren on) and the enum rows ZG-229Z `alarm`, ZG-228Z `alarm` / `vibration_siren` and Mazda TR-M2Z `system_mode` / `preset` (their words only:
+  ZG-229Z `alarm: 0` sounded the siren, `preset: 6` or `system_mode: 262` turned the radiator off, `system_mode: 3` set the comfort preset). **Nous D1Z and D5Z `energy_balance_reset` resets only for the word
+  `RESET`** (z2m's `reset` converter): `false` / `0` sent the reset frame and zeroed the energy balance, `true` / `5` sent a bool of unknown meaning; with `prepayment` on, a zero balance can trip the
+  breaker. A rule or script that wrote one of those numbers to the enum rows or to the reset must write the word.
 - **HOBEIAN ZG-204ZV settings are writable** (owner report 2026-12-14). The definition exposed only `action`, so the hub showed
   every datapoint read-only; it now lists z2m's twelve exposes with their bounds (`temperature_calibration` -2..2 step 0.1,
   `humidity_calibration` -30..30, `fading_time` 0..28800 s, `illuminance_interval` 1..720 min, `motion_detection_sensitivity`
@@ -1770,7 +1778,7 @@ misaligned). The P4 rev3x image is about 94 % of its 6 MB app slot. The definiti
   the settings z2m lets you write are writable** (access round 2026-12-14). Blaupunkt SCM-S1, Climax SCM-5ZBS and Lupus 12031 / LS12128 (roller shutters) list `state` as the OPEN / CLOSE / STOP enum (the shared list showed a read-only binary although the
   converters took the words) and `position` 0..100 %. Insta 57008000 `tilt`; Lidl PSBZS A1 `timer` (1..599 min; `frost_lock` is read-only as z2m lists it, it showed a switch; the placeholder `action` row is
   gone); Mercator SSWF01G `fan_mode` (off / low / medium / high / on) and `fan_state` (nothing wrote them before) - `fan_mode` now **publishes z2m's word** (it published the raw number 0 .. 4: a rule that read `2`
-  reads `medium`); Yandex YNDX-00591 `max_position` / `min_position` (listed and read back) and YNDX_00528 `sensitivity` (low / medium / high); NoDieby ND-01 `state_siren` (a Bool or ON / OFF / TOGGLE; a number is refused, as z2m — the alarm's own `state` too: a number used to arm it); Silabs series 2 router `reset`
+  reads `medium`); Yandex YNDX-00591 `max_position` / `min_position` (listed and read back) and YNDX_00528 `sensitivity` (low / medium / high); NoDieby ND-01 `state_siren` (a Bool, ON / OFF / TOGGLE or exactly 0 / 1; every other number is refused — the alarm's own `state` too: a number used to arm it); Silabs series 2 router `reset`
   (resets the adapter and launches the bootloader: only the word `reset` does it, z2m's converter resets on any value). **Stay read-only, no safe write:** the Livolo TI0001 cover (`state`, `position`,
   `motor_speed`, `motor_direction`) and dimmer `brightness` (Livolo's own frames with a fixed transaction number and a toggle first) and the Terncy DC01 `contact` (z2m's `m.binary` lists it writable, it is a
   sensor's genBinaryInput presentValue) and the Terncy TERNCY-WS01-S1 .. S4 / D1 .. D4 and WS07-D3 `led_feedback_mode_l1 .. l4` (positive / negative: z2m writes it from the hub's endpoint 110, the

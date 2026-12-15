@@ -29,6 +29,7 @@
 #include "definitions/_generic/_shared.hpp"
 #include "definitions/_generic/metering.hpp"
 #include "zhc/runtime/dispatch.hpp"
+#include "zhc/runtime/switch_number.hpp"
 #include "definitions/_shared_tables/tables.hpp"
 
 namespace zhc::devices::heatzy {
@@ -92,13 +93,14 @@ const FzConverter* const kFz[] = {
     &kFzPilot,
     &kFzBleOta,
 };
-// bleOtaControl toZigbee: "ON" / "OFF" (a Bool too) -> the startBleOta / stopBleOta command (cluster-specific, no payload, no mfr code) of 0xFC01 on endpoint 11, then
+// bleOtaControl toZigbee: "ON" / "OFF" (a Bool, and exactly 0 / 1) -> the startBleOta / stopBleOta command (cluster-specific, no payload, no mfr code) of 0xFC01 on endpoint 11, then
 // z2m reads the state back.
 bool tz_ble_ota(std::string_view, const Value& in, const TzConverter&, const PreparedDefinition&, RuntimeContext& ctx,
                 std::span<std::uint8_t> out, std::size_t& out_size) {
     out_size = 0;
     bool on;
     if (in.type == ValueType::Bool) on = in.b;
+    else if (::zhc::switch_number(in, on)) {}   // exactly 0 / 1: the HA switch payload "1" / "0" (ha_discovery.cpp), final review I-1; any other number is refused
     else if (in.type == ValueType::StringRef && in.str && std::strcmp(in.str, "ON") == 0) on = true;
     else if (in.type == ValueType::StringRef && in.str && std::strcmp(in.str, "OFF") == 0) on = false;
     else return false;   // z2m: "ble_ota accepts only ON or OFF"

@@ -3,6 +3,7 @@
 // Auto-generated from z2m devices/tuya.ts (zigbeeModel = ZG-228Z).
 #include "definitions/tuya/_shared.hpp"
 #include "definitions/tuya/extend.hpp"
+#include "definitions/tuya/word_keys.hpp"
 #include "definitions/_shared_tables/tables.hpp"
 #include "definitions/_shared_tables/tables_tuya.hpp"
 namespace zhc::devices::tuya {
@@ -41,12 +42,14 @@ constexpr FzConverter kFzDp_Gen_ZG_228Z{
     .fn                = { .tuya_fn = &::zhc::tuya::fz_tuya_datapoints },
     .user_config       = &kMap_Gen_ZG_228Z,
 };
+// Final review I-2: z2m reads these keys by word (onOff / lookup throw for a number), so a number is refused here: an enum key takes its words only, a binary key a Bool, its words and exactly 0 / 1.
+constexpr ::zhc::tuya::TuyaWordKey kWordKeys_Gen_ZG_228Z[] = { {"vibration_siren", false}, {"alarm", false} };
 constexpr TzConverter kTzDp_Gen_ZG_228Z{
     .key         = nullptr,
     .cluster     = "manuSpecificTuya",
     .cluster_id  = 0xEF00,
     .command_id  = 0x00,
-    .fn          = &::zhc::tuya::tz_tuya_datapoints,
+    .fn          = &::zhc::tuya::tz_tuya_word_keys<kWordKeys_Gen_ZG_228Z, 2>,
     .user_config = &kMap_Gen_ZG_228Z,
 };
 const TzConverter* const kTz_Gen_ZG_228Z[] = { &kTzDp_Gen_ZG_228Z };

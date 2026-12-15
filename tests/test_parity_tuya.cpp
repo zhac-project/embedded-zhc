@@ -16994,6 +16994,50 @@ void access_exposes(const char* tag, const AccExp* rows, std::size_t n, bool exa
     }
 }
 
+// ── Fix wave 2 (final review I-1 / I-2 / I-3): the numbers a writer takes ──────────────────────────────────────────────────────────────────────
+// z2m's onOff / lookup / reset converters read a WORD (utils.getFromLookup throws for a number), but the hub's Home Assistant bridge sends a binary key as a switch with payload_on "1" /
+// payload_off "0" (zhac-components ha_bridge/ha_discovery.cpp), which reaches the library as an Int / Uint. So a binary key takes a Bool, its words and a number that is exactly 0 / 1 (Int,
+// Uint, a Float of exactly 0.0 / 1.0) and refuses every other number; an enum key (and a reset word) takes its words only.
+const Value kAccStrayNumbers[] = {uval(7), uval(2), uval(262), ival(7), ival(2), ival(-1), real(7), real(0.5f), real(-1), real(2)};
+const Value kAccOnNumbers[]    = {uval(1), ival(1), real(1)};
+const Value kAccOffNumbers[]   = {uval(0), ival(0), real(0)};
+std::string acc_value_name(const Value& v) {
+    char b[48];
+    switch (v.type) {
+        case ValueType::Bool:   return v.b ? "Bool true" : "Bool false";
+        case ValueType::Uint:   std::snprintf(b, sizeof b, "Uint %llu", static_cast<unsigned long long>(v.u)); return b;
+        case ValueType::Int:    std::snprintf(b, sizeof b, "Int %lld", static_cast<long long>(v.i)); return b;
+        case ValueType::Float:  std::snprintf(b, sizeof b, "Float %g", static_cast<double>(v.f)); return b;
+        default:                return v.str ? std::string("\"") + v.str + "\"" : "text";
+    }
+}
+void acc_refuses(const PreparedDefinition& d, const char* who, const char* key, const Value& v, RuntimeContext& ctx, const char* why) {
+    char what[300];
+    std::snprintf(what, sizeof what, "access_fix2: %s refuses %s %s (%s)", who, key, acc_value_name(v).c_str(), why);
+    check(!encode(d, key, v, ctx).ok, what);
+}
+// A key z2m reads by word and the hub shows as an enum (or a reset word): a Bool and every number are refused, 0..7 and 262 included (an index cut to 8 bits).
+void acc_words_only(const PreparedDefinition& d, const char* who, const char* key, RuntimeContext& ctx) {
+    for (const Value& v : kAccStrayNumbers) acc_refuses(d, who, key, v, ctx, "z2m throws for a number");
+    for (const Value& v : kAccOnNumbers) acc_refuses(d, who, key, v, ctx, "an enum takes its words only");
+    for (const Value& v : kAccOffNumbers) acc_refuses(d, who, key, v, ctx, "an enum takes its words only");
+    for (std::uint64_t n = 0; n <= 8; ++n) { acc_refuses(d, who, key, uval(n), ctx, "no raw index"); acc_refuses(d, who, key, ival(static_cast<std::int64_t>(n)), ctx, "no raw index"); }
+    acc_refuses(d, who, key, bval(true), ctx, "an enum takes its words only");
+    acc_refuses(d, who, key, bval(false), ctx, "an enum takes its words only");
+}
+// A Tuya boolean datapoint: a Bool, the words ON / OFF and exactly 0 / 1 write the datapoint, every other number is refused.
+void acc_tuya_bool_key(const PreparedDefinition& d, const char* who, const char* key, std::uint8_t dp, RuntimeContext& ctx) {
+    char what[300];
+    for (const Value& v : kAccStrayNumbers) acc_refuses(d, who, key, v, ctx, "z2m throws for a number");
+    const struct { const char* name; Value v; std::uint8_t data; } takes[] = {
+        {"Bool true", bval(true), 1}, {"Bool false", bval(false), 0}, {"\"ON\"", str("ON"), 1}, {"\"OFF\"", str("OFF"), 0},
+        {"Uint 1", uval(1), 1}, {"Int 1", ival(1), 1}, {"Float 1", real(1), 1}, {"Uint 0", uval(0), 0}, {"Int 0", ival(0), 0}, {"Float 0", real(0), 0} };
+    for (const auto& t : takes) {
+        std::snprintf(what, sizeof what, "access_fix2: %s %s %s -> DP%u bool %u (HA switch payload \"1\" / \"0\")", who, key, t.name, static_cast<unsigned>(dp), static_cast<unsigned>(t.data));
+        bytes_are(encode(d, key, t.v, ctx), t44_record(dp, 1, {t.data}), what);
+    }
+}
+
 // ── Access round, task 1: HOBEIAN presence / TH sensors (hobeian.ts, zigbeetlc.ts) ───────────────────────────────────────────────────────────
 // The definitions listed one placeholder expose (`action`), so every setting showed read-only. z2m's exposes (the list is exactly z2m's), z2m's frames for
 // each setting (writes) and what the datapoint publishes (reports): DP105 / DP23 temperature_calibration are tenths (divideBy10) and DP104 / DP24
@@ -17049,6 +17093,19 @@ void access_t2() {
         t41_cmd_check(*z, "ZG-301Z", "state", str("TOGGLE"), 0x0006, 0x02, {}, "TOGGLE (z2m -> command toggle)");
         check(b_is(t41_attrs(*z, 0x0006, {{0x0000, 0x10, 1}}, test_ctx()), "state", true) && b_is(t41_attrs(*z, 0x0006, {{0x0000, 0x10, 0}}, test_ctx()), "state", false),
               "access_t2: ZG-301Z genOnOff onOff 1 / 0 -> state true / false");
+    }
+    // Fix wave 2 (final review I-2): the newly writable siren rows took any number (z2m's onOff / lookup throw for one): ZG-229Z `alarm: 0` sounded the siren (enum index 0 = alarm_sound),
+    // ZG-228Z `alarm: 1` rang, ZG-226Z `alarm: 7` and ZG-229Z `doorbell: 7` switched on. A binary row takes a Bool, its words and exactly 0 / 1 (the HA switch payload); an enum row its words only.
+    if (const PreparedDefinition* d = acc_resolve("access_t2", "ZG-226Z", "ZG-226Z", nullptr)) acc_tuya_bool_key(*d, "ZG-226Z", "alarm", 101, test_ctx());
+    if (const PreparedDefinition* d = acc_resolve("access_t2", "ZG-229Z", "ZG-229Z", nullptr)) {
+        acc_tuya_bool_key(*d, "ZG-229Z", "doorbell", 102, test_ctx());
+        acc_words_only(*d, "ZG-229Z", "alarm", test_ctx());
+        check(!encode(*d, "alarm", str("maybe"), test_ctx()).ok && encode(*d, "alarm", str("normal"), test_ctx()).ok, "access_t2: ZG-229Z alarm still takes its words and refuses another");
+    }
+    if (const PreparedDefinition* d = acc_resolve("access_t2", "ZG-228Z", "ZG-228Z", nullptr)) {
+        acc_words_only(*d, "ZG-228Z", "alarm", test_ctx());
+        acc_words_only(*d, "ZG-228Z", "vibration_siren", test_ctx());
+        check(encode(*d, "vibration_siren", str("ON"), test_ctx()).ok && encode(*d, "alarm", str("ring"), test_ctx()).ok, "access_t2: ZG-228Z vibration_siren / alarm still take their words");
     }
 }
 
@@ -17171,6 +17228,14 @@ void access_t9() {
         }
         std::snprintf(what, sizeof what, "access_t9: TR-M2Z %s refuses system_mode auto / preset foo (z2m: not in the map)", mfr);
         check(!encode(*d, "system_mode", str("auto"), ctx).ok && !encode(*d, "preset", str("foo"), ctx).ok, what);
+        // Fix wave 2 (final review I-2): a number was the raw DP2 enum value cut to 8 bits (preset 6 or system_mode 262 turned the radiator off, system_mode 3 set the comfort preset); z2m's
+        // thermostatSystemModeAndPresetMap reads a word. The words write as before.
+        acc_words_only(*d, "TR-M2Z", "system_mode", ctx);
+        acc_words_only(*d, "TR-M2Z", "preset", ctx);
+        bytes_are(encode(*d, "system_mode", str("off"), ctx), t44_record(2, 4, {6}), "access_t9: TR-M2Z system_mode off -> DP2 enum 6 (z2m)");
+        bytes_are(encode(*d, "system_mode", str("heat"), ctx), t44_record(2, 4, {0}), "access_t9: TR-M2Z system_mode heat -> DP2 enum 0 (z2m)");
+        bytes_are(encode(*d, "preset", str("holiday"), ctx), t44_record(2, 4, {5}), "access_t9: TR-M2Z preset holiday -> DP2 enum 5 (z2m)");
+        bytes_are(encode(*d, "preset", str("none"), ctx), t44_record(2, 4, {0}), "access_t9: TR-M2Z preset none -> DP2 enum 0 (z2m)");
     }
     // HZ-SL10: z2m's temperatureUnit is a value datapoint: its own report decodes (the write keeps the enum datapoint, house rule Q4).
     if (const PreparedDefinition* d = acc_resolve("access_t9", "HZ-SL10", "ZG-303B", nullptr)) {
@@ -17421,6 +17486,18 @@ void access_t8() {
         check(find_expose(*d5z, "fault") == nullptr && find_expose(*d5z, "reclosing_enable") == nullptr && find_expose(*d5z, "alarm_set_1") == nullptr && find_expose(*d5z, "action") == nullptr,
               "access_t8: D5Z lists none of the stub's rows (fault / reclosing_enable / alarm_set_N / action)");
     }
+    // Fix wave 2 (final review I-3): z2m's tuya.valueConverter.reset.to returns a value only for the word "RESET" (tuya.ts:3057-3060) and sends nothing for anything else; ZHAC sent the reset frame
+    // (DP12 bool 00) for false / 0 / Uint 0 / Int 0 and DP12 bool 01 (unknown meaning) for true / 5. With `prepayment` on a zero energy balance can trip the breaker. D1Z (since the Tuya round) and D5Z.
+    for (const PreparedDefinition* d : {d1z, d5z}) {
+        if (!d) continue;
+        acc_words_only(*d, d->model, "energy_balance_reset", ctx);
+        for (const char* w : {"reset", "Reset", "idle", "", "OFF", "false", "0", "ON"}) {
+            std::snprintf(what, sizeof what, "access_t8: %s energy_balance_reset refuses the word \"%s\" (z2m: only \"RESET\")", d->model, w);
+            check(!encode(*d, "energy_balance_reset", str(w), ctx).ok, what);
+        }
+        std::snprintf(what, sizeof what, "access_t8: %s energy_balance_reset RESET -> DP12 bool 00 (z2m reset.to)", d->model);
+        bytes_are(encode(*d, "energy_balance_reset", str("RESET"), ctx), t44_record(12, 1, {0}), what);
+    }
     // TOWSMR1: z2m's expose list differs per manufacturer name (tuya.ts:22463 exposes(device)): the settings of the over current and the leakage protection only where it lists them.
     struct Towsmr { const char* mfr; bool over; bool leak; double over_max; };
     for (const Towsmr& w : {Towsmr{"_TZE204_432zhuwe", true, true, 40}, Towsmr{"_TZE284_432zhuwe", true, true, 40}, Towsmr{"_TZE204_kobbcyum", true, true, 40}, Towsmr{"_TZE284_kobbcyum", false, false, 0},
@@ -17524,6 +17601,26 @@ void access_t10() {
         };
         same(encode(*v4, "th_heater", bval(true), ctx), heater_on, "access_t10: WB v.4 th_heater true -> msRelativeHumidity 0x6600 BOOLEAN 1, manufacturer 0x6666");
         same(encode(*v4, "th_heater", str("ON"), ctx), heater_on, "access_t10: WB v.4 th_heater \"ON\" -> 1 (the hub's word rule; z2m's m.binary writes 0 for it)");
+        // Final review M-1: the HA bridge sends a switch as "1" / "0" (ha_discovery.cpp), an Int / Uint at the library: "turn on" must write 1 on the generic kZclWriteBinary keys (th_heater v.4,
+        // status_led of the official firmware), not 0; a Float of exactly 0.0 / 1.0 is the same; any other number keeps writing 0 (as before).
+        const Bytes heater_off = {0x14, 0x66, 0x66, 0x00, 0x02, 0x00, 0x66, 0x10, 0x00};
+        const Bytes led_1 = {0x10, 0x00, 0x02, 0x55, 0x00, 0x10, 0x01}, led_0 = {0x10, 0x00, 0x02, 0x55, 0x00, 0x10, 0x00};
+        for (const Value& n : kAccOnNumbers) {
+            std::snprintf(what, sizeof what, "access_t10: WB v.4 th_heater %s -> BOOLEAN 1 (HA switch payload \"1\")", acc_value_name(n).c_str());
+            same(encode(*v4, "th_heater", n, ctx), heater_on, what);
+            std::snprintf(what, sizeof what, "access_t10: WB v.4 official status_led %s -> BOOLEAN 1 (HA switch payload \"1\")", acc_value_name(n).c_str());
+            same(encode(*of, "status_led", n, ctx), led_1, what);
+        }
+        for (const Value& n : kAccOffNumbers) {
+            std::snprintf(what, sizeof what, "access_t10: WB v.4 th_heater %s -> BOOLEAN 0 (HA switch payload \"0\")", acc_value_name(n).c_str());
+            same(encode(*v4, "th_heater", n, ctx), heater_off, what);
+            std::snprintf(what, sizeof what, "access_t10: WB v.4 official status_led %s -> BOOLEAN 0 (HA switch payload \"0\")", acc_value_name(n).c_str());
+            same(encode(*of, "status_led", n, ctx), led_0, what);
+        }
+        for (const Value& n : {uval(7), ival(7), ival(-1)}) {
+            std::snprintf(what, sizeof what, "access_t10: WB v.4 th_heater %s -> BOOLEAN 0 (any other number is not the on word: as before)", acc_value_name(n).c_str());
+            same(encode(*v4, "th_heater", n, ctx), heater_off, what);
+        }
         const Bytes baud = {0x14, 0x66, 0x66, 0x00, 0x02, 0x01, 0x66, 0x23, 0x80, 0x25, 0x00, 0x00};
         same(encode(*v4, "uart_baud_rate", str("9600"), ctx), baud, "access_t10: WB v.4 uart_baud_rate \"9600\" -> sprutDevice 0x6600 attr 0x6601 UINT32 9600");
         same(encode(*v4, "uart_baud_rate", real(9600), ctx), baud, "access_t10: WB v.4 uart_baud_rate 9600 (a number) -> the same");
@@ -17708,8 +17805,23 @@ void access_t4() {
         const TzDispatchResult r = dispatch_to_zigbee(*d, "ble_ota", str("ON"), test_ctx(), std::span<std::uint8_t>(buf, sizeof buf));
         check(r.ok && r.endpoint == 11 && r.cluster_id == 0xFC01 && r.read_back.count == 1 && r.read_back.cluster[0] == 0xFC01 && r.read_back.attr[0] == 0x0000,
               "access_t4: micro-duo ble_ota goes to endpoint 11, cluster 0xFC01, and reads the state back (z2m)");
-        check(!encode(*d, "ble_ota", str("on"), test_ctx()).ok && !encode(*d, "ble_ota", str("maybe"), test_ctx()).ok && !encode(*d, "ble_ota", real(1), test_ctx()).ok &&
-              encode(*d, "ble_ota", bval(false), test_ctx()).ok, "access_t4: micro-duo ble_ota takes ON / OFF (and a Bool) only (z2m: \"ble_ota accepts only ON or OFF\")");
+        // Fix wave 2 (final review I-1): the number 1 / 0 is the HA switch payload ("1" / "0", ha_discovery.cpp) and is taken too, so `real(1)` (refused before) became `real(0.5f)` here: z2m
+        // refuses a number because its MQTT payload is a word; the hub's HA contract is why 0 / 1 are accepted.
+        check(!encode(*d, "ble_ota", str("on"), test_ctx()).ok && !encode(*d, "ble_ota", str("maybe"), test_ctx()).ok && !encode(*d, "ble_ota", real(0.5f), test_ctx()).ok &&
+              encode(*d, "ble_ota", bval(false), test_ctx()).ok, "access_t4: micro-duo ble_ota takes ON / OFF (and a Bool, and exactly 0 / 1) only (z2m: \"ble_ota accepts only ON or OFF\")");
+        for (const Value& v : kAccStrayNumbers) acc_refuses(*d, "micro-duo", "ble_ota", v, test_ctx(), "z2m throws for a number; only 0 / 1 are the HA switch payload");
+        for (const Value& v : kAccOnNumbers) {
+            const Enc e = encode(*d, "ble_ota", v, test_ctx());
+            char what[200];
+            std::snprintf(what, sizeof what, "access_t4: micro-duo ble_ota %s -> startBleOta (HA switch payload \"1\")", acc_value_name(v).c_str());
+            check(e.ok && e.cluster == 0xFC01 && e.frame == Bytes({0x01, 0x00, 0x00}) && e.rb.count == 1, what);
+        }
+        for (const Value& v : kAccOffNumbers) {
+            const Enc e = encode(*d, "ble_ota", v, test_ctx());
+            char what[200];
+            std::snprintf(what, sizeof what, "access_t4: micro-duo ble_ota %s -> stopBleOta (HA switch payload \"0\")", acc_value_name(v).c_str());
+            check(e.ok && e.cluster == 0xFC01 && e.frame == Bytes({0x01, 0x00, 0x01}) && e.rb.count == 1, what);
+        }
     }
     // A thermostat word z2m does not list must never silently do something else: refused (SQ610 `auto`, W600 `on` / a word with other text, W500 an unknown type or a custom type
     // with nothing kept for ntc_r25 / ntc_beta: z2m throws "Set 'ntc_r25' and 'ntc_beta' to use a custom NTC sensor").
@@ -17773,6 +17885,17 @@ void access_t6() {
         check(!encode(*d, "fan_mode", str("auto"), test_ctx()).ok && !encode(*d, "fan_mode", str("turbo"), test_ctx()).ok && !encode(*d, "fan_mode", bval(true), test_ctx()).ok &&
               !encode(*d, "fan_state", str("TOGGLE"), test_ctx()).ok && encode(*d, "fan_state", bval(true), test_ctx()).ok,
               "access_t6: SSWF01G fan_mode refuses auto / smart / unknown words, fan_state refuses TOGGLE (z2m throws for it)");
+        // Fix wave 2 (final review I-1): the HA fan power is `fan_state` with payload_on "1" / payload_off "0" (ha_discovery.cpp), an Int / Uint at the library; exactly 0 / 1 are taken (a Float of 0.0 / 1.0 too),
+        // every other number is refused (z2m refuses numbers: its MQTT payload is a word, the hub's HA contract is why 0 / 1 are accepted).
+        for (const Value& v : kAccStrayNumbers) acc_refuses(*d, "SSWF01G", "fan_state", v, test_ctx(), "z2m throws for a number; only 0 / 1 are the HA switch payload");
+        for (const Value& v : kAccOnNumbers) {
+            std::snprintf(what, sizeof what, "access_t6: SSWF01G fan_state %s -> hvacFanCtrl fanMode on (HA fan payload \"1\")", acc_value_name(v).c_str());
+            bytes_are(encode(*d, "fan_state", v, test_ctx()), Bytes({0x10, 0x00, 0x02, 0x00, 0x00, 0x30, 0x04}), what);
+        }
+        for (const Value& v : kAccOffNumbers) {
+            std::snprintf(what, sizeof what, "access_t6: SSWF01G fan_state %s -> hvacFanCtrl fanMode off (HA fan payload \"0\")", acc_value_name(v).c_str());
+            bytes_are(encode(*d, "fan_state", v, test_ctx()), Bytes({0x10, 0x00, 0x02, 0x00, 0x00, 0x30, 0x00}), what);
+        }
     }
     // NoDieby ND-01 siren: the key state_siren is listed writable (the sender splits the label and writes `state` to endpoint 2); a siren never sounds from an unknown word.
     if (const PreparedDefinition* d = acc_resolve("access_t6", "ND-01", "ND-01", nullptr)) {
@@ -17784,13 +17907,29 @@ void access_t6() {
         // through the generic writer (every non-zero number but 2 was ON). The alarm's own `state` (endpoint 1) keeps the generic writer's numbers.
         // Controller after the fix wave: the alarm's own `state` (endpoint 1) refuses numbers too — z2m's tz.on_off (toZigbee.ts:16-20) validates
         // `isString(state) ? state.toLowerCase() : null` against toggle / off / on on every endpoint, so a number never arms or sounds anything.
+        // Fix wave 2 (final review I-1): `uval(1)` / `uval(0)` left this list: the HA bridge sends a switch as "1" / "0" (ha_discovery.cpp payload_on / payload_off, an Int / Uint at the library), so HA "arm" /
+        // "disarm" and the siren off were refused. z2m refuses a number because its MQTT payload is a word; the hub's HA contract is why exactly 0 / 1 (Int, Uint, Float 0.0 / 1.0) are taken now.
+        // Every other number (7, 2, -1, 0.5, 262) stays refused: 7 still does not start the siren (b4-M1).
         for (const std::uint8_t ep : {std::uint8_t{1}, std::uint8_t{2}})
-        for (const Value& v : {uval(7), ival(7), real(7), uval(1), uval(0), ival(2), ival(-1)}) {
+        for (const Value& v : {uval(7), ival(7), real(7), ival(2), ival(-1), uval(2), uval(262), real(0.5f), real(-1), real(2)}) {
             RuntimeContext& c = test_ctx();
             c.tz_endpoint = ep;
-            std::snprintf(what, sizeof what, "access_t6: ND-01 endpoint %u refuses the number %s %g (z2m throws)", static_cast<unsigned>(ep), v.type == ValueType::Uint ? "Uint" : v.type == ValueType::Int ? "Int" : "Float",
-                          v.type == ValueType::Uint ? static_cast<double>(v.u) : v.type == ValueType::Int ? static_cast<double>(v.i) : static_cast<double>(v.f));
+            std::snprintf(what, sizeof what, "access_t6: ND-01 endpoint %u refuses the number %s (z2m throws; only 0 / 1 are the HA switch payload)", static_cast<unsigned>(ep), acc_value_name(v).c_str());
             check(!encode(*d, "state", v, c).ok, what);
+        }
+        for (const std::uint8_t ep : {std::uint8_t{1}, std::uint8_t{2}}) {
+            for (const Value& v : kAccOnNumbers) {
+                RuntimeContext& c = test_ctx();
+                c.tz_endpoint = ep;
+                std::snprintf(what, sizeof what, "access_t6: ND-01 endpoint %u `state` %s -> genOnOff on (HA switch payload \"1\")", static_cast<unsigned>(ep), acc_value_name(v).c_str());
+                check(t41_is_cmd(encode(*d, "state", v, c), 0x0006, 0x01, {}), what);
+            }
+            for (const Value& v : kAccOffNumbers) {
+                RuntimeContext& c = test_ctx();
+                c.tz_endpoint = ep;
+                std::snprintf(what, sizeof what, "access_t6: ND-01 endpoint %u `state` %s -> genOnOff off (HA switch payload \"0\")", static_cast<unsigned>(ep), acc_value_name(v).c_str());
+                check(t41_is_cmd(encode(*d, "state", v, c), 0x0006, 0x00, {}), what);
+            }
         }
         for (const Value& v : {bval(true), bval(false), str("ON"), str("OFF"), str("TOGGLE"), str("off")}) {
             RuntimeContext& c = test_ctx();

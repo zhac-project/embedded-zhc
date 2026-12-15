@@ -14,6 +14,7 @@
 //   where the attrs live.
 #include "definitions/_generic/_shared.hpp"
 #include "zhc/runtime/dispatch.hpp"   // RuntimeContext::tz_endpoint
+#include "zhc/runtime/switch_number.hpp"
 
 namespace zhc::devices::nodieby {
 namespace {
@@ -53,14 +54,19 @@ constexpr TzConverter kTzAlarmDelay_ND_01{
     "alarm_delay", "nodiebyConfig", 0xFC00, 0x02,
     &::zhc::generic::tz_zcl_write_attr, &kSpecAlarmDelay_ND_01 };
 
-// `state` on both endpoints (the alarm, 1, and the siren, 2 = the sender's `state_siren`) takes a Bool or the words ON / OFF / TOGGLE only: z2m's tz.on_off
-// (toZigbee.ts:16-20) validates `isString(state) ? state.toLowerCase() : null` and throws for a number; the generic writer turns every non-zero Uint / Int but 2
-// into ON, which would arm the alarm or start the siren.
+// `state` on both endpoints (the alarm, 1, and the siren, 2 = the sender's `state_siren`) takes a Bool, the words ON / OFF / TOGGLE and a number that is exactly 0 / 1 (Int, Uint,
+// Float 0.0 / 1.0), nothing else: z2m's tz.on_off (toZigbee.ts:16-20) validates `isString(state) ? state.toLowerCase() : null` and throws for a number; the generic writer turned every
+// non-zero Uint / Int but 2 into ON, which would arm the alarm or start the siren (7 stays refused). 0 / 1 are the exception because the hub's Home Assistant bridge sends a switch as
+// "1" / "0" (ha_discovery.cpp payload_on / payload_off, an Int / Uint at the library): HA arm / disarm and the siren off must work (final review I-1; z2m refuses numbers because its
+// MQTT payload is a word).
 bool tz_state_ND_01(std::string_view key, const Value& in, const TzConverter&, const PreparedDefinition& def, RuntimeContext& ctx,
                     std::span<std::uint8_t> out, std::size_t& n) {
     n = 0;
-    if (in.type != ValueType::Bool && in.type != ValueType::StringRef) return false;
-    return ::zhc::generic::kTzOnOff.fn(key, in, ::zhc::generic::kTzOnOff, def, ctx, out, n);
+    Value w = in;
+    bool on = false;
+    if (::zhc::switch_number(in, on)) { w = Value{}; w.type = ValueType::Bool; w.b = on; }
+    else if (in.type != ValueType::Bool && in.type != ValueType::StringRef) return false;
+    return ::zhc::generic::kTzOnOff.fn(key, w, ::zhc::generic::kTzOnOff, def, ctx, out, n);
 }
 constexpr TzConverter kTzState_ND_01{ "state", "genOnOff", 0x0006, 0x00, &tz_state_ND_01, nullptr };
 

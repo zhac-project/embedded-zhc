@@ -13,6 +13,7 @@
 #include "definitions/tuya/_shared.hpp"
 #include "definitions/tuya/raw_write.hpp"
 #include "definitions/tuya/extend.hpp"
+#include "definitions/tuya/word_keys.hpp"
 #include "definitions/_shared_tables/tables.hpp"
 #include "definitions/_shared_tables/tables_tuya.hpp"
 namespace zhc::devices::mazda {
@@ -70,12 +71,15 @@ const FzConverter* const kFz__TZE204_k6rdmisz[] = {
     &::zhc::tuya::kFzTuyaMcuSyncTime,
     &kFzDp__TZE204_k6rdmisz,
 };
+// Final review I-2: z2m's thermostatSystemModeAndPresetMap reads a word (getFromLookup throws for a number); a number was the raw DP2 enum value cut to 8 bits (preset 6 or system_mode 262 turned the
+// radiator off, system_mode 3 set the comfort preset). system_mode and preset take their words only.
+constexpr ::zhc::tuya::TuyaWordKey kWordKeys__TZE204_k6rdmisz[] = { {"system_mode", false}, {"preset", false} };
 constexpr TzConverter kTzDp__TZE204_k6rdmisz{
     .key         = nullptr,                // wildcard — claims any mapped key
     .cluster     = "manuSpecificTuya",
     .cluster_id  = 0xEF00,
     .command_id  = 0x00,
-    .fn          = &::zhc::tuya::tz_tuya_datapoints,
+    .fn          = &::zhc::tuya::tz_tuya_word_keys<kWordKeys__TZE204_k6rdmisz, 2>,
     .user_config = &kMap__TZE204_k6rdmisz,
 };
 const TzConverter* const kTz__TZE204_k6rdmisz[] = { &kTzDp__TZE204_k6rdmisz };

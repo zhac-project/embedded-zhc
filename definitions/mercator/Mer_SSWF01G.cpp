@@ -32,6 +32,7 @@
 
 #include "definitions/_generic/_shared.hpp"
 #include "zhc/runtime/dispatch.hpp"
+#include "zhc/runtime/switch_number.hpp"
 #include "definitions/_shared_tables/tables.hpp"
 
 namespace zhc::devices::mercator {
@@ -76,7 +77,7 @@ const FzConverter* const kFz_SSWF01G[] = {
     &::zhc::generic::kFzOnOff,
     &kFzMercatorFan,
 };
-// tz.fan_mode: key fan_mode (a word of the list below) or fan_state (ON -> `on`, OFF -> `off`): hvacFanCtrl fanMode (0x0000, enum8). The exposes list z2m's five words (z2m's converter also
+// tz.fan_mode: key fan_mode (a word of the list below) or fan_state (ON -> `on`, OFF -> `off`, a Bool, or exactly 0 / 1 as the HA fan sends it): hvacFanCtrl fanMode (0x0000, enum8). The exposes list z2m's five words (z2m's converter also
 // takes `auto` and `smart`; the device has no use for them); any other word is refused.
 constexpr ::zhc::generic::ZclWriteLookup kFanLut[] = { {"off", 0}, {"low", 1}, {"medium", 2}, {"high", 3}, {"on", 4} };
 constexpr ::zhc::generic::ZclWriteSpec kFanModeSpec{ "fan_mode", 0x0000, 0x30, 0, kFanLut, sizeof(kFanLut)/sizeof(kFanLut[0]) };
@@ -86,6 +87,7 @@ bool tz_fan_state(std::string_view, const Value& in, const TzConverter&, const P
     out_size = 0;
     bool on;
     if (in.type == ValueType::Bool) on = in.b;
+    else if (::zhc::switch_number(in, on)) {}   // exactly 0 / 1: the HA fan payload "1" / "0" (ha_discovery.cpp), final review I-1; any other number is refused
     else if (in.type == ValueType::StringRef && in.str && (std::strcmp(in.str, "ON") == 0 || std::strcmp(in.str, "on") == 0)) on = true;
     else if (in.type == ValueType::StringRef && in.str && (std::strcmp(in.str, "OFF") == 0 || std::strcmp(in.str, "off") == 0)) on = false;
     else return false;

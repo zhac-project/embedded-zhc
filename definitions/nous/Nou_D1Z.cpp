@@ -30,6 +30,7 @@
 #include "definitions/tuya/extend.hpp"
 #include "definitions/tuya/factories.hpp"
 #include "definitions/tuya/raw_write.hpp"
+#include "definitions/tuya/word_keys.hpp"
 #include "definitions/nous/alarm_sets.hpp"
 #include "definitions/_shared_tables/tables_tuya.hpp"
 
@@ -89,6 +90,19 @@ struct cfg_d1z {
 };
 using FX = ::zhc::tuya::factory::TuyaRw<cfg_d1z>;
 
+// z2m tuya.valueConverter.reset.to (tuya.ts:3057-3060) returns a value for the word "RESET" only and sends nothing for anything else. The generic writer read false / 0 as the reset
+// (DP12 bool 00) and true / 5 as a bool 01 of unknown meaning, and with `prepayment` on a zero balance can trip the breaker (final review I-3): the key takes the word only.
+constexpr ::zhc::tuya::TuyaWordKey kWordKeys[] = { {"energy_balance_reset", false} };
+constexpr TzConverter kTzDpWords{
+    .key         = nullptr,
+    .cluster     = "manuSpecificTuya",
+    .cluster_id  = 0xEF00,
+    .command_id  = 0x00,
+    .fn          = &::zhc::tuya::tz_tuya_word_keys<kWordKeys, 1>,
+    .user_config = &cfg_d1z::dp_map,
+};
+const TzConverter* const kTzWords[] = { &kTzDpWords };
+
 
 constexpr const char* kEnum_D1Z_power_on_behavior[] = { "off", "on", "previous" };
 constexpr const char* kEnum_D1Z_status[] = { "off", "consumption", "production" };
@@ -140,7 +154,7 @@ extern const PreparedDefinition kDef_D1Z{
     .exposes=kExposes, .exposes_count=sizeof(kExposes)/sizeof(kExposes[0]),
     .white_labels=nullptr, .white_labels_count=0,
     .from_zigbee=FX::fz_list, .from_zigbee_count=FX::fz_count,
-    .to_zigbee=FX::tz_list, .to_zigbee_count=FX::tz_count,
+    .to_zigbee=kTzWords, .to_zigbee_count=sizeof(kTzWords)/sizeof(kTzWords[0]),
     .configure=::zhc::tuya::extend::tuya_base_configure(), .on_event=nullptr,
     .tuya_query_on_configure=true,   // z2m tuyaBase({queryOnConfigure: true})
 };
