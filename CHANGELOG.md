@@ -1647,7 +1647,8 @@ misaligned). The P4 rev3x image is about 94 % of its 6 MB app slot. The definiti
   them `temperature_unit` (ZG-204ZH / ZQ / ZV / ZX, ZG-227ZL / ZP, ZG-303Z, ZG-IR01, HZ-SL10, the TS0601 soil sensors), `light_type` / `power_on_behavior` (the TS0601 dimmers, lights and relays),
   `battery_state`, `self_test_result`, `fault`, `preset`, `mode`, `radar_scene`, `report_interval`. A device that reports either wire type still decodes (each lookup keeps its value and its
   enum decode row). **A device that only accepted the enum type would now ignore these writes; z2m's frame is the reference.** The lookups of `tuya.enum()` values (TS0601_din_4
-  `power_on_behavior`) stay enum writes. Behind the change is a table of z2m's own frames for every key of every Tuya datapoint definition (13,260 key / input rows over 1,286 fingerprints, run
+  `power_on_behavior`) stay enum writes, and so does the ZB-Sm roller motor (`_TZE200_zyrdrmno`, `_TZE200_osmxri8y`): its `state` (OPEN / CLOSE / STOP), `top_limit` and `bottom_limit` go out as enum
+  datapoints as z2m's legacy zb_sm_cover sends them (the twin rows only let a value report decode). Behind the change is a table of z2m's own frames for every key of every Tuya datapoint definition (13,260 key / input rows over 1,286 fingerprints, run
   through z2m's converters): 20,667 rows now write exactly z2m's frame, the rest is named in the test's skip list (key missing, read-only, other words, other scale) for the next rounds.
 - **Tuya settings that were written in another frame than Zigbee2MQTT's are fixed (26 definition / key pairs on 11 definitions, 56 rows of the table)** (owner follow-up 2026-12-15, F3b; z2m is the reference). The table of z2m's
   frames found these; each was a real scale, wrap, polarity or datapoint-type difference, and where the same converter was wrong on the way in the report decodes as z2m too. What a user sees:

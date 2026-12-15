@@ -26,8 +26,8 @@ namespace zhc::devices::tuya {
 namespace {
 
 // z2m TE-1Z (tuya.ts:23253-23358), Task 49: DP102 running_state (a bool datapoint, "data type 1"), DP116 sensor_mode (read only: z2m lets the
-// hub read it but not set it back) and DP128 preset (plain-number lookups: read from a value or an enum datapoint, written as an enum
-// datapoint by the Task 39 house rule). DP130 error_status stays as before (its wire type needs a hardware capture).
+// hub read it but not set it back) and DP128 preset (plain-number lookups: read from a value or an enum datapoint, written as a value
+// datapoint since F3, as z2m does). DP130 error_status stays as before (its wire type needs a hardware capture).
 constexpr ::zhc::tuya::TuyaEnumEntry kRunning_TZE284_khah2lkr[] = { { 0, "idle" }, { 1, "heat" } };
 constexpr ::zhc::tuya::TuyaEnumEntry kSensorMode_TZE284_khah2lkr[] = { { 0, "IN" }, { 1, "OU" }, { 2, "AL" } };
 constexpr ::zhc::tuya::TuyaEnumEntry kPreset_TZE284_khah2lkr[] = { { 1, "auto" }, { 0, "manual" }, { 3, "mixed" } };

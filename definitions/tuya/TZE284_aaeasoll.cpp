@@ -16,7 +16,7 @@ constexpr ::zhc::tuya::TuyaEnumEntry kRep[]={
 struct cfg { static constexpr ::zhc::tuya::TuyaDpMapEntry e[]={
     ::zhc::tuya::dp::numeric(2,"illuminance",1),                // DP2 raw (lx)
     ::zhc::tuya::dp::numeric(4,"battery",1),                    // DP4 raw (%)
-    ::zhc::tuya::dp::enum_lookup(101,"report_interval",kRep,6),   // DP101 lookup (z2m: plain numbers = a value datapoint; the hub writes the enum datapoint, Q4 house rule)
+    ::zhc::tuya::dp::enum_lookup(101,"report_interval",kRep,6),   // DP101 lookup (z2m: plain numbers = a value datapoint, and so does the hub since F3: the twin below marks it)
     ::zhc::tuya::dp::lookup_twin(101,"report_interval",kRep,6,::zhc::TuyaDpType::Numeric)};   // the value-typed report z2m reads
     static constexpr ::zhc::tuya::TuyaDatapointMap dp_map{e,4}; };
 using FX=::zhc::tuya::factory::TuyaRw<cfg>;   // report_interval is writable as z2m lists it

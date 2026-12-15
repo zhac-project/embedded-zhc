@@ -55,26 +55,28 @@ constexpr TuyaEnumEntry kMotorType[] = { {0, ""}, {1, "AM0/6-28R-Sm"}, {2, "AM0/
 constexpr TuyaEnumEntry kLimit[] = { {0, "SET"}, {1, "CLEAR"} };
 constexpr TuyaEnumEntry kMotorState[] = { {0, "opening"}, {1, "stopped"}, {2, "closing"} };
 using namespace ::zhc::tuya;   // dp::, kTuyaDpFlag*
+// The twins are lookup_twin_enum_wire: the legacy zb_sm_cover writes state / top_limit / bottom_limit with sendDataPointEnum (lib/legacy.ts:4163-4188; this definition has no
+// tuyaDatapoints, so F3's "plain-number lookup writes a value datapoint" does not apply), and the twin only lets a value report of the datapoint decode.
 constexpr TuyaDpMapEntry kEntries[] = {
     dp::enum_lookup(1, "state", kState, 3),
-    dp::lookup_twin(1, "state", kState, 3, TuyaDpType::Numeric),
+    dp::lookup_twin_enum_wire(1, "state", kState, 3),
     // decode only: the writer of `position` is the converter below (100 - position, refused outside 0..100)
     { 2, "position", TuyaDpType::Numeric, 1, nullptr, 0, kTuyaDpFlagDecodeOnly, 0.0f, &expand_zb_sm_position, nullptr },
     { 3, "position", TuyaDpType::Numeric, 1, nullptr, 0, kTuyaDpFlagDecodeOnly, 0.0f, &expand_zb_sm_position, nullptr },
     { 5, "reverse_direction", TuyaDpType::Enum, 1, kReverse, 1, kTuyaDpFlagEnumBool },
     dp::numeric(10, "cycle_time", 1),
     dp::enum_lookup(101, "motor_type", kMotorType, 6),
-    dp::lookup_twin(101, "motor_type", kMotorType, 6, TuyaDpType::Numeric),
+    dp::lookup_twin_enum_wire(101, "motor_type", kMotorType, 6),
     dp::numeric(102, "cycle_count", 1),
     dp::enum_lookup(103, "bottom_limit", kLimit, 2),
-    dp::lookup_twin(103, "bottom_limit", kLimit, 2, TuyaDpType::Numeric),
+    dp::lookup_twin_enum_wire(103, "bottom_limit", kLimit, 2),
     dp::enum_lookup(104, "top_limit", kLimit, 2),
-    dp::lookup_twin(104, "top_limit", kLimit, 2, TuyaDpType::Numeric),
+    dp::lookup_twin_enum_wire(104, "top_limit", kLimit, 2),
     dp::numeric(109, "active_power", 1),
     { 115, "favorite_position", TuyaDpType::Numeric, 1, nullptr, 0, 0, 0.0f, &expand_zb_sm_favorite, nullptr },
     dp::ignored(116),
     dp::enum_lookup(121, "motor_state", kMotorState, 3),
-    dp::lookup_twin(121, "motor_state", kMotorState, 3, TuyaDpType::Numeric),
+    dp::lookup_twin_enum_wire(121, "motor_state", kMotorState, 3),
 };
 constexpr TuyaDatapointMap kMap{ kEntries, sizeof(kEntries) / sizeof(kEntries[0]) };
 constexpr FzConverter kFzDp{

@@ -12704,9 +12704,9 @@ void t41_zb_sm() {
               "t41_zb_sm: an unknown datapoint (DP7) publishes none of the cover's keys");
     }
     // writes: every direction
-    t41_dp_write(*d, "ZB-Sm", "state", str("OPEN"), t41_value_frame(1, 0), "OPEN -> DP1 value 0 (F3: was an enum datapoint; owner 2026-12-15: Tuya Q5 -> z2m value write (tuya.ts tz datapoints))");
-    t41_dp_write(*d, "ZB-Sm", "state", str("CLOSE"), t41_value_frame(1, 2), "CLOSE -> DP1 value 2 (F3: was an enum datapoint; owner 2026-12-15: Tuya Q5 -> z2m value write (tuya.ts tz datapoints))");
-    t41_dp_write(*d, "ZB-Sm", "state", str("STOP"), t41_value_frame(1, 1), "STOP -> DP1 value 1 (F3: was an enum datapoint; owner 2026-12-15: Tuya Q5 -> z2m value write (tuya.ts tz datapoints))");
+    t41_dp_write(*d, "ZB-Sm", "state", str("OPEN"), t41_enum_frame(1, 0), "OPEN -> DP1 enum 0 (z2m lib/legacy.ts:4163/4166/4169 zb_sm_cover sendDataPointEnum; ZB-Sm has no tuyaDatapoints, F3 value write does not apply)");
+    t41_dp_write(*d, "ZB-Sm", "state", str("CLOSE"), t41_enum_frame(1, 2), "CLOSE -> DP1 enum 2 (z2m lib/legacy.ts:4163/4166/4169 zb_sm_cover sendDataPointEnum; ZB-Sm has no tuyaDatapoints, F3 value write does not apply)");
+    t41_dp_write(*d, "ZB-Sm", "state", str("STOP"), t41_enum_frame(1, 1), "STOP -> DP1 enum 1 (z2m lib/legacy.ts:4163/4166/4169 zb_sm_cover sendDataPointEnum; ZB-Sm has no tuyaDatapoints, F3 value write does not apply)");
     t41_dp_write(*d, "ZB-Sm", "position", uval(0), t41_value_frame(2, 100), "0 (closed) -> DP2 value 100 (100 - position, meta.state.invert_cover is unset)");
     t41_dp_write(*d, "ZB-Sm", "position", uval(25), t41_value_frame(2, 75), "25 -> DP2 value 75");
     t41_dp_write(*d, "ZB-Sm", "position", uval(100), t41_value_frame(2, 0), "100 (open) -> DP2 value 0");
@@ -12714,10 +12714,10 @@ void t41_zb_sm() {
     check(!encode(*d, "state", str("foo"), ctx).ok, "t41_zb_sm: a state word z2m does not know is refused");
     t41_dp_write(*d, "ZB-Sm", "reverse_direction", bval(true), t41_enum_frame(5, 1), "true -> DP5 enum 1");
     t41_dp_write(*d, "ZB-Sm", "reverse_direction", bval(false), t41_enum_frame(5, 0), "false -> DP5 enum 0");
-    t41_dp_write(*d, "ZB-Sm", "top_limit", str("SET"), t41_value_frame(104, 0), "SET -> DP104 value 0 (F3: was an enum datapoint; owner 2026-12-15: Tuya Q5 -> z2m value write (tuya.ts tz datapoints))");
-    t41_dp_write(*d, "ZB-Sm", "top_limit", str("CLEAR"), t41_value_frame(104, 1), "CLEAR -> DP104 value 1 (F3: was an enum datapoint; owner 2026-12-15: Tuya Q5 -> z2m value write (tuya.ts tz datapoints))");
-    t41_dp_write(*d, "ZB-Sm", "bottom_limit", str("SET"), t41_value_frame(103, 0), "SET -> DP103 value 0 (F3: was an enum datapoint; owner 2026-12-15: Tuya Q5 -> z2m value write (tuya.ts tz datapoints))");
-    t41_dp_write(*d, "ZB-Sm", "bottom_limit", str("CLEAR"), t41_value_frame(103, 1), "CLEAR -> DP103 value 1 (F3: was an enum datapoint; owner 2026-12-15: Tuya Q5 -> z2m value write (tuya.ts tz datapoints))");
+    t41_dp_write(*d, "ZB-Sm", "top_limit", str("SET"), t41_enum_frame(104, 0), "SET -> DP104 enum 0 (z2m lib/legacy.ts:4183 zb_sm_cover sendDataPointEnum; ZB-Sm has no tuyaDatapoints, F3 value write does not apply)");
+    t41_dp_write(*d, "ZB-Sm", "top_limit", str("CLEAR"), t41_enum_frame(104, 1), "CLEAR -> DP104 enum 1 (z2m lib/legacy.ts:4183 zb_sm_cover sendDataPointEnum; ZB-Sm has no tuyaDatapoints, F3 value write does not apply)");
+    t41_dp_write(*d, "ZB-Sm", "bottom_limit", str("SET"), t41_enum_frame(103, 0), "SET -> DP103 enum 0 (z2m lib/legacy.ts:4188 zb_sm_cover sendDataPointEnum; ZB-Sm has no tuyaDatapoints, F3 value write does not apply)");
+    t41_dp_write(*d, "ZB-Sm", "bottom_limit", str("CLEAR"), t41_enum_frame(103, 1), "CLEAR -> DP103 enum 1 (z2m lib/legacy.ts:4188 zb_sm_cover sendDataPointEnum; ZB-Sm has no tuyaDatapoints, F3 value write does not apply)");
     t41_dp_write(*d, "ZB-Sm", "favorite_position", uval(40), t41_value_frame(115, 40), "40 -> DP115 value 40");
     t41_dp_write(*d, "ZB-Sm", "goto_positon", str("25"), t41_value_frame(2, 25), "25 -> DP2 value 25 (z2m: NOT inverted, tuya_cover_control's own option)");
     t41_dp_write(*d, "ZB-Sm", "goto_positon", str("50"), t41_value_frame(2, 50), "50 -> DP2 value 50");
@@ -18029,20 +18029,27 @@ void access_t6() {
 //   ZHC_F3_DUMP=FILE writes one line per row that is not a match: class, z2m model, fingerprint, ZHAC model, key, input, z2m record, ZHAC frame, the hub's expose access of the key.
 // Classes: match; a-enum-for-value (the hub writes type 4 where z2m writes type 2: the point of F3, none may be left); b-other (the hub writes another frame: DP id, type or data);
 // refused (the hub refuses an input z2m accepts: key missing, read-only, other words); multi (z2m sends 2+ records: listed, not compared); unresolved (no hub definition for the
-// fingerprint). b-other and refused are failures unless the pair (hub model, key, class) is named in tests/test_parity_tuya_f3_skip.inc with its reason (an earlier round's ruling, or
-// a difference left for the owner: f3-report.md); a skip entry that no longer differs fails too, so a fix has to delete its row.
+// fingerprint). b-other and refused are failures unless the (hub model, key, class, input) is named in tests/test_parity_tuya_f3_skip.inc with its reason (an earlier round's ruling, or
+// a difference left for the owner: f3-report.md). An entry carries the inputs it was recorded for: it absorbs those only, so a new difference on another input of the same key fails;
+// an entry whose input no longer differs fails too, so a fix has to delete its row or the input.
 struct F3Fp { const char* model_id; const char* mfr; };
 struct F3Row { const char* key; char kind; double num; const char* word; int nrec; int cmd; int dp; int type; const char* hex; };
 struct F3Group { const char* z2m_model; int fp0, nfp, row0, nrow; };
-struct F3Skip { const char* model; const char* key; char cls; const char* why; };   // cls 'R' refused, 'D' differs
+struct F3Skip { const char* model; const char* key; char cls; const char* inputs; const char* why; };   // cls 'R' refused, 'D' differs; inputs = the inputs it was recorded for, joined by '|'
 #include "test_parity_tuya_f3.inc"
 #include "test_parity_tuya_f3_skip.inc"
+
+// `input` is one of the `|`-joined inputs of a skip entry (no input holds a `|`: f3_skip.py asserts it).
+bool f3_skip_has_input(const char* list, const std::string& input) {
+    const std::string all = std::string("|") + list + "|";
+    return all.find("|" + input + "|") != std::string::npos;
+}
 
 void f3_write_types() {
     std::map<std::string, int> count;
     std::set<std::pair<const PreparedDefinition*, int>> seen;
     const std::size_t nskip = sizeof k_f3_skip / sizeof k_f3_skip[0];
-    std::vector<int> skip_used(nskip, 0);
+    std::vector<std::set<std::string>> skip_used(nskip);   // the inputs each entry absorbed
     std::FILE* dump = std::getenv("ZHC_F3_DUMP") ? std::fopen(std::getenv("ZHC_F3_DUMP"), "w") : nullptr;
     const std::size_t ngroups = sizeof k_f3_groups / sizeof k_f3_groups[0];
     for (std::size_t gi = 0; gi < ngroups; ++gi) {
@@ -18083,9 +18090,10 @@ void f3_write_types() {
                 if (cls == "refused" || cls == "b-other") {
                     bool skipped = false;
                     for (std::size_t si = 0; si < nskip && !skipped; ++si)
-                        if (std::strcmp(k_f3_skip[si].model, d->model) == 0 && std::strcmp(k_f3_skip[si].key, r.key) == 0 && k_f3_skip[si].cls == (cls == "refused" ? 'R' : 'D')) {
+                        if (std::strcmp(k_f3_skip[si].model, d->model) == 0 && std::strcmp(k_f3_skip[si].key, r.key) == 0 && k_f3_skip[si].cls == (cls == "refused" ? 'R' : 'D') &&
+                            f3_skip_has_input(k_f3_skip[si].inputs, input_s)) {
                             skipped = true;
-                            ++skip_used[si];
+                            skip_used[si].insert(input_s);
                         }
                     if (skipped) { ++count["skipped"]; continue; }
                 }
@@ -18098,14 +18106,74 @@ void f3_write_types() {
     }
     if (dump) std::fclose(dump);
     for (std::size_t si = 0; si < nskip; ++si) {
-        char what[300];
-        std::snprintf(what, sizeof what, "f3: skip entry %s / %s (%c) names a row that is written like z2m now or is gone: delete it", k_f3_skip[si].model, k_f3_skip[si].key, k_f3_skip[si].cls);
-        check(skip_used[si] > 0, what);
+        const std::string all = k_f3_skip[si].inputs;
+        for (std::size_t from = 0; from <= all.size();) {
+            std::size_t to = all.find('|', from);
+            if (to == std::string::npos) to = all.size();
+            const std::string one = all.substr(from, to - from);
+            from = to + 1;
+            char what[300];
+            std::snprintf(what, sizeof what, "f3: skip entry %s / %s (%c) input \"%s\" names a row that is written like z2m now or is gone: delete it", k_f3_skip[si].model, k_f3_skip[si].key,
+                          k_f3_skip[si].cls, one.c_str());
+            check(skip_used[si].count(one) > 0, what);
+        }
     }
     // The rows that are listed and not compared: z2m sends two records or more (the hub's multi-frame writers have their own tests), or z2m's fingerprint has no hub definition.
     check(count["multi"] == 61, "f3: 61 multi-record rows are listed, not compared (f3-report.md); a new one has to be looked at");
     check(count["unresolved"] == 4, "f3: 4 rows have a z2m fingerprint with no hub definition (f3-report.md)");
     for (const auto& [k, n] : count) std::printf("f3 rows %-18s %d\n", k.c_str(), n);
+}
+
+// ── F3 guard (final review C1) ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+// An Enum row with a decode-only value twin (dp::lookup_twin(..., Numeric)) writes a VALUE datapoint (type 2): that is z2m's frame for a plain-number lookup of a
+// tuyaDatapoints definition, and only there. A twin that was added to read either wire type off a legacy converter (ZB-Sm zb_sm_cover, sendDataPointEnum) or a tuya.enum() lookup
+// must be dp::lookup_twin_enum_wire. So for every registered definition, every Enum row with a value twin whose key is writable in the exposes needs the F3 oracle table to reach
+// that (definition, key) with a compared (single-record) row, or the enum-wire twin; otherwise a legacy port flips its write type unseen. Read-only keys are not asked: the rule
+// fires the day one of them becomes writable.
+void f3_value_twin_guard() {
+    std::set<std::pair<const PreparedDefinition*, std::string>> reached;
+    const std::size_t ngroups = sizeof k_f3_groups / sizeof k_f3_groups[0];
+    for (std::size_t gi = 0; gi < ngroups; ++gi) {
+        const F3Group& g = k_f3_groups[gi];
+        for (int fi = g.fp0; fi < g.fp0 + g.nfp; ++fi) {
+            const PreparedDefinition* d = resolve(k_f3_fps[fi].model_id, k_f3_fps[fi].mfr);
+            if (!d) continue;
+            for (int ri = g.row0; ri < g.row0 + g.nrow; ++ri)
+                if (k_f3_rows[ri].nrec == 1) reached.insert({d, k_f3_rows[ri].key});
+        }
+    }
+    int rows = 0, by_table = 0;
+    for (const PreparedDefinition* d : registries()) {
+        std::set<const void*> maps;
+        for (std::uint8_t i = 0; i < d->from_zigbee_count; ++i)
+            if (const FzConverter* f = d->from_zigbee[i]; f && f->family == FrameFamily::TuyaDp && f->fn.tuya_fn == &tuya::fz_tuya_datapoints && f->user_config) maps.insert(f->user_config);
+        for (std::uint8_t i = 0; i < d->to_zigbee_count; ++i)
+            if (const TzConverter* t = d->to_zigbee[i]; t && t->fn == &tuya::tz_tuya_datapoints && t->user_config) maps.insert(t->user_config);
+        for (const void* cfg : maps) {
+            const auto* m = static_cast<const tuya::TuyaDatapointMap*>(cfg);
+            for (std::uint8_t r = 0; r < m->count; ++r) {
+                const tuya::TuyaDpMapEntry& e = m->entries[r];
+                if (e.type != TuyaDpType::Enum || !e.out_key || (e.flags & tuya::kTuyaDpFlagDecodeOnly)) continue;
+                bool value_write = false;   // the twin tz_tuya_datapoints reads as "write type 2" (has_value_twin)
+                for (std::uint8_t k = 0; k < m->count; ++k) {
+                    const tuya::TuyaDpMapEntry& t = m->entries[k];
+                    if (&t != &e && t.dp_id == e.dp_id && t.type == TuyaDpType::Numeric && (t.flags & tuya::kTuyaDpFlagNumericLookup) && (t.flags & tuya::kTuyaDpFlagDecodeOnly) &&
+                        !(t.flags & tuya::kTuyaDpFlagTwinEnumWire) && t.out_key && std::strcmp(t.out_key, e.out_key) == 0) value_write = true;
+                }
+                const Expose* x = find_expose(*d, e.out_key);
+                if (!value_write || !x || x->access == Access::State) continue;
+                ++rows;
+                if (reached.count({d, e.out_key})) { ++by_table; continue; }
+                char what[300];
+                std::snprintf(what, sizeof what, "f3_guard: %s (%s) key %s DP%u is a writable Enum row with a value twin (writes type 2) but no F3 oracle row reaches it: use dp::lookup_twin_enum_wire "
+                              "if z2m's converter sends an enum (legacy / tuya.enum), or the oracle must cover it", d->model ? d->model : "?", d->vendor ? d->vendor : "?", e.out_key,
+                              static_cast<unsigned>(e.dp_id));
+                check(false, what);
+            }
+        }
+    }
+    check(rows > 0 && by_table == rows, "f3_guard: every writable value-twin row is reached by the F3 oracle table");
+    std::printf("f3_guard: %d writable value-twin rows, %d reached by the F3 oracle table\n", rows, by_table);
 }
 
 // ── F3b (owner follow-ups 2026-12-15): the class (b) keys F3 found written in another frame, now z2m's frame ───────────────────────────────────────────────────
@@ -18120,6 +18188,7 @@ void f3b_vectors() {
 int main() {
     access_rows_resolve();
     f3_write_types();
+    f3_value_twin_guard();
     f3b_vectors();
     // ZHC_ACCESS_TASK=N (or "all") runs a task's rows before it is wired below: a task's own red/green loop.
     if (const char* t = std::getenv("ZHC_ACCESS_TASK")) {

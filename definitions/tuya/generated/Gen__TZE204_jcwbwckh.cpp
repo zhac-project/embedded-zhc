@@ -10,7 +10,7 @@ namespace {
 
 // z2m ZBN-JT-63 (tuya.ts:26446-26493), Task 50. DP18 meter_id: the first four bytes of a raw payload as an unsigned big-endian number, any number as it
 // is (z2m `from`). DP10 fault and DP23 power_outage_memory are plain-number lookups: read from a value or an enum datapoint (Task 16 twins), written
-// as an enum datapoint (Task 39 house rule; z2m writes a value one).
+// as a value datapoint since F3 (z2m writes a value one).
 bool expand_meter_id_jcwbwckh(const ::zhc::tuya::TuyaDpMapEntry& e, const Value& raw, RuntimeContext&, FixedPayload<ZHC_FIXED_PAYLOAD_CAP>& out) {
     Value v{}; v.type = ValueType::Int;
     if (raw.type == ValueType::BytesRef && raw.bytes.size() >= 4) {
