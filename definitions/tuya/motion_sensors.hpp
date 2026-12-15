@@ -24,6 +24,8 @@ inline constexpr TuyaDpMapEntry kMirHe200Rows[] = {
     { 1, "presence", ::zhc::TuyaDpType::Bool, 1, nullptr, 0, 0 },
     { 2, "radar_sensitivity", ::zhc::TuyaDpType::Numeric, 1, nullptr, 0, 0 },
     { 102, "occupancy", ::zhc::TuyaDpType::Bool, 1, nullptr, 0, 0 },
+    // z2m lists DP12 before DP103 for `illuminance` and tz.datapoints writes the FIRST (datapoints.find): DP12 first, as the hub's writer takes the first row of a key (F3b).
+    { 12, "illuminance", ::zhc::TuyaDpType::Numeric, 1, nullptr, 0, 0 },
     { 103, "illuminance", ::zhc::TuyaDpType::Numeric, 1, nullptr, 0, 0 },
     { 106, "tumble_alarm_time", ::zhc::TuyaDpType::Numeric, 1, nullptr, 0, 0 },
     { 115, "motion_speed", ::zhc::TuyaDpType::Numeric, 1, nullptr, 0, 0 },
@@ -35,7 +37,6 @@ inline constexpr TuyaDpMapEntry kMirHe200Rows[] = {
     ::zhc::tuya::dp::ignored(109),   // z2m `[109, null, null]` (tuya.ts:16679, MIR-HE200-TY): hw_version_code
     ::zhc::tuya::dp::ignored(110),   // z2m `[110, null, null]` (tuya.ts:16680, MIR-HE200-TY): sw_version_code
     ::zhc::tuya::dp::ignored(111),   // z2m `[111, null, null]` (tuya.ts:16681, MIR-HE200-TY): radar_id_code
-    { 12, "illuminance", ::zhc::TuyaDpType::Numeric, 1, nullptr, 0, 0 },
     { 105, "tumble_switch", ::zhc::TuyaDpType::Numeric, 1, nullptr, 0, 0, 0.0f, &tuya_dp_expand_plus1, nullptr },
     { 105, "tumble_switch", ::zhc::TuyaDpType::Enum, 1, nullptr, 0, kTuyaDpFlagDecodeOnly, 0.0f, &tuya_dp_expand_plus1, nullptr },
     // Task 39 house rule (PROGRESS.md): a plain-number lookup row writes an enum datapoint, the value-typed twin only decodes (z2m writes type 2).

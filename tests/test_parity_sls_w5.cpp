@@ -1599,7 +1599,8 @@ void w5_t2_batch_b() {
           r_bool(dispatch_dp(kp, {dp_bool(104, true)}), "beep_sound_enabled", true) &&
           r_str(dispatch_dp(kp, {dp_num(112, 5)}), "user_id", "5") &&
           r_float(dispatch_dp(kp, {dp_num(3, 80)}), "battery") == 80, "WKE502Z decode");
-    check(is_dp(encode(kp, "armed", flag(true)), 23, 0x01, {1}) && is_dp(encode(kp, "arm_delay_time", num(30)), 103, 0x02, {0, 0, 0, 30}) &&
+    // F3b: `armed` is z2m's `to: v => v ? 1 : 0` (daewoo.ts:107, a number: a value datapoint, type 2), no longer the boolean one.
+    check(is_dp(encode(kp, "armed", flag(true)), 23, 0x02, {0, 0, 0, 1}) && is_dp(encode(kp, "arm_delay_time", num(30)), 103, 0x02, {0, 0, 0, 30}) &&
           is_dp(encode(kp, "quick_sos_enabled", str("ON")), 110, 0x01, {1}), "WKE502Z writes");
     check(has_magic_packet(kp) && kp.config_steps_count == 2 && kp.config_steps[1].op == ConfigStepOp::Cmd &&
           kp.config_steps[1].cluster_id == 0xEF00 && kp.config_steps[1].payload[2] == 101, "WKE502Z hub mode at configure");

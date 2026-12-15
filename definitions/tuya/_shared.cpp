@@ -1699,6 +1699,13 @@ bool tz_tuya_datapoints(std::string_view key,
                 return true;
             }
             val_len = 1;
+            // z2m `to: v => v ? 1 : 0` returns a number, and tz.datapoints sends a number as a VALUE datapoint (type 2): a Bool row beside a value twin writes the
+            // s32 of its 0 / 1, as an Enum row with a twin does (F3b, WKE502Z `armed` / `tamper`; the twin also decodes a value report).
+            if (has_value_twin(*map, *entry)) {
+                val[3] = val[0]; val[0] = val[1] = val[2] = 0;
+                val_len = 4;
+                wire_type = TuyaDpType::Numeric;
+            }
             break;
         case TuyaDpType::Numeric:
             if (entry->expand == &tuya_dp_expand_brightness_steps) {

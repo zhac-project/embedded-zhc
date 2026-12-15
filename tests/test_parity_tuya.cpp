@@ -18108,9 +18108,19 @@ void f3_write_types() {
     for (const auto& [k, n] : count) std::printf("f3 rows %-18s %d\n", k.c_str(), n);
 }
 
+// ── F3b (owner follow-ups 2026-12-15): the class (b) keys F3 found written in another frame, now z2m's frame ───────────────────────────────────────────────────
+// The F3 table above enforces every write; these rows add z2m's own DECODE of the same converters (calibration scales and wraps, cover polarity, brightness scale,
+// DP12 / DP103) and the frames of the two keys that stay in the skip list where the hub agrees with z2m (D5Z up to 83886 kWh, BVRF-L001's decode).
+// zhac-tools/parity/followups_2026_12_15/scripts/f3b_vectors.js | f3b_inc.py (z2m.cjs v26.139.0) writes tests/test_parity_tuya_f3b.inc.
+#include "test_parity_tuya_f3b.inc"
+void f3b_vectors() {
+    access_vectors("f3b", k_f3b, sizeof k_f3b / sizeof k_f3b[0]);
+}
+
 int main() {
     access_rows_resolve();
     f3_write_types();
+    f3b_vectors();
     // ZHC_ACCESS_TASK=N (or "all") runs a task's rows before it is wired below: a task's own red/green loop.
     if (const char* t = std::getenv("ZHC_ACCESS_TASK")) {
         for (int k = 1; k <= 10; ++k) if (std::strcmp(t, "all") == 0 || std::atoi(t) == k) access_task(k);

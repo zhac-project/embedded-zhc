@@ -11,6 +11,8 @@
 //   datapoint 27 / 28 is answered with datapoint 23 = true (the keypad retries until it gets it). Device
 //   announce: hub mode again, then the volatile settings 104 / 105 / 106 / 107 / 110 the hub has a state for.
 //   z2m sends each as dataRequest with seq 1 (UINT16, little-endian 01 00), default response off.
+//   F3b: `armed` / `tamper` writes are z2m's `to: v => v ? 1 : 0`, a number, so a VALUE datapoint (type 2), not the boolean one (value_twin below);
+//   the keypad's own ACK (fz_ack, DP23 = true) stays the boolean z2m's fzAck sends.
 // Deferred:
 //   - user_last_seen (the local ISO time of each badge / code event): not in C9's scope; ctx.wall_clock (C9)
 //     now gives a decoder the local time to build it from;
@@ -56,12 +58,21 @@ bool expand_user_id(const TuyaDpMapEntry& e, const Value& raw, RuntimeContext& c
     Value v{}; v.type = ValueType::StringRef; v.str = s;
     return out.put(e.out_key, v);
 }
+// z2m `[23, "armed", {to: v => v ? 1 : 0}]` and the same for `tamper` (DP24): a JS number, so tz.datapoints writes a VALUE datapoint (type 2, 0 / 1), not the boolean one (F3b).
+// A Bool row beside this decode-only value twin writes the s32 (tz_tuya_datapoints, has_value_twin); the twin reads a value report as z2m's `v === 1`, the Bool row any other wire type.
+constexpr ::zhc::tuya::TuyaEnumEntry kValueOne[] = { {1, "true"} };
+constexpr TuyaDpMapEntry value_twin(std::uint8_t dp_id, const char* key) {
+    return { dp_id, key, TuyaDpType::Numeric, 1, kValueOne, 1,
+             static_cast<std::uint16_t>(::zhc::tuya::kTuyaDpFlagDecodeOnly | ::zhc::tuya::kTuyaDpFlagNumericLookup), 0.0f, &::zhc::tuya::tuya_dp_expand_value_is, nullptr };
+}
 #define ACTION_DP(id, row) TuyaDpMapEntry{ id, nullptr, TuyaDpType::Raw, 1, nullptr, 0, 0, 0.0f, &expand_action, &kActions[row] }
 struct cfg {
     static constexpr TuyaDpMapEntry e[] = {
         dp::binary(23, "armed"),
+        value_twin(23, "armed"),
         dp::numeric(3, "battery"),
         dp::binary(24, "tamper"),
+        value_twin(24, "tamper"),
         TuyaDpMapEntry{ 25, "arm_mode", TuyaDpType::Enum, 1, nullptr, 0 },
         ACTION_DP(26, 0), ACTION_DP(27, 1), ACTION_DP(28, 2), ACTION_DP(29, 3),
         dp::numeric(103, "arm_delay_time"),

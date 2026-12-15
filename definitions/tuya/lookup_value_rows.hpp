@@ -21,9 +21,10 @@ inline constexpr TuyaDpMapEntry kF3Rows_cd80fb335684[13] = {
     { 15, "battery", ::zhc::TuyaDpType::Numeric, 1, nullptr, 0, 0 },
     { 9, "temperature_unit", ::zhc::TuyaDpType::Enum, 1, ::zhc::shared_tables::kTbl_TuyaEnumEntry_43fcd5c47159, sizeof(::zhc::shared_tables::kTbl_TuyaEnumEntry_43fcd5c47159)/sizeof(::zhc::shared_tables::kTbl_TuyaEnumEntry_43fcd5c47159[0]) },
     ::zhc::tuya::dp::lookup_twin(9, "temperature_unit", ::zhc::shared_tables::kTbl_TuyaEnumEntry_43fcd5c47159, sizeof(::zhc::shared_tables::kTbl_TuyaEnumEntry_43fcd5c47159)/sizeof(::zhc::shared_tables::kTbl_TuyaEnumEntry_43fcd5c47159[0]), ::zhc::TuyaDpType::Numeric),
-    { 104, "temperature_calibration", ::zhc::TuyaDpType::Numeric, 1, nullptr, 0, 0 },
-    { 105, "humidity_calibration", ::zhc::TuyaDpType::Numeric, 100, nullptr, 0, 0 },
-    { 102, "soil_calibration", ::zhc::TuyaDpType::Numeric, 100, nullptr, 0, 0 },
+    // z2m hobeian.ts CS-201Z (F3b): DP104 divideBy10 (tenths of a degree), DP105 / DP102 raw (whole percent). They were x1 / x100 / x100.
+    { 104, "temperature_calibration", ::zhc::TuyaDpType::Numeric, 10, nullptr, 0, 0 },
+    { 105, "humidity_calibration", ::zhc::TuyaDpType::Numeric, 1, nullptr, 0, 0 },
+    { 102, "soil_calibration", ::zhc::TuyaDpType::Numeric, 1, nullptr, 0, 0 },
     { 111, "temperature_sampling", ::zhc::TuyaDpType::Numeric, 1, nullptr, 0, 0 },
     { 112, "soil_sampling", ::zhc::TuyaDpType::Numeric, 1, nullptr, 0, 0 },
     { 110, "soil_warning", ::zhc::TuyaDpType::Numeric, 1, nullptr, 0, 0 },

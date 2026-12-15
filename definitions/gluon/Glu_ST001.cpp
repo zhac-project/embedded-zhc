@@ -8,7 +8,7 @@
 //   A system_mode write sends DP1 off for "off", else DP1 on then DP2 cool 0 / heat 1 / fan_only 2 — one
 //   setData frame carrying both datapoints, in z2m's order (z2m sends them as two frames).
 //   DP16 current_heating_setpoint, DP19 max_temperature, DP26 min_temperature, DP102 deadzone_temperature
-//   (raw °C), DP24 local_temperature (/ 10), DP27 local_temperature_calibration (signed), DP40 child_lock
+//   (raw °C), DP24 local_temperature (/ 10), DP27 local_temperature_calibration (12-bit wrap: -9 is 4087, z2m localTemperatureCalibration), DP40 child_lock
 //   (LOCK / UNLOCK), DP49 fan_mode (low 0 / medium 1 / high 2 / auto 3), DP103 preset (manual true / auto
 //   false), DP101 schedule: 36 bytes = weekdays, saturday, sunday x 4 x [hour, minute, temperature x 2],
 //   published as `schedule` and `schedule_text` "HH:MM/T …" (12 segments); a schedule_text write needs
@@ -22,6 +22,7 @@
 #include <cstring>
 
 #include "definitions/tuya/_shared.hpp"
+#include "definitions/tuya/calibration_4096.hpp"
 #include "definitions/tuya/dp.hpp"
 #include "definitions/tuya/extend.hpp"
 #include "definitions/tuya/factories.hpp"
@@ -87,7 +88,7 @@ struct cfg {
         t::dp::numeric(19, "max_temperature"),
         t::dp::numeric(24, "local_temperature", 10),
         t::dp::numeric(26, "min_temperature"),
-        t::dp::numeric(27, "local_temperature_calibration"),
+        t::dp::calibration_4096(27),   // z2m localTemperatureCalibration: a 12-bit wrap (-9 -> 4087), no divisor (F3b)
         t::dp::binary(40, "child_lock"),
         t::dp::enum_lookup(49, "fan_mode", kFanModes, sizeof(kFanModes) / sizeof(kFanModes[0])),
         { 101, "schedule_text", TuyaDpType::Raw, 1, nullptr, 0, 0, 0.0f, &expand_schedule, nullptr },
@@ -178,8 +179,8 @@ constexpr TzConverter kTzPreset{
 constexpr TzConverter kTzScheduleText{
     .key = "schedule_text", .cluster = "manuSpecificTuya", .cluster_id = 0xEF00, .command_id = 0x00,
     .fn = tz_schedule_text, .user_config = nullptr };
-// The two special writers first; every other key goes through the datapoint map.
-const TzConverter* const kTz[] = { &kTzSystemMode, &kTzPreset, &kTzScheduleText, FX::tz_list[0] };
+// The special writers first; every other key goes through the datapoint map.
+const TzConverter* const kTz[] = { &kTzSystemMode, &kTzPreset, &kTzScheduleText, &t::Calibration4096<27>::tz, FX::tz_list[0] };
 
 constexpr const char* kModeValues[] = { "off", "cool", "heat", "fan_only" };
 constexpr const char* kFanModeValues[] = { "low", "medium", "high", "auto" };

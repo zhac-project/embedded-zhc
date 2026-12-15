@@ -1649,6 +1649,18 @@ misaligned). The P4 rev3x image is about 94 % of its 6 MB app slot. The definiti
   enum decode row). **A device that only accepted the enum type would now ignore these writes; z2m's frame is the reference.** The lookups of `tuya.enum()` values (TS0601_din_4
   `power_on_behavior`) stay enum writes. Behind the change is a table of z2m's own frames for every key of every Tuya datapoint definition (13,260 key / input rows over 1,286 fingerprints, run
   through z2m's converters): 20,667 rows now write exactly z2m's frame, the rest is named in the test's skip list (key missing, read-only, other words, other scale) for the next rounds.
+- **Tuya settings that were written in another frame than Zigbee2MQTT's are fixed (26 definition / key pairs on 11 definitions, 56 rows of the table)** (owner follow-up 2026-12-15, F3b; z2m is the reference). The table of z2m's
+  frames found these; each was a real scale, wrap, polarity or datapoint-type difference, and where the same converter was wrong on the way in the report decodes as z2m too. What a user sees:
+  **HOBEIAN ZG-303Z and COOLO CS-201Z / AOYAN AY-302Z / AY-303Z soil sensors**: `temperature_calibration` is tenths of a degree (it was whole degrees: -2 °C was sent as -0.2 °C and a reported 20 showed 20),
+  `humidity_calibration` and `soil_calibration` are whole percent (they were x100: 5 % was sent as 500). **Gluon ST001** `local_temperature_calibration` is z2m's 12-bit wrap (-9 is sent as 4087; a negative
+  offset went out as a 32-bit negative the device may not take). **Moes ZHT-S03** `local_temperature_calibration` is tenths (was whole degrees). **Moes ZHT-SR** `local_temperature_calibration` is z2m's 8-bit wrap
+  (-3 is sent as 253; it was divided and multiplied by 256, so a reported 253 showed 0.99). **Moes ZHT-PT01-M-MS** `electricity_statistics` is divided by 10 (a reported 15 showed 15 kWh, now 1.5).
+  **Moes ZC-LS02 roller blind motor**: `OPEN` / `CLOSE` are z2m's words on the wire (OPEN is 0, CLOSE is 2; the definition had them the other way round, copied from another cover) and the position is
+  inverted as z2m (100 - raw, written 100 - v, `state` follows it): **a cover that opened with the old words now closes with the same word, and its reported position reads the other way up.**
+  **QA QADZ4DIN 4-channel dimmer** `brightness_l1..l4` / `min_brightness_l1..l4` are 0..254 (the device counts 0..1000; they were shown and written as 0..1000). **DAEWOO WKE502Z keypad** `armed` / `tamper`
+  are written as the value datapoint z2m sends (0 / 1, type 2), not the boolean one; a report of either type decodes. **Tuya MIR-HE200-TY** `illuminance` writes DP12 first, as z2m (a read-only key).
+  Kept as they are, with the reason in the test's skip list: Nous D5Z `energy_balance_add` above 83,886 kWh (the hub's decimal write is a float32 product; the values below are z2m's frame), Beca BVRF-L001
+  `local_temperature` (z2m's converter is read-only; its `to` is the identity), and the five earlier rulings (TRV26 / E25-BATB / `_TYST11_yfmeg60f` string-`ON`, ZBN-DJ-63 / ZBN-JT-63 `fault`).
 - **Nous D4Z / D4Z-M: a stored `data_reporting_interval` is never re-sent doubled** (owner follow-up 2026-12-15). An interval the hub kept before the access round is the device's raw half-seconds
   (10 = 5 s); the round's writer re-sent a kept interval as 2 x, so the first write of another key (an alarm flag, the RS485 address) before the meter's next report could set 10 s instead of 5 s.
   The hub now remembers per device, since it started, whether the interval record of a DP18 report was decoded: until then a kept interval is left out of the re-sent set (the meter keeps its own),

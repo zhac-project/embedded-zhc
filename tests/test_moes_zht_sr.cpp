@@ -7,8 +7,8 @@
 // are exercised:
 //
 //   * dp_id 2    preset                          Enum  → "Eco" (raw=3)
-//   * dp_id 101  local_temperature_calibration   Numeric, divisor 256
-//                  raw=256                       → 1.0 (Float)
+//   * dp_id 101  local_temperature_calibration   Numeric, an 8-bit wrap (z2m localTemperatureCalibration_256: v > 200 ? v - 256 : v)
+//                  raw=253                       → -3 (Int)
 //   * dp_id 115  rgb_light                       Bool  → true
 //
 // z2m-source: zigbee-herdsman-converters/src/devices/moes.ts #ZHT-SR
@@ -81,27 +81,28 @@ static void test_preset_enum_eco() {
     assert(p->str && std::strcmp(p->str, "Eco") == 0);
 }
 
-// dp_id=101 (local_temperature_calibration) Numeric raw=256 with
-// divisor=256 → 1.0 °C. z2m's special-case scaling for ZHT-SR
-// (divisor 256 instead of the usual 10) is the load-bearing detail.
-static void test_local_temperature_calibration_div256() {
-    // Big-endian 4-byte numeric: 256 = 0x00000100.
-    const std::uint8_t kRaw256[] = { 0x00, 0x00, 0x01, 0x00 };
-    const TuyaDpRecord recs[] = {
-        { 101, 0x02, std::span<const std::uint8_t>(kRaw256, 4) },
-    };
+// dp_id=101 (local_temperature_calibration): z2m's valueConverter.localTemperatureCalibration_256 (lib/tuya.ts:1682), `from: v > 200 ? v - 256 : v`, no divisor.
+// It was decoded /256 (raw 256 -> 1.0), a misreading of the converter's name; owner 2026-12-15 (z2m is the reference), F3b. z2m's own vectors
+// (zhac-tools/parity/followups_2026_12_15/scripts/f3b_vectors.js): 246 -> -10, 253 -> -3, 3 -> 3, 200 -> 200, 201 -> -55, 256 -> 0.
+static void test_local_temperature_calibration_wrap256() {
+    const struct { std::uint32_t raw; int want; } rows[] = { {246, -10}, {253, -3}, {255, -1}, {0, 0}, {3, 3}, {10, 10}, {200, 200}, {201, -55}, {256, 0} };
+    for (const auto& r : rows) {
+        const std::uint8_t be[] = { static_cast<std::uint8_t>(r.raw >> 24), static_cast<std::uint8_t>(r.raw >> 16),
+                                    static_cast<std::uint8_t>(r.raw >> 8), static_cast<std::uint8_t>(r.raw) };
+        const TuyaDpRecord recs[] = { { 101, 0x02, std::span<const std::uint8_t>(be, 4) } };
 
-    auto msg = make_msg();
-    auto raw = make_raw();
-    RuntimeContext ctx{};
-    const auto result = dispatch_from_zigbee(
-        msg, std::span<const TuyaDpRecord>(recs, 1),
-        devices::moes::kDef_ZHT_SR, raw, ctx);
-    assert(result.any_matched);
+        auto msg = make_msg();
+        auto raw = make_raw();
+        RuntimeContext ctx{};
+        const auto result = dispatch_from_zigbee(
+            msg, std::span<const TuyaDpRecord>(recs, 1),
+            devices::moes::kDef_ZHT_SR, raw, ctx);
+        assert(result.any_matched);
 
-    const Value* cal = result.merged.find("local_temperature_calibration");
-    assert(cal && cal->type == ValueType::Float);
-    assert(approx(cal->f, 1.0f, 0.001f));
+        const Value* cal = result.merged.find("local_temperature_calibration");
+        assert(cal && cal->type == ValueType::Int);
+        assert(cal->i == r.want);
+    }
 }
 
 // dp_id=115 (rgb_light) Bool=true → rgb_light=true.
@@ -155,7 +156,7 @@ static void test_local_temperature_div10() {
 
 int main() {
     test_preset_enum_eco();
-    test_local_temperature_calibration_div256();
+    test_local_temperature_calibration_wrap256();
     test_rgb_light_bool_true();
     test_local_temperature_div10();
     return 0;

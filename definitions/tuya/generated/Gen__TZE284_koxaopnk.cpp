@@ -2,15 +2,21 @@
 // SPDX-License-Identifier: Apache-2.0
 // Auto-generated from z2m devices/tuya.ts (fingerprint TS0601 / _TZE284_koxaopnk).
 #include "definitions/tuya/_shared.hpp"
+#include "definitions/tuya/dp_extra.hpp"
 #include "definitions/tuya/extend.hpp"
 #include "definitions/_shared_tables/tables.hpp"
 #include "definitions/_shared_tables/tables_tuya.hpp"
 namespace zhc::devices::tuya {
 namespace {
 
-static constexpr const auto& kEnum__TZE284_koxaopnk_state_dp1 = ::zhc::shared_tables::kTbl_TuyaEnumEntry_8400e3d3e17f;
-
-static constexpr const auto& kEntries__TZE284_koxaopnk = ::zhc::shared_tables::kTbl_TuyaDpMapEntry_2175dcca809b;
+// z2m moes.ts ZC-LS02 (F3b): DP1 coverAction {OPEN 0, STOP 1, CLOSE 2} (the table this definition took from TS0601_cover_10 had OPEN / CLOSE the other way round),
+// DP2 / DP3 coverPositionInverted (the position is 100 - raw; write 100 - v; `state` follows the position). DP5 as before.
+constexpr ::zhc::tuya::TuyaDpMapEntry kEntries__TZE284_koxaopnk[] = {
+    { 1, "state", ::zhc::TuyaDpType::Enum, 1, ::zhc::shared_tables::kTbl_TuyaEnumEntry_63eeb7786e6b, sizeof(::zhc::shared_tables::kTbl_TuyaEnumEntry_63eeb7786e6b)/sizeof(::zhc::shared_tables::kTbl_TuyaEnumEntry_63eeb7786e6b[0]) },
+    ::zhc::tuya::dp::cover_position_inv(2, "position"),
+    ::zhc::tuya::dp::cover_position_inv(3, "position"),
+    { 5, "motor_direction", ::zhc::TuyaDpType::Bool, 1, ::zhc::shared_tables::kTbl_TuyaEnumEntry_7632ffaebe7f, sizeof(::zhc::shared_tables::kTbl_TuyaEnumEntry_7632ffaebe7f)/sizeof(::zhc::shared_tables::kTbl_TuyaEnumEntry_7632ffaebe7f[0]), ::zhc::tuya::kTuyaDpFlagBoolEnum },
+};
 constexpr ::zhc::tuya::TuyaDatapointMap kMap__TZE284_koxaopnk{ kEntries__TZE284_koxaopnk, sizeof(kEntries__TZE284_koxaopnk)/sizeof(kEntries__TZE284_koxaopnk[0]) };
 constexpr FzConverter kFzDp__TZE284_koxaopnk{
     .family            = FrameFamily::TuyaDp,

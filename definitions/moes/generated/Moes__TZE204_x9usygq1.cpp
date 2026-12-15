@@ -44,7 +44,7 @@ constexpr ::zhc::tuya::TuyaDpMapEntry kEntries__TZE204_x9usygq1[] = {
     { 71, "week_program_7", ::zhc::TuyaDpType::Numeric, 1, nullptr, 0, 0 },
     { 101, "vacation_duration", ::zhc::TuyaDpType::Numeric, 1, nullptr, 0, 0 },
     { 102, "boost_duration", ::zhc::TuyaDpType::Numeric, 1, nullptr, 0, 0 },
-    { 103, "electricity_statistics", ::zhc::TuyaDpType::Numeric, 1, nullptr, 0, 0 },
+    { 103, "electricity_statistics", ::zhc::TuyaDpType::Numeric, 10, nullptr, 0, 0 },   // z2m moes.ts ZHT-PT01-M-MS: divideBy10 (F3b), it was x1
     { 104, "elec_statistics_day", ::zhc::TuyaDpType::Numeric, 1, nullptr, 0, 0 },
     { 105, "elec_statistics_month", ::zhc::TuyaDpType::Numeric, 1, nullptr, 0, 0 },
     { 106, "elec_statistics_year", ::zhc::TuyaDpType::Numeric, 1, nullptr, 0, 0 },

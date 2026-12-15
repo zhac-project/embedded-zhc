@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // Auto-generated from z2m devices/qa.ts (fingerprint TS0601 / _TZE284_nthhgkd6).
 #include "definitions/tuya/_shared.hpp"
+#include "definitions/tuya/dp_extra.hpp"
 #include "definitions/tuya/extend.hpp"
 #include "definitions/_shared_tables/tables.hpp"
 #include "definitions/_shared_tables/tables_tuya.hpp"
@@ -12,20 +13,21 @@ static constexpr const auto& kEnum__TZE284_nthhgkd6_power_on_behavior_dp14 = ::z
 
 static constexpr const auto& kEnum__TZE284_nthhgkd6_switch_type_dp106 = ::zhc::shared_tables::kTbl_TuyaEnumEntry_a7b3420395de;
 
+// z2m qa.ts QADZ4DIN (F3b): brightness / min_brightness are valueConverter.scale0_254to0_1000 (the device counts 0..1000, z2m 0..254); they were raw.
 constexpr ::zhc::tuya::TuyaDpMapEntry kEntries__TZE284_nthhgkd6[] = {
     { 1, "state_l1", ::zhc::TuyaDpType::Bool, 1, nullptr, 0, 0 },
-    { 2, "brightness_l1", ::zhc::TuyaDpType::Numeric, 1, nullptr, 0, 0 },
-    { 3, "min_brightness_l1", ::zhc::TuyaDpType::Numeric, 1, nullptr, 0, 0 },
+    ::zhc::tuya::dp::scale_0_254(2, "brightness_l1"),
+    ::zhc::tuya::dp::scale_0_254(3, "min_brightness_l1"),
     { 7, "state_l2", ::zhc::TuyaDpType::Bool, 1, nullptr, 0, 0 },
-    { 8, "brightness_l2", ::zhc::TuyaDpType::Numeric, 1, nullptr, 0, 0 },
-    { 9, "min_brightness_l2", ::zhc::TuyaDpType::Numeric, 1, nullptr, 0, 0 },
+    ::zhc::tuya::dp::scale_0_254(8, "brightness_l2"),
+    ::zhc::tuya::dp::scale_0_254(9, "min_brightness_l2"),
     { 14, "power_on_behavior", ::zhc::TuyaDpType::Enum, 1, kEnum__TZE284_nthhgkd6_power_on_behavior_dp14, sizeof(kEnum__TZE284_nthhgkd6_power_on_behavior_dp14)/sizeof(kEnum__TZE284_nthhgkd6_power_on_behavior_dp14[0]) },
     { 15, "state_l3", ::zhc::TuyaDpType::Bool, 1, nullptr, 0, 0 },
-    { 16, "brightness_l3", ::zhc::TuyaDpType::Numeric, 1, nullptr, 0, 0 },
-    { 17, "min_brightness_l3", ::zhc::TuyaDpType::Numeric, 1, nullptr, 0, 0 },
+    ::zhc::tuya::dp::scale_0_254(16, "brightness_l3"),
+    ::zhc::tuya::dp::scale_0_254(17, "min_brightness_l3"),
     { 101, "state_l4", ::zhc::TuyaDpType::Bool, 1, nullptr, 0, 0 },
-    { 102, "brightness_l4", ::zhc::TuyaDpType::Numeric, 1, nullptr, 0, 0 },
-    { 103, "min_brightness_l4", ::zhc::TuyaDpType::Numeric, 1, nullptr, 0, 0 },
+    ::zhc::tuya::dp::scale_0_254(102, "brightness_l4"),
+    ::zhc::tuya::dp::scale_0_254(103, "min_brightness_l4"),
     { 106, "switch_type", ::zhc::TuyaDpType::Enum, 1, kEnum__TZE284_nthhgkd6_switch_type_dp106, sizeof(kEnum__TZE284_nthhgkd6_switch_type_dp106)/sizeof(kEnum__TZE284_nthhgkd6_switch_type_dp106[0]) },
 };
 constexpr ::zhc::tuya::TuyaDatapointMap kMap__TZE284_nthhgkd6{ kEntries__TZE284_nthhgkd6, 14 };

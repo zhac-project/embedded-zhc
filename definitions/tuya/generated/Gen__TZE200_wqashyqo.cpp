@@ -21,9 +21,10 @@ constexpr ::zhc::tuya::TuyaDpMapEntry kEntries__TZE200_wqashyqo[] = {
     { 108, "battery", ::zhc::TuyaDpType::Numeric, 1, nullptr, 0, 0 },
     { 106, "temperature_unit", ::zhc::TuyaDpType::Enum, 1, kEnum__TZE200_wqashyqo_temperature_unit_dp106, sizeof(kEnum__TZE200_wqashyqo_temperature_unit_dp106)/sizeof(kEnum__TZE200_wqashyqo_temperature_unit_dp106[0]) },
     ::zhc::tuya::dp::lookup_twin(106, "temperature_unit", kEnum__TZE200_wqashyqo_temperature_unit_dp106, sizeof(kEnum__TZE200_wqashyqo_temperature_unit_dp106)/sizeof(kEnum__TZE200_wqashyqo_temperature_unit_dp106[0]), ::zhc::TuyaDpType::Numeric),
-    { 104, "temperature_calibration", ::zhc::TuyaDpType::Numeric, 1, nullptr, 0, 0 },
-    { 105, "humidity_calibration", ::zhc::TuyaDpType::Numeric, 100, nullptr, 0, 0 },
-    { 102, "soil_calibration", ::zhc::TuyaDpType::Numeric, 100, nullptr, 0, 0 },
+    // z2m hobeian.ts ZG-303Z (F3b): DP104 divideBy10 (tenths of a degree), DP105 / DP102 raw (whole percent). They were x1 / x100 / x100.
+    { 104, "temperature_calibration", ::zhc::TuyaDpType::Numeric, 10, nullptr, 0, 0 },
+    { 105, "humidity_calibration", ::zhc::TuyaDpType::Numeric, 1, nullptr, 0, 0 },
+    { 102, "soil_calibration", ::zhc::TuyaDpType::Numeric, 1, nullptr, 0, 0 },
     { 111, "temperature_sampling", ::zhc::TuyaDpType::Numeric, 1, nullptr, 0, 0 },
     { 112, "soil_sampling", ::zhc::TuyaDpType::Numeric, 1, nullptr, 0, 0 },
     { 110, "soil_warning", ::zhc::TuyaDpType::Numeric, 1, nullptr, 0, 0 },

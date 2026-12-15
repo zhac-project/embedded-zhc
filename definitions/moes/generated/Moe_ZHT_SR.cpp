@@ -10,12 +10,17 @@
 // MCU) device that doesn't speak ZCL OnOff at all.
 //
 // DP map ported from z2m source (lines ~1605-1635). Special cases:
-//   * DP 101 local_temperature_calibration uses /256 (non-typical Tuya
-//     scaling). Encoded with divisor=256.
+//   * DP 101 local_temperature_calibration: z2m localTemperatureCalibration_256 (lib/tuya.ts:1682), an 8-bit wrap and no divisor:
+//     from v > 200 ? v - 256 : v, to v < 0 ? 256 + v : v (-3 is 253). F3b (owner 2026-12-15, z2m is the reference): it was
+//     decoded and encoded /256, a misreading of the converter's name.
 //   * DP 47 running_state is reversed lookup (heat:0, idle:1) — encoded as
 //     enum.
 //   * DP 39 child_lock uses lockUnlock semantics; emitted as Bool, the
 //     receiving side maps to LOCK/UNLOCK.
+#include <cmath>
+#include <span>
+#include <string_view>
+
 #include "definitions/_generic/_shared.hpp"
 #include "definitions/tuya/_shared.hpp"
 #include "definitions/tuya/dp.hpp"
@@ -47,6 +52,29 @@ constexpr ::zhc::tuya::TuyaEnumEntry kEnum_ZHT_SR_screen_time[] = {
     { 5, "60_seconds" },
 };
 
+// z2m localTemperatureCalibration_256 (see the header): the same shape as calibration_4096.hpp with 256 / 200 (the header stays unedited: it is
+// included by the shared tables). tz_tuya_datapoints sends the wrapped number as the s32 value datapoint through the row below.
+bool fz_calibration_256(const ::zhc::tuya::TuyaDpMapEntry& e, const Value& raw, RuntimeContext&, FixedPayload<ZHC_FIXED_PAYLOAD_CAP>& out) {
+    if (raw.type != ValueType::Int) return false;
+    Value v{}; v.type = ValueType::Int; v.i = raw.i > 200 ? raw.i - 256 : raw.i;
+    out.put(e.out_key, v);
+    return true;
+}
+bool tz_calibration_256(std::string_view key, const Value& in, const TzConverter& self, const PreparedDefinition& def, RuntimeContext& ctx,
+                        std::span<std::uint8_t> out, std::size_t& out_size) {
+    double v = 0;
+    if      (in.type == ValueType::Int)   v = static_cast<double>(in.i);
+    else if (in.type == ValueType::Uint)  v = static_cast<double>(in.u);
+    else if (in.type == ValueType::Float) v = in.f;
+    else return false;
+    if (!std::isfinite(v)) return false;
+    // z2m `to` is v < 0 ? 256 + v : v and the frame builder rounds the sum (Math.round: a half goes up).
+    const double sum = std::floor((v < 0 ? 256.0 + v : v) + 0.5);
+    if (!(sum >= -2147483648.0 && sum <= 2147483647.0)) return false;
+    Value w{}; w.type = ValueType::Int; w.i = static_cast<std::int64_t>(sum);
+    return ::zhc::tuya::tz_tuya_datapoints(key, w, self, def, ctx, out, out_size);
+}
+
 constexpr ::zhc::tuya::TuyaDpMapEntry kEntries_ZHT_SR[] = {
     { 1,   "system_mode",                    ::zhc::TuyaDpType::Bool,    1,   nullptr, 0, 0 },
     { 2,   "preset",                         ::zhc::TuyaDpType::Enum,    1,
@@ -64,7 +92,7 @@ constexpr ::zhc::tuya::TuyaDpMapEntry kEntries_ZHT_SR[] = {
     ::zhc::tuya::dp::lookup_twin(47, "running_state", kEnum_ZHT_SR_running_state, sizeof(kEnum_ZHT_SR_running_state)/sizeof(kEnum_ZHT_SR_running_state[0]), ::zhc::TuyaDpType::Numeric),
     { 48,  "backlight_brightness",           ::zhc::TuyaDpType::Numeric, 1,   nullptr, 0, 0 },
     { 50,  "current_heating_setpoint",       ::zhc::TuyaDpType::Numeric, 10,  nullptr, 0, 0 },
-    { 101, "local_temperature_calibration",  ::zhc::TuyaDpType::Numeric, 256, nullptr, 0, 0 },
+    { 101, "local_temperature_calibration",  ::zhc::TuyaDpType::Numeric, 1,   nullptr, 0, 0, 0.0f, &fz_calibration_256 },
     { 109, "floor_temperature",              ::zhc::TuyaDpType::Numeric, 10,  nullptr, 0, 0 },
     { 110, "deadzone_temperature",           ::zhc::TuyaDpType::Numeric, 10,  nullptr, 0, 0 },
     { 111, "high_protect_temperature",       ::zhc::TuyaDpType::Numeric, 10,  nullptr, 0, 0 },
@@ -106,7 +134,10 @@ const FzConverter* const kFz_ZHT_SR[] = {
     &::zhc::tuya::kFzTuyaMcuSyncTime,
     &kFzDp_ZHT_SR,
 };
-const TzConverter* const kTz_ZHT_SR[] = { &kTzDp_ZHT_SR };
+constexpr TzConverter kTzCalibration_ZHT_SR{
+    .key = "local_temperature_calibration", .cluster = "manuSpecificTuya", .cluster_id = 0xEF00, .command_id = 0x00,
+    .fn = &tz_calibration_256, .user_config = &kMap_ZHT_SR };
+const TzConverter* const kTz_ZHT_SR[] = { &kTzCalibration_ZHT_SR, &kTzDp_ZHT_SR };
 
 constexpr const char* kModels_ZHT_SR[] = { "TS0601" };
 constexpr const char* kManus_ZHT_SR[] = { "_TZE204_lpedvtvr" };
