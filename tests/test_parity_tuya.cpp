@@ -18004,8 +18004,98 @@ void access_t6() {
     }
 }
 
+// ── F3 (owner follow-ups 2026-12-15): the datapoint z2m writes for every key of every Tuya datapoint definition ─────────────────────────────────
+// Owner 2026-12-15 (answer to the Tuya round's question 5): Tuya writes follow z2m's DP type. tz.datapoints (tuya.ts:3290) sends what the value converter's `to`
+// returns: a number -> a value datapoint (type 2, four bytes), tuya.Enum -> enum (4, one byte), a boolean -> bool (1), a string -> string (3), an array -> raw (0). A plain-number
+// lookup (`valueConverterBasic.lookup({celsius: 0, fahrenheit: 1})`) therefore writes type 2; the Tuya round's Task 39 house rule wrote type 4 for it.
+// zhac-tools/parity/followups_2026_12_15/scripts/f3_oracle.js runs z2m's REAL toZigbee convertSet for every key with a `to` (every word of a lookup, two numbers inside an
+// expose's bounds, a binary's value_on / value_off) of every z2m definition with meta.tuyaDatapoints, fingerprint by fingerprint, and writes tests/test_parity_tuya_f3.inc.
+// For each row the hub's definition for the fingerprint encodes the key with the input; the frame must be z2m's: DP id, DP type, data bytes.
+//   ZHC_F3_DUMP=FILE writes one line per row that is not a match: class, z2m model, fingerprint, ZHAC model, key, input, z2m record, ZHAC frame, the hub's expose access of the key.
+// Classes: match; a-enum-for-value (the hub writes type 4 where z2m writes type 2: the point of F3, none may be left); b-other (the hub writes another frame: DP id, type or data);
+// refused (the hub refuses an input z2m accepts: key missing, read-only, other words); multi (z2m sends 2+ records: listed, not compared); unresolved (no hub definition for the
+// fingerprint). b-other and refused are failures unless the pair (hub model, key, class) is named in tests/test_parity_tuya_f3_skip.inc with its reason (an earlier round's ruling, or
+// a difference left for the owner: f3-report.md); a skip entry that no longer differs fails too, so a fix has to delete its row.
+struct F3Fp { const char* model_id; const char* mfr; };
+struct F3Row { const char* key; char kind; double num; const char* word; int nrec; int cmd; int dp; int type; const char* hex; };
+struct F3Group { const char* z2m_model; int fp0, nfp, row0, nrow; };
+struct F3Skip { const char* model; const char* key; char cls; const char* why; };   // cls 'R' refused, 'D' differs
+#include "test_parity_tuya_f3.inc"
+#include "test_parity_tuya_f3_skip.inc"
+
+void f3_write_types() {
+    std::map<std::string, int> count;
+    std::set<std::pair<const PreparedDefinition*, int>> seen;
+    const std::size_t nskip = sizeof k_f3_skip / sizeof k_f3_skip[0];
+    std::vector<int> skip_used(nskip, 0);
+    std::FILE* dump = std::getenv("ZHC_F3_DUMP") ? std::fopen(std::getenv("ZHC_F3_DUMP"), "w") : nullptr;
+    const std::size_t ngroups = sizeof k_f3_groups / sizeof k_f3_groups[0];
+    for (std::size_t gi = 0; gi < ngroups; ++gi) {
+        const F3Group& g = k_f3_groups[gi];
+        for (int fi = g.fp0; fi < g.fp0 + g.nfp; ++fi) {
+            const F3Fp& fp = k_f3_fps[fi];
+            const PreparedDefinition* d = resolve(fp.model_id, fp.mfr);
+            for (int ri = g.row0; ri < g.row0 + g.nrow; ++ri) {
+                const F3Row& r = k_f3_rows[ri];
+                std::string cls;
+                Bytes got;
+                if (!d) cls = "unresolved";
+                else if (!seen.insert({d, ri}).second) continue;
+                else if (r.nrec != 1) cls = "multi";
+                else {
+                    const Value v = r.kind == 'b' ? bval(r.num != 0) : r.kind == 's' ? str(r.word) : real(static_cast<float>(r.num));
+                    const Enc e = encode(*d, r.key, v, test_ctx());
+                    got = e.frame;
+                    Bytes want = t44_record(static_cast<std::uint8_t>(r.dp), static_cast<std::uint8_t>(r.type), acc_bytes(r.hex));
+                    want[2] = static_cast<std::uint8_t>(r.cmd);   // z2m's tuyaSendCommand: dataRequest 0x00, sendData 0x04
+                    if (!e.ok) cls = "refused";
+                    else if (e.frame == want) cls = "match";
+                    else if (e.frame.size() >= 9 && e.frame[5] == r.dp && e.frame[6] == 4 && r.type == 2) cls = "a-enum-for-value";
+                    else cls = "b-other";
+                }
+                ++count[cls];
+                if (cls == "match") continue;
+                const char* input = r.kind == 's' ? r.word : r.kind == 'b' ? (r.num != 0 ? "true" : "false") : nullptr;
+                const std::string input_s = input ? input : std::to_string(r.num);
+                if (dump) {
+                    std::string gh; char b[4];
+                    for (std::uint8_t x : got) { std::snprintf(b, sizeof b, "%02x", x); gh += b; }
+                    const Expose* x = d ? find_expose(*d, r.key) : nullptr;   // what the hub lists for the key: nothing, state-only (1), set-only (2) or both (3)
+                    std::fprintf(dump, "%s\t%s\t%s\t%s\t%s\t%s\t%s\t%d,%d,%s\t%s\t%d\n", cls.c_str(), g.z2m_model, fp.model_id, fp.mfr ? fp.mfr : "-", d ? d->model : "-", r.key,
+                                 input_s.c_str(), r.dp, r.type, r.hex, gh.c_str(), x ? static_cast<int>(acc_bits(x->access)) : 0);
+                }
+                if (cls == "multi" || cls == "unresolved") continue;
+                if (cls == "refused" || cls == "b-other") {
+                    bool skipped = false;
+                    for (std::size_t si = 0; si < nskip && !skipped; ++si)
+                        if (std::strcmp(k_f3_skip[si].model, d->model) == 0 && std::strcmp(k_f3_skip[si].key, r.key) == 0 && k_f3_skip[si].cls == (cls == "refused" ? 'R' : 'D')) {
+                            skipped = true;
+                            ++skip_used[si];
+                        }
+                    if (skipped) { ++count["skipped"]; continue; }
+                }
+                char what[400];
+                std::snprintf(what, sizeof what, "f3: %s (%s / %s) write %s %s -> %s (z2m DP%d type %d %s)", g.z2m_model, fp.model_id, fp.mfr ? fp.mfr : "-", r.key, input_s.c_str(),
+                              cls.c_str(), r.dp, r.type, r.hex);
+                check(false, what);
+            }
+        }
+    }
+    if (dump) std::fclose(dump);
+    for (std::size_t si = 0; si < nskip; ++si) {
+        char what[300];
+        std::snprintf(what, sizeof what, "f3: skip entry %s / %s (%c) names a row that is written like z2m now or is gone: delete it", k_f3_skip[si].model, k_f3_skip[si].key, k_f3_skip[si].cls);
+        check(skip_used[si] > 0, what);
+    }
+    // The rows that are listed and not compared: z2m sends two records or more (the hub's multi-frame writers have their own tests), or z2m's fingerprint has no hub definition.
+    check(count["multi"] == 61, "f3: 61 multi-record rows are listed, not compared (f3-report.md); a new one has to be looked at");
+    check(count["unresolved"] == 4, "f3: 4 rows have a z2m fingerprint with no hub definition (f3-report.md)");
+    for (const auto& [k, n] : count) std::printf("f3 rows %-18s %d\n", k.c_str(), n);
+}
+
 int main() {
     access_rows_resolve();
+    f3_write_types();
     // ZHC_ACCESS_TASK=N (or "all") runs a task's rows before it is wired below: a task's own red/green loop.
     if (const char* t = std::getenv("ZHC_ACCESS_TASK")) {
         for (int k = 1; k <= 10; ++k) if (std::strcmp(t, "all") == 0 || std::atoi(t) == k) access_task(k);
