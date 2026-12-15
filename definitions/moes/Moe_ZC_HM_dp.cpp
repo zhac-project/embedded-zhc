@@ -7,6 +7,7 @@
 // 15 battery, 16 silence.
 // z2m-source: moes.ts #ZC-HM.
 #include "definitions/tuya/_shared.hpp"
+#include "definitions/tuya/dp_extra.hpp"
 #include "definitions/tuya/dp.hpp"
 #include "definitions/tuya/extend.hpp"
 #include "definitions/tuya/factories.hpp"
@@ -21,6 +22,7 @@ struct cfg {
         { 1, "carbon_monoxide", ::zhc::TuyaDpType::Enum, 1, kAlarm0, 1, ::zhc::tuya::kTuyaDpFlagEnumBool },
         ::zhc::tuya::dp::numeric(2, "co", 1),
         ::zhc::tuya::dp::enum_lookup(9, "self_test_result", kSelfTestResult9, 4),
+    ::zhc::tuya::dp::lookup_twin(9, "self_test_result", kSelfTestResult9, 4, ::zhc::TuyaDpType::Numeric),
         ::zhc::tuya::dp::numeric(15, "battery", 1),
         ::zhc::tuya::dp::binary(16, "silence"),
     };

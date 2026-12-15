@@ -2,6 +2,8 @@
 // SPDX-License-Identifier: Apache-2.0
 // Auto-generated from z2m devices/tuya.ts (fingerprint TS0601 / _TZE200_wqashyqo).
 #include "definitions/tuya/_shared.hpp"
+#include "definitions/tuya/dp.hpp"
+#include "definitions/tuya/dp_extra.hpp"
 #include "definitions/tuya/extend.hpp"
 #include "definitions/_shared_tables/tables_tuya.hpp"
 namespace zhc::devices::tuya {
@@ -18,6 +20,7 @@ constexpr ::zhc::tuya::TuyaDpMapEntry kEntries__TZE200_wqashyqo[] = {
     { 107, "soil_moisture", ::zhc::TuyaDpType::Numeric, 1, nullptr, 0, 0 },
     { 108, "battery", ::zhc::TuyaDpType::Numeric, 1, nullptr, 0, 0 },
     { 106, "temperature_unit", ::zhc::TuyaDpType::Enum, 1, kEnum__TZE200_wqashyqo_temperature_unit_dp106, sizeof(kEnum__TZE200_wqashyqo_temperature_unit_dp106)/sizeof(kEnum__TZE200_wqashyqo_temperature_unit_dp106[0]) },
+    ::zhc::tuya::dp::lookup_twin(106, "temperature_unit", kEnum__TZE200_wqashyqo_temperature_unit_dp106, sizeof(kEnum__TZE200_wqashyqo_temperature_unit_dp106)/sizeof(kEnum__TZE200_wqashyqo_temperature_unit_dp106[0]), ::zhc::TuyaDpType::Numeric),
     { 104, "temperature_calibration", ::zhc::TuyaDpType::Numeric, 1, nullptr, 0, 0 },
     { 105, "humidity_calibration", ::zhc::TuyaDpType::Numeric, 100, nullptr, 0, 0 },
     { 102, "soil_calibration", ::zhc::TuyaDpType::Numeric, 100, nullptr, 0, 0 },
@@ -25,7 +28,7 @@ constexpr ::zhc::tuya::TuyaDpMapEntry kEntries__TZE200_wqashyqo[] = {
     { 112, "soil_sampling", ::zhc::TuyaDpType::Numeric, 1, nullptr, 0, 0 },
     { 110, "soil_warning", ::zhc::TuyaDpType::Numeric, 1, nullptr, 0, 0 },
 };
-constexpr ::zhc::tuya::TuyaDatapointMap kMap__TZE200_wqashyqo{ kEntries__TZE200_wqashyqo, 12 };
+constexpr ::zhc::tuya::TuyaDatapointMap kMap__TZE200_wqashyqo{ kEntries__TZE200_wqashyqo, 13 };
 constexpr FzConverter kFzDp__TZE200_wqashyqo{
     .family            = FrameFamily::TuyaDp,
     .cluster           = "manuSpecificTuya",

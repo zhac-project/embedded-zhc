@@ -1288,6 +1288,22 @@ const TuyaDpMapEntry* find_entry_by_key(const TuyaDatapointMap& map,
     return nullptr;
 }
 
+// z2m `valueConverterBasic.lookup({celsius: 0, fahrenheit: 1})` with plain numbers (no tuya.enum()) returns a JS number, and tz.datapoints sends a number as a VALUE
+// datapoint (type 2, four bytes; lib/tuya.ts:3290-3333 sendDataPointValue), not an enum (type 4). The twin of such a lookup (dp::lookup_twin(..., Numeric): the same table
+// on the value wire type, decode-only) is what marks it: an Enum row that has one writes a value datapoint, a report of either type still decodes (Enum row + twin).
+// Owner 2026-12-15 (answer to the Tuya round's question 5): Tuya writes follow z2m's DP type; the Task 39 house rule (plain-number lookups write an enum) is gone.
+bool has_value_twin(const TuyaDatapointMap& map, const TuyaDpMapEntry& e) {
+    if (!e.out_key) return false;
+    for (std::uint8_t i = 0; i < map.count; ++i) {
+        const TuyaDpMapEntry& t = map.entries[i];
+        if (&t != &e && t.dp_id == e.dp_id && t.type == TuyaDpType::Numeric && (t.flags & kTuyaDpFlagNumericLookup) && (t.flags & kTuyaDpFlagDecodeOnly) &&
+            !(t.flags & kTuyaDpFlagTwinEnumWire) && t.out_key && std::strcmp(t.out_key, e.out_key) == 0) {
+            return true;
+        }
+    }
+    return false;
+}
+
 // `key` equals `label` once folded: form 0 as given, 1 lower-cased,
 // 2 upper-cased (ASCII, as the tables).
 bool same_in_form(const char* key, const char* label, int form) {
@@ -1672,6 +1688,7 @@ bool tz_tuya_datapoints(std::string_view key,
 
     std::uint8_t val[4];
     std::uint16_t val_len = 0;
+    TuyaDpType wire_type = entry->type;
     switch (entry->type) {
         case TuyaDpType::Bool:
             if (!encode_bool(*entry, input, val)) return false;
@@ -1742,6 +1759,12 @@ bool tz_tuya_datapoints(std::string_view key,
         case TuyaDpType::Enum:
             if (!encode_enum(*entry, input, val)) return false;
             val_len = 1;
+            // A plain-number lookup (an Enum row with a value twin) writes the s32 of its number, as z2m (has_value_twin).
+            if (has_value_twin(*map, *entry)) {
+                val[3] = val[0]; val[0] = val[1] = val[2] = 0;
+                val_len = 4;
+                wire_type = TuyaDpType::Numeric;
+            }
             break;
         case TuyaDpType::Raw:
             // Saswell day program: the entry is the day's REPORT datapoint
@@ -1827,7 +1850,7 @@ bool tz_tuya_datapoints(std::string_view key,
     out[2] = 0x00;                               // cmd: setData
     out[3] = 0x00; out[4] = 0x01;                // tuya seq (big-endian, 1)
     out[5] = entry->dp_id;
-    out[6] = static_cast<std::uint8_t>(entry->type);
+    out[6] = static_cast<std::uint8_t>(wire_type);
     out[7] = 0x00;                               // len_be high
     out[8] = static_cast<std::uint8_t>(val_len); // len_be low
     for (std::uint16_t i = 0; i < val_len; ++i) out[9 + i] = val[i];
@@ -2562,11 +2585,16 @@ constexpr const char*  kUnitLabels[]   = { "celsius", "fahrenheit" };
 bool tuya_dp_expand_temperature_unit(const TuyaDpMapEntry& e, const Value& raw,
                                       RuntimeContext& ctx,
                                       FixedPayload<ZHC_FIXED_PAYLOAD_CAP>& out) {
-    if (raw.type != ValueType::Uint || raw.u > kUnitFahrenheit || e.enum_count <= raw.u) return false;
-    if (auto* st = ctx.device_state()) st->scratch[kTempUnitSlot] = static_cast<std::uint8_t>(raw.u + 1);
+    // An enum report (Uint) or, from the value twin of the lookup (z2m reads either wire type, F3), a value report (Int).
+    std::uint64_t unit = 0;
+    if (raw.type == ValueType::Uint) unit = raw.u;
+    else if (raw.type == ValueType::Int && raw.i >= 0) unit = static_cast<std::uint64_t>(raw.i);
+    else return false;
+    if (unit > kUnitFahrenheit || e.enum_count <= unit) return false;
+    if (auto* st = ctx.device_state()) st->scratch[kTempUnitSlot] = static_cast<std::uint8_t>(unit + 1);
     Value v{};
     v.type = ValueType::StringRef;
-    v.str  = e.enum_table[raw.u].label;
+    v.str  = e.enum_table[unit].label;
     out.put(e.out_key, v);
     return true;
 }

@@ -3,6 +3,8 @@
 // Auto-generated from z2m devices/lincukoo.ts (fingerprint TS0601 / _TZE284_ajhu0zqb).
 // Lincukoo SZW08 — Smart water leakage/lack alarm sensor.
 #include "definitions/tuya/_shared.hpp"
+#include "definitions/tuya/dp.hpp"
+#include "definitions/tuya/dp_extra.hpp"
 #include "definitions/tuya/extend.hpp"
 #include "definitions/_shared_tables/tables.hpp"
 namespace zhc::devices::lincukoo {
@@ -29,9 +31,10 @@ constexpr ::zhc::tuya::TuyaDpMapEntry kEntries__TZE284_ajhu0zqb[] = {
     { 4, "battery", ::zhc::TuyaDpType::Numeric, 1, nullptr, 0, 0 },
     { 101, "mode", ::zhc::TuyaDpType::Enum, 1, kEnum__TZE284_ajhu0zqb_mode_dp101, sizeof(kEnum__TZE284_ajhu0zqb_mode_dp101)/sizeof(kEnum__TZE284_ajhu0zqb_mode_dp101[0]) },
     { 102, "alarm_status", ::zhc::TuyaDpType::Enum, 1, kEnum__TZE284_ajhu0zqb_alarm_status_dp102, sizeof(kEnum__TZE284_ajhu0zqb_alarm_status_dp102)/sizeof(kEnum__TZE284_ajhu0zqb_alarm_status_dp102[0]) },
+    ::zhc::tuya::dp::lookup_twin(102, "alarm_status", kEnum__TZE284_ajhu0zqb_alarm_status_dp102, sizeof(kEnum__TZE284_ajhu0zqb_alarm_status_dp102)/sizeof(kEnum__TZE284_ajhu0zqb_alarm_status_dp102[0]), ::zhc::TuyaDpType::Numeric),
     { 103, "alarm_ringtone", ::zhc::TuyaDpType::Enum, 1, kEnum__TZE284_ajhu0zqb_alarm_ringtone_dp103, sizeof(kEnum__TZE284_ajhu0zqb_alarm_ringtone_dp103)/sizeof(kEnum__TZE284_ajhu0zqb_alarm_ringtone_dp103[0]) },
 };
-constexpr ::zhc::tuya::TuyaDatapointMap kMap__TZE284_ajhu0zqb{ kEntries__TZE284_ajhu0zqb, 4 };
+constexpr ::zhc::tuya::TuyaDatapointMap kMap__TZE284_ajhu0zqb{ kEntries__TZE284_ajhu0zqb, 5 };
 constexpr FzConverter kFzDp__TZE284_ajhu0zqb{
     .family            = FrameFamily::TuyaDp,
     .cluster           = "manuSpecificTuya",

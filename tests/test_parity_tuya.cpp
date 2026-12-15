@@ -3335,15 +3335,16 @@ void t16_enum_labels() {
     // words write as before. OXT-4CH-RELAY-AC DP14 power_on_behavior_l1 (powerOnBehavior: off 0, on 1, previous 2).
     RuntimeContext& ctx = test_ctx();
     if (const PreparedDefinition* d = resolve("TS0601", "_TZE204_m9dzckna")) {
-        bytes_are(encode(*d, "power_on_behavior_l1", uval(2), ctx), t16_enum_frame(14, 2), "t16_enum_label_twins: OXT-4CH power_on_behavior_l1 Uint 2 (no numeric label) -> DP14 enum 2");
-        bytes_are(encode(*d, "power_on_behavior_l1", ival(1), ctx), t16_enum_frame(14, 1), "t16_enum_label_twins: OXT-4CH power_on_behavior_l1 Int 1 (no numeric label) -> DP14 enum 1");
-        bytes_are(encode(*d, "power_on_behavior_l1", str("previous"), ctx), t16_enum_frame(14, 2), "t16_enum_label_twins: OXT-4CH power_on_behavior_l1 \"previous\" -> DP14 enum 2");
+        // F3 (owner 2026-12-15: Tuya Q5 -> z2m value write (tuya.ts tz datapoints)): the lookup is a value datapoint; the number that is no word keeps being taken as the raw value.
+        bytes_are(encode(*d, "power_on_behavior_l1", uval(2), ctx), t16_value_frame(14, 2), "t16_enum_label_twins: OXT-4CH power_on_behavior_l1 Uint 2 (no numeric label) -> DP14 value 2");
+        bytes_are(encode(*d, "power_on_behavior_l1", ival(1), ctx), t16_value_frame(14, 1), "t16_enum_label_twins: OXT-4CH power_on_behavior_l1 Int 1 (no numeric label) -> DP14 value 1");
+        bytes_are(encode(*d, "power_on_behavior_l1", str("previous"), ctx), t16_value_frame(14, 2), "t16_enum_label_twins: OXT-4CH power_on_behavior_l1 \"previous\" -> DP14 value 2");
     } else check(false, "t16_enum_label_twins: OXT-4CH resolves");
     // ZBN-DJ-63 (tuya.ts:3308; _TZE204_lb0fsvba): DP134 relay_power_on_state lookup({Off: 0, On: 1, Restore: 2}): the words write as before.
     if (const PreparedDefinition* d = resolve("TS0601", "_TZE204_lb0fsvba")) {
-        bytes_are(encode(*d, "relay_power_on_state", str("Off"), ctx), t16_enum_frame(134, 0), "t16_enum_label_twins: ZBN-DJ-63 relay_power_on_state \"Off\" -> DP134 enum 0");
-        bytes_are(encode(*d, "relay_power_on_state", str("On"), ctx), t16_enum_frame(134, 1), "t16_enum_label_twins: ZBN-DJ-63 relay_power_on_state \"On\" -> DP134 enum 1");
-        bytes_are(encode(*d, "relay_power_on_state", str("Restore"), ctx), t16_enum_frame(134, 2), "t16_enum_label_twins: ZBN-DJ-63 relay_power_on_state \"Restore\" -> DP134 enum 2");
+        bytes_are(encode(*d, "relay_power_on_state", str("Off"), ctx), t16_value_frame(134, 0), "t16_enum_label_twins: ZBN-DJ-63 relay_power_on_state \"Off\" -> DP134 value 0 (F3: was enum)");
+        bytes_are(encode(*d, "relay_power_on_state", str("On"), ctx), t16_value_frame(134, 1), "t16_enum_label_twins: ZBN-DJ-63 relay_power_on_state \"On\" -> DP134 value 1 (F3: was enum)");
+        bytes_are(encode(*d, "relay_power_on_state", str("Restore"), ctx), t16_value_frame(134, 2), "t16_enum_label_twins: ZBN-DJ-63 relay_power_on_state \"Restore\" -> DP134 value 2 (F3: was enum)");
         check(!encode(*d, "relay_power_on_state", str("restore"), ctx).ok, "t16_enum_label_twins: ZBN-DJ-63 relay_power_on_state \"restore\" (no such label) is refused, as before");
     } else check(false, "t16_enum_label_twins: ZBN-DJ-63 resolves");
 }
@@ -3438,10 +3439,11 @@ void t16_twin(const T16Twin& c) {
     }
     std::snprintf(what, sizeof what, "t16_enum_label_twins: %s %s DP%u enum 9 / value 9 name no word and publish nothing", c.who, c.manu, unsigned(c.dp));
     check(t16_emits(*d, c.dp, 0x04, {9}, c.key) == 0 && t16_emits(*d, c.dp, 0x02, {0, 0, 0, 9}, c.key) == 0, what);
-    // Write: the last word goes out on the EXISTING row's type, as before the twin (ruling Q4: the write type waits for captures).
+    // Write: the last word goes out as a VALUE datapoint, whichever row comes first: a plain-number lookup is a number for z2m's tz datapoints
+    // (F3, owner 2026-12-15: Tuya Q5 -> z2m value write (tuya.ts tz datapoints); the Q4 / Task 39 rule "the existing row keeps the write type" is gone).
     const T16Word& last = c.words[c.n - 1];
-    std::snprintf(what, sizeof what, "t16_enum_label_twins: %s %s %s \"%s\" is written as the existing row's datapoint type", c.who, c.manu, c.key, last.word);
-    bytes_are(encode(*d, c.key, str(last.word), ctx), c.first == TuyaDpType::Enum ? t16_enum_frame(c.dp, last.raw) : t16_value_frame(c.dp, last.raw), what);
+    std::snprintf(what, sizeof what, "t16_enum_label_twins: %s %s %s \"%s\" is written as a value datapoint (z2m)", c.who, c.manu, c.key, last.word);
+    bytes_are(encode(*d, c.key, str(last.word), ctx), t16_value_frame(c.dp, last.raw), what);
 }
 
 void t16_twins() {
@@ -3521,8 +3523,10 @@ void t16_twin_order() {
         std::size_t n = 0;
         const bool ok = tuya::tz_tuya_datapoints("mode", str("b"), tz, *any, ctx, std::span<std::uint8_t>(buf, sizeof(buf)), n);
         const bool numeric_row = m == &kRowFirstMap;
-        check(ok && n == (numeric_row ? 13u : 10u) && buf[5] == 3 && buf[6] == (numeric_row ? 0x02 : 0x04) && buf[n - 1] == 1,
-              "t16_twin_order: a write of \"b\" goes out on the row that is not decode-only, whatever the order");
+        // F3 (owner 2026-12-15: Tuya Q5 -> z2m value write (tuya.ts tz datapoints)): an Enum row that has a value twin writes a VALUE datapoint (was: the enum one), a Numeric row as ever.
+        (void)numeric_row;
+        check(ok && n == 13u && buf[5] == 3 && buf[6] == 0x02 && buf[n - 1] == 1,
+              "t16_twin_order: a write of \"b\" goes out on the row that is not decode-only, whatever the order, as a value datapoint");
     }
     // The twin alone: no row takes the write.
     static constexpr tuya::TuyaDpMapEntry kOnlyTwin[] = { tuya::dp::lookup_twin(3, "mode", kWords, 2, TuyaDpType::Enum) };
@@ -11456,6 +11460,12 @@ void t39_enum_write(const PreparedDefinition& d, const char* who, const char* ke
     std::snprintf(what, sizeof what, "t39: %s write %s = %s -> DP%u enum %u", who, key, word, dp, raw);
     bytes_are(encode(d, key, str(word), test_ctx()), tuya_frame({dp, 0x04, 0x00, 0x01, raw}), what);
 }
+// F3 (owner 2026-12-15: Tuya Q5 -> z2m value write (tuya.ts tz datapoints)): a plain-number lookup is a value datapoint (type 2, four bytes), as z2m's tz datapoints writes a JS number.
+void t39_value_write(const PreparedDefinition& d, const char* who, const char* key, const char* word, std::uint8_t dp, std::uint8_t raw) {
+    char what[200];
+    std::snprintf(what, sizeof what, "t39: %s write %s = %s -> DP%u value %u", who, key, word, dp, raw);
+    bytes_are(encode(d, key, str(word), test_ctx()), tuya_frame({dp, 0x02, 0x00, 0x04, 0x00, 0x00, 0x00, raw}), what);
+}
 // A read-back of the key writes nothing at the hub's own datapoint writer (no row): used for the keys the old definition had.
 bool t39_unknown_key(const PreparedDefinition& d, const char* key) { return !encode(d, key, bval(true), test_ctx()).ok; }
 
@@ -11506,8 +11516,8 @@ void t39_dimmer_1() {
     t38_write(*d, who, "countdown", 60, 6, 60);
     t38_write(*d, who, "countdown", 43200, 6, 43200);
     // Q4: z2m writes light_type / power_on_behavior as a value datapoint; the hub keeps the Enum row (decode takes both).
-    t39_enum_write(*d, who, "light_type", "incandescent", 4, 1);
-    t39_enum_write(*d, who, "power_on_behavior", "previous", 14, 2);
+    t39_value_write(*d, who, "light_type", "incandescent", 4, 1);
+    t39_value_write(*d, who, "power_on_behavior", "previous", 14, 2);
     t39_enum_write(*d, who, "backlight_mode", "inverted", 21, 2);
     check(t39_unknown_key(*d, "illuminance") && t39_unknown_key(*d, "battery"), "t39_dimmer_1: no writer for the sensor's old keys");
     t39_exposes_of(*d, who, "TS0601_dimmer_1_gang_2/_TZE200_whpb9yts");
@@ -11702,8 +11712,8 @@ void t39_wsd_one(const PreparedDefinition& d, const char* who) {
     t38_write(d, who, "humidity_range", 5, 42, 5);
     t38_write(d, who, "humidity_calibration", -1, 47, 0xFFFFFFFFu);
     // mode: z2m writes a value datapoint (dataRequest dp8 value 0,0,0,1); the Enum row stays the writer (Q4)
-    t39_enum_write(d, who, "mode", "dehumidify", 8, 1);
-    t39_enum_write(d, who, "mode", "cooling", 8, 2);
+    t39_value_write(d, who, "mode", "dehumidify", 8, 1);
+    t39_value_write(d, who, "mode", "cooling", 8, 2);
     check(d.bindings_count == 0 && d.power_source_when_unknown == 0 && d.power_source_override == 0 && !d.tuya_legacy_datapoints,
           "t39_wsd: binds nothing, sets no power source (tuyaBase({dp: true})), modern datapoint handler");
 }
@@ -12694,9 +12704,9 @@ void t41_zb_sm() {
               "t41_zb_sm: an unknown datapoint (DP7) publishes none of the cover's keys");
     }
     // writes: every direction
-    t41_dp_write(*d, "ZB-Sm", "state", str("OPEN"), t41_enum_frame(1, 0), "OPEN -> DP1 enum 0");
-    t41_dp_write(*d, "ZB-Sm", "state", str("CLOSE"), t41_enum_frame(1, 2), "CLOSE -> DP1 enum 2");
-    t41_dp_write(*d, "ZB-Sm", "state", str("STOP"), t41_enum_frame(1, 1), "STOP -> DP1 enum 1");
+    t41_dp_write(*d, "ZB-Sm", "state", str("OPEN"), t41_value_frame(1, 0), "OPEN -> DP1 value 0 (F3: was an enum datapoint; owner 2026-12-15: Tuya Q5 -> z2m value write (tuya.ts tz datapoints))");
+    t41_dp_write(*d, "ZB-Sm", "state", str("CLOSE"), t41_value_frame(1, 2), "CLOSE -> DP1 value 2 (F3: was an enum datapoint; owner 2026-12-15: Tuya Q5 -> z2m value write (tuya.ts tz datapoints))");
+    t41_dp_write(*d, "ZB-Sm", "state", str("STOP"), t41_value_frame(1, 1), "STOP -> DP1 value 1 (F3: was an enum datapoint; owner 2026-12-15: Tuya Q5 -> z2m value write (tuya.ts tz datapoints))");
     t41_dp_write(*d, "ZB-Sm", "position", uval(0), t41_value_frame(2, 100), "0 (closed) -> DP2 value 100 (100 - position, meta.state.invert_cover is unset)");
     t41_dp_write(*d, "ZB-Sm", "position", uval(25), t41_value_frame(2, 75), "25 -> DP2 value 75");
     t41_dp_write(*d, "ZB-Sm", "position", uval(100), t41_value_frame(2, 0), "100 (open) -> DP2 value 0");
@@ -12704,10 +12714,10 @@ void t41_zb_sm() {
     check(!encode(*d, "state", str("foo"), ctx).ok, "t41_zb_sm: a state word z2m does not know is refused");
     t41_dp_write(*d, "ZB-Sm", "reverse_direction", bval(true), t41_enum_frame(5, 1), "true -> DP5 enum 1");
     t41_dp_write(*d, "ZB-Sm", "reverse_direction", bval(false), t41_enum_frame(5, 0), "false -> DP5 enum 0");
-    t41_dp_write(*d, "ZB-Sm", "top_limit", str("SET"), t41_enum_frame(104, 0), "SET -> DP104 enum 0");
-    t41_dp_write(*d, "ZB-Sm", "top_limit", str("CLEAR"), t41_enum_frame(104, 1), "CLEAR -> DP104 enum 1");
-    t41_dp_write(*d, "ZB-Sm", "bottom_limit", str("SET"), t41_enum_frame(103, 0), "SET -> DP103 enum 0");
-    t41_dp_write(*d, "ZB-Sm", "bottom_limit", str("CLEAR"), t41_enum_frame(103, 1), "CLEAR -> DP103 enum 1");
+    t41_dp_write(*d, "ZB-Sm", "top_limit", str("SET"), t41_value_frame(104, 0), "SET -> DP104 value 0 (F3: was an enum datapoint; owner 2026-12-15: Tuya Q5 -> z2m value write (tuya.ts tz datapoints))");
+    t41_dp_write(*d, "ZB-Sm", "top_limit", str("CLEAR"), t41_value_frame(104, 1), "CLEAR -> DP104 value 1 (F3: was an enum datapoint; owner 2026-12-15: Tuya Q5 -> z2m value write (tuya.ts tz datapoints))");
+    t41_dp_write(*d, "ZB-Sm", "bottom_limit", str("SET"), t41_value_frame(103, 0), "SET -> DP103 value 0 (F3: was an enum datapoint; owner 2026-12-15: Tuya Q5 -> z2m value write (tuya.ts tz datapoints))");
+    t41_dp_write(*d, "ZB-Sm", "bottom_limit", str("CLEAR"), t41_value_frame(103, 1), "CLEAR -> DP103 value 1 (F3: was an enum datapoint; owner 2026-12-15: Tuya Q5 -> z2m value write (tuya.ts tz datapoints))");
     t41_dp_write(*d, "ZB-Sm", "favorite_position", uval(40), t41_value_frame(115, 40), "40 -> DP115 value 40");
     t41_dp_write(*d, "ZB-Sm", "goto_positon", str("25"), t41_value_frame(2, 25), "25 -> DP2 value 25 (z2m: NOT inverted, tuya_cover_control's own option)");
     t41_dp_write(*d, "ZB-Sm", "goto_positon", str("50"), t41_value_frame(2, 50), "50 -> DP2 value 50");
@@ -14024,6 +14034,10 @@ void t45_wr(const PreparedDefinition& d, const char* who, const char* key, const
     std::snprintf(what, sizeof what, "t45_write: %s %s -> DP%u type %u (z2m)", who, key, static_cast<unsigned>(dp), static_cast<unsigned>(type));
     bytes_are(encode(d, key, v, t21_ctx({})), t44_record(dp, type, data), what);
 }
+// F3 (owner 2026-12-15: Tuya Q5 -> z2m value write (tuya.ts tz datapoints)): a plain-number lookup writes the value datapoint (type 2, four bytes) of its number, as z2m's tz datapoints does for a JS number.
+void t45_wv(const PreparedDefinition& d, const char* who, const char* key, const Value& v, std::uint8_t dp, std::uint32_t n) {
+    t45_wr(d, who, key, v, dp, 0x02, t42_i32(static_cast<std::int32_t>(n)));
+}
 void t45_no(const PreparedDefinition& d, const char* who, const char* key, const Value& v, const char* why) {
     char what[240];
     std::snprintf(what, sizeof what, "t45_write: %s refuses %s (%s)", who, key, why);
@@ -14622,8 +14636,8 @@ void t47_ac_wall() {
         {102, kT42Value, t42_i32(0), "running_state", 's', 0, "heat"}, {102, kT42Value, t42_i32(1), "running_state", 's', 0, "idle"},
         {19, kT42Value, t42_i32(3), "local_temperature_calibration", 'f', 3, nullptr}, {19, kT42Value, t42_i32(-3), "local_temperature_calibration", 'f', -3, nullptr},
     });
-    t45_wr(*d, who, "preset", str("manual"), 4, 0x04, {0});
-    t45_wr(*d, who, "preset", str("auto"), 4, 0x04, {1});
+    t45_wv(*d, who, "preset", str("manual"), 4, 0);   // F3: was an enum datapoint (Task 39 house rule)
+    t45_wv(*d, who, "preset", str("auto"), 4, 1);
     t45_wr(*d, who, "local_temperature_calibration", real(-3.0f), 19, 0x02, t42_i32(-3));
 }
 
@@ -14854,10 +14868,10 @@ void t49_te1z() {
         {128, kT42Enum, {3}, "preset", 's', 0, "mixed"}, {128, kT42Value, t42_i32(3), "preset", 's', 0, "mixed"},
         {128, kT42Enum, {2}, "preset", 'n', 0, nullptr}, {128, kT42Value, t42_i32(2), "preset", 'n', 0, nullptr},
     });
-    // z2m writes the plain-number lookup as a value datapoint; ZHAC writes an enum one (Task 39 house rule, listed in the report).
-    t45_wr(*d, who, "preset", str("auto"), 128, 0x04, {1});
-    t45_wr(*d, who, "preset", str("manual"), 128, 0x04, {0});
-    t45_wr(*d, who, "preset", str("mixed"), 128, 0x04, {3});
+    // z2m writes the plain-number lookup as a value datapoint, and so does the hub now (F3, owner 2026-12-15: Tuya Q5 -> z2m value write (tuya.ts tz datapoints); was an enum datapoint, the Task 39 house rule).
+    t45_wv(*d, who, "preset", str("auto"), 128, 1);
+    t45_wv(*d, who, "preset", str("manual"), 128, 0);
+    t45_wv(*d, who, "preset", str("mixed"), 128, 3);
     t45_no(*d, who, "preset", str("foo"), "z2m: Key 'foo' not found");
     t45_no(*d, who, "sensor_mode", str("IN"), "read only here: the expose is State");
     t49_expose(*d, who, "running_state", ExposeType::Enum, Access::State, "idle,heat");
@@ -15067,10 +15081,10 @@ void t50_zbn_jt_63() {
     check(approx(f_of(r, "meter_id"), 4294967295.0), "t50_zbn: DP18 raw ff ff ff ff -> meter_id 4294967295");
     r = t49_report(*d, 18, kT42Value, t42_i32(123456), test_ctx());
     check(approx(f_of(r, "meter_id"), 123456.0), "t50_zbn: DP18 value 123456 -> meter_id 123456 (z2m returns a number as is)");
-    // The memory setting is writable now (z2m writes a value datapoint, here an enum one: Task 39 house rule).
-    t45_wr(*d, who, "power_outage_memory", str("on"), 23, 0x04, {0});
-    t45_wr(*d, who, "power_outage_memory", str("off"), 23, 0x04, {1});
-    t45_wr(*d, who, "power_outage_memory", str("restore"), 23, 0x04, {2});
+    // The memory setting is writable (z2m writes a value datapoint, and so does the hub now: F3, owner 2026-12-15: Tuya Q5 -> z2m value write (tuya.ts tz datapoints); was an enum datapoint, Task 39 house rule).
+    t45_wv(*d, who, "power_outage_memory", str("on"), 23, 0);
+    t45_wv(*d, who, "power_outage_memory", str("off"), 23, 1);
+    t45_wv(*d, who, "power_outage_memory", str("restore"), 23, 2);
     t45_no(*d, who, "power_outage_memory", str("foo"), "z2m: Key 'foo' not found");
 }
 
@@ -15396,8 +15410,9 @@ void t53_mir_he200() {
         t45_no(*d, who, "tumble_switch", str("ON"), "z2m sends NaN for a word");
         // Earlier fix changed (task-51-53-review.md I-2): was `112, 0x02, t42_i32(6)` / `t42_i32(0)` (value datapoint). PROGRESS.md Task 39 ruling: a NEW plain-number
         // lookup row writes an enum datapoint (house convention) and its value-typed twin only decodes; z2m writes a value datapoint here (owner-list item).
-        t45_wr(*d, who, "radar_scene", str("hotel"), 112, 0x04, {6});
-        t45_wr(*d, who, "radar_scene", str("default"), 112, 0x04, {0});
+        // F3 (owner 2026-12-15: Tuya Q5 -> z2m value write (tuya.ts tz datapoints)): back to the value datapoint of task-51-53-review.md I-2, as z2m (the Task 39 enum house rule is gone).
+        t45_wv(*d, who, "radar_scene", str("hotel"), 112, 6);
+        t45_wv(*d, who, "radar_scene", str("default"), 112, 0);
         t45_no(*d, who, "radar_scene", str("foo"), "z2m: Key 'foo' not found");
         t45_wr(*d, who, "radar_sensitivity", uval(5), 2, 0x02, t42_i32(5));
         // configure: z2m sendDataPointEnum(endpoint, trsfTumbleSwitch = 105, 0), besides tuyaBase's magic packet
@@ -16366,7 +16381,7 @@ void t60_lights() {
         if (d) {
             t46_rows(*d, who, {{21, kT42Enum, {0}, "indicator_mode", 's', 0, "none"}, {21, kT42Enum, {2}, "indicator_mode", 's', 0, "pos"}, {21, kT42Value, t42_i32(1), "indicator_mode", 's', 0, "relay"},
                                {21, kT42Value, t42_i32(3), "indicator_mode", 'n', 0, nullptr}});
-            t45_wr(*d, who, "indicator_mode", str("relay"), 21, 0x04, {1});
+            t45_wv(*d, who, "indicator_mode", str("relay"), 21, 1);   // F3: a value datapoint, as z2m (owner 2026-12-15: Tuya Q5 -> z2m value write (tuya.ts tz datapoints)); was an enum datapoint
             t60_state_skip(*d, who, "state", 1, tuya_frame({2, 0x02, 0x00, 0x04, 0x00, 0x00, 0x01, 0xF4}));
         }
     }
@@ -16830,7 +16845,7 @@ void zg204zv() {
         {"fading_time", real(30), 102, 0x02, t42_i32(30)}, {"motion_detection_sensitivity", real(19), 2, 0x02, t42_i32(19)},
         {"illuminance_interval", real(720), 107, 0x02, t42_i32(720)},
         {"indicator", bval(true), 108, 0x01, ON}, {"indicator", bval(false), 108, 0x01, OFF},
-        {"temperature_unit", str("fahrenheit"), 109, 0x04, {1}}, {"temperature_unit", str("celsius"), 109, 0x04, {0}},
+        {"temperature_unit", str("fahrenheit"), 109, 0x02, t42_i32(1)}, {"temperature_unit", str("celsius"), 109, 0x02, t42_i32(0)},   // F3: a value datapoint, as z2m (owner 2026-12-15: Tuya Q5 -> z2m value write (tuya.ts tz datapoints)); was an enum datapoint
     });
 }
 

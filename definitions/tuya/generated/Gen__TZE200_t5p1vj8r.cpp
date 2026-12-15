@@ -5,13 +5,14 @@
 #include "definitions/tuya/_shared.hpp"
 #include "definitions/tuya/extend.hpp"
 #include "definitions/_shared_tables/tables_tuya.hpp"
+#include "definitions/tuya/lookup_value_rows.hpp"
 namespace zhc::devices::tuya {
 namespace {
 
 static constexpr const auto& kEnum__TZE200_t5p1vj8r_battery_state_dp14 = ::zhc::shared_tables::kTbl_TuyaEnumEntry_9fac48f0fe21;
 
-static constexpr const auto& kEntries__TZE200_t5p1vj8r = ::zhc::shared_tables::kTbl_TuyaDpMapEntry_d72f32359f34;
-constexpr ::zhc::tuya::TuyaDatapointMap kMap__TZE200_t5p1vj8r{ kEntries__TZE200_t5p1vj8r, 3 };
+static constexpr const auto& kEntries__TZE200_t5p1vj8r = ::zhc::tuya::kF3Rows_d72f32359f34;
+constexpr ::zhc::tuya::TuyaDatapointMap kMap__TZE200_t5p1vj8r{ kEntries__TZE200_t5p1vj8r, 4 };
 constexpr FzConverter kFzDp__TZE200_t5p1vj8r{
     .family            = FrameFamily::TuyaDp,
     .cluster           = "manuSpecificTuya",

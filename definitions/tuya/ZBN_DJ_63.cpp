@@ -108,6 +108,7 @@ struct cfg_zbn_dj63 {
         ::zhc::tuya::dp::phase_variant2(6, &::zhc::tuya::kTuyaPhaseKeysPlain),
         ::zhc::tuya::dp::enum_lookup(9, "fault", kFaultLookup,
                                      sizeof(kFaultLookup)/sizeof(kFaultLookup[0])),
+    ::zhc::tuya::dp::lookup_twin(9, "fault", kFaultLookup, sizeof(kFaultLookup)/sizeof(kFaultLookup[0]), ::zhc::TuyaDpType::Numeric),
         ::zhc::tuya::dp::binary(11, "switch_prepayment"),
         ::zhc::tuya::dp::binary(12, "clear_energy"),
         ::zhc::tuya::dp::numeric(13, "balance_energy", 100),

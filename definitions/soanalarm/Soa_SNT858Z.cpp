@@ -21,6 +21,7 @@
 //
 // z2m-source: soanalarm.ts #SNT858Z (tuya.modernExtend.tuyaBase + tuyaDatapoints).
 #include "definitions/tuya/_shared.hpp"
+#include "definitions/tuya/dp_extra.hpp"
 #include "definitions/tuya/dp.hpp"
 #include "definitions/tuya/extend.hpp"
 #include "definitions/tuya/factories.hpp"
@@ -36,9 +37,10 @@ struct cfg {
         ::zhc::tuya::dp::numeric(3, "soil_moisture", 1),
         ::zhc::tuya::dp::numeric(5, "temperature", 1),  // z2m valueConverter.raw → /1
         ::zhc::tuya::dp::enum_lookup(9, "temperature_unit", kTempUnit, 2),
+    ::zhc::tuya::dp::lookup_twin(9, "temperature_unit", kTempUnit, 2, ::zhc::TuyaDpType::Numeric),
         ::zhc::tuya::dp::numeric(15, "battery", 1),
     };
-    static constexpr ::zhc::tuya::TuyaDatapointMap dp_map{ e, 4 };
+    static constexpr ::zhc::tuya::TuyaDatapointMap dp_map{ e, 5 };
 };
 using FX = ::zhc::tuya::factory::TuyaRw<cfg>;
 

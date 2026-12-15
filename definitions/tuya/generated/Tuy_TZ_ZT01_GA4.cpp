@@ -7,6 +7,7 @@
 // `_TZE2841000000_8se38w3c` reaches this def through the twin-prefix retry.
 // z2m-source: tuya.ts #TZ-ZT01_GA4.
 #include "definitions/tuya/_shared.hpp"
+#include "definitions/tuya/dp_extra.hpp"
 #include "definitions/tuya/dp.hpp"
 #include "definitions/tuya/extend.hpp"
 #include "definitions/tuya/factories.hpp"
@@ -20,6 +21,7 @@ struct cfg {
         ::zhc::tuya::dp::numeric(1, "temperature", 10),
         ::zhc::tuya::dp::numeric(2, "humidity", 1),
         ::zhc::tuya::dp::enum_lookup(3, "battery_state", kBatteryState, 3),
+    ::zhc::tuya::dp::lookup_twin(3, "battery_state", kBatteryState, 3, ::zhc::TuyaDpType::Numeric),
         ::zhc::tuya::dp::numeric(38, "temperature_probe", 10),
     };
     static constexpr ::zhc::tuya::TuyaDatapointMap dp_map{ e, sizeof(e)/sizeof(e[0]) };

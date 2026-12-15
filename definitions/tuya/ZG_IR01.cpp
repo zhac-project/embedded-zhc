@@ -16,6 +16,7 @@
 // decides; with neither the reading is taken as Celsius, which is what
 // upstream does with an unset `temperature_unit`.
 #include "definitions/tuya/_shared.hpp"
+#include "definitions/tuya/dp_extra.hpp"
 #include "definitions/tuya/dp.hpp"
 #include "definitions/tuya/extend.hpp"
 #include "definitions/tuya/factories.hpp"
@@ -52,6 +53,10 @@ struct cfg_ZG_IR01 {
     ::zhc::tuya::dp::numeric(110,"humidity",1),
     ::zhc::tuya::dp::numeric(112,"battery",1),
     { 111, "temperature_unit", ::zhc::TuyaDpType::Enum, 1, kEnum_ZG_IR01_111, 2, 0, 0.0f,
+      &::zhc::tuya::tuya_dp_expand_temperature_unit, nullptr },
+    // z2m temperatureUnit = lookup({celsius: 0, fahrenheit: 1}): a value datapoint too (written as one, F3); the twin also keeps the unit slot.
+    { 111, "temperature_unit", ::zhc::TuyaDpType::Numeric, 1, kEnum_ZG_IR01_111, 2,
+      static_cast<std::uint16_t>(::zhc::tuya::kTuyaDpFlagDecodeOnly | ::zhc::tuya::kTuyaDpFlagNumericLookup), 0.0f,
       &::zhc::tuya::tuya_dp_expand_temperature_unit, nullptr },
     ::zhc::tuya::dp::numeric(107,"temperature_calibration",10),
     ::zhc::tuya::dp::numeric(108,"humidity_calibration",1),

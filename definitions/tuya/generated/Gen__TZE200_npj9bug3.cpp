@@ -5,13 +5,14 @@
 #include "definitions/tuya/_shared.hpp"
 #include "definitions/tuya/extend.hpp"
 #include "definitions/_shared_tables/tables_tuya.hpp"
+#include "definitions/tuya/lookup_value_rows.hpp"
 namespace zhc::devices::tuya {
 namespace {
 
 static constexpr const auto& kEnum__TZE200_npj9bug3_temperature_unit_dp9 = ::zhc::shared_tables::kTbl_TuyaEnumEntry_43fcd5c47159;
 
-static constexpr const auto& kEntries__TZE200_npj9bug3 = ::zhc::shared_tables::kTbl_TuyaDpMapEntry_cd80fb335684;
-constexpr ::zhc::tuya::TuyaDatapointMap kMap__TZE200_npj9bug3{ kEntries__TZE200_npj9bug3, 12 };
+static constexpr const auto& kEntries__TZE200_npj9bug3 = ::zhc::tuya::kF3Rows_cd80fb335684;
+constexpr ::zhc::tuya::TuyaDatapointMap kMap__TZE200_npj9bug3{ kEntries__TZE200_npj9bug3, 13 };
 constexpr FzConverter kFzDp__TZE200_npj9bug3{
     .family            = FrameFamily::TuyaDp,
     .cluster           = "manuSpecificTuya",

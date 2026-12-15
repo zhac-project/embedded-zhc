@@ -11,6 +11,7 @@
 // the write side needs a read-modify-write over the whole blob.
 // z2m-source: tuya.ts #TS0601_6gang_switch_2.
 #include "definitions/tuya/_shared.hpp"
+#include "definitions/tuya/dp_extra.hpp"
 #include "definitions/tuya/dp.hpp"
 #include "definitions/tuya/extend.hpp"
 #include "definitions/tuya/factories.hpp"
@@ -30,6 +31,7 @@ struct cfg {
         ::zhc::tuya::dp::binary(5,   "state_button_5"),
         ::zhc::tuya::dp::binary(6,   "state_button_6"),
         ::zhc::tuya::dp::enum_lookup(15, "power_on_behavior", kPob, 3),
+    ::zhc::tuya::dp::lookup_twin(15, "power_on_behavior", kPob, 3, ::zhc::TuyaDpType::Numeric),
         ::zhc::tuya::dp::binary(16,  "backlight"),
         ::zhc::tuya::dp::numeric(20, "energy",  100),
         ::zhc::tuya::dp::numeric(21, "current", 1000),

@@ -5,6 +5,7 @@
 #include "definitions/tuya/extend.hpp"
 #include "definitions/_shared_tables/tables.hpp"
 #include "definitions/_shared_tables/tables_tuya.hpp"
+#include "definitions/tuya/lookup_value_rows.hpp"
 namespace zhc::devices::lincukoo {
 namespace {
 
@@ -14,8 +15,8 @@ static constexpr const auto& kEnum__TZE284_8sejxcue_sensitivity_dp101 = ::zhc::s
 
 static constexpr const auto& kEnum__TZE284_8sejxcue_disarm_dp102 = ::zhc::shared_tables::kTbl_TuyaEnumEntry_d3a778a608b2;
 
-static constexpr const auto& kEntries__TZE284_8sejxcue = ::zhc::shared_tables::kTbl_TuyaDpMapEntry_f5fc0448d449;
-constexpr ::zhc::tuya::TuyaDatapointMap kMap__TZE284_8sejxcue{ kEntries__TZE284_8sejxcue, 5 };
+static constexpr const auto& kEntries__TZE284_8sejxcue = ::zhc::tuya::kF3Rows_f5fc0448d449;
+constexpr ::zhc::tuya::TuyaDatapointMap kMap__TZE284_8sejxcue{ kEntries__TZE284_8sejxcue, 6 };
 constexpr FzConverter kFzDp__TZE284_8sejxcue{
     .family            = FrameFamily::TuyaDp,
     .cluster           = "manuSpecificTuya",

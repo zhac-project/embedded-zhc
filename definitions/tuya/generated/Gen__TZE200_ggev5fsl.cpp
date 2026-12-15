@@ -4,13 +4,14 @@
 #include "definitions/tuya/_shared.hpp"
 #include "definitions/tuya/extend.hpp"
 #include "definitions/_shared_tables/tables_tuya.hpp"
+#include "definitions/tuya/lookup_value_rows.hpp"
 namespace zhc::devices::tuya {
 namespace {
 
 static constexpr const auto& kEnum__TZE200_ggev5fsl_self_test_result_dp9 = ::zhc::shared_tables::kTbl_TuyaEnumEntry_4aaee4e051f2;
 
-static constexpr const auto& kEntries__TZE200_ggev5fsl = ::zhc::shared_tables::kTbl_TuyaDpMapEntry_1456c9b6712b;
-constexpr ::zhc::tuya::TuyaDatapointMap kMap__TZE200_ggev5fsl{ kEntries__TZE200_ggev5fsl, 5 };
+static constexpr const auto& kEntries__TZE200_ggev5fsl = ::zhc::tuya::kF3Rows_1456c9b6712b;
+constexpr ::zhc::tuya::TuyaDatapointMap kMap__TZE200_ggev5fsl{ kEntries__TZE200_ggev5fsl, 6 };
 constexpr FzConverter kFzDp__TZE200_ggev5fsl{
     .family            = FrameFamily::TuyaDp,
     .cluster           = "manuSpecificTuya",

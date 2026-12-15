@@ -2,6 +2,8 @@
 // SPDX-License-Identifier: Apache-2.0
 // Auto-generated from z2m devices/tuya.ts (fingerprint TS0601 / _TZE200_ysm4dsb1).
 #include "definitions/tuya/_shared.hpp"
+#include "definitions/tuya/dp.hpp"
+#include "definitions/tuya/dp_extra.hpp"
 #include "definitions/tuya/extend.hpp"
 #include "definitions/_shared_tables/tables_tuya.hpp"
 namespace zhc::devices::tuya {
@@ -14,10 +16,11 @@ constexpr ::zhc::tuya::TuyaDpMapEntry kEntries__TZE200_ysm4dsb1[] = {
     { 2, "humidity", ::zhc::TuyaDpType::Numeric, 1, nullptr, 0, 0 },
     { 4, "battery", ::zhc::TuyaDpType::Numeric, 1, nullptr, 0, 0 },
     { 9, "temperature_unit", ::zhc::TuyaDpType::Enum, 1, kEnum__TZE200_ysm4dsb1_temperature_unit_dp9, sizeof(kEnum__TZE200_ysm4dsb1_temperature_unit_dp9)/sizeof(kEnum__TZE200_ysm4dsb1_temperature_unit_dp9[0]) },
+    ::zhc::tuya::dp::lookup_twin(9, "temperature_unit", kEnum__TZE200_ysm4dsb1_temperature_unit_dp9, sizeof(kEnum__TZE200_ysm4dsb1_temperature_unit_dp9)/sizeof(kEnum__TZE200_ysm4dsb1_temperature_unit_dp9[0]), ::zhc::TuyaDpType::Numeric),
     { 23, "temperature_calibration", ::zhc::TuyaDpType::Numeric, 10, nullptr, 0, 0 },
     { 24, "humidity_calibration", ::zhc::TuyaDpType::Numeric, 1, nullptr, 0, 0 },
 };
-constexpr ::zhc::tuya::TuyaDatapointMap kMap__TZE200_ysm4dsb1{ kEntries__TZE200_ysm4dsb1, 6 };
+constexpr ::zhc::tuya::TuyaDatapointMap kMap__TZE200_ysm4dsb1{ kEntries__TZE200_ysm4dsb1, 7 };
 constexpr FzConverter kFzDp__TZE200_ysm4dsb1{
     .family            = FrameFamily::TuyaDp,
     .cluster           = "manuSpecificTuya",

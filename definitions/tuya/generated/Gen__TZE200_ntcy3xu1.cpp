@@ -2,6 +2,8 @@
 // SPDX-License-Identifier: Apache-2.0
 // Auto-generated from z2m devices/tuya.ts (fingerprint TS0601 / _TZE200_ntcy3xu1).
 #include "definitions/tuya/_shared.hpp"
+#include "definitions/tuya/dp.hpp"
+#include "definitions/tuya/dp_extra.hpp"
 #include "definitions/tuya/extend.hpp"
 #include "definitions/_shared_tables/tables_tuya.hpp"
 namespace zhc::devices::tuya {
@@ -13,8 +15,9 @@ constexpr ::zhc::tuya::TuyaDpMapEntry kEntries__TZE200_ntcy3xu1[] = {
     { 1, "smoke", ::zhc::TuyaDpType::Bool, 1, nullptr, 0, ::zhc::tuya::kTuyaDpFlagInvertBool },
     { 4, "tamper", ::zhc::TuyaDpType::Bool, 1, nullptr, 0, 0 },
     { 14, "battery_state", ::zhc::TuyaDpType::Enum, 1, kEnum__TZE200_ntcy3xu1_battery_state_dp14, sizeof(kEnum__TZE200_ntcy3xu1_battery_state_dp14)/sizeof(kEnum__TZE200_ntcy3xu1_battery_state_dp14[0]) },
+    ::zhc::tuya::dp::lookup_twin(14, "battery_state", kEnum__TZE200_ntcy3xu1_battery_state_dp14, sizeof(kEnum__TZE200_ntcy3xu1_battery_state_dp14)/sizeof(kEnum__TZE200_ntcy3xu1_battery_state_dp14[0]), ::zhc::TuyaDpType::Numeric),
 };
-constexpr ::zhc::tuya::TuyaDatapointMap kMap__TZE200_ntcy3xu1{ kEntries__TZE200_ntcy3xu1, 3 };
+constexpr ::zhc::tuya::TuyaDatapointMap kMap__TZE200_ntcy3xu1{ kEntries__TZE200_ntcy3xu1, 4 };
 constexpr FzConverter kFzDp__TZE200_ntcy3xu1{
     .family            = FrameFamily::TuyaDp,
     .cluster           = "manuSpecificTuya",

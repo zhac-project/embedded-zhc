@@ -2,6 +2,8 @@
 // SPDX-License-Identifier: Apache-2.0
 // Auto-generated from z2m devices/tuya.ts (fingerprint TS0601 / _TZE200_nus5kk3n).
 #include "definitions/tuya/_shared.hpp"
+#include "definitions/tuya/dp.hpp"
+#include "definitions/tuya/dp_extra.hpp"
 #include "definitions/tuya/extend.hpp"
 #include "definitions/_shared_tables/tables_tuya.hpp"
 namespace zhc::devices::tuya {
@@ -12,9 +14,10 @@ static constexpr const auto& kEnum__TZE200_nus5kk3n_self_test_result_dp9 = ::zhc
 constexpr ::zhc::tuya::TuyaDpMapEntry kEntries__TZE200_nus5kk3n[] = {
     { 1, "gas", ::zhc::TuyaDpType::Bool, 1, nullptr, 0, ::zhc::tuya::kTuyaDpFlagInvertBool },
     { 9, "self_test_result", ::zhc::TuyaDpType::Enum, 1, kEnum__TZE200_nus5kk3n_self_test_result_dp9, sizeof(kEnum__TZE200_nus5kk3n_self_test_result_dp9)/sizeof(kEnum__TZE200_nus5kk3n_self_test_result_dp9[0]) },
+    ::zhc::tuya::dp::lookup_twin(9, "self_test_result", kEnum__TZE200_nus5kk3n_self_test_result_dp9, sizeof(kEnum__TZE200_nus5kk3n_self_test_result_dp9)/sizeof(kEnum__TZE200_nus5kk3n_self_test_result_dp9[0]), ::zhc::TuyaDpType::Numeric),
     { 11, "fault_alarm", ::zhc::TuyaDpType::Bool, 1, nullptr, 0, 0 },
 };
-constexpr ::zhc::tuya::TuyaDatapointMap kMap__TZE200_nus5kk3n{ kEntries__TZE200_nus5kk3n, 3 };
+constexpr ::zhc::tuya::TuyaDatapointMap kMap__TZE200_nus5kk3n{ kEntries__TZE200_nus5kk3n, 4 };
 constexpr FzConverter kFzDp__TZE200_nus5kk3n{
     .family            = FrameFamily::TuyaDp,
     .cluster           = "manuSpecificTuya",

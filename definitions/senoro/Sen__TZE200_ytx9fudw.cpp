@@ -19,6 +19,8 @@
 //   [16,  alarm,         raw]   (e.binary STATE_SET)
 //   [2,   battery,       raw]
 #include "definitions/tuya/_shared.hpp"
+#include "definitions/tuya/dp.hpp"
+#include "definitions/tuya/dp_extra.hpp"
 #include "definitions/tuya/extend.hpp"
 #include "definitions/_shared_tables/tables.hpp"
 namespace zhc::devices::senoro {
@@ -35,6 +37,7 @@ constexpr ::zhc::tuya::TuyaDpMapEntry kEntries__TZE200_ytx9fudw[] = {
       kEnum__TZE200_ytx9fudw_opening_state_dp101,
       sizeof(kEnum__TZE200_ytx9fudw_opening_state_dp101) /
           sizeof(kEnum__TZE200_ytx9fudw_opening_state_dp101[0]) },
+    ::zhc::tuya::dp::lookup_twin(101, "opening_state", kEnum__TZE200_ytx9fudw_opening_state_dp101, sizeof(kEnum__TZE200_ytx9fudw_opening_state_dp101) / sizeof(kEnum__TZE200_ytx9fudw_opening_state_dp101[0]), ::zhc::TuyaDpType::Numeric),
     { 16, "alarm",   ::zhc::TuyaDpType::Bool,    1, nullptr, 0, 0 },
     { 2,  "battery", ::zhc::TuyaDpType::Numeric, 1, nullptr, 0, 0 },
 };

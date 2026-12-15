@@ -20,6 +20,7 @@
 //
 // z2m-source: tuya.ts #ZTH05Z (the `_TZE2841000000_qf5mzewi` branch).
 #include "definitions/tuya/_shared.hpp"
+#include "definitions/tuya/dp_extra.hpp"
 #include "definitions/tuya/dp.hpp"
 #include "definitions/tuya/extend.hpp"
 #include "definitions/tuya/factories.hpp"
@@ -38,6 +39,7 @@ struct cfg_onenuo {
         ::zhc::tuya::dp::numeric(1, "temperature", 10),
         ::zhc::tuya::dp::numeric(2, "humidity", 1),
         ::zhc::tuya::dp::enum_lookup(3, "battery_state", kEnumBatteryState, 3),
+    ::zhc::tuya::dp::lookup_twin(3, "battery_state", kEnumBatteryState, 3, ::zhc::TuyaDpType::Numeric),
         ::zhc::tuya::dp::numeric(4, "battery", 1),
         ::zhc::tuya::dp::enum_lookup(9, "temperature_unit", kEnumTemperatureUnit, 2),
         ::zhc::tuya::dp::numeric(10, "max_temperature_alarm", 10),

@@ -40,6 +40,7 @@ struct cfg_ms032z {
         ::zhc::tuya::dp::enum_lookup(112, "led_chip", kLedChip, 16),
         ::zhc::tuya::dp::numeric(124, "step_count", 1),
         ::zhc::tuya::dp::enum_lookup(125, "effect", kEffect, 6),
+    ::zhc::tuya::dp::lookup_twin(125, "effect", kEffect, 6, ::zhc::TuyaDpType::Numeric),
         ::zhc::tuya::dp::numeric(126, "speed", 1),
         ::zhc::tuya::dp::scale_0_254_n(127, "brightness", 100),   // z2m scale(0, 254, 0, 100): the device works in percent
         ::zhc::tuya::dp::binary(128, "motion_up"),

@@ -8,6 +8,8 @@
 // Otherwise a verbatim copy of the generated file, plus z2m's exposes and the DP104/DP105 scales (owner report 2026-12-14).
 // Auto-generated from z2m devices/tuya.ts (zigbeeModel = ZG-204ZV).
 #include "definitions/tuya/_shared.hpp"
+#include "definitions/tuya/dp.hpp"
+#include "definitions/tuya/dp_extra.hpp"
 #include "definitions/tuya/extend.hpp"
 #include "definitions/_shared_tables/tables.hpp"
 #include "definitions/_shared_tables/tables_tuya.hpp"
@@ -25,6 +27,7 @@ constexpr ::zhc::tuya::TuyaDpMapEntry kEntries_Gen_ZG_204ZV[] = {
     { 111, "temperature", ::zhc::TuyaDpType::Numeric, 10, nullptr, 0, 0 },
     { 101, "humidity", ::zhc::TuyaDpType::Numeric, 1, nullptr, 0, 0 },
     { 109, "temperature_unit", ::zhc::TuyaDpType::Enum, 1, kEnum_Gen_ZG_204ZV_temperature_unit_dp109, sizeof(kEnum_Gen_ZG_204ZV_temperature_unit_dp109)/sizeof(kEnum_Gen_ZG_204ZV_temperature_unit_dp109[0]) },
+    ::zhc::tuya::dp::lookup_twin(109, "temperature_unit", kEnum_Gen_ZG_204ZV_temperature_unit_dp109, sizeof(kEnum_Gen_ZG_204ZV_temperature_unit_dp109)/sizeof(kEnum_Gen_ZG_204ZV_temperature_unit_dp109[0]), ::zhc::TuyaDpType::Numeric),
     { 105, "temperature_calibration", ::zhc::TuyaDpType::Numeric, 10, nullptr, 0, 0 },
     { 104, "humidity_calibration", ::zhc::TuyaDpType::Numeric, 1, nullptr, 0, 0 },
     { 107, "illuminance_interval", ::zhc::TuyaDpType::Numeric, 1, nullptr, 0, 0 },

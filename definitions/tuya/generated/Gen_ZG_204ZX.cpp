@@ -6,6 +6,7 @@
 // Fahrenheit back to Celsius); DP105 temperature_calibration /10, DP104
 // humidity_calibration raw (the two divisors were swapped); exposes from upstream.
 #include "definitions/tuya/_shared.hpp"
+#include "definitions/tuya/dp_extra.hpp"
 #include "definitions/tuya/extend.hpp"
 #include "definitions/_shared_tables/tables.hpp"
 #include "definitions/_shared_tables/tables_tuya.hpp"
@@ -27,6 +28,10 @@ constexpr ::zhc::tuya::TuyaDpMapEntry kEntries_Gen_ZG_204ZX[] = {
       &::zhc::tuya::tuya_dp_expand_temperature_in_unit, nullptr },
     { 101, "humidity", ::zhc::TuyaDpType::Numeric, 1, nullptr, 0, 0 },
     { 109, "temperature_unit", ::zhc::TuyaDpType::Enum, 1, kEnum_Gen_ZG_204ZX_temperature_unit_dp109, 2, 0, 0.0f,
+      &::zhc::tuya::tuya_dp_expand_temperature_unit, nullptr },
+    // z2m temperatureUnit = lookup({celsius: 0, fahrenheit: 1}): a value datapoint too (written as one, F3); the twin also keeps the unit slot.
+    { 109, "temperature_unit", ::zhc::TuyaDpType::Numeric, 1, kEnum_Gen_ZG_204ZX_temperature_unit_dp109, 2,
+      static_cast<std::uint16_t>(::zhc::tuya::kTuyaDpFlagDecodeOnly | ::zhc::tuya::kTuyaDpFlagNumericLookup), 0.0f,
       &::zhc::tuya::tuya_dp_expand_temperature_unit, nullptr },
     { 105, "temperature_calibration", ::zhc::TuyaDpType::Numeric, 10, nullptr, 0, 0 },
     { 104, "humidity_calibration", ::zhc::TuyaDpType::Numeric, 1, nullptr, 0, 0 },

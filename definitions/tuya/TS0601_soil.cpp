@@ -27,6 +27,7 @@ struct cfg {
         ::zhc::tuya::dp::enum_lookup(9, "temperature_unit", kUnit, 2),
         ::zhc::tuya::dp::lookup_twin(9, "temperature_unit", kUnit, 2, ::zhc::TuyaDpType::Numeric),   // z2m temperatureUnit is a value datapoint: its own report decodes (Q4 house rule)
         ::zhc::tuya::dp::enum_lookup(14, "battery_state", kBattery, 3),
+    ::zhc::tuya::dp::lookup_twin(14, "battery_state", kBattery, 3, ::zhc::TuyaDpType::Numeric),
         ::zhc::tuya::dp::numeric(15, "battery"),
     };
     static constexpr ::zhc::tuya::TuyaDatapointMap dp_map{ e, sizeof(e)/sizeof(e[0]) };

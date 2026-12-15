@@ -5,6 +5,7 @@
 // tuyaBase queryOnConfigure (tuya_query_on_configure) and queryOnDeviceAnnounce (on_event Announce): a dataQuery.
 // z2m-source: tuya.ts #JKD-839Z.
 #include "definitions/tuya/_shared.hpp"
+#include "definitions/tuya/dp_extra.hpp"
 #include "definitions/tuya/dp.hpp"
 #include "definitions/tuya/extend.hpp"
 #include "definitions/tuya/factories.hpp"
@@ -18,6 +19,7 @@ struct cfg {
         ::zhc::tuya::dp::binary_inv(1, "gas"),
         ::zhc::tuya::dp::numeric(2, "gas_value", 1),
         ::zhc::tuya::dp::enum_lookup(9, "self_test_result", kSelfTestResult, 4),
+    ::zhc::tuya::dp::lookup_twin(9, "self_test_result", kSelfTestResult, 4, ::zhc::TuyaDpType::Numeric),
         ::zhc::tuya::dp::binary(16, "silence"),
     };
     static constexpr ::zhc::tuya::TuyaDatapointMap dp_map{ e, sizeof(e)/sizeof(e[0]) };

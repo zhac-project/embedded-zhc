@@ -3,6 +3,7 @@
 // Tier 3: Novato ZSN-03P temperature & humidity sensor (z2m v26.92.0 parity).
 // z2m-source: tuya.ts #ZSN-03P (added v26.77.0)
 #include "definitions/tuya/_shared.hpp"
+#include "definitions/tuya/dp_extra.hpp"
 #include "definitions/tuya/dp.hpp"
 #include "definitions/tuya/extend.hpp"
 #include "definitions/_shared_tables/tables_tuya.hpp"
@@ -23,6 +24,7 @@ constexpr ::zhc::tuya::TuyaDpMapEntry kDpMap_ZSN_03P[] = {
     ::zhc::tuya::dp::numeric(2, "humidity", 1),
     ::zhc::tuya::dp::enum_lookup(3, "battery_state", kEnumBatteryState_ZSN_03P,
                                  sizeof(kEnumBatteryState_ZSN_03P) / sizeof(kEnumBatteryState_ZSN_03P[0])),
+    ::zhc::tuya::dp::lookup_twin(3, "battery_state", kEnumBatteryState_ZSN_03P, sizeof(kEnumBatteryState_ZSN_03P) / sizeof(kEnumBatteryState_ZSN_03P[0]), ::zhc::TuyaDpType::Numeric),
     ::zhc::tuya::dp::enum_lookup(9, "temperature_unit", kEnumTempUnit_ZSN_03P,
                                  sizeof(kEnumTempUnit_ZSN_03P) / sizeof(kEnumTempUnit_ZSN_03P[0])),
     ::zhc::tuya::dp::numeric(23, "temperature_calibration", 10),

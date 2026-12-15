@@ -12,6 +12,7 @@
 //
 // z2m-source: tuya.ts #ZG-227ZP.
 #include "definitions/tuya/_shared.hpp"
+#include "definitions/tuya/dp_extra.hpp"
 #include "definitions/tuya/dp.hpp"
 #include "definitions/tuya/extend.hpp"
 #include "definitions/tuya/factories.hpp"
@@ -32,6 +33,7 @@ struct cfg_zg227 {
         ::zhc::tuya::dp::numeric(4, "battery", 1),
         ::zhc::tuya::dp::numeric(6, "temperature_sampling", 1),
         ::zhc::tuya::dp::enum_lookup(9, "temperature_unit", kUnit227, 2),
+    ::zhc::tuya::dp::lookup_twin(9, "temperature_unit", kUnit227, 2, ::zhc::TuyaDpType::Numeric),
         ::zhc::tuya::dp::numeric(10, "ntc_high_temp_alarm_threshold", 10),
         ::zhc::tuya::dp::numeric(11, "ntc_low_temp_alarm_threshold", 10),
         ::zhc::tuya::dp::enum_lookup(14, "ntc_alarm", kNtcAlarm, 3),

@@ -59,7 +59,7 @@ inline constexpr TuyaDpMapEntry kDin4Rows[] = {
     dp::enum_lookup(127, "status", kDin4Status, 2),
     dp::lookup_twin(127, "status", kDin4Status, 2, ::zhc::TuyaDpType::Numeric),
     dp::enum_lookup(134, "power_on_behavior", kDin4PowerOn, 3),
-    dp::lookup_twin(134, "power_on_behavior", kDin4PowerOn, 3, ::zhc::TuyaDpType::Numeric),
+    dp::lookup_twin_enum_wire(134, "power_on_behavior", kDin4PowerOn, 3),   // z2m: lookup of tuya.enum(n): an enum write, a value report still decodes
 };
 
 }  // namespace zhc::tuya

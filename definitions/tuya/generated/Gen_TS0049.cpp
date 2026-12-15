@@ -5,6 +5,8 @@
 // (sendData writes); the z2m-less `action` (genOnOff command decoder) is gone. Fix round 2: genOnOff bind dropped.
 // z2m-source: tuya.ts #TS0049
 #include "definitions/tuya/_shared.hpp"
+#include "definitions/tuya/dp.hpp"
+#include "definitions/tuya/dp_extra.hpp"
 #include "definitions/tuya/send_data.hpp"
 #include "definitions/tuya/extend.hpp"
 #include "definitions/_shared_tables/tables.hpp"
@@ -18,6 +20,7 @@ constexpr ::zhc::tuya::TuyaDpMapEntry kEntries_Gen_TS0049[] = {
     { 101, "state", ::zhc::TuyaDpType::Bool, 1, nullptr, 0, 0 },
     { 111, "countdown", ::zhc::TuyaDpType::Numeric, 1, nullptr, 0, 0 },
     { 115, "battery_state", ::zhc::TuyaDpType::Enum, 1, kEnum_Gen_TS0049_battery_state_dp115, sizeof(kEnum_Gen_TS0049_battery_state_dp115)/sizeof(kEnum_Gen_TS0049_battery_state_dp115[0]) },
+    ::zhc::tuya::dp::lookup_twin(115, "battery_state", kEnum_Gen_TS0049_battery_state_dp115, sizeof(kEnum_Gen_TS0049_battery_state_dp115)/sizeof(kEnum_Gen_TS0049_battery_state_dp115[0]), ::zhc::TuyaDpType::Numeric),
 };
 constexpr ::zhc::tuya::TuyaDatapointMap kMap_Gen_TS0049{ kEntries_Gen_TS0049, sizeof(kEntries_Gen_TS0049)/sizeof(kEntries_Gen_TS0049[0]) };
 constexpr FzConverter kFzDp_Gen_TS0049{

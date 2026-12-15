@@ -2,6 +2,8 @@
 // SPDX-License-Identifier: Apache-2.0
 // Auto-generated from z2m devices/nous.ts (fingerprint TS0601 / _TZE284_sonkaxrd).
 #include "definitions/tuya/_shared.hpp"
+#include "definitions/tuya/dp.hpp"
+#include "definitions/tuya/dp_extra.hpp"
 #include "definitions/tuya/extend.hpp"
 #include "definitions/_shared_tables/tables.hpp"
 #include "definitions/_shared_tables/tables_tuya.hpp"
@@ -17,8 +19,9 @@ constexpr ::zhc::tuya::TuyaDpMapEntry kEntries__TZE284_sonkaxrd[] = {
     { 11, "fault", ::zhc::TuyaDpType::Bool, 1, nullptr, 0, 0 },
     { 12, "end_of_life", ::zhc::TuyaDpType::Bool, 1, nullptr, 0, ::zhc::tuya::kTuyaDpFlagInvertBool },
     { 14, "battery_state", ::zhc::TuyaDpType::Enum, 1, kEnum__TZE284_sonkaxrd_battery_state_dp14, sizeof(kEnum__TZE284_sonkaxrd_battery_state_dp14)/sizeof(kEnum__TZE284_sonkaxrd_battery_state_dp14[0]) },
+    ::zhc::tuya::dp::lookup_twin(14, "battery_state", kEnum__TZE284_sonkaxrd_battery_state_dp14, sizeof(kEnum__TZE284_sonkaxrd_battery_state_dp14)/sizeof(kEnum__TZE284_sonkaxrd_battery_state_dp14[0]), ::zhc::TuyaDpType::Numeric),
 };
-constexpr ::zhc::tuya::TuyaDatapointMap kMap__TZE284_sonkaxrd{ kEntries__TZE284_sonkaxrd, 6 };
+constexpr ::zhc::tuya::TuyaDatapointMap kMap__TZE284_sonkaxrd{ kEntries__TZE284_sonkaxrd, 7 };
 constexpr FzConverter kFzDp__TZE284_sonkaxrd{
     .family            = FrameFamily::TuyaDp,
     .cluster           = "manuSpecificTuya",

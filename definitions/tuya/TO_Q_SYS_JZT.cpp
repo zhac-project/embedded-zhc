@@ -9,6 +9,7 @@
 // (#13848; the lookup said RWD before).
 // z2m-source: tuya.ts #TO-Q-SYS-JZT.
 #include "definitions/tuya/_shared.hpp"
+#include "definitions/tuya/dp_extra.hpp"
 #include "definitions/tuya/dp.hpp"
 #include "definitions/tuya/extend.hpp"
 #include "definitions/tuya/factories.hpp"
@@ -48,6 +49,7 @@ struct cfg {
         ::zhc::tuya::dp::enum_lookup(107, "temperature_setting", kTemperatureSetting107, 3),
         ::zhc::tuya::dp::enum_lookup(108, "control_mode", kControlMode108, 4),
         ::zhc::tuya::dp::enum_lookup(110, "event", kEvent110, 23),
+    ::zhc::tuya::dp::lookup_twin(110, "event", kEvent110, 23, ::zhc::TuyaDpType::Numeric),
         ::zhc::tuya::dp::numeric(114, "over_current_threshold", 1),
         ::zhc::tuya::dp::numeric(115, "over_voltage_threshold", 1),
         ::zhc::tuya::dp::numeric(116, "under_voltage_threshold", 1),

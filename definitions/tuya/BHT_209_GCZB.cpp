@@ -22,6 +22,7 @@
 //   DP40  child_lock   z2m lockUnlock  {LOCK: true,  UNLOCK: false}
 //   DP104 heating_mode z2m lookup      {ON:   true,  OFF:    false}
 #include "definitions/tuya/_shared.hpp"
+#include "definitions/tuya/dp_extra.hpp"
 #include "definitions/tuya/dp.hpp"
 #include "definitions/tuya/extend.hpp"
 #include "definitions/tuya/factories.hpp"
@@ -41,6 +42,7 @@ struct cfg_BHT_209 {
         ::zhc::tuya::dp::numeric(27, "local_temperature_calibration", 1),
         ::zhc::tuya::dp::numeric(34, "max_temperature_limit", 1),
         ::zhc::tuya::dp::enum_lookup(36, "running_state", kRunningState, 2),
+    ::zhc::tuya::dp::lookup_twin(36, "running_state", kRunningState, 2, ::zhc::TuyaDpType::Numeric),
         ::zhc::tuya::dp::binary(40, "child_lock"),
         ::zhc::tuya::dp::binary(104, "heating_mode"),
     };

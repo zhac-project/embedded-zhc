@@ -5,6 +5,7 @@
 #include "definitions/tuya/extend.hpp"
 #include "definitions/_shared_tables/tables.hpp"
 #include "definitions/_shared_tables/tables_tuya.hpp"
+#include "definitions/tuya/lookup_value_rows.hpp"
 namespace zhc::devices::tuya {
 namespace {
 
@@ -12,8 +13,8 @@ static constexpr const auto& kEnum__TZE284_aao3yzhs_temperature_unit_dp9 = ::zhc
 
 static constexpr const auto& kEnum__TZE284_aao3yzhs_battery_state_dp14 = ::zhc::shared_tables::kTbl_TuyaEnumEntry_9fac48f0fe21;
 
-static constexpr const auto& kEntries__TZE284_aao3yzhs = ::zhc::shared_tables::kTbl_TuyaDpMapEntry_c956fbd6ada7;
-constexpr ::zhc::tuya::TuyaDatapointMap kMap__TZE284_aao3yzhs{ kEntries__TZE284_aao3yzhs, 5 };
+static constexpr const auto& kEntries__TZE284_aao3yzhs = ::zhc::tuya::kF3Rows_c956fbd6ada7;
+constexpr ::zhc::tuya::TuyaDatapointMap kMap__TZE284_aao3yzhs{ kEntries__TZE284_aao3yzhs, 7 };
 constexpr FzConverter kFzDp__TZE284_aao3yzhs{
     .family            = FrameFamily::TuyaDp,
     .cluster           = "manuSpecificTuya",

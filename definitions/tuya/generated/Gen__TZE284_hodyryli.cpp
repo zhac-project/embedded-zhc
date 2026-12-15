@@ -8,6 +8,8 @@
 // the fz list). Not ported: its DP17 write 500 ms after the reply, and DP17 `time_format`
 // (upstream decodes it with valueConverter.onOff, ON / OFF, under a 12h / 24h enum).
 #include "definitions/tuya/_shared.hpp"
+#include "definitions/tuya/dp.hpp"
+#include "definitions/tuya/dp_extra.hpp"
 #include "definitions/tuya/extend.hpp"
 #include "definitions/_shared_tables/tables_tuya.hpp"
 namespace zhc::devices::tuya {
@@ -19,6 +21,7 @@ constexpr ::zhc::tuya::TuyaDpMapEntry kEntries__TZE284_hodyryli[] = {
     { 1, "temperature", ::zhc::TuyaDpType::Numeric, 10, nullptr, 0, ::zhc::tuya::kTuyaDpFlagSigned16 },
     { 2, "humidity", ::zhc::TuyaDpType::Numeric, 1, nullptr, 0, 0 },
     { 3, "battery_state", ::zhc::TuyaDpType::Enum, 1, kEnum__TZE284_hodyryli_battery_state_dp3, sizeof(kEnum__TZE284_hodyryli_battery_state_dp3)/sizeof(kEnum__TZE284_hodyryli_battery_state_dp3[0]) },
+    ::zhc::tuya::dp::lookup_twin(3, "battery_state", kEnum__TZE284_hodyryli_battery_state_dp3, sizeof(kEnum__TZE284_hodyryli_battery_state_dp3)/sizeof(kEnum__TZE284_hodyryli_battery_state_dp3[0]), ::zhc::TuyaDpType::Numeric),
     { 38, "external_temperature", ::zhc::TuyaDpType::Numeric, 10, nullptr, 0, ::zhc::tuya::kTuyaDpFlagSigned16 },
 };
 constexpr ::zhc::tuya::TuyaDatapointMap kMap__TZE284_hodyryli{ kEntries__TZE284_hodyryli, sizeof(kEntries__TZE284_hodyryli) / sizeof(kEntries__TZE284_hodyryli[0]) };

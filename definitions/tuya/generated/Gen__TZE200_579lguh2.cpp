@@ -5,6 +5,7 @@
 #include "definitions/tuya/extend.hpp"
 #include "definitions/_shared_tables/tables.hpp"
 #include "definitions/_shared_tables/tables_tuya.hpp"
+#include "definitions/tuya/lookup_value_rows.hpp"
 namespace zhc::devices::tuya {
 namespace {
 
@@ -14,8 +15,8 @@ static constexpr const auto& kEnum__TZE200_579lguh2_power_on_behavior_dp14 = ::z
 
 static constexpr const auto& kEnum__TZE200_579lguh2_backlight_mode_dp21 = ::zhc::shared_tables::kTbl_TuyaEnumEntry_ec86f05e977d;
 
-static constexpr const auto& kEntries__TZE200_579lguh2 = ::zhc::shared_tables::kTbl_TuyaDpMapEntry_5ebda9600ed1;
-constexpr ::zhc::tuya::TuyaDatapointMap kMap__TZE200_579lguh2{ kEntries__TZE200_579lguh2, 8 };
+static constexpr const auto& kEntries__TZE200_579lguh2 = ::zhc::tuya::kF3Rows_5ebda9600ed1;
+constexpr ::zhc::tuya::TuyaDatapointMap kMap__TZE200_579lguh2{ kEntries__TZE200_579lguh2, 10 };
 constexpr FzConverter kFzDp__TZE200_579lguh2{
     .family            = FrameFamily::TuyaDp,
     .cluster           = "manuSpecificTuya",

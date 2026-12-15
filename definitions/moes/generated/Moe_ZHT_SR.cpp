@@ -18,6 +18,8 @@
 //     receiving side maps to LOCK/UNLOCK.
 #include "definitions/_generic/_shared.hpp"
 #include "definitions/tuya/_shared.hpp"
+#include "definitions/tuya/dp.hpp"
+#include "definitions/tuya/dp_extra.hpp"
 #include "definitions/tuya/extend.hpp"
 #include "definitions/_shared_tables/tables.hpp"
 #include "definitions/_shared_tables/tables_tuya.hpp"
@@ -49,14 +51,17 @@ constexpr ::zhc::tuya::TuyaDpMapEntry kEntries_ZHT_SR[] = {
     { 1,   "system_mode",                    ::zhc::TuyaDpType::Bool,    1,   nullptr, 0, 0 },
     { 2,   "preset",                         ::zhc::TuyaDpType::Enum,    1,
         kEnum_ZHT_SR_preset, sizeof(kEnum_ZHT_SR_preset)/sizeof(kEnum_ZHT_SR_preset[0]), 0 },
+    ::zhc::tuya::dp::lookup_twin(2, "preset", kEnum_ZHT_SR_preset, sizeof(kEnum_ZHT_SR_preset)/sizeof(kEnum_ZHT_SR_preset[0]), ::zhc::TuyaDpType::Numeric),
     { 16,  "local_temperature",              ::zhc::TuyaDpType::Numeric, 10,  nullptr, 0, 0 },
     { 18,  "min_temperature_limit",          ::zhc::TuyaDpType::Numeric, 10,  nullptr, 0, 0 },
     { 32,  "sensor_mode",                    ::zhc::TuyaDpType::Enum,    1,
         kEnum_ZHT_SR_sensor_mode, sizeof(kEnum_ZHT_SR_sensor_mode)/sizeof(kEnum_ZHT_SR_sensor_mode[0]), 0 },
+    ::zhc::tuya::dp::lookup_twin(32, "sensor_mode", kEnum_ZHT_SR_sensor_mode, sizeof(kEnum_ZHT_SR_sensor_mode)/sizeof(kEnum_ZHT_SR_sensor_mode[0]), ::zhc::TuyaDpType::Numeric),
     { 34,  "max_temperature_limit",          ::zhc::TuyaDpType::Numeric, 10,  nullptr, 0, 0 },
     { 39,  "child_lock",                     ::zhc::TuyaDpType::Bool,    1,   nullptr, 0, 0 },
     { 47,  "running_state",                  ::zhc::TuyaDpType::Enum,    1,
         kEnum_ZHT_SR_running_state, sizeof(kEnum_ZHT_SR_running_state)/sizeof(kEnum_ZHT_SR_running_state[0]), 0 },
+    ::zhc::tuya::dp::lookup_twin(47, "running_state", kEnum_ZHT_SR_running_state, sizeof(kEnum_ZHT_SR_running_state)/sizeof(kEnum_ZHT_SR_running_state[0]), ::zhc::TuyaDpType::Numeric),
     { 48,  "backlight_brightness",           ::zhc::TuyaDpType::Numeric, 1,   nullptr, 0, 0 },
     { 50,  "current_heating_setpoint",       ::zhc::TuyaDpType::Numeric, 10,  nullptr, 0, 0 },
     { 101, "local_temperature_calibration",  ::zhc::TuyaDpType::Numeric, 256, nullptr, 0, 0 },
@@ -67,6 +72,7 @@ constexpr ::zhc::tuya::TuyaDpMapEntry kEntries_ZHT_SR[] = {
     { 113, "eco_temperature",                ::zhc::TuyaDpType::Numeric, 10,  nullptr, 0, 0 },
     { 114, "screen_time",                    ::zhc::TuyaDpType::Enum,    1,
         kEnum_ZHT_SR_screen_time, sizeof(kEnum_ZHT_SR_screen_time)/sizeof(kEnum_ZHT_SR_screen_time[0]), 0 },
+    ::zhc::tuya::dp::lookup_twin(114, "screen_time", kEnum_ZHT_SR_screen_time, sizeof(kEnum_ZHT_SR_screen_time)/sizeof(kEnum_ZHT_SR_screen_time[0]), ::zhc::TuyaDpType::Numeric),
     { 115, "rgb_light",                      ::zhc::TuyaDpType::Bool,    1,   nullptr, 0, 0 },
 };
 constexpr ::zhc::tuya::TuyaDatapointMap kMap_ZHT_SR{

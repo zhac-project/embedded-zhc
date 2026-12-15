@@ -1641,6 +1641,14 @@ misaligned). The P4 rev3x image is about 94 % of its 6 MB app slot. The definiti
 - `README.md`: the library holds 5 226 device definitions from 436 manufacturers, as the supported-devices list says (the README still said 4 989 from 400).
 
 ### Fixed
+- **Tuya settings that are a plain-number lookup are written as a value datapoint, as Zigbee2MQTT does** (owner follow-up 2026-12-15, answer to the Tuya round's question 5: Tuya writes follow
+  z2m's datapoint type). A lookup such as `temperatureUnit` = `lookup({celsius: 0, fahrenheit: 1})` (no `tuya.enum()`) returns a number, and z2m sends a number as a value datapoint (type 2, four
+  bytes); the hub had written an enum datapoint (type 4, one byte) for it since the Tuya round. **86 keys on 67 device models (117 fingerprints) change their write type from enum to value**: among
+  them `temperature_unit` (ZG-204ZH / ZQ / ZV / ZX, ZG-227ZL / ZP, ZG-303Z, ZG-IR01, HZ-SL10, the TS0601 soil sensors), `light_type` / `power_on_behavior` (the TS0601 dimmers, lights and relays),
+  `battery_state`, `self_test_result`, `fault`, `preset`, `mode`, `radar_scene`, `report_interval`. A device that reports either wire type still decodes (each lookup keeps its value and its
+  enum decode row). **A device that only accepted the enum type would now ignore these writes; z2m's frame is the reference.** The lookups of `tuya.enum()` values (TS0601_din_4
+  `power_on_behavior`) stay enum writes. Behind the change is a table of z2m's own frames for every key of every Tuya datapoint definition (13,260 key / input rows over 1,286 fingerprints, run
+  through z2m's converters): 20,667 rows now write exactly z2m's frame, the rest is named in the test's skip list (key missing, read-only, other words, other scale) for the next rounds.
 - **Nous D4Z / D4Z-M: a stored `data_reporting_interval` is never re-sent doubled** (owner follow-up 2026-12-15). An interval the hub kept before the access round is the device's raw half-seconds
   (10 = 5 s); the round's writer re-sent a kept interval as 2 x, so the first write of another key (an alarm flag, the RS485 address) before the meter's next report could set 10 s instead of 5 s.
   The hub now remembers per device, since it started, whether the interval record of a DP18 report was decoded: until then a kept interval is left out of the re-sent set (the meter keeps its own),

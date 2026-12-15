@@ -5,6 +5,7 @@
 #include "definitions/tuya/extend.hpp"
 #include "definitions/_shared_tables/tables.hpp"
 #include "definitions/_shared_tables/tables_tuya.hpp"
+#include "definitions/tuya/lookup_value_rows.hpp"
 namespace zhc::devices::tuya {
 namespace {
 
@@ -12,7 +13,7 @@ static constexpr const auto& kEnum__TZE204_zougpkpy_alarm_ringtone_dp6 = ::zhc::
 
 static constexpr const auto& kEnum__TZE204_zougpkpy_self_test_result_dp9 = ::zhc::shared_tables::kTbl_TuyaEnumEntry_4aaee4e051f2;
 
-static constexpr const auto& kEntries__TZE204_zougpkpy = ::zhc::shared_tables::kTbl_TuyaDpMapEntry_a9f645746510;
+static constexpr const auto& kEntries__TZE204_zougpkpy = ::zhc::tuya::kF3Rows_a9f645746510;
 constexpr ::zhc::tuya::TuyaDatapointMap kMap__TZE204_zougpkpy{ kEntries__TZE204_zougpkpy, sizeof(kEntries__TZE204_zougpkpy)/sizeof(kEntries__TZE204_zougpkpy[0]) };
 constexpr FzConverter kFzDp__TZE204_zougpkpy{
     .family            = FrameFamily::TuyaDp,
