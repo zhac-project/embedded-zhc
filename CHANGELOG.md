@@ -1641,6 +1641,12 @@ misaligned). The P4 rev3x image is about 94 % of its 6 MB app slot. The definiti
 - `README.md`: the library holds 5 226 device definitions from 436 manufacturers, as the supported-devices list says (the README still said 4 989 from 400).
 
 ### Fixed
+- **Nous D4Z / D4Z-M: a stored `data_reporting_interval` is never re-sent doubled** (owner follow-up 2026-12-15). An interval the hub kept before the access round is the device's raw half-seconds
+  (10 = 5 s); the round's writer re-sent a kept interval as 2 x, so the first write of another key (an alarm flag, the RS485 address) before the meter's next report could set 10 s instead of 5 s.
+  The hub now remembers per device, since it started, whether the interval record of a DP18 report was decoded: until then a kept interval is left out of the re-sent set (the meter keeps its own),
+  after it the kept value goes back out as before; an interval carried in the message or written itself is always written. Writing `custom_data_reporting_interval` alone is refused until that
+  report (its record needs the interval). The earlier stopgap (a kept value above 600 s is left out) is gone: after a decoded report a kept 900 s is the device's own value and is re-sent.
+  After a hub restart the first DP18 report with the interval record releases it again (the D4Z asks for the data at configure; the D4Z-M is not asked, as in z2m, so it waits for the meter's own report).
 - **Terncy `led_feedback_mode_l1 .. l4` (TERNCY-WS01-S1 .. S4 / D1 .. D4, WS07-D3) are writable again** (owner follow-up 2026-12-15; the access round's fix wave had made the 23 keys read-only
   because the hub could not send from endpoint 110). The key is written from the hub's coordinator endpoint 110 — needs hub firmware that registers it (zhac-wired-core feat/coordinator-ep110);
   on a hub firmware without it the send from an unregistered endpoint is expected to fail and no frame goes out. The frame is z2m's (cfgButtonLedPolarity, manufacturer code 0x1228, source endpoint 110).
@@ -1741,8 +1747,8 @@ misaligned). The P4 rev3x image is about 94 % of its 6 MB app slot. The definiti
   the values the hub kept; a key whose pair is not known yet is refused (z2m would send an empty datapoint). The kept values go back out in the device's own form (z2m re-sends a kept
   baud rate 4800 or a halved interval as it is, which is its flaw). **Changed (D4Z, D4Z-M):** `rs485_baud_rate` was the raw exponent, it is the word 2400 / 4800 / 9600 / 19200 / 38400
   now (z2m's 1200 * 2^raw, an enum); `rs485_data_format` was the code 81..84, it is N81 / E81 / O81 / N82; `data_reporting_interval` was the raw half-seconds, it is seconds now (5..600,
-  step 0.5, z2m halves it; a value stored before the update is still the raw number until the meter's next report, so a write of another key before that report can re-send it doubled - a stored
-  value above 600 is left out of the set instead). **Changed (D1Z, D5Z, D4Z, D4Z-M):** a flag byte outside 0 / 1 publishes no flag (D1Z's old decoder published ON for any non-zero byte). **Nous D5Z was a generator stub and is rebuilt on the D1Z map** (same z2m datapoints): its keys are z2m's now
+  step 0.5, z2m halves it; a value stored before the update is still the raw number until the meter's next report, so the hub re-sends a kept interval only after it decoded the interval record
+  of a DP18 report since it started, see the Nous interval entry above). **Changed (D1Z, D5Z, D4Z, D4Z-M):** a flag byte outside 0 / 1 publishes no flag (D1Z's old decoder published ON for any non-zero byte). **Nous D5Z was a generator stub and is rebuilt on the D1Z map** (same z2m datapoints): its keys are z2m's now
   (`faults`, `device_temperature`, `countdown`, `reclosing`, `reclosing_delay`, `prepayment`, `energy_balance`, `energy_balance_add`, `energy_balance_reset`, `power_on_behavior`,
   `energy_produced`, `over_current_threshold_time`, `lost_flow_threshold_time`, `status` as words, voltage / current / power from DP6, the alarm sets flat); **`leakage_current` was divided
   by 10** (z2m: raw mA) and DP6, the packed phase blob, was read as `current`. **Removed (D5Z):** `fault`, `temperature`, `timer`, `reclosing_enable`, `switch_prepayment`, `balance_energy`,

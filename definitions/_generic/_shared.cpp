@@ -307,6 +307,7 @@ extern const FzConverter kFzColorTemperature{
 //                  own per-endpoint slots (DeviceRuntimeState::level_mem, W6-H);
 //   Lumi: action-dedup ring 2..15, hold / opple / sensor state from byte 0;
 //   Ensystec leak protect: 0..29;
+//   Nous D4Z / D4Z-M: byte 16 (alarm-set interval decoded since boot, tuya/raw_write.cpp kAlarmIntervalSlot); no other scratch on those definitions;
 //   from byte 0 (0..5 at most): SONOFF detach, Tuya temperature unit / floor
 //                  thermostat / TS0505B / Tuya led_control lights / ZG-IR01, DEVI 140F1170, Gluon,
 //                  HomyCloud, Shelly WS90, Sygonix, Develco.

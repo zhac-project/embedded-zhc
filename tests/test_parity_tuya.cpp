@@ -17337,6 +17337,19 @@ T22Kept acc_kept(const char* text, std::vector<std::pair<std::string, std::strin
     return kept;
 }
 
+// The D4Z / D4Z-M alarm set re-sends a KEPT data_reporting_interval only after the interval record of a DP18 report was decoded since boot (owner follow-up 2026-12-15, F2.2: a value
+// stored before the halving is the old raw number): `st` is the device's runtime store, `acc_report_18` decodes a DP18 report through the definition into it.
+RuntimeContext& acc_store_ctx(const T22Kept& kept, RuntimeStore<1>& st) {
+    RuntimeContext& c = t22_ctx(kept);
+    c.store = &st; c.store_get = &RuntimeStore<1>::get; c.device_index = 0;
+    return c;
+}
+void acc_report_18(const PreparedDefinition& d, RuntimeStore<1>& st, const Bytes& records) {
+    RuntimeContext& c = test_ctx();
+    c.store = &st; c.store_get = &RuntimeStore<1>::get; c.device_index = 0;
+    (void)tuya_report(d, 18, kT42Raw, records, c);
+}
+
 void access_kept_writes(const char* tag, const AccKw* rows, std::size_t n) {
     std::vector<std::pair<std::string, std::string>> store;
     for (std::size_t i = 0; i < n; ++i) {
@@ -17347,7 +17360,11 @@ void access_kept_writes(const char* tag, const AccKw* rows, std::size_t n) {
         char what[300];
         std::snprintf(what, sizeof what, "%s: %s write %s %s (set kept: %s) -> DP%d raw %s (z2m)", tag, r.model, r.key, r.kind == 's' ? r.word : r.kind == 'b' ? (r.num != 0 ? "true" : "false") : std::to_string(r.num).c_str(), r.kept, r.dp, r.hex);
         const T22Kept kept = acc_kept(r.kept, store);
-        bytes_are(encode(*d, r.key, v, t22_ctx(kept)), t44_record(static_cast<std::uint8_t>(r.dp), 0, acc_bytes(r.hex)), what);
+        // A D4Z / D4Z-M row whose set keeps the interval runs after the meter's DP18 report with the interval record (its value is the kept one: the hub published it from that report).
+        RuntimeStore<1> st{};
+        const bool interval = std::strncmp(r.model, "D4Z", 3) == 0 && std::strstr(r.kept, "|data_reporting_interval=") != nullptr;
+        if (interval) acc_report_18(*d, st, {8, 1, 0, 10});
+        bytes_are(encode(*d, r.key, v, interval ? acc_store_ctx(kept, st) : t22_ctx(kept)), t44_record(static_cast<std::uint8_t>(r.dp), 0, acc_bytes(r.hex)), what);
     }
 }
 
@@ -17469,6 +17486,38 @@ void access_t8() {
             bytes_are(encode(*d, "over_current_alarm", bval(true), t22_ctx(old_raw)), t44_record(18, 0, {1, 1, 0, 100}), what);
             std::snprintf(what, sizeof what, "access_t8: %s a written data_reporting_interval 5 still goes out as 10 next to the same kept set", d->model);
             bytes_are(encode(*d, "data_reporting_interval", real(5), t22_ctx(old_raw)), t44_record(18, 0, {1, 0, 0, 100, 8, 1, 0, 10}), what);
+        }
+        // Owner follow-up 2026-12-15 (F2.2): the stopgap above (a kept value over 600 s) is replaced by a per-device "interval decoded since boot" flag: whatever the hub kept before the meter's
+        // first DP18 report with the interval record is no number to re-send (the key held raw half-seconds before the halving, 10 = 5 s would go out as 20), 900 or 10 alike.
+        for (const PreparedDefinition* d : {d4z, d4zm}) {
+            const T22Kept ten = {{"over_current_alarm", "0"}, {"over_current_threshold", "100"}, {"custom_data_reporting_interval", "1"}, {"data_reporting_interval", "10"}};
+            const Bytes left_out = t44_record(18, 0, {1, 1, 0, 100});
+            std::snprintf(what, sizeof what, "access_t8: %s a kept data_reporting_interval 10 before any DP18 report is left out of a sibling key's write", d->model);
+            { RuntimeStore<1> st{}; bytes_are(encode(*d, "over_current_alarm", bval(true), acc_store_ctx(ten, st)), left_out, what); }
+            std::snprintf(what, sizeof what, "access_t8: %s a kept data_reporting_interval 10 is left out on a host with no runtime store too", d->model);
+            bytes_are(encode(*d, "over_current_alarm", bval(true), t22_ctx(ten)), left_out, what);
+            std::snprintf(what, sizeof what, "access_t8: %s a DP18 report without the interval record does not release the kept interval", d->model);
+            { RuntimeStore<1> st{}; acc_report_18(*d, st, {1, 0, 0, 100}); bytes_are(encode(*d, "over_current_alarm", bval(true), acc_store_ctx(ten, st)), left_out, what); }
+            std::snprintf(what, sizeof what, "access_t8: %s after a DP18 report with the interval record the kept 10 s is re-sent as 20 (z2m's frame for the same set)", d->model);
+            { RuntimeStore<1> st{}; acc_report_18(*d, st, {8, 1, 0, 20}); bytes_are(encode(*d, "over_current_alarm", bval(true), acc_store_ctx(ten, st)), t44_record(18, 0, {1, 1, 0, 100, 8, 1, 0, 20}), what); }
+            std::snprintf(what, sizeof what, "access_t8: %s the report's own interval of 900 s (raw 1800) is a device value: re-sent as 1800, no stopgap", d->model);
+            { RuntimeStore<1> st{}; acc_report_18(*d, st, {8, 1, 0x07, 0x08});
+              bytes_are(encode(*d, "over_current_alarm", bval(true), acc_store_ctx(t22_set(ten, "data_reporting_interval", "900"), st)), t44_record(18, 0, {1, 1, 0, 100, 8, 1, 0x07, 0x08}), what); }
+            std::snprintf(what, sizeof what, "access_t8: %s the flag is per device: a fresh store (restart) leaves the kept interval out again", d->model);
+            { RuntimeStore<1> st{}; acc_report_18(*d, st, {8, 1, 0, 20}); RuntimeStore<1> fresh{}; bytes_are(encode(*d, "over_current_alarm", bval(true), acc_store_ctx(ten, fresh)), left_out, what); }
+            // A value the message carries is the user's: written whatever the flag says (a sibling key, and the key itself).
+            std::snprintf(what, sizeof what, "access_t8: %s a data_reporting_interval 7.5 carried in the message is written before any report (15), and consumed", d->model);
+            { RuntimeStore<1> st{}; const KeyValue msg[] = {{"over_current_alarm", bval(true)}, {"data_reporting_interval", real(7.5)}};
+              RuntimeContext& c = acc_store_ctx(ten, st); c.tz_message = msg; c.tz_message_count = 2;
+              bytes_are(encode(*d, "over_current_alarm", bval(true), c), t44_record(18, 0, {1, 1, 0, 100, 8, 1, 0, 15}), what);
+              check((c.tz_consumed & 2u) != 0, what); }
+            std::snprintf(what, sizeof what, "access_t8: %s a written data_reporting_interval 5 goes out as 10 before any report", d->model);
+            { RuntimeStore<1> st{}; bytes_are(encode(*d, "data_reporting_interval", real(5), acc_store_ctx(ten, st)), t44_record(18, 0, {1, 0, 0, 100, 8, 1, 0, 10}), what); }
+            // The flag key alone has no interval value to pair with before the report: its record cannot be built, the write is refused (z2m: an empty datapoint); after the report it goes out.
+            std::snprintf(what, sizeof what, "access_t8: %s custom_data_reporting_interval false is refused before any report (its record needs the interval) and written after one", d->model);
+            { RuntimeStore<1> st{}; check(!encode(*d, "custom_data_reporting_interval", bval(false), acc_store_ctx(ten, st)).ok, what);
+              acc_report_18(*d, st, {8, 1, 0, 20});
+              bytes_are(encode(*d, "custom_data_reporting_interval", bval(false), acc_store_ctx(ten, st)), t44_record(18, 0, {1, 0, 0, 100, 8, 0, 0, 20}), what); }
         }
     }
     // D5Z, rebuilt on the D1Z map: DP15 leakage_current is z2m's raw mA (the stub divided by 10), DP110 energy_produced /100, DP125 raw seconds; the fake generated keys are gone.

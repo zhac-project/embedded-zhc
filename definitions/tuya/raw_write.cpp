@@ -199,6 +199,16 @@ bool encode_threshold_blocks(const TuyaDpMapEntry& e, std::string_view key, cons
 
 // ── Nous alarm sets (threshold_4 .. threshold_8, see raw_write.hpp) ──────────────────────────────
 
+// D4Z / D4Z-M `data_reporting_interval` (the Div2 record of threshold_8): DeviceRuntimeState::scratch[kAlarmIntervalSlot] = 1 once that record of a DP18 report was decoded since boot (not
+// persisted: a restart clears it, as the temperature_unit slot). The key held the device's raw half-seconds before the halving, so what the hub kept before such a report may be an old
+// number (10 = 5 s would go back out as 20 = 10 s); a kept interval is re-sent only after it, a value of the message or of the write itself always is. Byte 16 is no other converter's on
+// these definitions (Nous D4Z / D4Z-M use no other scratch: see the owners list in _generic/_shared.cpp).
+constexpr std::size_t kAlarmIntervalSlot = 16;
+bool alarm_interval_decoded(RuntimeContext& ctx) {
+    const DeviceRuntimeState* st = ctx.device_state();
+    return st && st->scratch[kAlarmIntervalSlot] != 0;
+}
+
 constexpr const char* kBaudWords[]   = { "2400", "4800", "9600", "19200", "38400" };   // 1200 * 2^1 .. 2^5
 constexpr const char* kFormatWords[] = { "N81", "E81", "O81", "N82" };                 // raw 81 .. 84
 // The keys a write may name (a record of a table that is not here, device_locating, decodes and is re-sent, never written by its own key).
@@ -226,10 +236,8 @@ bool alarm_has_key(const TuyaDpMapEntry& row, std::string_view key) {
     return false;
 }
 
-// The record value of a message / kept value (z2m `to`, then Buffer.writeUInt16BE: a fraction is cut, outside 0 .. 65535 throws). `from_kept`: the hub's own
-// copy, not the user's: a kept data_reporting_interval above the expose range (600 s) is a value stored before the halving (raw half-seconds), re-sent it would be
-// doubled, so it counts as unknown (its record is left out). A stored value inside the range cannot be told from a new one; the meter's next report replaces it.
-bool alarm_raw_value(TuyaAlarmXform x, const Value& v, unsigned& out, bool from_kept) {
+// The record value of a message / kept value (z2m `to`, then Buffer.writeUInt16BE: a fraction is cut, outside 0 .. 65535 throws).
+bool alarm_raw_value(TuyaAlarmXform x, const Value& v, unsigned& out) {
     double n = 0;
     switch (x) {
         case TuyaAlarmXform::DataFormat:
@@ -245,7 +253,6 @@ bool alarm_raw_value(TuyaAlarmXform x, const Value& v, unsigned& out, bool from_
         case TuyaAlarmXform::Div10:
         case TuyaAlarmXform::Div2: {
             if (!number_of(v, n)) return false;
-            if (x == TuyaAlarmXform::Div2 && from_kept && n > 600.0) return false;
             const double r = std::round(n * (x == TuyaAlarmXform::Div10 ? 10.0 : 2.0));   // a float32 0.1 step: rounded, z2m's product is cut
             if (!(r >= 0.0 && r <= 65535.0)) return false;
             out = static_cast<unsigned>(r);
@@ -297,7 +304,9 @@ bool encode_alarm_set(const TuyaDpMapEntry& e, std::string_view key, const Value
         if (!value_as_bool(f.v, on)) { if (mine || f.user) return false; continue; }
         if (d.value_key) {
             if (!alarm_src(ctx, key, in, d.value_key, s)) { if (mine) return false; continue; }
-            if (!alarm_raw_value(d.xform, s.v, value, !s.user)) { if (mine || s.user) return false; continue; }
+            // A kept interval from before this boot's first DP18 report with the interval record is unknown (see kAlarmIntervalSlot): its record is left out, a write whose own record it is refused.
+            if (d.xform == TuyaAlarmXform::Div2 && !s.user && !alarm_interval_decoded(ctx)) { if (mine) return false; continue; }
+            if (!alarm_raw_value(d.xform, s.v, value)) { if (mine || s.user) return false; continue; }
         }
         if (static_cast<unsigned>(n) + 4u > cap) return false;
         payload[n]     = d.id;
@@ -583,7 +592,7 @@ bool tuya_dp_expand_threshold_blocks(const TuyaDpMapEntry& e, const Value& raw, 
 
 // Nous alarm sets: the records as z2m's parseThresholds publishes them, then the one post-processing step of the table (the baud rate and the data format
 // are published as words of their enum expose).
-bool tuya_dp_expand_alarm_set(const TuyaDpMapEntry& e, const Value& raw, RuntimeContext&, FixedPayload<ZHC_FIXED_PAYLOAD_CAP>& out) {
+bool tuya_dp_expand_alarm_set(const TuyaDpMapEntry& e, const Value& raw, RuntimeContext& ctx, FixedPayload<ZHC_FIXED_PAYLOAD_CAP>& out) {
     if (raw.type != ValueType::BytesRef || raw.bytes.size() < 4) return false;
     const TuyaAlarmTable* tbl = alarm_table(e);
     if (!tbl || !tbl->defs || tbl->count == 0) return false;
@@ -623,6 +632,8 @@ bool tuya_dp_expand_alarm_set(const TuyaDpMapEntry& e, const Value& raw, Runtime
             default: break;
         }
         out.put(d->value_key, x);
+        if (d->xform == TuyaAlarmXform::Div2)
+            if (DeviceRuntimeState* st = ctx.device_state()) st->scratch[kAlarmIntervalSlot] = 1;
     }
     return emitted;
 }
