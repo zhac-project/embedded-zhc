@@ -1641,6 +1641,9 @@ misaligned). The P4 rev3x image is about 94 % of its 6 MB app slot. The definiti
 - `README.md`: the library holds 5 226 device definitions from 436 manufacturers, as the supported-devices list says (the README still said 4 989 from 400).
 
 ### Fixed
+- **Terncy `led_feedback_mode_l1 .. l4` (TERNCY-WS01-S1 .. S4 / D1 .. D4, WS07-D3) are writable again** (owner follow-up 2026-12-15; the access round's fix wave had made the 23 keys read-only
+  because the hub could not send from endpoint 110). The key is written from the hub's coordinator endpoint 110 — needs hub firmware that registers it (zhac-wired-core feat/coordinator-ep110);
+  on a hub firmware without it the send from an unregistered endpoint is expected to fail and no frame goes out. The frame is z2m's (cfgButtonLedPolarity, manufacturer code 0x1228, source endpoint 110).
 - **Access round, final review: a number no longer does what no word says; Home Assistant's 1 / 0 still works** (2026-12-15). The hub's Home Assistant bridge sends a switch as "1" / "0" (an
   Int / Uint at the library), where z2m only ever receives a word. **Binary writers take a Bool, their words and a number that is exactly 0 or 1 (a Float only as 0.0 / 1.0) and refuse every other
   number (7, 2, -1, 0.5):** NoDieby ND-01 `state` (arm / disarm, endpoint 1) and `state_siren` (the siren, endpoint 2) - a plain 1 / 0 from Home Assistant had been refused since the previous fix -,
@@ -1774,15 +1777,15 @@ misaligned). The P4 rev3x image is about 94 % of its 6 MB app slot. The definiti
   kept values); Heatzy micro-duo `ble_ota` (start / stop on endpoint 11, the state read back, published as `ble_ota`). **Stay read-only, no safe write:** Aqara ZNYB01LM `night_light_mode` (z2m rewrites a 32-bit
   field of which the hub keeps one bit), SRTS-A01 / WT-A03E `sensor` (frames carrying the device's IEEE address), NodOn TRV-4-1-00 `child_lock` / `mirror_display` (one bit of hostFlags, whose other bits hold the
   operating mode), Schneider MEG5779 `pi_heating_demand` (z2m lists it writable but its converter has no set) and SONOFF TRV-ZBT `start` (a feature of the read_temperature_control_history composite, not ported).
-- **Switches, covers and others: the SCM roller shutters, Insta 57008000, Lidl PSBZS A1, Mercator SSWF01G, Yandex YNDX-00591 / YNDX_00528, NoDieby ND-01, Silabs series 2 router:
-  the settings z2m lets you write are writable** (access round 2026-12-14). Blaupunkt SCM-S1, Climax SCM-5ZBS and Lupus 12031 / LS12128 (roller shutters) list `state` as the OPEN / CLOSE / STOP enum (the shared list showed a read-only binary although the
+- **Switches, covers and others: Terncy wall switches, the SCM roller shutters, Insta 57008000, Lidl PSBZS A1, Mercator SSWF01G, Yandex YNDX-00591 / YNDX_00528, NoDieby ND-01, Silabs series 2 router:
+  the settings z2m lets you write are writable** (access round 2026-12-14). Terncy TERNCY-WS01-S1 .. S4 / D1 .. D4 and WS07-D3 `led_feedback_mode_l1 .. l4` (positive / negative, written from the
+  hub's coordinator endpoint 110 — needs hub firmware that registers it (zhac-wired-core feat/coordinator-ep110)). Blaupunkt SCM-S1, Climax SCM-5ZBS and Lupus 12031 / LS12128 (roller shutters) list `state` as the OPEN / CLOSE / STOP enum (the shared list showed a read-only binary although the
   converters took the words) and `position` 0..100 %. Insta 57008000 `tilt`; Lidl PSBZS A1 `timer` (1..599 min; `frost_lock` is read-only as z2m lists it, it showed a switch; the placeholder `action` row is
   gone); Mercator SSWF01G `fan_mode` (off / low / medium / high / on) and `fan_state` (nothing wrote them before) - `fan_mode` now **publishes z2m's word** (it published the raw number 0 .. 4: a rule that read `2`
   reads `medium`); Yandex YNDX-00591 `max_position` / `min_position` (listed and read back) and YNDX_00528 `sensitivity` (low / medium / high); NoDieby ND-01 `state_siren` (a Bool, ON / OFF / TOGGLE or exactly 0 / 1; every other number is refused — the alarm's own `state` too: a number used to arm it); Silabs series 2 router `reset`
   (resets the adapter and launches the bootloader: only the word `reset` does it, z2m's converter resets on any value). **Stay read-only, no safe write:** the Livolo TI0001 cover (`state`, `position`,
   `motor_speed`, `motor_direction`) and dimmer `brightness` (Livolo's own frames with a fixed transaction number and a toggle first) and the Terncy DC01 `contact` (z2m's `m.binary` lists it writable, it is a
-  sensor's genBinaryInput presentValue) and the Terncy TERNCY-WS01-S1 .. S4 / D1 .. D4 and WS07-D3 `led_feedback_mode_l1 .. l4` (positive / negative: z2m writes it from the hub's endpoint 110, the
-  hub's radio registers only its endpoints 1 and 11, so a write would never leave; it becomes writable when the hub registers endpoint 110).
+  sensor's genBinaryInput presentValue).
 - **Malformed device reports can no longer overrun a decoder's text buffer**. A Bosch BTH-RA / BTH-RM / BTH-RM230Z `error_state` frame carrying a wider type than z2m's 8-bit bitmap (32-bit all ones, -1)
   wrote past the decoder's stack buffer; it now reads the 8 bits z2m reads ("E01 - … - E08"). Also bounded: Danfoss
   Ally `trigger_time`, SONOFF SWV `rain_delay_end_datetime` (a value wider than its 32-bit attribute is not decoded),

@@ -16,7 +16,7 @@
 //   m.onOff({endpointNames: ["l1" … "lN"]})], meta {multiEndpoint}
 //
 // Per gang: state_lN, power_on_behavior_lN (m.onOff), operation_mode_lN, wireless_led_status_lN,
-// led_feedback_mode_lN (decoded; read-only, see terncy/_shared.hpp). Buttons: `action`
+// led_feedback_mode_lN (decoded; written from the hub's coordinator endpoint 110 — needs hub firmware that registers it (zhac-wired-core feat/coordinator-ep110); see terncy/_shared.hpp). Buttons: `action`
 // (single_l1 … release_l4 — z2m lists and decodes endpoints 1-4 whatever the gang count) and
 // action_duration.
 // Configure: m.onOff binds genOnOff and reports onOff {0, 65000, 1} on every gang.
@@ -39,7 +39,7 @@ const TzConverter* const kTz_WS01[] = {
     &::zhc::generic::kTzPowerOnBehavior1,
     &t::kTzTerncyWs01OperationMode,
     &t::kTzTerncyWs01WirelessLedStatus,
-    &t::kTzTerncyWs01LedFeedbackMode,   // cfgButtonLedPolarity, from source endpoint 110: the exposes are read-only until the hub registers it
+    &t::kTzTerncyWs01LedFeedbackMode,   // cfgButtonLedPolarity, from source endpoint 110: needs hub firmware that registers it (zhac-wired-core feat/coordinator-ep110)
 };
 
 constexpr auto& kPob = ::zhc::generic::kPowerOnBehaviorValues;   // off / on / toggle / previous
@@ -53,7 +53,7 @@ constexpr auto& kPob = ::zhc::generic::kPowerOnBehaviorValues;   // off / on / t
     {"wireless_led_status_" l, ExposeType::Enum, Access::StateSet, nullptr, "LED state while in wireless switch mode", \
      t::kTerncyWs01LedStatusValues, \
      sizeof(t::kTerncyWs01LedStatusValues) / sizeof(t::kTerncyWs01LedStatusValues[0]), ExposeCategory::Config}, \
-    {"led_feedback_mode_" l, ExposeType::Enum, Access::State, nullptr, "Relay-mode LED feedback relation", \
+    {"led_feedback_mode_" l, ExposeType::Enum, Access::StateSet, nullptr, "Relay-mode LED feedback relation", \
      t::kTerncyWs01LedFeedbackValues, \
      sizeof(t::kTerncyWs01LedFeedbackValues) / sizeof(t::kTerncyWs01LedFeedbackValues[0]), ExposeCategory::Config}
 #define BUTTONS \
@@ -136,7 +136,7 @@ WS01_DEF(kDef_TERNCY_WS01, kModels_S4, "TERNCY-WS01-S4", 4)
 // TERNCY-WS07-D3 (z2m: fingerprint TERNCY-WS07-D3 / Xiaoyan; fzLocal.ws07_action = ws01_action over endpoints
 // 1-3; tzLocal.ws07_* = the ws01 writers; m.onOff l1..l3). z2m decodes no switch-configuration report for it
 // (the settings' state comes from the writes); the ws01 decoder of the same attributes is kept so a report or
-// read keeps them right. led_feedback_mode_lN is read-only: z2m writes it from source endpoint 110, which the hub does not register (access round 2026-12-14).
+// read keeps them right. led_feedback_mode_lN is written from the hub's coordinator endpoint 110 — needs hub firmware that registers it (zhac-wired-core feat/coordinator-ep110) (z2m srcEndpoint: 110; access round 2026-12-14, owner follow-up 2026-12-15).
 extern const PreparedDefinition kDef_TERNCY_WS07_D3{
     .zigbee_models=nullptr, .zigbee_models_count=0,
     .manufacturer_name_prefix=nullptr,

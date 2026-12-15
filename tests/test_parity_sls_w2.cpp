@@ -2548,7 +2548,7 @@ Value flt(float f) { Value v{}; v.type = ValueType::Float; v.f = f; return v; }
 // report). detach_relay_mode: z2m's composite, one object since W6-T7c3 (was flat detach_relay_outletN).
 #define T5_SM_LIGHT(l) {"state_" l, SS}, {"brightness_" l, SS}, {"effect_" l, W}, {"power_on_behavior_" l, SS}
 #define T5_TERNCY(l) {"state_" l, SS}, {"power_on_behavior_" l, SS}, {"operation_mode_" l, SS}, \
-    {"wireless_led_status_" l, SS}, {"led_feedback_mode_" l, S}
+    {"wireless_led_status_" l, SS}, {"led_feedback_mode_" l, SS}   /* z2m: ea.STATE_SET (terncy.ts ws01Exposes); written from the hub's coordinator endpoint 110 - needs hub firmware that registers it (zhac-wired-core feat/coordinator-ep110) */
 #define T5_METER3 {"power_3", S}, {"voltage_3", S}, {"current_3", S}, {"energy_3", S}
 #define T5_ZBM5_COMMON {"device_work_mode", S}, {"network_indicator", SS}, {"detach_relay_mode", SS}, {"action", S}
 #define T5_MINI_COMMON {"action", S}, {"state_l1", SS}, {"state_l2", SS}, {"power_on_behavior_l1", SS}, \

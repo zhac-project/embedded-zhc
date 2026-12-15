@@ -382,8 +382,7 @@ bool tz_terncy_ws01_command(std::string_view key, const Value& in, const TzConve
     return false;
 }
 // z2m tzLocal.ws01_led_feedback_mode: lookupNumber(value, WS07_LED_FEEDBACK_MODE {positive 0, negative 1}) (exactly a word), then write cfgButtonLedPolarity (0x001F, uint8) of the
-// cluster with manufacturer code 0x1228 and the default response ON (frame control 0x04), sent from the hub's endpoint 110. The hub registers only its endpoints 1 and 11, so the
-// exposes are read-only and nothing calls this yet (see _shared.hpp).
+// cluster with manufacturer code 0x1228 and the default response ON (frame control 0x04), written from the hub's coordinator endpoint 110 — needs hub firmware that registers it (zhac-wired-core feat/coordinator-ep110) (see _shared.hpp).
 bool tz_terncy_ws01_led_feedback(std::string_view key, const Value& in, const TzConverter& self, const PreparedDefinition&,
                                  RuntimeContext&, std::span<std::uint8_t> out, std::size_t& n) {
     n = 0;

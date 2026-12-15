@@ -146,10 +146,9 @@ inline constexpr const char* kTerncyWs01Actions[] = {
 //   cfgButtonLedPolarity 0x001F UINT8 -> led_feedback_mode positive / negative
 // Written through the cluster's commands, manufacturer code 0x1228: operation_mode by
 // enablePureInput (0x1D), wireless_led_status by setButtonLedStatus (0x1F), {value: uint8}.
-// led_feedback_mode is decoded only: z2m writes cfgButtonLedPolarity from source endpoint 110 (z2m srcEndpoint: 110; TzConverter::src_endpoint), and the hub's radio registers only
-// its endpoints 1 and 11 (esp_zigbee_backend), so a send from 110 never leaves and the exposes stay read-only. The encoder (manufacturer code 0x1228, default response on, the frame
-// z2m sends; the gang label of the key picks the destination endpoint) stays in the converter lists and its frames stay pinned for the day the hub registers endpoint 110
-// (access round 2026-12-14, fix wave: review b4-I1).
+// led_feedback_mode is decoded and written: z2m writes cfgButtonLedPolarity from source endpoint 110 (z2m srcEndpoint: 110; TzConverter::src_endpoint), manufacturer code 0x1228, default
+// response on, the gang label of the key picks the destination endpoint. It is written from the hub's coordinator endpoint 110 — needs hub firmware that registers it (zhac-wired-core feat/coordinator-ep110)
+// (access round 2026-12-14, owner follow-up 2026-12-15).
 extern const FzConverter kFzTerncyWs01Config;
 extern const TzConverter kTzTerncyWs01OperationMode;
 extern const TzConverter kTzTerncyWs01WirelessLedStatus;
