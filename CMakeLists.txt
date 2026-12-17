@@ -4165,27 +4165,74 @@ add_test(NAME zhc_tier_check
 # ── Fuzzing (FINDINGS.md F31, tests/fuzz/README.md) ────────────────────
 # Each target is tests/fuzz/fuzz_<t>.cpp (LLVMFuzzerTestOneInput) and runs two
 # ways:
-#  * gcc replay, always built: the committed seeds plus fixed mutations of each,
-#    under ASan + UBSan, as ctest test fuzz_replay_<t>.
+#  * gcc replay, built wherever the toolchain has the sanitizer runtimes: the
+#    committed seeds plus fixed mutations of each, under ASan + UBSan, as ctest
+#    test fuzz_replay_<t>.
 #  * libFuzzer, -DZHC_FUZZ=ON with clang (CI's fuzz-smoke job):
 #      cmake -B build-fuzz -DZHC_FUZZ=ON \
 #            -DCMAKE_C_COMPILER=clang -DCMAKE_CXX_COMPILER=clang++ .
-#      cmake --build build-fuzz --target zhc_fuzz_parsers
-foreach(t parsers)
-    add_executable(zhc_fuzz_replay_${t}
-        tests/fuzz/fuzz_${t}.cpp tests/fuzz/replay_driver.cpp ${ZHC_PARSER_SRCS})
-    target_link_libraries(zhc_fuzz_replay_${t} PRIVATE zhc_core)
-    # -O1 as the libFuzzer build has it. Without an -O flag, gcc 15's libstdc++
-    # turns its own span/vector assertions on and they fire before ASan sees the
-    # over-read; gcc 13 (CI) does not. -O1 makes ASan the judge on both.
-    target_compile_options(zhc_fuzz_replay_${t} PRIVATE
-        -g -O1 -fsanitize=address,undefined -fno-sanitize-recover=all)
-    target_link_options(zhc_fuzz_replay_${t} PRIVATE -fsanitize=address,undefined)
-    add_test(NAME fuzz_replay_${t}
-             COMMAND zhc_fuzz_replay_${t}
-                     ${CMAKE_CURRENT_SOURCE_DIR}/tests/fuzz/seeds/${t} 200 4096)
-    set_tests_properties(fuzz_replay_${t} PROPERTIES TIMEOUT 120)
-endforeach()
+#      cmake --build build-fuzz --target zhc_fuzz_parsers zhc_fuzz_tuya
+# What each target links besides ZHC_PARSER_SRCS. The Tuya decoder needs only
+# definitions/tuya/_shared.cpp and what it pulls in (an nm closure over the ez
+# objects: these six files plus src/zcl, no registry, no device definition).
+set(ZHC_TUYA_FUZZ_SRCS
+    definitions/tuya/_shared.cpp
+    definitions/tuya/dp_extra.cpp
+    definitions/tuya/raw_write.cpp
+    definitions/_generic/_shared.cpp
+    definitions/lumi/_shared.cpp
+    definitions/_shared_tables/tables_tuya.cpp)
+set(ZHC_FUZZ_SRCS_parsers "")
+set(ZHC_FUZZ_SRCS_tuya ${ZHC_TUYA_FUZZ_SRCS})
+
+# The replay needs the sanitizer runtimes; a default build on a toolchain
+# without them (MSVC, a gcc with no libasan) skips it instead of failing.
+include(CheckCXXSourceCompiles)
+set(CMAKE_REQUIRED_FLAGS "-fsanitize=address,undefined")
+set(CMAKE_REQUIRED_LINK_OPTIONS "-fsanitize=address,undefined")
+check_cxx_source_compiles("int main() { return 0; }" ZHC_HAVE_SANITIZER_RUNTIME)
+unset(CMAKE_REQUIRED_FLAGS)
+unset(CMAKE_REQUIRED_LINK_OPTIONS)
+
+if(MSVC OR NOT ZHC_HAVE_SANITIZER_RUNTIME)
+    message(STATUS "fuzz replay: skipped (no -fsanitize=address,undefined here)")
+else()
+    foreach(t parsers tuya)
+        add_executable(zhc_fuzz_replay_${t}
+            tests/fuzz/fuzz_${t}.cpp tests/fuzz/replay_driver.cpp
+            ${ZHC_PARSER_SRCS} ${ZHC_FUZZ_SRCS_${t}})
+        target_link_libraries(zhc_fuzz_replay_${t} PRIVATE zhc_core)
+        # -O1 as the libFuzzer build has it. Without an -O flag, gcc 15's libstdc++
+        # turns its own span/vector assertions on and they fire before ASan sees the
+        # over-read; gcc 13 (CI) does not. -O1 makes ASan the judge on both.
+        target_compile_options(zhc_fuzz_replay_${t} PRIVATE
+            -g -O1 -fsanitize=address,undefined -fno-sanitize-recover=all)
+        target_link_options(zhc_fuzz_replay_${t} PRIVATE -fsanitize=address,undefined)
+        add_test(NAME fuzz_replay_${t}
+                 COMMAND zhc_fuzz_replay_${t}
+                         ${CMAKE_CURRENT_SOURCE_DIR}/tests/fuzz/seeds/${t} 200 4096)
+        set_tests_properties(fuzz_replay_${t} PROPERTIES TIMEOUT 120)
+    endforeach()
+    # Device cpps rely on zero-initialisation of unused fields, as zhc_definitions does.
+    target_include_directories(zhc_fuzz_replay_tuya PRIVATE ${CMAKE_CURRENT_SOURCE_DIR})
+    target_compile_options(zhc_fuzz_replay_tuya PRIVATE
+        $<$<CXX_COMPILER_ID:GNU,Clang,AppleClang>:-Wno-missing-field-initializers>)
+endif()
+
+# fuzz_tuya.cpp has one kExpanders row per expander the three Tuya headers
+# declare; an expander added without one is never fuzzed, so this fails instead.
+add_test(NAME fuzz_tuya_covers_expanders
+         COMMAND bash -c
+            "set -euo pipefail; d=${CMAKE_CURRENT_SOURCE_DIR}; \
+             a=$(grep -hoE 'bool tuya_dp_expand_[a-z0-9_]*[(]' \
+                     $d/definitions/tuya/_shared.hpp $d/definitions/tuya/dp_extra.hpp \
+                     $d/definitions/tuya/raw_write.hpp \
+                 | sed -e 's/^bool //' -e 's/[(]$//' | sort -u || true); \
+             b=$(grep -oE 'tuya_dp_expand_[a-z0-9_]*' $d/tests/fuzz/fuzz_tuya.cpp | sort -u || true); \
+             test -n \"$a\" || { echo 'no expander found in the Tuya headers' >&2; exit 1; }; \
+             diff <(echo \"$a\") <(echo \"$b\") || { \
+               echo '< declared in a header, > named in fuzz_tuya.cpp: add or remove the kExpanders row' >&2; \
+               exit 1; }")
 
 if(ZHC_FUZZ)
     # The code under test carries libFuzzer's coverage counters and ASan/UBSan
@@ -4194,11 +4241,13 @@ if(ZHC_FUZZ)
     target_compile_options(zhc_parser PRIVATE
         -g -O1 -fsanitize=fuzzer-no-link,address,undefined -fno-sanitize-recover=all)
     target_link_options(zhc_parser INTERFACE -fsanitize=address,undefined)
-    foreach(t parsers)
-        add_executable(zhc_fuzz_${t} tests/fuzz/fuzz_${t}.cpp)
+    foreach(t parsers tuya)
+        add_executable(zhc_fuzz_${t} tests/fuzz/fuzz_${t}.cpp ${ZHC_FUZZ_SRCS_${t}})
         target_link_libraries(zhc_fuzz_${t} PRIVATE zhc_parser)
         target_compile_options(zhc_fuzz_${t} PRIVATE
             -g -O1 -fsanitize=fuzzer,address,undefined -fno-sanitize-recover=all)
         target_link_options(zhc_fuzz_${t} PRIVATE -fsanitize=fuzzer,address,undefined)
     endforeach()
+    target_include_directories(zhc_fuzz_tuya PRIVATE ${CMAKE_CURRENT_SOURCE_DIR})
+    target_compile_options(zhc_fuzz_tuya PRIVATE -Wno-missing-field-initializers)
 endif()

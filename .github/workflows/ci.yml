@@ -3,9 +3,10 @@
 #
 # Host CI for the embedded-zhc device library (FINDINGS.md F17 + F31):
 # warnings-as-errors build + ctest under ASan/UBSan, plus a libFuzzer smoke
-# run over the wire-frame parsers. The gcc replay of the fuzz targets
-# (committed seeds + fixed mutations, ctest fuzz_replay_*) runs in host-tests;
-# libFuzzer itself runs only in fuzz-smoke, with clang.
+# run over the wire-frame parsers and the Tuya datapoint decoder. The gcc
+# replay of the fuzz targets (committed seeds + fixed mutations, ctest
+# fuzz_replay_*) runs in host-tests; libFuzzer itself runs only in fuzz-smoke,
+# with clang.
 name: ci
 on:
   push:
@@ -41,7 +42,7 @@ jobs:
         run: |
           cmake -B build-fuzz -DZHC_FUZZ=ON \
             -DCMAKE_C_COMPILER=clang -DCMAKE_CXX_COMPILER=clang++ .
-          cmake --build build-fuzz --target zhc_fuzz_parsers
+          cmake --build build-fuzz --target zhc_fuzz_parsers zhc_fuzz_tuya
       # Every object of the library under test must carry libFuzzer's coverage
       # counters and ASan's init call; without them the fuzzer runs blind (it
       # did, until this check). If the runner's clang names these symbols
@@ -56,14 +57,30 @@ jobs:
             echo "$sym: $c of $n objects"
             test "$c" -eq "$n"
           done
+          # fuzz_tuya compiles the definition sources it needs into its own
+          # objects; each one with code carries both symbols too. (tables_tuya.cpp
+          # holds data only, so it has no counters and is not checked.)
+          for o in tuya/_shared tuya/dp_extra tuya/raw_write _generic/_shared lumi/_shared; do
+            f=build-fuzz/CMakeFiles/zhc_fuzz_tuya.dir/definitions/$o.cpp.o
+            test -f "$f"
+            for sym in __sanitizer_cov_8bit_counters_init __asan_init; do
+              c=$(nm -A "$f" | grep -c " U $sym\$") || c=0
+              echo "$o $sym: $c"
+              test "$c" -eq 1
+            done
+          done
       - name: Fuzz each target for 60 s
         run: |
           mkdir -p artifacts
-          for t in parsers; do
+          failed=""
+          for t in parsers tuya; do
             mkdir -p corpus/$t
+            # A crash in one target must not cost the others their minute: note it, go on.
             ./build-fuzz/zhc_fuzz_$t -max_total_time=60 -timeout=10 -max_len=4096 \
-              -artifact_prefix=artifacts/$t- corpus/$t tests/fuzz/seeds/$t < /dev/null
+              -artifact_prefix=artifacts/$t- corpus/$t tests/fuzz/seeds/$t < /dev/null \
+              || failed="$failed $t"
           done
+          test -z "$failed" || { echo "fuzz target(s) failed:$failed" >&2; exit 1; }
       - name: Keep the failing inputs
         if: failure()
         uses: actions/upload-artifact@v4
