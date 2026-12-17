@@ -4206,7 +4206,9 @@ else()
         # turns its own span/vector assertions on and they fire before ASan sees the
         # over-read; gcc 13 (CI) does not. -O1 makes ASan the judge on both.
         target_compile_options(zhc_fuzz_replay_${t} PRIVATE
-            -g -O1 -fsanitize=address,undefined -fno-sanitize-recover=all)
+            -g -O1 -fsanitize=address,undefined -fno-sanitize-recover=all
+            # gcc's -O1 false positive (as the host suites in zhac-wired-core carry it)
+            $<$<CXX_COMPILER_ID:GNU>:-Wno-maybe-uninitialized>)
         target_link_options(zhc_fuzz_replay_${t} PRIVATE -fsanitize=address,undefined)
         add_test(NAME fuzz_replay_${t}
                  COMMAND zhc_fuzz_replay_${t}

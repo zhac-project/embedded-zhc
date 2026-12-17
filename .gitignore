@@ -14,3 +14,10 @@ compile_commands.json
 .vscode/
 .idea/
 .DS_Store
+# a crashing fuzz input: the gcc replay writes crash-replay-*, a libFuzzer run without -artifact_prefix writes the rest
+# in its working directory (tests/fuzz/README.md). Keep one as tests/fuzz/seeds/<target>/regress-<name>.
+crash-replay-*
+/crash-*
+/leak-*
+/timeout-*
+/oom-*
