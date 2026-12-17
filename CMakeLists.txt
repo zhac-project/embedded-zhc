@@ -4219,17 +4219,17 @@ else()
         $<$<CXX_COMPILER_ID:GNU,Clang,AppleClang>:-Wno-missing-field-initializers>)
 endif()
 
-# fuzz_tuya.cpp has one kExpanders row per expander the three Tuya headers
-# declare; an expander added without one is never fuzzed, so this fails instead.
+# fuzz_tuya.cpp has a kExpanders row for every tuya_dp_expand_* function declared
+# in definitions/tuya/*.hpp; an expander added without one is never fuzzed, so
+# this fails instead. (Device-local expand functions of single device files,
+# named otherwise, are not covered.)
 add_test(NAME fuzz_tuya_covers_expanders
          COMMAND bash -c
             "set -euo pipefail; d=${CMAKE_CURRENT_SOURCE_DIR}; \
-             a=$(grep -hoE 'bool tuya_dp_expand_[a-z0-9_]*[(]' \
-                     $d/definitions/tuya/_shared.hpp $d/definitions/tuya/dp_extra.hpp \
-                     $d/definitions/tuya/raw_write.hpp \
+             a=$(grep -hoE 'bool tuya_dp_expand_[a-z0-9_]*[(]' $d/definitions/tuya/*.hpp \
                  | sed -e 's/^bool //' -e 's/[(]$//' | sort -u || true); \
              b=$(grep -oE 'tuya_dp_expand_[a-z0-9_]*' $d/tests/fuzz/fuzz_tuya.cpp | sort -u || true); \
-             test -n \"$a\" || { echo 'no expander found in the Tuya headers' >&2; exit 1; }; \
+             test -n \"$a\" || { echo 'no expander found in definitions/tuya/*.hpp' >&2; exit 1; }; \
              diff <(echo \"$a\") <(echo \"$b\") || { \
                echo '< declared in a header, > named in fuzz_tuya.cpp: add or remove the kExpanders row' >&2; \
                exit 1; }")

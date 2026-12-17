@@ -2,10 +2,12 @@
 // SPDX-License-Identifier: Apache-2.0
 //
 // fuzz_tuya.cpp — fuzz target for the Tuya datapoint decoder: fz_tuya_datapoints
-// against a TuyaDatapointMap built from the input, with every multi-key expander
-// reachable. The decoder must be total over whatever the radio delivers, for any
-// datapoint type x flags x divisor x enum table x expander, each expander with
-// the cfg a definition gives it (see tests/fuzz/README.md for the input layout).
+// against a TuyaDatapointMap built from the input, with every expander function
+// (the tuya_dp_expand family) declared in definitions/tuya/*.hpp reachable. The
+// device-local expand functions of single device files, named otherwise, are not. The decoder must
+// be total over whatever the radio delivers, for any datapoint type x flags x
+// divisor x enum table x expander, each expander with the cfg a definition gives
+// it (see tests/fuzz/README.md for the input layout).
 //
 // Links only what definitions/tuya/_shared.cpp needs (CMake: ZHC_TUYA_FUZZ_SRCS),
 // not the 6000-source definitions library. Build + run: see fuzz_parsers.cpp;
@@ -17,16 +19,23 @@
 //           bits 4-5 enum table {none, 2 rows, 4 rows, none}
 //   expander byte: 0 = none, else kExpanders[(b - 1) % kExpanderCount]
 //
-// The expander table below must name every expander declared in the three Tuya
-// headers; the ctest fuzz_tuya_covers_expanders fails when one is missing.
+// The expander table below must name every such expander; the ctest
+// fuzz_tuya_covers_expanders fails when one is missing. New rows go at the END:
+// a regress-* seed names a row by its position.
 #include "fuzz.h"
 
-#include "definitions/tuya/_shared.hpp"
-#include "definitions/tuya/dp_extra.hpp"
-#include "definitions/tuya/raw_write.hpp"
 #include "zhc/runtime/dispatch.hpp"
 #include "zhc/runtime/store.hpp"
 #include "zhc/zcl/foundation.hpp"
+
+#include "definitions/tuya/_shared.hpp"
+#include "definitions/tuya/dp_extra.hpp"
+#include "definitions/tuya/pj1203a.hpp"
+#include "definitions/tuya/plus1.hpp"
+#include "definitions/tuya/radar_rows.hpp"
+#include "definitions/tuya/raw_write.hpp"
+#include "definitions/tuya/water_quality.hpp"
+#include "definitions/tuya/zy_m100.hpp"
 
 #include <cstddef>
 #include <cstdint>
@@ -50,13 +59,17 @@ const TuyaClampCfg      kClamp{0, 35};
 const TuyaFirstByteCfg  kFirstByte{kEnum4, 4};
 const TuyaSystemModeCfg kSystemMode{1, 2, kTuyaFcuSystemModes, 3, "cool", true};
 const TuyaSdm01V2       kSdm01V2{"v2_key", 10};
-// Record ids 4 and 8 sit where a 24-byte seed has them (records at 0, 4, 8, ...).
+// Record ids sit where a 24-byte seed has them (records at 0, 4, 8, ...).
 const TuyaThresholdDef  kThresholdDefs[] = {{4, "t4_on", "t4"}, {8, nullptr, "t8"}};
 const TuyaThresholdTable kThresholds{kThresholdDefs, 2};
-// The two xforms with a word table behind them; Div10 / Div2 are plain arithmetic.
+// One row per xform: BaudExp and DataFormat read a word table, Div2 sets the
+// interval flag in the device scratch, Div10 is plain arithmetic. DataFormat's id (9) is not in the 24-byte seed: a record it matches refuses the
+// whole datapoint unless its value is 81..84 (gen-alarm-xforms has one).
 const TuyaAlarmDef kAlarmDefs[] = {{4, "a4_on", "a4", TuyaAlarmXform::BaudExp},
-                                   {8, "a8_on", "a8", TuyaAlarmXform::DataFormat}};
-const TuyaAlarmTable kAlarms{kAlarmDefs, 2};
+                                   {9, "a9_on", "a9", TuyaAlarmXform::DataFormat},
+                                   {8, "a8_on", "a8", TuyaAlarmXform::Div10},
+                                   {12, "a12_on", "a12", TuyaAlarmXform::Div2}};
+const TuyaAlarmTable kAlarms{kAlarmDefs, 4};
 const TuyaScheduleDayCfg kScheduleDay{1, 5, 35, true};
 
 struct Expander {
@@ -64,7 +77,7 @@ struct Expander {
     const void*    cfg;
 };
 
-// One row per expander declared in _shared.hpp, dp_extra.hpp and raw_write.hpp.
+// One row per expander declared in definitions/tuya/*.hpp (pj1203a has four: one per kind).
 // nullptr: the expander never reads its cfg (or falls back when it is null).
 const Expander kExpanders[] = {
     // _shared.hpp
@@ -126,6 +139,17 @@ const Expander kExpanders[] = {
     {&tuya_dp_expand_holiday_boco, nullptr},
     {&tuya_dp_expand_schedules_list, nullptr},
     {&tuya_dp_expand_thermosphere, nullptr},
+    // the header-only expanders of the other definitions/tuya/*.hpp
+    {&tuya_dp_expand_plus1, nullptr},
+    {&tuya_dp_expand_div10_read, nullptr},
+    {&tuya_dp_expand_drop_zero, nullptr},
+    {&tuya_dp_expand_presence_ne0, nullptr},
+    {&tuya_dp_expand_ph_ble_yl01, nullptr},
+    // PJ-1203A, channel a: the four kinds assemble one set in the device scratch
+    {&tuya_dp_expand_pj1203a, &kPj1203aFlowA},
+    {&tuya_dp_expand_pj1203a, &kPj1203aPowerA},
+    {&tuya_dp_expand_pj1203a, &kPj1203aCurrentA},
+    {&tuya_dp_expand_pj1203a, &kPj1203aPfA},
 };
 constexpr std::size_t kExpanderCount = sizeof(kExpanders) / sizeof(kExpanders[0]);
 

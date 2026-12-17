@@ -17,6 +17,7 @@
 
 #include <cstdint>
 #include <cstring>
+#include <limits>
 
 #include "definitions/tuya/_shared.hpp"
 #include "definitions/tuya/dp.hpp"
@@ -76,7 +77,11 @@ inline void flush(DeviceRuntimeState& st, int c, FixedPayload<ZHC_FIXED_PAYLOAD_
         Value fl{}; fl.type = ValueType::StringRef; fl.str = producing ? "producing" : "consuming"; out.put(kFlowKey[c], fl);
         put_f(out, kCurrentKey[c], ch.current / 1000.0);
         Value pf{}; pf.type = ValueType::Int; pf.i = ch.pf; out.put(kPfKey[c], pf);
-        ch.published = producing ? -ch.power : ch.power;
+        // z2m publishes the negated power for a producing channel. -INT32_MIN (2^31) does not fit the 4-byte slot (the cache holds int32), so that one
+        // value saturates at INT32_MAX (0.1 W less in power_ab, a reading no meter sends); every other power negates exactly as before.
+        ch.published = !producing                                                ? ch.power
+                     : ch.power == std::numeric_limits<std::int32_t>::min()      ? std::numeric_limits<std::int32_t>::max()
+                                                                                 : -ch.power;
         ch.flags = static_cast<std::uint8_t>(ch.flags | kWasPublished);
         const Channel other = load(st, 1 - c);
         if (other.flags & kWasPublished) {

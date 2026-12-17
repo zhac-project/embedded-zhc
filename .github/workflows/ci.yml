@@ -31,6 +31,11 @@ jobs:
             -DCMAKE_CXX_FLAGS="-fsanitize=address,undefined -fno-sanitize-recover=all"
           cmake --build build -j"$(nproc)"
           ctest --test-dir build --output-on-failure
+      # The replay targets exist only where the toolchain links the sanitizers
+      # (CMake skips them otherwise): if that check ever regresses, the full
+      # ctest above would just not see them. This fails on zero tests found.
+      - name: The fuzz replay ran
+        run: ctest --test-dir build --output-on-failure -R fuzz_replay --no-tests=error
 
   fuzz-smoke:
     runs-on: ubuntu-latest

@@ -28,8 +28,11 @@ ZCL header and 2 sequence bytes, as `tools/fixture_runner.cpp` does.
 ## `fuzz_tuya.cpp`: the Tuya datapoint decoder
 
 Builds a `TuyaDatapointMap` from the input and runs `fz_tuya_datapoints` over the
-datapoint stream that follows, so every expander (`tuya_dp_expand_*`) is reached
-with the type, flags, divisor and enum table the input picks. It links only what
+datapoint stream that follows, so every expander function declared in
+`definitions/tuya/*.hpp` (the `tuya_dp_expand_*` family, 62 of them) is reached
+with the type, flags, divisor and enum table the input picks. The device-local
+expand functions of single device files and of a few helper headers (about 20,
+named otherwise) are not part of the target. It links only what
 `definitions/tuya/_shared.cpp` needs (`ZHC_TUYA_FUZZ_SRCS` in `CMakeLists.txt`),
 not the definitions library.
 
@@ -49,9 +52,10 @@ entry = dp_id | type | flags LE16 | b4 | expander
 | 5 | 0 = no expander, else `kExpanders[(b - 1) % kExpanderCount]` |
 
 `kExpanders` pairs each expander with the cfg a definition gives it (a valid
-table, key triple, spec ...). It has one row per expander declared in
-`definitions/tuya/{_shared,dp_extra,raw_write}.hpp`; the ctest
-`fuzz_tuya_covers_expanders` fails, naming it, when one has no row. The stream
+table, key triple, spec ...). It has a row for every expander declared in
+`definitions/tuya/*.hpp` (`pj1203a` has four, one per kind); the ctest
+`fuzz_tuya_covers_expanders` fails, naming it, when one has no row. New rows go
+at the end: a `regress-*` seed names a row by its position. The stream
 is the input's tail; each record's value is copied into its own exact-size block
 before the decoder sees it. The input reaches the code when `fz_tuya_datapoints`
 returns true.
@@ -108,7 +112,11 @@ Every `ok-*` seed must reach the code. `seeds/parsers/`:
   `dp_frame.dps` or a 0xEF00 `frame.hex`, behind a map of one entry per distinct
   dp with the record's type, flags and divisor 0);
 - `gen-exp-<NN>-{raw24,raw1,num}` (one datapoint through expander NN: 24 raw
-  bytes `00..17`, 1 raw byte `05`, the number 300).
+  bytes `00..17`, 1 raw byte `05`, the number 300);
+- `gen-flags-{enum,numeric,boolenum,saswell,schedule-day}`: hand-made maps for the
+  enum table, the Enum / Numeric / Bool flags, the divisors, the Saswell and the
+  old schedule-day codecs, which no fixture reaches; `gen-alarm-xforms`: one
+  alarm table record per xform.
 
 In either directory, `regress-*` is a fuzz finding, committed by hand.
 
