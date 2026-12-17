@@ -3,8 +3,9 @@
 #
 # Host CI for the embedded-zhc device library (FINDINGS.md F17 + F31):
 # warnings-as-errors build + ctest under ASan/UBSan, plus a libFuzzer smoke
-# run over the wire-frame parsers. NOTE: authored, not executed in the dev
-# sandbox (host toolchain broken there) — validate on first run.
+# run over the wire-frame parsers. The gcc replay of the fuzz targets
+# (committed seeds + fixed mutations, ctest fuzz_replay_*) runs in host-tests;
+# libFuzzer itself runs only in fuzz-smoke, with clang.
 name: ci
 on:
   push:
@@ -36,9 +37,37 @@ jobs:
       - uses: actions/checkout@v4
       - name: Install clang (libFuzzer)
         run: sudo apt-get update && sudo apt-get install -y clang
-      - name: Build + smoke-run the parser fuzzer
+      - name: Build the fuzz targets
         run: |
           cmake -B build-fuzz -DZHC_FUZZ=ON \
             -DCMAKE_C_COMPILER=clang -DCMAKE_CXX_COMPILER=clang++ .
           cmake --build build-fuzz --target zhc_fuzz_parsers
-          ./build-fuzz/zhc_fuzz_parsers -max_total_time=60 -runs=500000
+      # Every object of the library under test must carry libFuzzer's coverage
+      # counters and ASan's init call; without them the fuzzer runs blind (it
+      # did, until this check). If the runner's clang names these symbols
+      # differently, change the symbol here, never drop the check.
+      - name: The code under test is instrumented
+        run: |
+          n=$(ar t build-fuzz/libzhc_parser.a | wc -l)
+          test "$n" -gt 0
+          for sym in __sanitizer_cov_8bit_counters_init __asan_init; do
+            # grep -c exits 1 on a count of 0; the test below then fails, with the count printed.
+            c=$(nm -A build-fuzz/libzhc_parser.a | grep -c " U $sym\$") || c=0
+            echo "$sym: $c of $n objects"
+            test "$c" -eq "$n"
+          done
+      - name: Fuzz each target for 60 s
+        run: |
+          mkdir -p artifacts
+          for t in parsers; do
+            mkdir -p corpus/$t
+            ./build-fuzz/zhc_fuzz_$t -max_total_time=60 -timeout=10 -max_len=4096 \
+              -artifact_prefix=artifacts/$t- corpus/$t tests/fuzz/seeds/$t < /dev/null
+          done
+      - name: Keep the failing inputs
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: fuzz-smoke-artifacts
+          path: artifacts/
+          if-no-files-found: ignore

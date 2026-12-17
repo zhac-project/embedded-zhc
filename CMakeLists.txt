@@ -3,6 +3,11 @@
 cmake_minimum_required(VERSION 3.20)
 project(zhc_core CXX)
 
+# Fuzzing (FINDINGS.md F31, tests/fuzz/README.md). OFF by default; the libFuzzer
+# targets need clang and are built in CI only. Declared up here because it
+# decides whether this tree keeps -Werror.
+option(ZHC_FUZZ "Build the libFuzzer parser harness (clang only)" OFF)
+
 set(CMAKE_CXX_STANDARD 20)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 set(CMAKE_CXX_EXTENSIONS OFF)
@@ -19,17 +24,28 @@ target_include_directories(zhc_core INTERFACE
 # BUILD_INTERFACE so downstream consumers (firmware, host tooling) are
 # not forced to inherit -Werror — only this tree's own build trips on
 # warnings.
+#
+# The ZHC_FUZZ tree is clang-only and CI-only; clang has never compiled the
+# definition sources, so it keeps the warnings but not -Werror. Every gcc tree
+# (the gcc fuzz replay included) keeps -Werror.
+if(ZHC_FUZZ)
+    set(ZHC_WERROR "")
+else()
+    set(ZHC_WERROR "-Werror")
+endif()
 target_compile_options(zhc_core INTERFACE
-    $<BUILD_INTERFACE:$<$<CXX_COMPILER_ID:GNU,Clang,AppleClang>:-Wall -Wextra -Wpedantic -Werror>>
+    $<BUILD_INTERFACE:$<$<CXX_COMPILER_ID:GNU,Clang,AppleClang>:-Wall -Wextra -Wpedantic ${ZHC_WERROR}>>
     $<BUILD_INTERFACE:$<$<CXX_COMPILER_ID:MSVC>:/W4 /WX>>
 )
 
-add_library(zhc_parser STATIC
+# The wire-frame parsers. The fuzz replay builds these again, with sanitizers.
+set(ZHC_PARSER_SRCS
     src/zcl/header.cpp
     src/zcl/foundation.cpp
     src/zcl/decoder.cpp
     src/zcl/tuya_dp.cpp
 )
+add_library(zhc_parser STATIC ${ZHC_PARSER_SRCS})
 target_link_libraries(zhc_parser PUBLIC zhc_core)
 
 add_library(zhc_runtime STATIC
@@ -4146,18 +4162,43 @@ add_test(NAME zhc_tier_check
              done; \
              exit $missing")
 
-# ── Fuzzing (FINDINGS.md F31) ──────────────────────────────────────────
-# OFF by default. Enable with clang:
-#   cmake -B build-fuzz -DZHC_FUZZ=ON \
-#         -DCMAKE_C_COMPILER=clang -DCMAKE_CXX_COMPILER=clang++ .
-#   cmake --build build-fuzz --target zhc_fuzz_parsers
-# Fuzzes the ZCL/Tuya wire-frame walkers with libFuzzer + ASan + UBSan.
-option(ZHC_FUZZ "Build the libFuzzer parser harness (clang only)" OFF)
+# ── Fuzzing (FINDINGS.md F31, tests/fuzz/README.md) ────────────────────
+# Each target is tests/fuzz/fuzz_<t>.cpp (LLVMFuzzerTestOneInput) and runs two
+# ways:
+#  * gcc replay, always built: the committed seeds plus fixed mutations of each,
+#    under ASan + UBSan, as ctest test fuzz_replay_<t>.
+#  * libFuzzer, -DZHC_FUZZ=ON with clang (CI's fuzz-smoke job):
+#      cmake -B build-fuzz -DZHC_FUZZ=ON \
+#            -DCMAKE_C_COMPILER=clang -DCMAKE_CXX_COMPILER=clang++ .
+#      cmake --build build-fuzz --target zhc_fuzz_parsers
+foreach(t parsers)
+    add_executable(zhc_fuzz_replay_${t}
+        tests/fuzz/fuzz_${t}.cpp tests/fuzz/replay_driver.cpp ${ZHC_PARSER_SRCS})
+    target_link_libraries(zhc_fuzz_replay_${t} PRIVATE zhc_core)
+    # -O1 as the libFuzzer build has it. Without an -O flag, gcc 15's libstdc++
+    # turns its own span/vector assertions on and they fire before ASan sees the
+    # over-read; gcc 13 (CI) does not. -O1 makes ASan the judge on both.
+    target_compile_options(zhc_fuzz_replay_${t} PRIVATE
+        -g -O1 -fsanitize=address,undefined -fno-sanitize-recover=all)
+    target_link_options(zhc_fuzz_replay_${t} PRIVATE -fsanitize=address,undefined)
+    add_test(NAME fuzz_replay_${t}
+             COMMAND zhc_fuzz_replay_${t}
+                     ${CMAKE_CURRENT_SOURCE_DIR}/tests/fuzz/seeds/${t} 200 4096)
+    set_tests_properties(fuzz_replay_${t} PROPERTIES TIMEOUT 120)
+endforeach()
+
 if(ZHC_FUZZ)
-    add_executable(zhc_fuzz_parsers tests/fuzz/fuzz_parsers.cpp)
-    target_link_libraries(zhc_fuzz_parsers PRIVATE zhc_parser)
-    target_compile_options(zhc_fuzz_parsers PRIVATE
-        -g -O1 -fsanitize=fuzzer,address,undefined)
-    target_link_options(zhc_fuzz_parsers PRIVATE
-        -fsanitize=fuzzer,address,undefined)
+    # The code under test carries libFuzzer's coverage counters and ASan/UBSan
+    # checks too (without them the fuzzer ran blind); every consumer links the
+    # sanitizer runtime.
+    target_compile_options(zhc_parser PRIVATE
+        -g -O1 -fsanitize=fuzzer-no-link,address,undefined -fno-sanitize-recover=all)
+    target_link_options(zhc_parser INTERFACE -fsanitize=address,undefined)
+    foreach(t parsers)
+        add_executable(zhc_fuzz_${t} tests/fuzz/fuzz_${t}.cpp)
+        target_link_libraries(zhc_fuzz_${t} PRIVATE zhc_parser)
+        target_compile_options(zhc_fuzz_${t} PRIVATE
+            -g -O1 -fsanitize=fuzzer,address,undefined -fno-sanitize-recover=all)
+        target_link_options(zhc_fuzz_${t} PRIVATE -fsanitize=fuzzer,address,undefined)
+    endforeach()
 endif()
