@@ -74,7 +74,6 @@ extern const PreparedDefinition kDef_ZG_204ZV;
 extern const PreparedDefinition kDefGen_ZG_204ZX;
 extern const PreparedDefinition kDefGen_ZG_205ZL;
 extern const PreparedDefinition kDefGen_ZG_205ZL_TS0225;
-extern const PreparedDefinition kDefGen_ZG_205ZL_CK;
 extern const PreparedDefinition kDefGen_ZG_222Z;
 extern const PreparedDefinition kDef_ZG_223Z;
 extern const PreparedDefinition kDefGen_ZG_225Z;
@@ -1310,7 +1309,6 @@ extern const PreparedDefinition* const kTuyaRegistry[] = {
     &kDefGen_ZG_204ZX,
     &kDefGen_ZG_205ZL,
     &kDefGen_ZG_205ZL_TS0225,
-    &kDefGen_ZG_205ZL_CK,
     &kDefGen_ZG_222Z,
     &kDef_ZG_223Z,
     &kDefGen_ZG_225Z,
