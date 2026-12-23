@@ -87,9 +87,7 @@ add_library(zhc_definitions OBJECT
     definitions/tuya/TZE200_temp.cpp
     definitions/tuya/TZE200_co2.cpp
     definitions/tuya/TZE200_motion.cpp
-    definitions/tuya/TZE200_alarm.cpp
     definitions/tuya/TZE200_plug_metering.cpp
-    definitions/tuya/TZE200_trv.cpp
     definitions/tuya/TS0001.cpp
     definitions/tuya/gq8b1uv.cpp
     definitions/tuya/U86KWF_ZPSJ.cpp
@@ -111,19 +109,15 @@ add_library(zhc_definitions OBJECT
     definitions/tuya/TS0501B.cpp
     definitions/tuya/TS110E.cpp
     definitions/tuya/TZE200_vzekyi4c.cpp
-    definitions/tuya/TZE200_co_alarm.cpp
     definitions/tuya/TS0601_dimmer_1_gang_2.cpp
     definitions/tuya/1_ZB_WSD.cpp
     definitions/tuya/TZE200_formaldehyde.cpp
     definitions/tuya/TZE200_voc.cpp
     definitions/tuya/TZE200_smoke2.cpp
-    definitions/tuya/TZE200_vibration.cpp
     definitions/tuya/TZE200_airquality.cpp
-    definitions/tuya/TZE200_pm25.cpp
     definitions/tuya/TZE200_switch_countdown.cpp
     definitions/tuya/TZE200_switch_2gang.cpp
     definitions/tuya/TZE204_plug.cpp
-    definitions/tuya/TZE200_trv_v2.cpp
     definitions/tuya/TS0043.cpp
     definitions/tuya/TS0044.cpp
     definitions/tuya/TS004F.cpp
@@ -179,7 +173,6 @@ add_library(zhc_definitions OBJECT
     definitions/tuya/TS0041A.cpp
     definitions/tuya/TS0046.cpp
     definitions/tuya/TZE200_pet_feeder.cpp
-    definitions/tuya/TZE200_fall.cpp
     definitions/tuya/SPM01.cpp
     definitions/tuya/ME173.cpp
     definitions/tuya/SP107E_Zigbee.cpp
@@ -244,7 +237,6 @@ add_library(zhc_definitions OBJECT
     definitions/tuya/TZE200_wall_airq.cpp
     definitions/tuya/S_LUX_ZB.cpp
     definitions/tuya/TZE200_vanadium.cpp
-    definitions/tuya/TZE200_scene_2g.cpp
     definitions/tuya/TZE200_switch_3g_cd.cpp
     definitions/tuya/TZE200_dual_dimmer.cpp
     definitions/tuya/TZE200_rf_ctrl.cpp
@@ -370,7 +362,6 @@ add_library(zhc_definitions OBJECT
     definitions/tuya/TS0504B.cpp
     definitions/tuya/TZE200_aao6qtcs.cpp
     definitions/tuya/TZE200_bqcqqjpb.cpp
-    definitions/tuya/TZE200_c88teujp.cpp
     definitions/tuya/TZE200_dsjszp0x.cpp
     definitions/tuya/TZE200_g1o5lwkd.cpp
     definitions/tuya/TZE200_tz32mtia.cpp
@@ -1080,6 +1071,9 @@ target_link_libraries(zhc_wave_e_tests PRIVATE zhc_definitions)
 
 add_executable(zhc_lumi_registry_tests tests/test_lumi_registry.cpp)
 target_link_libraries(zhc_lumi_registry_tests PRIVATE zhc_definitions)
+# Every id a definition names comes back to a definition of the same vendor.
+add_executable(zhc_registry_owners_tests tests/test_registry_owners.cpp)
+target_link_libraries(zhc_registry_owners_tests PRIVATE zhc_definitions)
 
 add_executable(zhc_lumi_switch_reports_tests tests/test_lumi_switch_reports.cpp)
 target_link_libraries(zhc_lumi_switch_reports_tests PRIVATE zhc_definitions)
@@ -3717,6 +3711,7 @@ add_test(NAME zhc_wave_c_tests        COMMAND zhc_wave_c_tests)
 add_test(NAME zhc_wave_d_tests        COMMAND zhc_wave_d_tests)
 add_test(NAME zhc_wave_e_tests        COMMAND zhc_wave_e_tests)
 add_test(NAME zhc_lumi_registry_tests COMMAND zhc_lumi_registry_tests)
+add_test(NAME zhc_registry_owners_tests COMMAND zhc_registry_owners_tests)
 add_test(NAME zhc_tuya_matcher_tests  COMMAND zhc_tuya_matcher_tests)
 add_test(NAME zhc_fingerprint_match_tests COMMAND zhc_fingerprint_match_tests)
 add_test(NAME zhc_dispatch_tz_override_tests COMMAND zhc_dispatch_tz_override_tests)

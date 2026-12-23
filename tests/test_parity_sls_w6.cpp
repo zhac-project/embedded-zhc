@@ -5168,24 +5168,16 @@ void w6_t7c2_binbool() {
     int bad = 0;
     for (const Row& r : rows) {
         const PreparedDefinition* d = resolve(r.zm, r.manu);
-        if (!is(d, r.model)) {
-            // By name only where exactly one definition carries it (QT06_2): z2m's names are shared by several definitions since
-            // Task 32, and the first of them is not the one this fingerprint belongs to.
-            int n = 0;
-            const PreparedDefinition* only = nullptr;
-            for (const PreparedDefinition* x : registries())
-                if (is(x, r.model)) { ++n; only = x; }
-            d = n == 1 ? only : nullptr;
-        } else {
-            // The model was the generated, per-fingerprint name before Task 32, so the pin meant "the definition made for this fingerprint".
-            // With the shared z2m name the definition must also list this fingerprint itself.
-            bool lists = false;
+        // The model was the generated, per-fingerprint name before Task 32, so the pin meant "the definition made for this
+        // fingerprint". With the shared z2m name the definition must also list this fingerprint itself.
+        bool lists = false;
+        if (d) {
             for (std::size_t i = 0; i < d->manufacturer_names_count; ++i) lists |= std::strcmp(d->manufacturer_names[i], r.manu) == 0;
             for (std::size_t i = 0; i < d->fingerprints_count; ++i)
                 lists |= d->fingerprints[i].model && d->fingerprints[i].manufacturer && std::strcmp(d->fingerprints[i].model, r.zm) == 0 &&
                          std::strcmp(d->fingerprints[i].manufacturer, r.manu) == 0;
-            if (!lists) d = nullptr;
         }
+        if (!is(d, r.model) || !lists) d = nullptr;
         if (!d) { std::printf("  binbool: %s missing\n", r.model); ++bad; continue; }
         const auto t = tuya_dp(*d, r.dp, r.type, {r.on});
         const auto f = tuya_dp(*d, r.dp, r.type, {static_cast<std::uint8_t>(1 - r.on)});

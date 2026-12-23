@@ -9,7 +9,9 @@
 // z2m-source: nous.ts #E6 + lib/legacy.ts fz.nous_lcd_temperature_humidity_sensor.
 //   DP 1=temperature/10, 2=humidity, 4=battery, 9=temperature_unit_convert,
 //   10=max_temperature/10, 11=min_temperature/10, 12=max_humidity,
-//   13=min_humidity, 14=temperature_alarm, 15=humidity_alarm.
+//   13=min_humidity, 14=temperature_alarm, 15=humidity_alarm,
+//   17=temperature_report_interval, 18=humidity_report_interval,
+//   19=temperature_sensitivity/10, 20=humidity_sensitivity.
 // Hand-fixed (z2m v26.139.0): the exposes are z2m's list for the keys this definition decodes (access, unit, bounds, description, category), without the generator's
 // placeholder `state` / `action` rows.
 #include "definitions/tuya/_shared.hpp"
@@ -32,6 +34,10 @@ constexpr ::zhc::tuya::TuyaDpMapEntry kEntries_E6[] = {
     { 13, "min_humidity",             ::zhc::TuyaDpType::Numeric, 1,  nullptr,      0, 0 },
     { 14, "temperature_alarm",        ::zhc::TuyaDpType::Enum,    0,  kAlarm_E6,    3, 0 },
     { 15, "humidity_alarm",           ::zhc::TuyaDpType::Enum,    0,  kAlarm_E6,    3, 0 },
+    { 17, "temperature_report_interval", ::zhc::TuyaDpType::Numeric, 1,  nullptr,   0, 0 },
+    { 18, "humidity_report_interval", ::zhc::TuyaDpType::Numeric, 1,  nullptr,      0, 0 },
+    { 19, "temperature_sensitivity",  ::zhc::TuyaDpType::Numeric, 10, nullptr,      0, 0 },
+    { 20, "humidity_sensitivity",     ::zhc::TuyaDpType::Numeric, 1,  nullptr,      0, 0 },
 };
 constexpr ::zhc::tuya::TuyaDatapointMap kMap_E6{
     kEntries_E6, sizeof(kEntries_E6) / sizeof(kEntries_E6[0]) };
@@ -74,8 +80,11 @@ constexpr Expose kExp_E6[] = {
     {"humidity_alarm", ExposeType::Enum, Access::State, nullptr, "Humidity alarm status", kEnum_E6_humidity_alarm, 3},
     {"max_humidity", ExposeType::Numeric, Access::StateSet, "%", "Alarm humidity max", nullptr, 0, ExposeCategory::State, 1, 100},
     {"min_humidity", ExposeType::Numeric, Access::StateSet, "%", "Alarm humidity min", nullptr, 0, ExposeCategory::State, 1, 100},
+    {"temperature_sensitivity", ExposeType::Numeric, Access::StateSet, "\xc2\xb0""C", "Temperature sensitivity", nullptr, 0, ExposeCategory::State, 1, 500, 1, 1},
+    {"temperature_report_interval", ExposeType::Numeric, Access::StateSet, "min", "Temperature Report interval", nullptr, 0, ExposeCategory::State, 1, 120, 1},
+    {"humidity_sensitivity", ExposeType::Numeric, Access::StateSet, "%", "Humidity sensitivity", nullptr, 0, ExposeCategory::State, 1, 100, 1},
 };
-static constexpr const auto& kBind_E6 = ::zhc::shared_tables::kTbl_BindingSpec_e5042bbc549b;
+static constexpr const auto& kBind_E6 = ::zhc::shared_tables::kTbl_BindingSpec_47f6a834d481;
 constexpr TzConverter kTzDp_E6{
     .key         = nullptr,                // wildcard — claims any mapped key
     .cluster     = "manuSpecificTuya",

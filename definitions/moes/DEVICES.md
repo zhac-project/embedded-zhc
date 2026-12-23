@@ -77,7 +77,7 @@ Phase 1 + Phase 2 parity work landed 2026-04-27 (see `docs/parity/MOES_PARITY.md
 **Status:** ✅ FULL  
 **z2m vendor:** `Moes`  
 **Fingerprints (3):** `_TZE204_xtrnjaoz`, `_TZE200_xtrnjaoz`, `_TZE284_8whfphjv`  
-**ZHC port files (7):** `Gen__TZE200_xtrnjaoz.cpp`, `Gen__TZE204_xtrnjaoz.cpp`, `Gen__TZE284_8whfphjv.cpp`, `Moe_GM25TEQ_TYZ_2_25.cpp`, `Moes__TZE200_xtrnjaoz.cpp`, `Moes__TZE204_xtrnjaoz.cpp`, `Moes__TZE284_8whfphjv.cpp`
+**ZHC port files (4):** `Gen__TZE200_xtrnjaoz.cpp`, `Gen__TZE204_xtrnjaoz.cpp`, `Gen__TZE284_8whfphjv.cpp`, `Moe_GM25TEQ_TYZ_2_25.cpp`
 
 | Aspect | z2m | ZHC |
 |---|---|---|
@@ -381,7 +381,7 @@ Phase 1 + Phase 2 parity work landed 2026-04-27 (see `docs/parity/MOES_PARITY.md
 **Status:** ✅ FULL  
 **z2m vendor:** `Moes`  
 **Fingerprints (1):** `_TZE284_upt8lzi0`  
-**ZHC port files (3):** `Gen__TZE284_upt8lzi0.cpp`, `Moe_ZS_SF_EUC_WH_MS.cpp`, `Moes__TZE284_upt8lzi0.cpp`
+**ZHC port files (2):** `Gen__TZE284_upt8lzi0.cpp`, `Moe_ZS_SF_EUC_WH_MS.cpp`
 
 | Aspect | z2m | ZHC |
 |---|---|---|
@@ -527,7 +527,7 @@ Phase 1 + Phase 2 parity work landed 2026-04-27 (see `docs/parity/MOES_PARITY.md
 **Status:** 🟡 PARTIAL  
 **z2m vendor:** `Moes`  
 **Fingerprints (3):** `_TZE200_b6wax7g0`, `_TZE200_qsoecqlk`, `_TZE200_6y7kyjga`  
-**ZHC port files (4):** `Moe_BRT_100_TRV.cpp`, `Moes__TZE200_6y7kyjga.cpp`, `Moes__TZE200_b6wax7g0.cpp`, `Moes__TZE200_qsoecqlk.cpp`
+**ZHC port files (3):** `Moe_BRT_100_TRV.cpp`, `Moes__TZE200_6y7kyjga.cpp`, `Moes__TZE200_qsoecqlk.cpp`
 
 | Aspect | z2m | ZHC |
 |---|---|---|
@@ -543,7 +543,7 @@ Phase 1 + Phase 2 parity work landed 2026-04-27 (see `docs/parity/MOES_PARITY.md
 **Status:** 🟡 PARTIAL  
 **z2m vendor:** `Moes`  
 **Fingerprints (1):** `_TZ3002_vaq2bfcu`  
-**ZHC port files (2):** `Moe_SR_ZS.cpp`, `Moes__TZ3002_vaq2bfcu.cpp`
+**ZHC port files (1):** `Moe_SR_ZS.cpp`
 
 | Aspect | z2m | ZHC |
 |---|---|---|
@@ -575,7 +575,7 @@ Phase 1 + Phase 2 parity work landed 2026-04-27 (see `docs/parity/MOES_PARITY.md
 **Status:** 🟡 PARTIAL  
 **z2m vendor:** `Moes`  
 **Fingerprints (2):** `_TZE200_amp6tsvy`, `_TZE200_tviaymwx`  
-**ZHC port files (3):** `Moe_ZTS_EU_1gang.cpp`, `Moes__TZE200_amp6tsvy.cpp`, `Moes__TZE200_tviaymwx.cpp`
+**ZHC port files (2):** `Moe_ZTS_EU_1gang.cpp`, `Moes__TZE200_tviaymwx.cpp`
 
 | Aspect | z2m | ZHC |
 |---|---|---|

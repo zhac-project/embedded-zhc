@@ -1698,6 +1698,7 @@ constexpr ::zhc::Expose kTbl_Expose_51ba8a6dc923[24] = {
     {"power_factor_b", ExposeType::Numeric, Access::State, "%", nullptr, nullptr, 0},
     {"power_factor_c", ExposeType::Numeric, Access::State, "%", nullptr, nullptr, 0},
 };
+constexpr const char* kRunningStateIdleHeat[] = { "idle", "heat" };
 constexpr ::zhc::Expose kTbl_Expose_530a2c69bd7f[17] = {
     { "current_heating_setpoint",      ExposeType::Numeric, ::zhc::Access::StateSet, "°C",    nullptr, nullptr, 0 },
     { "local_temperature",             ExposeType::Numeric, ::zhc::Access::State,    "°C",    nullptr, nullptr, 0 },
@@ -1715,7 +1716,7 @@ constexpr ::zhc::Expose kTbl_Expose_530a2c69bd7f[17] = {
     { "boost_heating_countdown",       ExposeType::Numeric, ::zhc::Access::State,    "s",     nullptr, nullptr, 0 },
     { "boost_heating_countdown_time_set",ExposeType::Numeric, ::zhc::Access::StateSet, "s",   nullptr, nullptr, 0 },
     { "eco_mode",                      ExposeType::Binary,  ::zhc::Access::StateSet, nullptr, nullptr, nullptr, 0 },
-    { "running_state",                 ExposeType::Binary,  ::zhc::Access::State,    nullptr, nullptr, nullptr, 0 },
+    { "running_state",                 ExposeType::Enum,    ::zhc::Access::State,    nullptr, nullptr, kRunningStateIdleHeat, 2 },
 };
 constexpr ::zhc::Expose kTbl_Expose_53a8b7964206[12] = {
     {"state", ExposeType::Binary, Access::StateSet, nullptr, nullptr, nullptr, 0},

@@ -10,6 +10,7 @@
 // (note: these DP ids differ from NAS-AB02B0's neo_t_h_alarm).
 // z2m-source: neo.ts #NAS-AB02B2 + lib/legacy.ts fz.neo_alarm
 //             (dataPoints.neoAO* DP numbers).
+#include "definitions/neo/melody.hpp"
 #include "definitions/tuya/_shared.hpp"
 #include "definitions/tuya/extend.hpp"
 #include "definitions/_shared_tables/tables.hpp"
@@ -26,7 +27,7 @@ constexpr ::zhc::tuya::TuyaDpMapEntry kEntries_AB02B2[] = {
     { 7,  "duration",      ::zhc::TuyaDpType::Numeric, 1, nullptr, 0 },              // neoAODuration
     { 13, "alarm",         ::zhc::TuyaDpType::Bool,    1, nullptr, 0 },              // neoAOAlarm
     { 15, "battpercentage", ::zhc::TuyaDpType::Numeric, 1, nullptr, 0 },             // neoAOBattPerc
-    { 21, "melody",        ::zhc::TuyaDpType::Numeric, 1, nullptr, 0 },              // neoAOMelody
+    { 21, "melody",        ::zhc::TuyaDpType::Enum,    1, kMelodies, 18 },           // neoAOMelody
 };
 constexpr ::zhc::tuya::TuyaDatapointMap kMap_AB02B2{
     kEntries_AB02B2, sizeof(kEntries_AB02B2) / sizeof(kEntries_AB02B2[0]) };
@@ -66,7 +67,7 @@ constexpr Expose kExposes_NAS_AB02B2[] = {
     {"alarm",          ExposeType::Binary,  Access::StateSet, nullptr, nullptr, nullptr, 0},
     {"duration",       ExposeType::Numeric, Access::StateSet, "s",  nullptr, nullptr, 0},
     {"volume",         ExposeType::Enum,    Access::StateSet, nullptr, nullptr, nullptr, 0},
-    {"melody",         ExposeType::Numeric, Access::StateSet, nullptr, nullptr, nullptr, 0},
+    {"melody",         ExposeType::Enum,    Access::StateSet, nullptr, nullptr, kMelodyValues, 18},
     {"battpercentage", ExposeType::Numeric, Access::State,    "%",  nullptr, nullptr, 0},
 };
 

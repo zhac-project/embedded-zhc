@@ -215,12 +215,6 @@ constexpr ::zhc::tuya::TuyaDpMapEntry kTbl_TuyaDpMapEntry_179c9504d1d5[8] = {
 constexpr ::zhc::tuya::TuyaDpMapEntry kTbl_TuyaDpMapEntry_196005c97452[1] = {
     { 1, "action", ::zhc::TuyaDpType::Enum, 1, ::zhc::shared_tables::kTbl_TuyaEnumEntry_320fb48cab48, sizeof(::zhc::shared_tables::kTbl_TuyaEnumEntry_320fb48cab48)/sizeof(::zhc::shared_tables::kTbl_TuyaEnumEntry_320fb48cab48[0]) },
 };
-constexpr ::zhc::tuya::TuyaDpMapEntry kTbl_TuyaDpMapEntry_1b65f6829e85[4] = {
-    { 1, "state", ::zhc::TuyaDpType::Enum, 1, ::zhc::shared_tables::kTbl_TuyaEnumEntry_63eeb7786e6b, sizeof(::zhc::shared_tables::kTbl_TuyaEnumEntry_63eeb7786e6b)/sizeof(::zhc::shared_tables::kTbl_TuyaEnumEntry_63eeb7786e6b[0]) },
-    { 9, "position", ::zhc::TuyaDpType::Numeric, 1, nullptr, 0, ::zhc::tuya::kTuyaDpFlagInvertPosition },
-    { 8, "position", ::zhc::TuyaDpType::Numeric, 1, nullptr, 0, ::zhc::tuya::kTuyaDpFlagInvertPosition },
-    { 11, "motor_direction", ::zhc::TuyaDpType::Enum, 1, ::zhc::shared_tables::kTbl_TuyaEnumEntry_7632ffaebe7f, sizeof(::zhc::shared_tables::kTbl_TuyaEnumEntry_7632ffaebe7f)/sizeof(::zhc::shared_tables::kTbl_TuyaEnumEntry_7632ffaebe7f[0]) },
-};
 constexpr ::zhc::tuya::TuyaDpMapEntry kTbl_TuyaDpMapEntry_1c037f5f7606[15] = {
     { 1, "state_l1", ::zhc::TuyaDpType::Bool, 1, nullptr, 0, 0 },
     { 2, "state_l2", ::zhc::TuyaDpType::Bool, 1, nullptr, 0, 0 },
@@ -485,9 +479,9 @@ constexpr ::zhc::tuya::TuyaDpMapEntry kTbl_TuyaDpMapEntry_4578ae12ec08[17] = {
     { 3,   "local_temperature",               ::zhc::TuyaDpType::Numeric, 10, nullptr, 0, 0 },
     { 4,   "boost_heating",                   ::zhc::TuyaDpType::Bool,    1,  nullptr, 0, 0 },
     { 5,   "boost_heating_countdown",         ::zhc::TuyaDpType::Numeric, 1,  nullptr, 0, 0 },
-    { 7,   "running_state",                   ::zhc::TuyaDpType::Bool,    1,  nullptr, 0, 0 },
+    { 7,   "running_state",                   ::zhc::TuyaDpType::Bool,    1,  ::zhc::shared_tables::kTbl_TuyaEnumEntry_0ec3430de470, 2, ::zhc::tuya::kTuyaDpFlagBoolEnum },   // 1 = idle
     { 8,   "window_detection",                ::zhc::TuyaDpType::Bool,    1,  nullptr, 0, 0 },
-    { 9,   "window",                          ::zhc::TuyaDpType::Bool,    1,  nullptr, 0, 0 },
+    { 9,   "window",                          ::zhc::TuyaDpType::Bool,    1,  nullptr, 0, ::zhc::tuya::kTuyaDpFlagInvertBool },   // 1 = closed
     { 13,  "child_lock",                      ::zhc::TuyaDpType::Bool,    1,  nullptr, 0, 0 },
     { 14,  "battery",                         ::zhc::TuyaDpType::Numeric, 1,  nullptr, 0, 0 },
     { 103, "boost_heating_countdown_time_set",::zhc::TuyaDpType::Numeric, 1,  nullptr, 0, 0 },
