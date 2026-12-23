@@ -67,12 +67,8 @@ embedded-zhc/
 ```
 
 Device definitions are ordinary C++: read them, change them and send a
-pull request, files under `generated/` included. Those are imported from
-zigbee-herdsman-converters by the maintainer's import scripts, which are
-not part of this repo and not needed to build or change anything here.
-When a pull request changes one, the maintainer moves that definition to
-a hand-kept file next to it (marked `// Tier 2`), so the next import
-keeps the change.
+pull request, files under `generated/` included. Edit the file where it
+is; one device, one file.
 
 ## License
 

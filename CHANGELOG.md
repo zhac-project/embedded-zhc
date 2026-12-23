@@ -1946,6 +1946,21 @@ misaligned). The P4 rev3x image is about 94 % of its 6 MB app slot. The definiti
 - **Tuya fans, water valves and meters follow Zigbee2MQTT (part 1).** **Water valves and meters** (TS0601_water_valve `_TZE200_vuwtqx0t` / `_TZE284_vuwtqx0t`, TS0601_water_meter `_TZE284_ajlu4cud`): the battery voltage is `voltage` in mV (raw x 10, a report of 36 is 360), and `meter_id` also reads from a text datapoint (it was only read from a number); the TS0601_heat_meter `meter_id` is a text expose. **Breaking:** water valves / meters: `battery_voltage` -> `voltage` (mV, z2m; the old key was the raw value / 100 and the new one is the raw value x 10, so the two differ by a factor of 1000: 0.36 became 360, a rule on the old key needs the new key and its threshold times 1000). TS0601_heat_meter `meter_id` is now a text expose. **TS0601_fan_5_levels_and_light_switch** (`_TZE200_lawxy9e2`, `_TZE204_lawxy9e2`): `speed` is a numeric 1..5 expose (it was a list "1".."5"; the value is still the word), and a speed step the device sends that the list does not name reads as "5". **Ceiling fan module `_TZE284_z5jz7wpo`**: `countdown_hours` (0.25..12 h, step 0.25, written as seconds up to 12 h) and `speed` (the five steps are 51 / 102 / 153 / 204 / 255; a write snaps to the nearest step) are decoded and written (they were dead exposes; the raw `dp_2` / `dp_3` keys are gone). **GIEX GX03**: `timer_1` / `timer_2` (1..1440 min) start the watering of each valve. **SP107E-Zigbee**: the strip colour (datapoint 5) is `hue` (0..360) and `saturation` (0..100) and can be set with `hue` + `saturation` or `color_hs` (`"hue,saturation"`); the falling-dot colour (datapoint 113) is not ported. Not done yet: water valve / meter `month_consumption`, `daily_consumption`, `faults`, `reverse_water_consumed`, `flow_rate`, `report_period` (meter), the fan-and-light module settings (DP12 indicator, magic packet audit), TS0049, LYAI-14, HZ-WT02, ZPV-01, MG-BJQ002, PC311-Z-TY, ZAS-01P, HYT001ZB, ZHT-002, TS0111 valve, C3007, and the GX03 valve-state side effects.
 - **Tuya scene panel names follow Zigbee2MQTT (part 1).** The name datapoints of the 4-gang scene panels are now read and written as text: **07P4** (`_TZE284_0or4eirj`) `switch_name_l1..4`, `scene_name_l1..4`, `led_switch_name_l1..4` and `cover_name_l1..4` (the text itself, UTF-8); **M8Pro** (`_TZE284_atuj3i0w`) `name_l1..4` and `scene_name_l1..4` (4 hex digits per UTF-8 byte, Zigbee2MQTT's `convLocal.name`); **F3-Pro** (`_TZE284_7zazvlyn`, `_TZE284_idn2htgu`) `switch_name_l1..4`, `scene_name_l1..8`, `cover_name_l1..4` and `led_switch_name_l1..4` (UTF-16BE hex, the written text is trimmed). A name is at most 55 characters of datapoint text (07P4) or 13 characters / bytes of hex text (M8Pro, F3-Pro); a longer or invalid name is refused, never cut. **Breaking:** F3-Pro name keys were published as raw bytes (the hex text); they are now the decoded text, so a rule that compared the hex text needs the name. Not done yet: the weather forecast of M8Pro / 07P4 / F3-Pro / M9Pro (`temperature_N`, `condition_N`, the reply to the panel's weather request), M9Pro `name` / `nameTrunc` names.
 
+### Removed
+
+- Nothing changes for a device that exists: every model id and manufacturer name of a real device resolves to
+  the same definition as before.
+- 62 Tuya definitions for manufacturer names no device can report (`_TZE200_rice_cooker`, `_TZE200_fridge`,
+  `_TZE200_scada`, …). They no longer count as supported devices.
+- Definition files that were never used: ones in no build or registry, and ones that another definition of the
+  same vendor always won over.
+- Library parts without a user, for code that builds against this library: the timer scheduler
+  (`runtime/timer.hpp`, `RuntimeContext::timers`), `find_definition_by_model` (use `find_definition`), the
+  `kFzTuyaOnOffAction` / `MultiAction` / `ButtonAction` names (use `kFzTuyaActionFlat` / `PerEp`),
+  `lumi/extend.hpp`, the placeholder helpers of `modern_extend.hpp` and `tuya/extend.hpp`, the old schedule-day
+  datapoint flag, unused converters, shared tables and capacity macros, and the retired expose generator.
+- Contributing: a device is edited in the file where it is; one device, one file.
+
 ## [v2026120401] - 2026-12-04
 
 Everything up to and including v2026120401. This list was not split per release before, so it also

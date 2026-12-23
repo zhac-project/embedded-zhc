@@ -63,10 +63,8 @@ Device definitions live under `definitions/<vendor>/` as C++20
 1. Check whether the device exists in an upstream z2m file — most
    work is mechanical adaptation from the TypeScript definition.
 2. Fast path: copy the definition of a similar device (most vendors
-   have several) and adapt it. Changing an existing definition is
-   welcome too, one under `generated/` included: say so in the PR, and
-   the maintainer moves it to a hand-kept `// Tier 2` file so the next
-   import from z2m keeps your change.
+   have several) and adapt it. To change an existing device, edit the
+   file where it is, `generated/` included: one device, one file.
 3. Always preserve the `// z2m-source:` comment pointing at the
    upstream origin — keeps attribution intact.
 4. Add a host test under `tests/` covering at least the
