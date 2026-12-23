@@ -8,7 +8,8 @@
 // genOnOff bind is dropped (z2m binds no genOnOff). DEFERRED: z2m binds to
 // coordinator EP 11 and answers the RTS's setpoint reads from there
 // (wiserRtsInstallCustomReadResponse, R134) — coordinator firmware work. The
-// leftover kFzOnOff / kTzOnOff / `state` are pre-existing (z2m has no on/off).
+// leftover kFzOnOff / kTzOnOff / `state` are pre-existing (z2m has no on/off,
+// nor a system_mode, which is not listed here either).
 // z2m-source: schneider.ts #EER51000.
 #include "definitions/_generic/_shared.hpp"
 #include "definitions/_shared_tables/tables.hpp"
@@ -33,7 +34,6 @@ constexpr Expose kAutoExposes[] = {
     {"voltage", ExposeType::Numeric, Access::State, "mV", nullptr, nullptr, 0},
     {"local_temperature", ExposeType::Numeric, Access::State, "°C", nullptr, nullptr, 0},
     {"current_heating_setpoint", ExposeType::Numeric, Access::StateSet, "°C", nullptr, nullptr, 0},
-    {"system_mode", ExposeType::Binary, Access::StateSet, nullptr, nullptr, nullptr, 0},
 };
 
 static constexpr const auto& kAutoBindings = ::zhc::shared_tables::kTbl_BindingSpec_6d636004d1a6;

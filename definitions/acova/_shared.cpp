@@ -5,6 +5,8 @@
 // z2m-source: acova.ts via converters/fromZigbee.ts #thermostat.
 #include "definitions/acova/_shared.hpp"
 
+#include <iterator>
+
 namespace zhc::devices::acova {
 namespace {
 
@@ -33,17 +35,6 @@ bool fz_acova_thermostat(const ::zhc::DecodedMessage& msg,
     if (put_thermostat_celsius(out, "unoccupied_heating_setpoint", msg.payload.find("20"), 100, false))
         emitted = true;
 
-    // 0x001C systemMode (u8 enum) — raw passthrough (generic contract).
-    if (const ::zhc::Value* v = msg.payload.find("28")) {
-        if (v->type == ::zhc::ValueType::Uint) {
-            ::zhc::Value o{};
-            o.type = ::zhc::ValueType::Uint;
-            o.u = v->u;
-            out.put("system_mode", o);
-            emitted = true;
-        }
-    }
-
     // 0x0029 runningState — z2m thermostatRunningStates: 0=idle, 1=heat.
     // The Acova family exposes only {idle, heat}.
     if (const ::zhc::Value* v = msg.payload.find("41")) {
@@ -59,7 +50,17 @@ bool fz_acova_thermostat(const ::zhc::DecodedMessage& msg,
     return emitted;
 }
 
+// constants.acovaThermostatSystemModes.
+constexpr ::zhc::generic::ZclWriteLookup kAcovaModes[] = {{"off", 0}, {"heat", 1}, {"auto", 3}, {"away_or_vacation", 4}};
+constexpr ::zhc::generic::ZclAttrRow kAcovaModeRow{0x001C, "system_mode", 1, kAcovaModes, std::size(kAcovaModes)};
+constexpr ::zhc::generic::ZclAttrMap kAcovaModeMap{&kAcovaModeRow, 1};
+constexpr ::zhc::generic::ZclWriteSpec kAcovaModeSpec{"system_mode", 0x001C, 0x30, 0, kAcovaModes, std::size(kAcovaModes),
+                                                      ::zhc::generic::kZclWriteLookupOrNumber};
+
 }  // namespace
+
+const ::zhc::FzConverter kFzAcovaSystemMode = ::zhc::generic::zcl_attr_fz("hvacThermostat", &kAcovaModeMap);
+const ::zhc::TzConverter kTzAcovaSystemMode = ::zhc::generic::zcl_write_tz("hvacThermostat", 0x0201, &kAcovaModeSpec);
 
 const ::zhc::FzConverter kFzAcovaThermostatExtras{
     .family            = ::zhc::FrameFamily::Zcl,

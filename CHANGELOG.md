@@ -1643,6 +1643,26 @@ misaligned). The P4 rev3x image is about 94 % of its 6 MB app slot. The definiti
 - `README.md`: the library holds 5 226 device definitions from 436 manufacturers, as the supported-devices list says (the README still said 4 989 from 400).
 
 ### Fixed
+- **An on / off setting takes `true` / `false`, `1` / `0`, `1.0` / `0.0` and `"1"` / `"0"` alike, on every device.** The hub page writes `true`, a rule or a script writes `1`, Home Assistant may send `"1"`; which of them a
+  setting took depended on the device. **`1` / `0` did nothing on 186 settings of 71 models**, so a rule on them had no effect: among them `power_outage_memory`, `auto_off`, `led_indicator`, `lock_relay…`, `multi_click…`,
+  `child_lock` and `hand_open` on 43 Aqara / Xiaomi models (ZNCZ02LM, ZNCZ12LM, QBKG11LM, ZNQBKG38LM to ZNQBKG45LM, WS-K02E to WS-K05E, WS-K07E, SRTS-A01, FP300, the P100 sensor and more), `inching_control_…` on Tuya relays, the
+  breakers of the TS011F with thresholds, `enable_outdoor_temperature` on Sinopé thermostats, `remote_temperature_linkage` on SONOFF TRV-ZBT / TRV-ZBL, `child_lock` on Salus SQ610NH / SQ610RFNH and the IKEA STARKVIND air purifier.
+  Most devices refused the text and the decimal form. The switches `silence` (Onenuo smoke detectors) and `calibrate_valve` (Schneider EER53000) did nothing at all and work now. Not tested on hardware yet.
+- **On 52 settings `1` / `0` did something else than the switch on the hub page; now it is the same.** `1` switched off `child_lock` on the Lidl 368308_2010 radiator valve and `swing_mode` / `display_led` on Sinopé HP6000ZB; `squawk` was
+  the wrong way round on Develco SIRZB-110 / SIRZB-111, Bitron AV2010/29A and Climax SRAC-23B-ZBSR; `0` on `learn_ir_code` started learning on the infrared remotes ZS05, ZS06, UFO-R11 and ZXZIR-02; `state_switch_1` / `state_switch_2`
+  of the Sber SBDV-00199 / SBDV-00200 wall switches moved the cover (with `ON` / `OFF` too). **Breaking for a rule that made up for it:** besides those, `warning` = `1` on a siren sounded for one second and is now the same as on (10 s;
+  `2` and more are still seconds), `alarm` = `1` on the Climax SRAC-23B-ZBSR is now the emergency tone, not the burglar one, `fan_state` = `1` on the IKEA STARKVIND is now automatic, not speed 1, and `0` is off, and
+  `boost_heating` = `1` on Bosch BTH-RA, BTH-RM and BTH-RM230Z is refused, as `true` is, while the thermostat is known not to heat. Not tested on hardware yet.
+- **A setting that goes out together with a switch reads the switch in every form.** The five thresholds of the TS011F with thresholds were refused as soon as the hub knew their breaker's state, and `inching_time_…` of the Tuya relays as
+  soon as it knew `inching_control_…`. A TS110E dimmer that is off and is asked for the brightness it had goes on, as in Zigbee2MQTT. A light's `brightness` and a lock's `pin_code` take the switch sent with them as `1` / `0` too.
+  Not tested on hardware yet.
+- **Settings that were shown as a switch but are none are lists now.** `system_mode` on Schneider S520619 / WDE011680, Centralite 3156105, Imhotep Creation BRI4P, Namron 4512758 / 4512759, Acova and Woox R7067 did nothing when switched
+  on the hub page; it is now the list of modes the device has (`off`, `heat`, …). `state` of the Sinopé water valves VA4200WZ, VA4201WZ and VA4220ZB and of the Keen Home vents SV01 and SV02 did nothing either and is now `OPEN` /
+  `CLOSE` (the vents also `STOP`), the words they report. `disarm`, `alarm_ringtone` and `battery_state` of the Lincukoo vibration and water leak alarms are lists too. **Breaking:** except on R7067 `system_mode` is published as its
+  word, no longer as a number, so a rule compares it with `heat`, not with `4`. A rule that sets one of these to `on` or `true` is refused now (most of the thermostats took it as mode 1, `auto`): write the word from the list;
+  a number is still sent as it is. On Acova ALCANTARA2, TAFFETAS2 and PERCALE2 `heat` set the away mode and `auto` set heating; both are right now. Schneider EER50000 / EER51000 no longer show a `system_mode`, Zigbee2MQTT has none there, and
+  `window` of the Moes `_TZE200_ivdc0kwl` valve is read-only. The lists show right after the update; a mode the hub already has stays a number until the device reports it again.
+  Not tested on hardware yet.
 - **PJ-1203A (`_TZE204_81yrt3lo`, `_TZE284_81yrt3lo`): no arithmetic overflow for the lowest 32-bit power reading** (found by the Tuya fuzz target). A producing channel that reported a power of exactly -214,748,364.8 W (the raw value -2,147,483,648) overflowed while its signed power was cached for `power_ab`; the cached value is now 214,748,364.7 W, so `power_ab` is 0.1 W short for that one reading, and every other value is as before. The meter never sends such a value. Not tested on hardware yet.
 - **Tuya settings that are a plain-number lookup are written as a value datapoint, as Zigbee2MQTT does** (owner follow-up 2026-12-15, answer to the Tuya round's question 5: Tuya writes follow
   z2m's datapoint type). A lookup such as `temperatureUnit` = `lookup({celsius: 0, fahrenheit: 1})` (no `tuya.enum()`) returns a number, and z2m sends a number as a value datapoint (type 2, four

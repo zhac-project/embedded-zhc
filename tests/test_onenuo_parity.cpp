@@ -207,17 +207,17 @@ static void test_dp101_self_test_result() {
     assert(fail->str && std::strcmp(fail->str, "failure") == 0);
 }
 
-// Pre-existing channels still decode: DP15 battery (raw), DP16 silence (raw),
+// Pre-existing channels still decode: DP15 battery (raw), DP16 silence (bool),
 // DP102 sensitivity enum.
 static void test_battery_silence_sensitivity() {
     const auto* d = onenuo_def("_TZE204_kgaxpvxr");
-    // 87 = 0x00000057 battery, 1 silence, enum 2 = high.
+    // 87 = 0x00000057 battery, silence on, enum 2 = high.
     const std::uint8_t kBat87[] = { 0x00, 0x00, 0x00, 0x57 };
-    const std::uint8_t kSil1[]  = { 0x00, 0x00, 0x00, 0x01 };
+    const std::uint8_t kSil1[]  = { 0x01 };
     const std::uint8_t kHigh[]  = { 0x02 };
     const TuyaDpRecord recs[] = {
         { 15,  0x02, std::span<const std::uint8_t>(kBat87, 4) },
-        { 16,  0x02, std::span<const std::uint8_t>(kSil1, 4) },
+        { 16,  0x01, std::span<const std::uint8_t>(kSil1, 1) },
         { 102, 0x04, std::span<const std::uint8_t>(kHigh, 1) },
     };
     const auto r = dispatch_dp(*d, std::span<const TuyaDpRecord>(recs, 3));
@@ -227,7 +227,7 @@ static void test_battery_silence_sensitivity() {
     assert(bat && bat->type == ValueType::Int && bat->i == 87);
 
     const Value* sil = r.merged.find("silence");
-    assert(sil && sil->type == ValueType::Int && sil->i == 1);
+    assert(sil && sil->type == ValueType::Bool && sil->b);
 
     const Value* sens = r.merged.find("sensitivity");
     assert(sens && sens->type == ValueType::StringRef);

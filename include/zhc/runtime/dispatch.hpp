@@ -353,11 +353,22 @@ struct TzDispatchResult {
     const char*   queue_key{nullptr};  // RuntimeContext::tz_queue_key: keep it for the device's next report
 };
 
+// Is `key` shown as an on / off switch: a writable Binary expose of that name, or of `key` + "_" + the label of the
+// endpoint the write goes to (0 = not known: any label).
+bool binary_expose(const PreparedDefinition& def, std::string_view key, std::uint8_t endpoint);
+
+// What an on / off switch is written with, as a Bool: true / false, the numbers 1 / 0 and the texts "1" / "0" (Home
+// Assistant's payload "1", a rule's `set … on`, the cloud's rules). Any other value comes back as given.
+Value binary_input(const Value& in);
+
 // Walk `def.to_zigbee` looking for a TzConverter that claims `key`.
 // On match, invoke the converter's encoder which writes a ZCL header +
 // payload into `out_frame`. Returns the cluster/command ids caller uses
 // to build the APS wrapper. Returns `ok=false` if no converter claims
 // the key or the encoder fails.
+//
+// On a key shown as an on / off switch (binary_expose) the forms of on / off (binary_input) are all one: a converter
+// is asked with the Bool, so it must take one. Its own words, and every value of any other key, reach it as given.
 //
 // Sender contract (several keys, several frames):
 //   1. For one message, set ctx.tz_message / tz_message_count to its keys for

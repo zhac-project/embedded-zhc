@@ -3090,7 +3090,7 @@ bool tz_brightness(std::string_view key, const Value& input,
     if (light_level_writer(def) == &self) {
         if (const TzConverter* sw = light_state_writer(def)) {
             if (const Value* st = tz_take(ctx, "state")) {
-                const int cmd = on_off_cmd(*st);
+                const int cmd = on_off_cmd(binary_input(*st));
                 if (cmd < 0) return false;
                 return light_state_and_level(def, ctx, *sw, self, static_cast<std::uint8_t>(cmd), level, false,
                                              out_frame, out_size);
@@ -4794,37 +4794,6 @@ double binary_value(const ZclWriteSpec& s, bool on) {
 }
 
 // The converter step: false = refused; `out` may be NaN (herdsman writes it as 0).
-// The key's expose is Binary (the name, or the name + "_" + one of the definition's endpoint labels): ZHAC
-// publishes it as true / false.
-bool binary_expose(const PreparedDefinition& def, std::string_view key) {
-    for (std::size_t i = 0; def.exposes && i < def.exposes_count; ++i) {
-        const Expose& e = def.exposes[i];
-        if (e.type != ExposeType::Binary || !e.name) continue;
-        const std::string_view n = e.name;
-        if (n == key) return true;
-        if (n.size() <= key.size() + 1 || n.substr(0, key.size()) != key || n[key.size()] != '_') continue;
-        for (std::uint8_t l = 0; def.endpoint_map && l < def.endpoint_map_count; ++l)
-            if (def.endpoint_map[l].label && n.substr(key.size() + 1) == def.endpoint_map[l].label) return true;
-    }
-    return false;
-}
-
-// House rule on a binary key: Bool, Int / Uint / Float 1 / 0 and "1" / "0" all mean on / off (HA payload_on "1", rule
-// `set … on`, the cloud's rules and zigbee.toggle send numbers). Anything else stays as given.
-Value binary_input(const Value& in) {
-    Value b{};
-    b.type = ValueType::Bool;
-    if (in.type == ValueType::Bool) return in;
-    if (in.type == ValueType::Uint && in.u <= 1) { b.b = in.u == 1; return b; }
-    if (in.type == ValueType::Int && (in.i == 0 || in.i == 1)) { b.b = in.i == 1; return b; }
-    if (in.type == ValueType::Float && (in.f == 0.0f || in.f == 1.0f)) { b.b = in.f == 1.0f; return b; }
-    if (in.type == ValueType::StringRef && in.str && (!std::strcmp(in.str, "1") || !std::strcmp(in.str, "0"))) {
-        b.b = in.str[0] == '1';
-        return b;
-    }
-    return in;
-}
-
 bool z2m_value(const ZclWriteSpec& s, const Value& in, bool binary_key, double& out) {
     if ((s.flags & kZclWriteFlagBoolLabelsOnly) && in.type == ValueType::StringRef && in.str &&
         (!strcasecmp_ascii(in.str, "true") || !strcasecmp_ascii(in.str, "false")))
@@ -5030,7 +4999,7 @@ bool tz_zcl_write_attr(std::string_view key,
                         const Value& input,
                         const TzConverter& self,
                         const PreparedDefinition& def,
-                        RuntimeContext&,
+                        RuntimeContext& ctx,
                         std::span<std::uint8_t> out_frame,
                         std::size_t& out_size) {
     out_size = 0;
@@ -5038,7 +5007,7 @@ bool tz_zcl_write_attr(std::string_view key,
     if (!spec) return false;
     if (spec->key && key != spec->key) return false;
     double p = 0;
-    const bool binary_key = binary_expose(def, key);
+    const bool binary_key = binary_expose(def, key, ctx.tz_endpoint);
     const Value in = binary_key ? binary_input(input) : input;
     if (!z2m_value(*spec, in, binary_key && in.type == ValueType::Bool, p)) return false;
     // herdsman processAttributeWrite: the attribute's min / max (a NaN compares false and passes, as in JavaScript).
@@ -6138,6 +6107,9 @@ extern const FzConverter kFzThermostatZ2m{
     .fn                = { .zcl_fn = fz_thermostat_z2m },
     .user_config       = nullptr,
 };
+constexpr ZclAttrRow kSystemModeRow{0x001C, "system_mode", 1, kZ2mSystemModes, std::size(kZ2mSystemModes)};
+constexpr ZclAttrMap kSystemModeMap{&kSystemModeRow, 1};
+extern const FzConverter kFzThermostatSystemModeZ2m = zcl_attr_fz("hvacThermostat", &kSystemModeMap);
 constexpr bool kDontMapDemand = true;
 extern const FzConverter kFzThermostatZ2mUnmapped{
     .family = FrameFamily::Zcl, .cluster = "hvacThermostat",
@@ -6156,6 +6128,7 @@ constexpr ZclWriteSpec kSpecUnoccupiedHeatingSetpoint{"unoccupied_heating_setpoi
 constexpr ZclWriteSpec kSpecOccupiedCoolingSetpoint{"occupied_cooling_setpoint", 0x0011, 0x29, 0, nullptr, 0, 0, 100};
 constexpr ZclWriteSpec kSpecUnoccupiedCoolingSetpoint{"unoccupied_cooling_setpoint", 0x0013, 0x29, 0, nullptr, 0, 0, 100};
 constexpr ZclWriteSpec kSpecSystemModeZ2m{"system_mode", 0x001C, 0x30, 0, kZ2mSystemModes, std::size(kZ2mSystemModes), kZclWriteGetKey};
+constexpr ZclWriteSpec kSpecSystemModeKnown{"system_mode", 0x001C, 0x30, 0, kZ2mSystemModes, std::size(kZ2mSystemModes), kZclWriteLookupOrNumber};
 constexpr ZclWriteSpec kSpecProgrammingMode{"programming_operation_mode", 0x0025, 0x18, 0, kZ2mProgrammingModes, std::size(kZ2mProgrammingModes), kZclWriteExact};
 }  // namespace
 bool tz_thermostat_half_degree(std::string_view key, const Value& input, const TzConverter& self,
@@ -6201,6 +6174,7 @@ extern const TzConverter kTzThermostatUnoccupiedCoolingSetpoint{
     .key = "unoccupied_cooling_setpoint", .cluster = "hvacThermostat", .cluster_id = 0x0201, .command_id = 0x02,
     .fn = tz_thermostat_half_degree, .user_config = &kSpecUnoccupiedCoolingSetpoint};
 extern const TzConverter kTzThermostatSystemModeZ2m = zcl_write_tz("hvacThermostat", 0x0201, &kSpecSystemModeZ2m);
+extern const TzConverter kTzThermostatSystemModeKnown = zcl_write_tz("hvacThermostat", 0x0201, &kSpecSystemModeKnown);
 extern const TzConverter kTzThermostatProgrammingOperationMode =
     zcl_write_tz("hvacThermostat", 0x0201, &kSpecProgrammingMode);
 extern const TzConverter kTzThermostatLocalTemperatureCalibration =
@@ -6412,10 +6386,11 @@ bool tz_lock_pin_code(std::string_view key, const Value& input,
         if (t->type != ValueType::StringRef || !t->str || (type = pin_user_type(t->str)) < 0) return false;
     }
     bool enabled = true;
-    if (const Value* e = field("user_enabled")) {
-        if (e->type == ValueType::Bool) enabled = e->b;
-        else if (e->type == ValueType::Uint) enabled = e->u != 0;
-        else if (e->type == ValueType::StringRef && e->str) enabled = std::strcmp(e->str, "false") != 0;
+    if (const Value* given = field("user_enabled")) {
+        const Value e = binary_input(*given);
+        if (e.type == ValueType::Bool) enabled = e.b;
+        else if (e.type == ValueType::Uint) enabled = e.u != 0;
+        else if (e.type == ValueType::StringRef && e.str) enabled = std::strcmp(e.str, "false") != 0;
         else return false;
     }
     return pin_frame(user, enabled ? 1 : 3, type, pin, out, n);

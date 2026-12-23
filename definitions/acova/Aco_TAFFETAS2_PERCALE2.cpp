@@ -25,20 +25,23 @@
 // occupied_heating_setpoint, 0x0014 → unoccupied_heating_setpoint,
 // 0x0010 → local_temperature_calibration, 0x0029 → running_state.
 //
-// PARTIAL: tz.acova_thermostat_system_mode (vendor systemMode enum)
-// and fz.hvac_user_interface have no dedicated shared helpers; the
-// generic kTzThermostat will write standard systemMode codes which
-// the device may not honour for the Acova-specific values.
+// tz.acova_thermostat_system_mode is kTzAcovaSystemMode (Acova's own
+// codes). PARTIAL: fz.hvac_user_interface has no shared helper.
 #include "definitions/acova/_shared.hpp"
-#include "definitions/_shared_tables/tables.hpp"
 
 namespace zhc::devices::acova {
 namespace {
 const FzConverter* const kFz_TAFFETAS2_PERCALE2[] = {
     &kFzAcovaThermostatExtras,
+    &kFzAcovaSystemMode,
     &::zhc::generic::kFzOccupancy,
 };
-static constexpr const auto& kTz_TAFFETAS2_PERCALE2 = ::zhc::shared_tables::kTbl_TzPtr_fc9bfa4463a6;
+const TzConverter* const kTz_TAFFETAS2_PERCALE2[] = {
+    &::zhc::generic::kTzThermostatOccupiedHeatingSetpoint,
+    &kTzAcovaSystemMode,
+    &::zhc::generic::kTzThermostat,
+};
+constexpr const char* kSystemModes[] = { "off", "heat", "auto" };
 constexpr const char* kModels_TAFFETAS2_PERCALE2[] = { "PERCALE2 D1.00P1.01Z1.00", "PERCALE2 D1.00P1.02Z1.00", "PERCALE2 D1.00P1.03Z1.00", "TAFFETAS2 D1.00P1.01Z1.00", "TAFFETAS2 D1.00P1.02Z1.00", "TAFFETAS2 D1.00P1.03Z1.00", "TAFFETAS2 D1.00P1.63Z1.19" };
 
 }  // namespace
@@ -49,7 +52,7 @@ constexpr Expose kAutoExposes[] = {
     {"occupied_heating_setpoint",      ExposeType::Numeric, Access::StateSet, "°C", nullptr, nullptr, 0},
     {"unoccupied_heating_setpoint",    ExposeType::Numeric, Access::StateSet, "°C", nullptr, nullptr, 0},
     {"local_temperature_calibration",  ExposeType::Numeric, Access::StateSet, "°C", nullptr, nullptr, 0},
-    {"system_mode",                    ExposeType::Binary,  Access::StateSet, nullptr, nullptr, nullptr, 0},
+    {"system_mode",                    ExposeType::Enum,    Access::StateSet, nullptr, nullptr, kSystemModes, sizeof(kSystemModes)/sizeof(kSystemModes[0])},
     {"running_state",                  ExposeType::Binary,  Access::State,    nullptr, nullptr, nullptr, 0},
     {"occupancy",                      ExposeType::Binary,  Access::State,    nullptr, nullptr, nullptr, 0},
 };

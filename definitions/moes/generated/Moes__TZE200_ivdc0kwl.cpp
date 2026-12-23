@@ -56,7 +56,7 @@ constexpr Expose kAutoExposes[] = {
     {"battery", ExposeType::Numeric, Access::State, nullptr, nullptr, nullptr, 0},
     {"max_temperature", ExposeType::Numeric, Access::State, nullptr, nullptr, nullptr, 0},
     {"min_temperature", ExposeType::Numeric, Access::State, nullptr, nullptr, nullptr, 0},
-    {"window", ExposeType::Binary, Access::StateSet, nullptr, nullptr, nullptr, 0},
+    {"window", ExposeType::Binary, Access::State, nullptr, nullptr, nullptr, 0},
     {"holiday_temperature", ExposeType::Numeric, Access::State, nullptr, nullptr, nullptr, 0},
     {"schedule_monday", ExposeType::String, Access::StateSet, nullptr, "Schedule for monday, example: \"HH:MM/C HH:MM/C HH:MM/C HH:MM/C\"", nullptr, 0},
     {"schedule_tuesday", ExposeType::String, Access::StateSet, nullptr, "Schedule for tuesday, example: \"HH:MM/C HH:MM/C HH:MM/C HH:MM/C\"", nullptr, 0},

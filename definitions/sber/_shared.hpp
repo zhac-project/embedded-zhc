@@ -47,4 +47,8 @@ extern const TzConverter kTzSberLowerVoltageThreshold;
 extern const TzConverter kTzSberUpperCurrentThreshold;
 extern const TzConverter kTzSberUpperTempThreshold;
 
+// `state` of SBDV-00199 / SBDV-00200 on the cover's endpoint 3 (kTzCoverState); refused on the relays' endpoints, for
+// kTzOnOff to write. z2m keeps the two apart by name (the cover is `current_state`).
+extern const TzConverter kTzSberCoverState;
+
 }  // namespace zhc::devices::sber

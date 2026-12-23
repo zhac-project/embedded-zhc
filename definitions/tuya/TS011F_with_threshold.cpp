@@ -101,7 +101,7 @@ bool tz_threshold(std::string_view, const Value& input, const TzConverter& self,
     const auto& k = *static_cast<const ThresholdKey*>(self.user_config);
     char buf[48]; Value partner{};
     if (!kept(ctx, k.partner, partner, buf)) return false;
-    const int on = on_off_of(k.breaker ? input : partner);
+    const int on = on_off_of(k.breaker ? input : binary_input(partner));   // the hub keeps a switch as "1" / "0"
     std::uint32_t number = 0;
     if (on < 0 || !number_of(k.breaker ? partner : input, number) || out.size() < 7) return false;
     out[0] = 0x01; out[1] = 0x00; out[2] = k.cmd;   // cluster-specific, client to server
