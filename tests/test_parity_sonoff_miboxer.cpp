@@ -2092,14 +2092,15 @@ void t5_exposes() {
     if (const PreparedDefinition* d = th("SS-Z2N")) {
         th_check(*d, {"temperature_calibration", kSW, "°C", -10, 10, 0.1});
         th_check(*d, {"humidity_calibration", kSW, "%", -100, 100, 1});
-        for (const auto& [n, vals] : std::initializer_list<std::pair<const char*, std::initializer_list<const char*>>>{
-                 {"temperature_status", {"Low", "Normal", "High"}}, {"humidity_status", {"Low", "Normal", "High"}},
-                 {"frost_risk_status", {"Risk", "Normal"}}}) {
+        const auto state_enum = [d](const char* n, std::initializer_list<const char*> vals) {
             const Expose* e = find_expose(*d, n);
             char what[100];
             std::snprintf(what, sizeof what, "SS-Z2N: %s is a state-only enum", n);
             check(e && e->access == kS && all_enum(e, vals), what);
-        }
+        };
+        state_enum("temperature_status", {"Low", "Normal", "High"});
+        state_enum("humidity_status", {"Low", "Normal", "High"});
+        state_enum("frost_risk_status", {"Risk", "Normal"});
     }
 }
 
