@@ -185,7 +185,6 @@ add_library(zhc_definitions OBJECT
     definitions/tuya/TS0002_a8mhmsol.cpp
     definitions/tuya/TS011F_5.cpp
     definitions/tuya/TS011F_GPO.cpp
-    definitions/tuya/TZE200_motion_lux.cpp
     definitions/tuya/TS0601_cover_with_switch.cpp
     definitions/tuya/TZE200_noise.cpp
     definitions/tuya/TZE200_presence_th.cpp
@@ -247,9 +246,7 @@ add_library(zhc_definitions OBJECT
     definitions/tuya/TZE200_proj_screen.cpp
     definitions/tuya/TZE200_garage_opener.cpp
     definitions/tuya/TZE200_vent.cpp
-    definitions/tuya/TZE200_doorbell.cpp
     definitions/tuya/TS004A.cpp
-    definitions/tuya/TZE200_sprinkler.cpp
     definitions/tuya/ZPIR_10.cpp
     definitions/tuya/TZE200_multi_gas.cpp
     definitions/tuya/TZE200_radon.cpp
@@ -272,29 +269,9 @@ add_library(zhc_definitions OBJECT
     definitions/tuya/TZE200_ph.cpp
     definitions/tuya/TS0045.cpp
     definitions/tuya/TS110F.cpp
-    definitions/tuya/TZE200_ev_charger.cpp
     definitions/tuya/TS0204.cpp
     definitions/tuya/TS0206.cpp
-    definitions/tuya/TZE200_rgb_strip.cpp
-    definitions/tuya/TZE200_night_light.cpp
-    definitions/tuya/TZE200_mood_light.cpp
-    definitions/tuya/TZE200_panel_light.cpp
-    definitions/tuya/TZE200_star_light.cpp
     definitions/tuya/TZE200_scale.cpp
-    definitions/tuya/TZE200_glass.cpp
-    definitions/tuya/TZE200_air_filter.cpp
-    definitions/tuya/TZE200_uv_lamp.cpp
-    definitions/tuya/TZE200_sleep_v2.cpp
-    definitions/tuya/TZE200_scada.cpp
-    definitions/tuya/TZE200_tank.cpp
-    definitions/tuya/TZE200_conveyor.cpp
-    definitions/tuya/TZE200_pressure_vessel.cpp
-    definitions/tuya/TZE200_motor_vib.cpp
-    definitions/tuya/TZE200_washer.cpp
-    definitions/tuya/TZE200_kettle.cpp
-    definitions/tuya/TZE200_rice_cooker.cpp
-    definitions/tuya/TZE200_robot_vac.cpp
-    definitions/tuya/TZE200_air_fryer.cpp
     definitions/tuya/TS0014.cpp
     definitions/tuya/TS0505A.cpp
     definitions/tuya/TS0505B_lights.cpp
@@ -302,26 +279,6 @@ add_library(zhc_definitions OBJECT
     definitions/tuya/TS0505B.cpp
     definitions/tuya/TS0503A.cpp
     definitions/tuya/TS0502A.cpp
-    definitions/tuya/TZE200_alcohol.cpp
-    definitions/tuya/TZE200_orp.cpp
-    definitions/tuya/TZE200_tds.cpp
-    definitions/tuya/TZE200_leaf.cpp
-    definitions/tuya/TZE200_bme680.cpp
-    definitions/tuya/TZE200_anemometer.cpp
-    definitions/tuya/TZE200_light_uv.cpp
-    definitions/tuya/TZE200_fp.cpp
-    definitions/tuya/TZE200_5g_scene.cpp
-    definitions/tuya/TZE200_load_relay.cpp
-    definitions/tuya/TZE200_socket_v3.cpp
-    definitions/tuya/TZE200_panel_6g.cpp
-    definitions/tuya/TZE200_wall_heater.cpp
-    definitions/tuya/TZE200_humidifier.cpp
-    definitions/tuya/TZE200_dishwasher.cpp
-    definitions/tuya/TZE200_fridge.cpp
-    definitions/tuya/TZE200_coffee.cpp
-    definitions/tuya/TZE200_outdoor_siren.cpp
-    definitions/tuya/TZE200_gate.cpp
-    definitions/tuya/TZE200_street_light.cpp
     definitions/tuya/TS000F.cpp
     definitions/tuya/TS0101.cpp
     definitions/tuya/TS0501A.cpp
@@ -329,25 +286,6 @@ add_library(zhc_definitions OBJECT
     definitions/tuya/TS030F.cpp
     definitions/tuya/TS0218.cpp
     definitions/tuya/TS0111.cpp
-    definitions/tuya/TZE200_dust.cpp
-    definitions/tuya/TZE200_purifier.cpp
-    definitions/tuya/TZE200_emeter.cpp
-    definitions/tuya/TZE200_gas_det.cpp
-    definitions/tuya/TZE200_fan_dim.cpp
-    definitions/tuya/TZE200_water_heater.cpp
-    definitions/tuya/TZE200_shutter_ctrl.cpp
-    definitions/tuya/TZE200_zone_heat.cpp
-    definitions/tuya/TZE200_2g_relay.cpp
-    definitions/tuya/TZE200_6g_relay.cpp
-    definitions/tuya/TZE200_oled_thermo.cpp
-    definitions/tuya/TZE200_digital_scale.cpp
-    definitions/tuya/TZE200_water_timer.cpp
-    definitions/tuya/TZE200_4key_pad.cpp
-    definitions/tuya/TZE200_solar_inv.cpp
-    definitions/tuya/TZE200_batt_tester.cpp
-    definitions/tuya/TZE200_solenoid.cpp
-    definitions/tuya/TZE204_thermostat_v4.cpp
-    definitions/tuya/TZE200_hvac_v2.cpp
     definitions/tuya/TS0503B.cpp
     definitions/tuya/TS050xB_hs.cpp
     definitions/tuya/HYT001ZB.cpp
