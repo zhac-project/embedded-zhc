@@ -8,9 +8,7 @@
 namespace zhc::devices::tuya {
 namespace {
 
-static constexpr const auto& kEnum__TZE200_bvu2wnxz_system_mode_dp2 = ::zhc::shared_tables::kTbl_TuyaEnumEntry_25057b60a27a;
 
-static constexpr const auto& kEnum__TZE200_bvu2wnxz_running_state_dp3 = ::zhc::shared_tables::kTbl_TuyaEnumEntry_0ec3430de470;
 
 static constexpr const auto& kEntries__TZE200_bvu2wnxz = ::zhc::shared_tables::kTbl_TuyaDpMapEntry_bfa3c875dcb5;
 constexpr ::zhc::tuya::TuyaDatapointMap kMap__TZE200_bvu2wnxz{ kEntries__TZE200_bvu2wnxz, 17 };

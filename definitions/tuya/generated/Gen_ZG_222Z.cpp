@@ -7,7 +7,7 @@ namespace zhc::devices::tuya {
 namespace {
 const FzConverter* const kFzGen_ZG_222Z[] = {
     &::zhc::tuya::kFzTuyaMcuSyncTime,
-    &::zhc::tuya::kFzTuyaOnOffAction,
+    &::zhc::tuya::kFzTuyaActionFlat,
 };
 constexpr const char* kModelsGen_ZG_222Z[] = { "ZG-222Z" };
 }

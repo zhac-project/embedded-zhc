@@ -11,15 +11,10 @@
 namespace zhc::devices::tuya {
 namespace {
 
-static constexpr const auto& kEnum__TZ321C_fkzihax8_debug_mode_dp108 = ::zhc::shared_tables::kTbl_TuyaEnumEntry_64c830a7c845;
 
-static constexpr const auto& kEnum__TZ321C_fkzihax8_scene_preset_dp111 = ::zhc::shared_tables::kTbl_TuyaEnumEntry_123766d9f2fc;
 
-static constexpr const auto& kEnum__TZ321C_fkzihax8_sensor_dp112 = ::zhc::shared_tables::kTbl_TuyaEnumEntry_3fcbf69a72a1;
 
-static constexpr const auto& kEnum__TZ321C_fkzihax8_status_indication_dp114 = ::zhc::shared_tables::kTbl_TuyaEnumEntry_64c830a7c845;
 
-static constexpr const auto& kEnum__TZ321C_fkzihax8_distance_report_mode_dp120 = ::zhc::shared_tables::kTbl_TuyaEnumEntry_570095083668;
 
 static constexpr const auto& kEntries__TZ321C_fkzihax8 = ::zhc::shared_tables::kTbl_TuyaDpMapEntry_6c6c5a44c5cc;
 constexpr ::zhc::tuya::TuyaDatapointMap kMap__TZ321C_fkzihax8{ kEntries__TZ321C_fkzihax8, 19 };

@@ -8,17 +8,11 @@
 namespace zhc::devices::tuya {
 namespace {
 
-static constexpr const auto& kEnum__TZE284_9xstqowh_over_voltage_setting_dp102 = ::zhc::shared_tables::kTbl_TuyaEnumEntry_3354d58bf1ad;
 
-static constexpr const auto& kEnum__TZE284_9xstqowh_under_voltage_setting_dp103 = ::zhc::shared_tables::kTbl_TuyaEnumEntry_3354d58bf1ad;
 
-static constexpr const auto& kEnum__TZE284_9xstqowh_over_current_setting_dp104 = ::zhc::shared_tables::kTbl_TuyaEnumEntry_3354d58bf1ad;
 
-static constexpr const auto& kEnum__TZE284_9xstqowh_over_power_setting_dp105 = ::zhc::shared_tables::kTbl_TuyaEnumEntry_3354d58bf1ad;
 
-static constexpr const auto& kEnum__TZE284_9xstqowh_temperature_setting_dp107 = ::zhc::shared_tables::kTbl_TuyaEnumEntry_3354d58bf1ad;
 
-static constexpr const auto& kEnum__TZE284_9xstqowh_last_event_dp110 = ::zhc::shared_tables::kTbl_TuyaEnumEntry_9f9d155d87d2;
 
 static constexpr const auto& kEntries__TZE284_9xstqowh = ::zhc::shared_tables::kTbl_TuyaDpMapEntry_0d76ccfcae67;
 constexpr ::zhc::tuya::TuyaDatapointMap kMap__TZE284_9xstqowh{ kEntries__TZE284_9xstqowh, sizeof(kEntries__TZE284_9xstqowh)/sizeof(kEntries__TZE284_9xstqowh[0]) };

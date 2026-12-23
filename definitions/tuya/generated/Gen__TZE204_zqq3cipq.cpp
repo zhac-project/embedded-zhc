@@ -7,17 +7,11 @@
 namespace zhc::devices::tuya {
 namespace {
 
-static constexpr const auto& kEnum__TZE204_zqq3cipq_power_on_behavior_dp117 = ::zhc::shared_tables::kTbl_TuyaEnumEntry_e6908795ae10;
 
-static constexpr const auto& kEnum__TZE204_zqq3cipq_switch_type_l1_l8_dp118 = ::zhc::shared_tables::kTbl_TuyaEnumEntry_a7b3420395de;
 
-static constexpr const auto& kEnum__TZE204_zqq3cipq_switch_type_l9_l16_dp119 = ::zhc::shared_tables::kTbl_TuyaEnumEntry_a7b3420395de;
 
-static constexpr const auto& kEnum__TZE204_zqq3cipq_switch_mode_l11_l12_dp120 = ::zhc::shared_tables::kTbl_TuyaEnumEntry_116c020c38ea;
 
-static constexpr const auto& kEnum__TZE204_zqq3cipq_switch_mode_l13_l14_dp121 = ::zhc::shared_tables::kTbl_TuyaEnumEntry_116c020c38ea;
 
-static constexpr const auto& kEnum__TZE204_zqq3cipq_switch_mode_l15_l16_dp122 = ::zhc::shared_tables::kTbl_TuyaEnumEntry_116c020c38ea;
 
 static constexpr const auto& kEntries__TZE204_zqq3cipq = ::zhc::shared_tables::kTbl_TuyaDpMapEntry_b6a60f8fca9c;
 constexpr ::zhc::tuya::TuyaDatapointMap kMap__TZE204_zqq3cipq{ kEntries__TZE204_zqq3cipq, 23 };

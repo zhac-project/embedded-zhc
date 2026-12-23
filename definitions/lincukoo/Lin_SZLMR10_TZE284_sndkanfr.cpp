@@ -13,7 +13,6 @@
 namespace zhc::devices::lincukoo {
 namespace {
 
-static constexpr const auto& kEnum__TZE284_sndkanfr_work_mode_dp104 = ::zhc::shared_tables::kTbl_TuyaEnumEntry_a8486bb2ca80;
 
 static constexpr const auto& kEntries__TZE284_sndkanfr = ::zhc::shared_tables::kTbl_TuyaDpMapEntry_f3a7630ef74c;
 constexpr ::zhc::tuya::TuyaDatapointMap kMap__TZE284_sndkanfr{ kEntries__TZE284_sndkanfr, sizeof(kEntries__TZE284_sndkanfr)/sizeof(kEntries__TZE284_sndkanfr[0]) };

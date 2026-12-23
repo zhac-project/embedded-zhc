@@ -443,8 +443,8 @@ void model_case() {
     std::printf("case-insensitive model pass\n");
     resolves({"ms01", "eWeLink", "SNZB-03"});
     resolves({"MS01", "eWeLink", "SNZB-03"});
-    const PreparedDefinition* m = find_definition_by_model("ms01", all());
-    check(m && std::strcmp(m->model, "SNZB-03") == 0, "find_definition_by_model ms01 -> SNZB-03");
+    const PreparedDefinition* m = find_definition("ms01", nullptr, all());
+    check(m && std::strcmp(m->model, "SNZB-03") == 0, "find_definition ms01 -> SNZB-03");
     // Every registered zigbeeModel still resolves to a def that lists it in
     // that exact case: the new pass only answers when no exact match exists.
     int bad = 0;
@@ -454,7 +454,7 @@ void model_case() {
             const char* zm = d->zigbee_models[i];
             if (!zm || !*zm) continue;
             const PreparedDefinition* r = find_definition(zm, "x", all());
-            const PreparedDefinition* rm = find_definition_by_model(zm, all());
+            const PreparedDefinition* rm = find_definition(zm, nullptr, all());
             if (!r || !has_model(*r, zm) || !rm || !has_model(*rm, zm)) {
                 if (bad++ < 5) std::printf("  %s -> %s\n", zm, r ? r->model : "none");
             }

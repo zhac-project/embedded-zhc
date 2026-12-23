@@ -22,7 +22,6 @@ namespace {
 
 // Decimal-string keys for the attribute IDs the sprut Fz decoders care
 // about (the foundation parser stores attr ids as decimal strings).
-constexpr const char* kKey_PresentValue = "85";    // 0x0055
 constexpr const char* kKey_DriveState   = "26121"; // 0x6609 enum8
 constexpr const char* kKey_BlockedJam   = "26122"; // 0x660A bool
 constexpr const char* kKey_BlockedMany  = "26123"; // 0x660B bool
@@ -42,71 +41,7 @@ bool to_uint(const Value& in, std::uint32_t& out) {
     }
 }
 
-// ── fz_sprut_multistate ────────────────────────────────────────────
-//
-// Emits "presentValue" for both genMultistateInput and -Output. The
-// dispatch endpoint-suffix step rewrites this to "presentValue_<label>"
-// (e.g. "presentValue_head_control") so the per-EP exposes line up with
-// the names z2m uses for the same physical knob.
-//
-// presentValue is reported as either Uint (most attrs) or — per the
-// ZCL spec — a single-precision float. We accept both.
-bool fz_multistate_present(const DecodedMessage& msg,
-                            const FzConverter&,
-                            const PreparedDefinition&,
-                            RuntimeContext&,
-                            FixedPayload<ZHC_FIXED_PAYLOAD_CAP>& out) {
-    const Value* v = msg.payload.find(kKey_PresentValue);
-    if (!v) return false;
-    Value o{};
-    switch (v->type) {
-        case ValueType::Uint:
-            o.type = ValueType::Uint; o.u = v->u; break;
-        case ValueType::Int:
-            o.type = ValueType::Int;  o.i = v->i; break;
-        case ValueType::Float:
-            // Bed.box reports integer percentages, but spec allows float.
-            o.type = ValueType::Int;
-            o.i   = static_cast<std::int64_t>(v->f);
-            break;
-        default:
-            return false;
-    }
-    out.put("presentValue", o);
-    return true;
-}
-
 }  // namespace
-
-extern const FzConverter kFzSprutMultistateInput{
-    .family            = FrameFamily::Zcl,
-    .cluster           = "genMultistateInput",
-    .type_mask         = type_bit(MessageType::AttributeReport) |
-                         type_bit(MessageType::ReadResponse),
-    .command_id        = WILDCARD_CMD_ID,
-    .attr_id           = WILDCARD_ATTR_ID,
-    .endpoint          = WILDCARD_ENDPOINT,
-    .frame_flags_mask  = 0,
-    .frame_flags_value = 0,
-    .direction         = Direction::ServerToClient,
-    .fn                = { .zcl_fn = fz_multistate_present },
-    .user_config       = nullptr,
-};
-
-extern const FzConverter kFzSprutMultistateOutput{
-    .family            = FrameFamily::Zcl,
-    .cluster           = "genMultistateOutput",
-    .type_mask         = type_bit(MessageType::AttributeReport) |
-                         type_bit(MessageType::ReadResponse),
-    .command_id        = WILDCARD_CMD_ID,
-    .attr_id           = WILDCARD_ATTR_ID,
-    .endpoint          = WILDCARD_ENDPOINT,
-    .frame_flags_mask  = 0,
-    .frame_flags_value = 0,
-    .direction         = Direction::ServerToClient,
-    .fn                = { .zcl_fn = fz_multistate_present },
-    .user_config       = nullptr,
-};
 
 // ── fz_sprut_drivent_covering ──────────────────────────────────────
 //

@@ -27,12 +27,10 @@
 namespace zhc::devices::tuya {
 namespace {
 
-static constexpr const auto& kEnum__TZE204_vjpaih9f_preset_dp2 = ::zhc::shared_tables::kTbl_TuyaEnumEntry_543404f75779;
 
 // DP2 also carries system_mode (z2m thermostatSystemModeAndPresetMap, v26.125.0):
 // decode fans out with `preset`; a system_mode write hits the first match
 // (heat=0, auto=1, off=6), same as upstream's toMap.
-static constexpr const auto& kEnum__TZE204_vjpaih9f_system_mode_dp2 = ::zhc::shared_tables::kTbl_TuyaEnumEntry_820397c66188;
 
 static constexpr const auto& kEntries__TZE204_vjpaih9f = ::zhc::tuya::kThermostat14Rows;   // Task 49: own rows (DP3 running_state, DP15 window_open added)
 constexpr ::zhc::tuya::TuyaDatapointMap kMap__TZE204_vjpaih9f{ kEntries__TZE204_vjpaih9f, sizeof(kEntries__TZE204_vjpaih9f)/sizeof(kEntries__TZE204_vjpaih9f[0]) };

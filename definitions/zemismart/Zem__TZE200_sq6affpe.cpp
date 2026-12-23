@@ -14,9 +14,7 @@
 namespace zhc::devices::zemismart {
 namespace {
 
-static constexpr const auto& kEnum__TZE200_sq6affpe_motor_direction_dp5 = ::zhc::shared_tables::kTbl_TuyaEnumEntry_7632ffaebe7f;
 
-static constexpr const auto& kEnum__TZE200_sq6affpe_motor_working_mode_dp106 = ::zhc::shared_tables::kTbl_TuyaEnumEntry_be61c56ce14c;
 
 static constexpr const auto& kH5OnOff = ::zhc::shared_tables::kTbl_TuyaEnumEntry_962002cdecc3;
 static constexpr const auto& kH5SetReset = ::zhc::shared_tables::kTbl_TuyaEnumEntry_6816a304babb;

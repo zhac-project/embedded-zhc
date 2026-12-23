@@ -39,7 +39,7 @@ constexpr TzConverter kTzDp_Gen_ZG_102ZL{
 const TzConverter* const kTz_Gen_ZG_102ZL[] = { &kTzDp_Gen_ZG_102ZL };
 const FzConverter* const kFzGen_ZG_102ZL[] = {
     &::zhc::tuya::kFzTuyaMcuSyncTime,
-    &::zhc::tuya::kFzTuyaOnOffAction,
+    &::zhc::tuya::kFzTuyaActionFlat,
     &kFzDp_Gen_ZG_102ZL,
 };
 constexpr const char* kModelsGen_ZG_102ZL[] = { "TS0601", "ZG-102ZL" };

@@ -44,7 +44,7 @@ constexpr TzConverter kTzDp_Gen_ZG_204ZL{
 const TzConverter* const kTz_Gen_ZG_204ZL[] = { &kTzDp_Gen_ZG_204ZL };
 const FzConverter* const kFzGen_ZG_204ZL[] = {
     &::zhc::tuya::kFzTuyaMcuSyncTime,
-    &::zhc::tuya::kFzTuyaOnOffAction,
+    &::zhc::tuya::kFzTuyaActionFlat,
     &kFzDp_Gen_ZG_204ZL,
 };
 constexpr const char* kModelsGen_ZG_204ZL[] = { "TS0601", "ZG-204ZL" };

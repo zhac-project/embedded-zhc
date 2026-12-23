@@ -35,8 +35,6 @@ constexpr std::uint16_t kSprutMfgCode = 26214;  // 0x6666
 // endpoint-suffix rewrite stamps the per-EP label (head_position,
 // foot_massage_intensity, …). The device cpp lists each Tz binding
 // with the right suffix.
-extern const FzConverter kFzSprutMultistateInput;
-extern const FzConverter kFzSprutMultistateOutput;
 
 // ── Fz: Drivent manuSpec coverings + WiFi cluster ──────────────────
 //

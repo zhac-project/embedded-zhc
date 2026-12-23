@@ -54,22 +54,7 @@
 #define ZHC_EP_SCRATCH_CAP 512
 #endif
 
-#ifndef ZHC_MAX_DEVICES
-#define ZHC_MAX_DEVICES 200
-#endif
-
 #ifndef ZHC_MI_STRUCT_CAP
 #define ZHC_MI_STRUCT_CAP 24
 #endif
 
-#ifndef ZHC_MAX_FZ_PER_DEF
-#define ZHC_MAX_FZ_PER_DEF 8
-#endif
-
-#ifndef ZHC_MAX_TZ_PER_DEF
-#define ZHC_MAX_TZ_PER_DEF 8
-#endif
-
-#ifndef ZHC_MAX_ENDPOINTS_PER_DEVICE
-#define ZHC_MAX_ENDPOINTS_PER_DEVICE 8
-#endif

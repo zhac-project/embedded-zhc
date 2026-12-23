@@ -23,7 +23,7 @@ namespace zhc::devices::tuya {
 extern const PreparedDefinition kDefTS0601_air_house_keeper;
 extern const PreparedDefinition kDefTZE200_mja3fuja;
 extern const PreparedDefinition kDefTS0601_air_quality;
-extern const PreparedDefinition kDefGen__TZE200_blfcpsxz;
+extern const PreparedDefinition kDefTS0001;
 }
 
 using namespace zhc;
@@ -157,7 +157,7 @@ static void test_definition_decodes_dp() {
     assert(definition_decodes_dp(devices::tuya::kDefTS0601_air_house_keeper, 2));
     assert(!definition_decodes_dp(devices::tuya::kDefTS0601_air_house_keeper, 99));
     assert(definition_decodes_dp(devices::tuya::kDefTZE200_mja3fuja, 20));      // DP20 is formaldehyd on every manufacturer (lib/legacy.ts:2091)
-    assert(!definition_decodes_dp(devices::tuya::kDefGen__TZE200_blfcpsxz, 2)); // no datapoint map
+    assert(!definition_decodes_dp(devices::tuya::kDefTS0001, 2)); // no datapoint map
 }
 
 static void test_dwcarsat_definition_shape() {

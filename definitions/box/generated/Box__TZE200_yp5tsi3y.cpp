@@ -9,28 +9,12 @@
 namespace zhc::devices::box {
 namespace {
 
-static constexpr const auto& kEnum__TZE200_yp5tsi3y_action_dp1 = ::zhc::shared_tables::kTbl_TuyaEnumEntry_4157f32caeaa;
-static constexpr const auto& kEnum__TZE200_yp5tsi3y_action_dp2 = ::zhc::shared_tables::kTbl_TuyaEnumEntry_9f0a33e6d1ca;
-static constexpr const auto& kEnum__TZE200_yp5tsi3y_action_dp3 = ::zhc::shared_tables::kTbl_TuyaEnumEntry_3964ca5923b8;
-static constexpr const auto& kEnum__TZE200_yp5tsi3y_action_dp4 = ::zhc::shared_tables::kTbl_TuyaEnumEntry_97fc854587bd;
-static constexpr const auto& kEnum__TZE200_yp5tsi3y_action_dp5 = ::zhc::shared_tables::kTbl_TuyaEnumEntry_943808ea4069;
-static constexpr const auto& kEnum__TZE200_yp5tsi3y_action_dp6 = ::zhc::shared_tables::kTbl_TuyaEnumEntry_21856f487dbd;
-static constexpr const auto& kEnum__TZE200_yp5tsi3y_action_dp7 = ::zhc::shared_tables::kTbl_TuyaEnumEntry_bbd62e0c8c3d;
-static constexpr const auto& kEnum__TZE200_yp5tsi3y_action_dp8 = ::zhc::shared_tables::kTbl_TuyaEnumEntry_313e2eaa5ecc;
-static constexpr const auto& kEnum__TZE200_yp5tsi3y_action_dp9 = ::zhc::shared_tables::kTbl_TuyaEnumEntry_9927a6d61d5e;
-static constexpr const auto& kEnum__TZE200_yp5tsi3y_action_dp10 = ::zhc::shared_tables::kTbl_TuyaEnumEntry_a9cdf0d97c95;
 
-static constexpr const auto& kEnum__TZE200_yp5tsi3y_record_rf_dp102 = ::zhc::shared_tables::kTbl_TuyaEnumEntry_d0ac9cf863d5;
 
-static constexpr const auto& kEnum__TZE200_yp5tsi3y_clear_rf_dp102 = ::zhc::shared_tables::kTbl_TuyaEnumEntry_da5a90ba9b4d;
 
-static constexpr const auto& kEnum__TZE200_yp5tsi3y_rf_status_dp103 = ::zhc::shared_tables::kTbl_TuyaEnumEntry_7d08f1aaa09d;
 
-static constexpr const auto& kEnum__TZE200_yp5tsi3y_record_scene_dp104 = ::zhc::shared_tables::kTbl_TuyaEnumEntry_2e89bebaaf2f;
 
-static constexpr const auto& kEnum__TZE200_yp5tsi3y_clear_scene_dp104 = ::zhc::shared_tables::kTbl_TuyaEnumEntry_a5b7ece1a10c;
 
-static constexpr const auto& kEnum__TZE200_yp5tsi3y_rf_scene_status_dp105 = ::zhc::shared_tables::kTbl_TuyaEnumEntry_7d08f1aaa09d;
 
 static constexpr const auto& kEntries__TZE200_yp5tsi3y = ::zhc::shared_tables::kTbl_TuyaDpMapEntry_3c6abd7581c4;
 constexpr ::zhc::tuya::TuyaDatapointMap kMap__TZE200_yp5tsi3y{ kEntries__TZE200_yp5tsi3y, sizeof(kEntries__TZE200_yp5tsi3y)/sizeof(kEntries__TZE200_yp5tsi3y[0]) };

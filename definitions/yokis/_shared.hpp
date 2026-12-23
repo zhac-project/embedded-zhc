@@ -76,8 +76,6 @@ extern const YokisAttrMap kYokisSubSystemMap;     // FC04 — powerFailureMode
 
 // Canonical FzConverters — one per cluster, each pointing at the
 // matching map above. Devices wire whichever clusters apply.
-extern const FzConverter kFzYokisLightControl;
-extern const FzConverter kFzYokisDimmer;
 extern const FzConverter kFzYokisPilotWire;
 extern const FzConverter kFzYokisInput;
 extern const FzConverter kFzYokisEntry;
@@ -96,36 +94,6 @@ extern const FzConverter kFzYokisSubSystem;
 // The Tz key is the z2m attribute name (snake_case). Enums use a
 // `ZclWriteLookup` table so the SPA may submit either the label
 // ("on", "previous", "infinite") or the raw uint.
-
-// LightControl (0xFC06). The blink + NC + power-failure surface.
-extern const TzConverter kTzYokisOnTimer;          // 0x0002 u32
-extern const TzConverter kTzYokisEOnTimer;         // 0x0003 bool
-extern const TzConverter kTzYokisPreOnDelay;       // 0x0004 u32
-extern const TzConverter kTzYokisEPreOnDelay;      // 0x0005 bool
-extern const TzConverter kTzYokisPreOffDelay;      // 0x0008 u32
-extern const TzConverter kTzYokisEPreOffDelay;     // 0x0009 bool
-extern const TzConverter kTzYokisPulseDuration;    // 0x000A u16
-extern const TzConverter kTzYokisLongOnDuration;   // 0x000C u32
-extern const TzConverter kTzYokisOperatingMode;    // 0x000D enum8
-extern const TzConverter kTzYokisEStopAnnounce;    // 0x0014 bool
-extern const TzConverter kTzYokisEDeaf;            // 0x0015 bool
-extern const TzConverter kTzYokisEBlink;           // 0x0016 bool
-extern const TzConverter kTzYokisBlinkAmount;      // 0x0017 u8
-extern const TzConverter kTzYokisBlinkOnTime;      // 0x0018 u32
-extern const TzConverter kTzYokisBlinkOffTime;     // 0x0019 u32
-extern const TzConverter kTzYokisStateAfterBlink;  // 0x001C enum8
-extern const TzConverter kTzYokisENcCommand;       // 0x001D bool
-
-// Dimmer (0xFC07).
-extern const TzConverter kTzYokisMemoryPosition;   // 0x0001 u8
-extern const TzConverter kTzYokisERampUp;          // 0x0002 bool
-extern const TzConverter kTzYokisRampUp;           // 0x0003 u32
-extern const TzConverter kTzYokisERampDown;        // 0x0004 bool
-extern const TzConverter kTzYokisRampDown;         // 0x0005 u32
-extern const TzConverter kTzYokisStepUp;           // 0x0007 u8
-extern const TzConverter kTzYokisStepDown;         // 0x0016 u8
-extern const TzConverter kTzYokisLowDimLimit;      // 0x0008 u8
-extern const TzConverter kTzYokisHighDimLimit;     // 0x0009 u8
 
 // PilotWire (0xFC0A) — attr writes only. setOrder/toggleOrder are
 // cluster-specific commands and currently TODO (see _shared.cpp).

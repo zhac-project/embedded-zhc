@@ -8,15 +8,11 @@
 namespace zhc::devices::tuya {
 namespace {
 
-static constexpr const auto& kEnum__TZE204_clrdrnya_breaker_mode_dp107 = ::zhc::shared_tables::kTbl_TuyaEnumEntry_4e447b334f2a;
 
 static constexpr const auto& kEnum__TZE204_clrdrnya_breaker_status_dp108_on = ::zhc::shared_tables::kTbl_TuyaEnumEntry_df7101932ca2;   // EnumBool: the true raw value (W6-T7c2)
 
-static constexpr const auto& kEnum__TZE204_clrdrnya_status_indication_dp109 = ::zhc::shared_tables::kTbl_TuyaEnumEntry_64c830a7c845;
 
-static constexpr const auto& kEnum__TZE204_clrdrnya_breaker_polarity_dp111 = ::zhc::shared_tables::kTbl_TuyaEnumEntry_8808fff079b7;
 
-static constexpr const auto& kEnum__TZE204_clrdrnya_sensor_dp115 = ::zhc::shared_tables::kTbl_TuyaEnumEntry_26a20d8c9069;
 
 static constexpr const auto& kEnum__TZE204_clrdrnya_distance_report_dp116_on = ::zhc::shared_tables::kTbl_TuyaEnumEntry_df7101932ca2;   // EnumBool: the true raw value (W6-T7c2)
 

@@ -225,10 +225,6 @@ extern const YokisAttrMap kYokisSubSystemMap{
         .fn                = { .zcl_fn = &fz_yokis_manu_specific },   \
         .user_config       = &map_ref,                                \
     };
-ZHC_YOKIS_FZ(kFzYokisLightControl, "manuSpecificYokisLightControl",
-             kYokisLightControlMap)
-ZHC_YOKIS_FZ(kFzYokisDimmer,       "manuSpecificYokisDimmer",
-             kYokisDimmerMap)
 ZHC_YOKIS_FZ(kFzYokisPilotWire,    "manuSpecificYokisPilotWire",
              kYokisPilotWireMap)
 ZHC_YOKIS_FZ(kFzYokisInput,        "manuSpecificYokisInput",
@@ -247,46 +243,6 @@ namespace {
 
 using ::zhc::generic::ZclWriteSpec;
 using ::zhc::generic::ZclWriteLookup;
-
-// LightControl writes (cluster 0xFC06).
-constexpr ZclWriteSpec kSpecOnTimer        { "on_timer",        0x0002, 0x23, kYokisManufacturerCode, nullptr, 0 };
-constexpr ZclWriteSpec kSpecEOnTimer       { "e_on_timer",      0x0003, 0x10, kYokisManufacturerCode, nullptr, 0 };
-constexpr ZclWriteSpec kSpecPreOnDelay     { "pre_on_delay",    0x0004, 0x23, kYokisManufacturerCode, nullptr, 0 };
-constexpr ZclWriteSpec kSpecEPreOnDelay    { "e_pre_on_delay",  0x0005, 0x10, kYokisManufacturerCode, nullptr, 0 };
-constexpr ZclWriteSpec kSpecPreOffDelay    { "pre_off_delay",   0x0008, 0x23, kYokisManufacturerCode, nullptr, 0 };
-constexpr ZclWriteSpec kSpecEPreOffDelay   { "e_pre_off_delay", 0x0009, 0x10, kYokisManufacturerCode, nullptr, 0 };
-constexpr ZclWriteSpec kSpecPulseDuration  { "pulse_duration",  0x000A, 0x21, kYokisManufacturerCode, nullptr, 0 };
-constexpr ZclWriteSpec kSpecLongOnDuration { "long_on_duration",0x000C, 0x23, kYokisManufacturerCode, nullptr, 0 };
-
-constexpr ZclWriteLookup kOperatingModeLut[] = {
-    { "timer",      0x00 }, { "staircase", 0x01 },
-    { "pulse",      0x02 }, { "switch",    0x03 },
-};
-constexpr ZclWriteSpec kSpecOperatingMode  { "operating_mode",  0x000D, 0x30, kYokisManufacturerCode, kOperatingModeLut, 4 };
-
-constexpr ZclWriteSpec kSpecEStopAnnounce  { "e_stop_announce", 0x0014, 0x10, kYokisManufacturerCode, nullptr, 0 };
-constexpr ZclWriteSpec kSpecEDeaf          { "e_deaf",          0x0015, 0x10, kYokisManufacturerCode, nullptr, 0 };
-constexpr ZclWriteSpec kSpecEBlink         { "e_blink",         0x0016, 0x10, kYokisManufacturerCode, nullptr, 0 };
-constexpr ZclWriteSpec kSpecBlinkAmount    { "blink_amount",    0x0017, 0x20, kYokisManufacturerCode, nullptr, 0 };
-constexpr ZclWriteSpec kSpecBlinkOnTime    { "blink_on_time",   0x0018, 0x23, kYokisManufacturerCode, nullptr, 0 };
-constexpr ZclWriteSpec kSpecBlinkOffTime   { "blink_off_time",  0x0019, 0x23, kYokisManufacturerCode, nullptr, 0 };
-
-constexpr ZclWriteLookup kStateAfterBlinkWrLut[] = {
-    { "previous", 0x00 }, { "off", 0x01 }, { "on", 0x02 }, { "infinite", 0x03 },
-};
-constexpr ZclWriteSpec kSpecStateAfterBlink{ "state_after_blink", 0x001C, 0x30, kYokisManufacturerCode, kStateAfterBlinkWrLut, 4 };
-constexpr ZclWriteSpec kSpecENcCommand     { "e_nc_command",    0x001D, 0x10, kYokisManufacturerCode, nullptr, 0 };
-
-// Dimmer writes (cluster 0xFC07).
-constexpr ZclWriteSpec kSpecMemoryPosition { "memory_position", 0x0001, 0x20, kYokisManufacturerCode, nullptr, 0 };
-constexpr ZclWriteSpec kSpecERampUp        { "e_ramp_up",       0x0002, 0x10, kYokisManufacturerCode, nullptr, 0 };
-constexpr ZclWriteSpec kSpecRampUp         { "ramp_up",         0x0003, 0x23, kYokisManufacturerCode, nullptr, 0 };
-constexpr ZclWriteSpec kSpecERampDown      { "e_ramp_down",     0x0004, 0x10, kYokisManufacturerCode, nullptr, 0 };
-constexpr ZclWriteSpec kSpecRampDown       { "ramp_down",       0x0005, 0x23, kYokisManufacturerCode, nullptr, 0 };
-constexpr ZclWriteSpec kSpecStepUp         { "step_up",         0x0007, 0x20, kYokisManufacturerCode, nullptr, 0 };
-constexpr ZclWriteSpec kSpecStepDown       { "step_down",       0x0016, 0x20, kYokisManufacturerCode, nullptr, 0 };
-constexpr ZclWriteSpec kSpecLowDimLimit    { "low_dim_limit",   0x0008, 0x20, kYokisManufacturerCode, nullptr, 0 };
-constexpr ZclWriteSpec kSpecHighDimLimit   { "high_dim_limit",  0x0009, 0x20, kYokisManufacturerCode, nullptr, 0 };
 
 // PilotWire writes (cluster 0xFC0A) — attr writes only; setOrder
 // command lives in the custom Tz further down.
@@ -334,36 +290,6 @@ constexpr ZclWriteSpec kSpecTimeBetweenPress { "time_between_press",  0x0004, 0x
         .fn          = &::zhc::generic::tz_zcl_write_attr,                \
         .user_config = &spec_ref,                                         \
     };
-
-// LightControl (0xFC06)
-ZHC_YOKIS_TZ(kTzYokisOnTimer,         "manuSpecificYokisLightControl", 0xFC06, kSpecOnTimer,        "on_timer")
-ZHC_YOKIS_TZ(kTzYokisEOnTimer,        "manuSpecificYokisLightControl", 0xFC06, kSpecEOnTimer,       "e_on_timer")
-ZHC_YOKIS_TZ(kTzYokisPreOnDelay,      "manuSpecificYokisLightControl", 0xFC06, kSpecPreOnDelay,     "pre_on_delay")
-ZHC_YOKIS_TZ(kTzYokisEPreOnDelay,     "manuSpecificYokisLightControl", 0xFC06, kSpecEPreOnDelay,    "e_pre_on_delay")
-ZHC_YOKIS_TZ(kTzYokisPreOffDelay,     "manuSpecificYokisLightControl", 0xFC06, kSpecPreOffDelay,    "pre_off_delay")
-ZHC_YOKIS_TZ(kTzYokisEPreOffDelay,    "manuSpecificYokisLightControl", 0xFC06, kSpecEPreOffDelay,   "e_pre_off_delay")
-ZHC_YOKIS_TZ(kTzYokisPulseDuration,   "manuSpecificYokisLightControl", 0xFC06, kSpecPulseDuration,  "pulse_duration")
-ZHC_YOKIS_TZ(kTzYokisLongOnDuration,  "manuSpecificYokisLightControl", 0xFC06, kSpecLongOnDuration, "long_on_duration")
-ZHC_YOKIS_TZ(kTzYokisOperatingMode,   "manuSpecificYokisLightControl", 0xFC06, kSpecOperatingMode,  "operating_mode")
-ZHC_YOKIS_TZ(kTzYokisEStopAnnounce,   "manuSpecificYokisLightControl", 0xFC06, kSpecEStopAnnounce,  "e_stop_announce")
-ZHC_YOKIS_TZ(kTzYokisEDeaf,           "manuSpecificYokisLightControl", 0xFC06, kSpecEDeaf,          "e_deaf")
-ZHC_YOKIS_TZ(kTzYokisEBlink,          "manuSpecificYokisLightControl", 0xFC06, kSpecEBlink,         "e_blink")
-ZHC_YOKIS_TZ(kTzYokisBlinkAmount,     "manuSpecificYokisLightControl", 0xFC06, kSpecBlinkAmount,    "blink_amount")
-ZHC_YOKIS_TZ(kTzYokisBlinkOnTime,     "manuSpecificYokisLightControl", 0xFC06, kSpecBlinkOnTime,    "blink_on_time")
-ZHC_YOKIS_TZ(kTzYokisBlinkOffTime,    "manuSpecificYokisLightControl", 0xFC06, kSpecBlinkOffTime,   "blink_off_time")
-ZHC_YOKIS_TZ(kTzYokisStateAfterBlink, "manuSpecificYokisLightControl", 0xFC06, kSpecStateAfterBlink,"state_after_blink")
-ZHC_YOKIS_TZ(kTzYokisENcCommand,      "manuSpecificYokisLightControl", 0xFC06, kSpecENcCommand,     "e_nc_command")
-
-// Dimmer (0xFC07)
-ZHC_YOKIS_TZ(kTzYokisMemoryPosition,  "manuSpecificYokisDimmer", 0xFC07, kSpecMemoryPosition, "memory_position")
-ZHC_YOKIS_TZ(kTzYokisERampUp,         "manuSpecificYokisDimmer", 0xFC07, kSpecERampUp,        "e_ramp_up")
-ZHC_YOKIS_TZ(kTzYokisRampUp,          "manuSpecificYokisDimmer", 0xFC07, kSpecRampUp,         "ramp_up")
-ZHC_YOKIS_TZ(kTzYokisERampDown,       "manuSpecificYokisDimmer", 0xFC07, kSpecERampDown,      "e_ramp_down")
-ZHC_YOKIS_TZ(kTzYokisRampDown,        "manuSpecificYokisDimmer", 0xFC07, kSpecRampDown,       "ramp_down")
-ZHC_YOKIS_TZ(kTzYokisStepUp,          "manuSpecificYokisDimmer", 0xFC07, kSpecStepUp,         "step_up")
-ZHC_YOKIS_TZ(kTzYokisStepDown,        "manuSpecificYokisDimmer", 0xFC07, kSpecStepDown,       "step_down")
-ZHC_YOKIS_TZ(kTzYokisLowDimLimit,     "manuSpecificYokisDimmer", 0xFC07, kSpecLowDimLimit,    "low_dim_limit")
-ZHC_YOKIS_TZ(kTzYokisHighDimLimit,    "manuSpecificYokisDimmer", 0xFC07, kSpecHighDimLimit,   "high_dim_limit")
 
 // PilotWire (0xFC0A)
 ZHC_YOKIS_TZ(kTzYokisOrderTimer,      "manuSpecificYokisPilotWire", 0xFC0A, kSpecOrderTimer,    "order_timer")

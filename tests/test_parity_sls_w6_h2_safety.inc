@@ -190,13 +190,13 @@
     {"TS011F__TZ3210_2uk4z8ce", 0, 3, "child_lock", 'b', "true", "00801001"},   // house rule: on / off
     {"TS011F__TZ3210_2uk4z8ce", 0, 3, "child_lock", 'u', "1", "00801001"},   // house rule: on / off
     // Moes ZP-LZ-FR2U: child_lock
-    {"ZP-LZ-FR2U", 0, 3, "child_lock", 's', "LOCK", "00801001"},
-    {"ZP-LZ-FR2U", 0, 3, "child_lock", 's', "lock", "00801001"},
-    {"ZP-LZ-FR2U", 0, 3, "child_lock", 'u', "2", ""},
-    {"ZP-LZ-FR2U", 0, 3, "child_lock", 'i', "-1", ""},
-    {"ZP-LZ-FR2U", 0, 3, "child_lock", 'f', "0.5", ""},
-    {"ZP-LZ-FR2U", 0, 3, "child_lock", 'b', "true", "00801001"},   // house rule: on / off
-    {"ZP-LZ-FR2U", 0, 3, "child_lock", 'u', "1", "00801001"},   // house rule: on / off
+    {"TS011F__TZ3000_cymsnfvf", 0, 3, "child_lock", 's', "LOCK", "00801001"},
+    {"TS011F__TZ3000_cymsnfvf", 0, 3, "child_lock", 's', "lock", "00801001"},
+    {"TS011F__TZ3000_cymsnfvf", 0, 3, "child_lock", 'u', "2", ""},
+    {"TS011F__TZ3000_cymsnfvf", 0, 3, "child_lock", 'i', "-1", ""},
+    {"TS011F__TZ3000_cymsnfvf", 0, 3, "child_lock", 'f', "0.5", ""},
+    {"TS011F__TZ3000_cymsnfvf", 0, 3, "child_lock", 'b', "true", "00801001"},   // house rule: on / off
+    {"TS011F__TZ3000_cymsnfvf", 0, 3, "child_lock", 'u', "1", "00801001"},   // house rule: on / off
     // SONOFF SNZB-02LD: temperature_calibration
     {"SNZB-02LD", 0, 1, "temperature_calibration", 'u', "0", "0320290000"},
     {"SNZB-02LD", 0, 1, "temperature_calibration", 'u', "3600", ""},

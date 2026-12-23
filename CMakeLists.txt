@@ -247,9 +247,7 @@ add_library(zhc_definitions OBJECT
     definitions/tuya/TZE200_proj_screen.cpp
     definitions/tuya/TZE200_garage_opener.cpp
     definitions/tuya/TZE200_vent.cpp
-    definitions/tuya/TZE200_doorbell.cpp
     definitions/tuya/TS004A.cpp
-    definitions/tuya/TZE200_sprinkler.cpp
     definitions/tuya/ZPIR_10.cpp
     definitions/tuya/TZE200_multi_gas.cpp
     definitions/tuya/TZE200_radon.cpp
@@ -272,29 +270,9 @@ add_library(zhc_definitions OBJECT
     definitions/tuya/TZE200_ph.cpp
     definitions/tuya/TS0045.cpp
     definitions/tuya/TS110F.cpp
-    definitions/tuya/TZE200_ev_charger.cpp
     definitions/tuya/TS0204.cpp
     definitions/tuya/TS0206.cpp
-    definitions/tuya/TZE200_rgb_strip.cpp
-    definitions/tuya/TZE200_night_light.cpp
-    definitions/tuya/TZE200_mood_light.cpp
-    definitions/tuya/TZE200_panel_light.cpp
-    definitions/tuya/TZE200_star_light.cpp
     definitions/tuya/TZE200_scale.cpp
-    definitions/tuya/TZE200_glass.cpp
-    definitions/tuya/TZE200_air_filter.cpp
-    definitions/tuya/TZE200_uv_lamp.cpp
-    definitions/tuya/TZE200_sleep_v2.cpp
-    definitions/tuya/TZE200_scada.cpp
-    definitions/tuya/TZE200_tank.cpp
-    definitions/tuya/TZE200_conveyor.cpp
-    definitions/tuya/TZE200_pressure_vessel.cpp
-    definitions/tuya/TZE200_motor_vib.cpp
-    definitions/tuya/TZE200_washer.cpp
-    definitions/tuya/TZE200_kettle.cpp
-    definitions/tuya/TZE200_rice_cooker.cpp
-    definitions/tuya/TZE200_robot_vac.cpp
-    definitions/tuya/TZE200_air_fryer.cpp
     definitions/tuya/TS0014.cpp
     definitions/tuya/TS0505A.cpp
     definitions/tuya/TS0505B_lights.cpp
@@ -302,26 +280,6 @@ add_library(zhc_definitions OBJECT
     definitions/tuya/TS0505B.cpp
     definitions/tuya/TS0503A.cpp
     definitions/tuya/TS0502A.cpp
-    definitions/tuya/TZE200_alcohol.cpp
-    definitions/tuya/TZE200_orp.cpp
-    definitions/tuya/TZE200_tds.cpp
-    definitions/tuya/TZE200_leaf.cpp
-    definitions/tuya/TZE200_bme680.cpp
-    definitions/tuya/TZE200_anemometer.cpp
-    definitions/tuya/TZE200_light_uv.cpp
-    definitions/tuya/TZE200_fp.cpp
-    definitions/tuya/TZE200_5g_scene.cpp
-    definitions/tuya/TZE200_load_relay.cpp
-    definitions/tuya/TZE200_socket_v3.cpp
-    definitions/tuya/TZE200_panel_6g.cpp
-    definitions/tuya/TZE200_wall_heater.cpp
-    definitions/tuya/TZE200_humidifier.cpp
-    definitions/tuya/TZE200_dishwasher.cpp
-    definitions/tuya/TZE200_fridge.cpp
-    definitions/tuya/TZE200_coffee.cpp
-    definitions/tuya/TZE200_outdoor_siren.cpp
-    definitions/tuya/TZE200_gate.cpp
-    definitions/tuya/TZE200_street_light.cpp
     definitions/tuya/TS000F.cpp
     definitions/tuya/TS0101.cpp
     definitions/tuya/TS0501A.cpp
@@ -329,25 +287,6 @@ add_library(zhc_definitions OBJECT
     definitions/tuya/TS030F.cpp
     definitions/tuya/TS0218.cpp
     definitions/tuya/TS0111.cpp
-    definitions/tuya/TZE200_dust.cpp
-    definitions/tuya/TZE200_purifier.cpp
-    definitions/tuya/TZE200_emeter.cpp
-    definitions/tuya/TZE200_gas_det.cpp
-    definitions/tuya/TZE200_fan_dim.cpp
-    definitions/tuya/TZE200_water_heater.cpp
-    definitions/tuya/TZE200_shutter_ctrl.cpp
-    definitions/tuya/TZE200_zone_heat.cpp
-    definitions/tuya/TZE200_2g_relay.cpp
-    definitions/tuya/TZE200_6g_relay.cpp
-    definitions/tuya/TZE200_oled_thermo.cpp
-    definitions/tuya/TZE200_digital_scale.cpp
-    definitions/tuya/TZE200_water_timer.cpp
-    definitions/tuya/TZE200_4key_pad.cpp
-    definitions/tuya/TZE200_solar_inv.cpp
-    definitions/tuya/TZE200_batt_tester.cpp
-    definitions/tuya/TZE200_solenoid.cpp
-    definitions/tuya/TZE204_thermostat_v4.cpp
-    definitions/tuya/TZE200_hvac_v2.cpp
     definitions/tuya/TS0503B.cpp
     definitions/tuya/TS050xB_hs.cpp
     definitions/tuya/HYT001ZB.cpp
@@ -1005,9 +944,6 @@ target_link_libraries(zhc_configure_write_defs_tests PRIVATE zhc_definitions)
 add_executable(zhc_matcher_tests tests/test_definition_runtime.cpp)
 target_link_libraries(zhc_matcher_tests PRIVATE zhc_runtime)
 
-add_executable(zhc_timer_tests tests/test_timer.cpp)
-target_link_libraries(zhc_timer_tests PRIVATE zhc_core)
-
 add_executable(zhc_expose_range_tests tests/test_expose_range.cpp)
 target_link_libraries(zhc_expose_range_tests PRIVATE zhc_core)
 
@@ -1050,9 +986,6 @@ add_executable(zhc_lumi_qbkg11lm_tests tests/test_lumi_qbkg11lm.cpp)
 target_link_libraries(zhc_lumi_qbkg11lm_tests PRIVATE zhc_definitions)
 add_executable(zhc_lumi_jtyj_smoke_tests tests/test_lumi_jtyj_smoke.cpp)
 target_link_libraries(zhc_lumi_jtyj_smoke_tests PRIVATE zhc_definitions)
-
-add_executable(zhc_lumi_extend_tests tests/test_lumi_extend.cpp)
-target_link_libraries(zhc_lumi_extend_tests PRIVATE zhc_definitions)
 
 add_executable(zhc_wave_a_tests tests/test_wave_a.cpp)
 target_link_libraries(zhc_wave_a_tests PRIVATE zhc_definitions)
@@ -3696,7 +3629,6 @@ add_test(NAME zhc_decoder_cluster_tests COMMAND zhc_decoder_cluster_tests)
 add_test(NAME zhc_config_steps_tests COMMAND zhc_config_steps_tests)
 add_test(NAME zhc_configure_write_defs_tests COMMAND zhc_configure_write_defs_tests)
 add_test(NAME zhc_matcher_tests   COMMAND zhc_matcher_tests)
-add_test(NAME zhc_timer_tests     COMMAND zhc_timer_tests)
 add_test(NAME zhc_expose_range_tests COMMAND zhc_expose_range_tests)
 add_test(NAME zhc_color_hex_tests COMMAND zhc_color_hex_tests)
 add_test(NAME zhc_wxkg01lm_tests  COMMAND zhc_wxkg01lm_tests)
@@ -3712,7 +3644,6 @@ add_test(NAME zhc_lgzcdd01lm_tests    COMMAND zhc_lgzcdd01lm_tests)
 add_test(NAME zhc_lumi_factories_tests COMMAND zhc_lumi_factories_tests)
 add_test(NAME zhc_lumi_qbkg11lm_tests COMMAND zhc_lumi_qbkg11lm_tests)
 add_test(NAME zhc_lumi_jtyj_smoke_tests COMMAND zhc_lumi_jtyj_smoke_tests)
-add_test(NAME zhc_lumi_extend_tests   COMMAND zhc_lumi_extend_tests)
 add_test(NAME zhc_wave_a_tests        COMMAND zhc_wave_a_tests)
 add_test(NAME zhc_wave_b_tests        COMMAND zhc_wave_b_tests)
 add_test(NAME zhc_wave_c_tests        COMMAND zhc_wave_c_tests)
@@ -4141,14 +4072,6 @@ add_test(NAME zhc_collision_audit
          COMMAND python3 ${CMAKE_CURRENT_SOURCE_DIR}/tools/audit_collisions.py)
 add_test(NAME zhc_collision_audit_selftest
          COMMAND python3 ${CMAKE_CURRENT_SOURCE_DIR}/tools/test_audit_collisions.py)
-
-# Legacy Tuya action-name guard: pins kFzTuya{OnOff,Multi,Button}Action
-# usage to its 2026-05-15 baseline. New uses (or growth in an existing
-# file) fail; reductions are always allowed. Drains as the generator is
-# updated to emit canonical kFzTuyaAction{Flat,PerEp} names.
-add_test(NAME zhc_legacy_tuya_action_guard
-         COMMAND python3
-            ${CMAKE_CURRENT_SOURCE_DIR}/tools/lint_no_new_legacy_tuya_action.py)
 
 # Tier-comment guard: every device cpp under definitions/<vendor>/
 # (excluding shared + registry scaffolding) must carry a

@@ -67,40 +67,6 @@ std::size_t longest_substr_score(const PreparedDefinition& def,
     return best;
 }
 
-}  // namespace
-
-const PreparedDefinition* find_definition_by_model(
-    const char* model_id,
-    std::span<const PreparedDefinition* const> registry) {
-    if (!model_id || !*model_id) return nullptr;
-
-    // Pass 1: exact match.
-    for (const auto* def : registry) {
-        if (!def) continue;
-        if (has_exact_model(*def, model_id)) return def;
-    }
-    for (const auto* def : registry) {   // Pass 1c: case-insensitive exact
-        if (def && has_model_ci(*def, model_id)) return def;
-    }
-
-    // Pass 2: longest substring. `wanted` contains `zm` — covers z2m's
-    // tolerance for devices reporting e.g. "lumi.sensor_switch.aq3"
-    // when the registry only lists "lumi.sensor_switch".
-    const PreparedDefinition* best_def = nullptr;
-    std::size_t best_score = 0;
-    for (const auto* def : registry) {
-        if (!def) continue;
-        const std::size_t score = longest_substr_score(*def, model_id);
-        if (score > best_score) {
-            best_score = score;
-            best_def   = def;
-        }
-    }
-    return best_def;
-}
-
-namespace {
-
 bool has_manufacturer_match(const PreparedDefinition& def,
                              const char* manu) {
     // No Tuya-style discriminator → candidate doesn't care about manu.
@@ -322,22 +288,6 @@ const PreparedDefinition* find_definition(
         if (!def) continue;
         if (!is_tuya_styled(*def) && has_exact_model(*def, model_id)) return def;
         if (has_any_manu_model(*def, model_id, false)) return def;
-    }
-
-    // Pass 2b: a Tuya-style def may also declare a plain zigbeeModel
-    // alongside its fingerprint list (e.g. Neo NAS-AB02B0 has
-    // `zigbeeModel: ["0yu2xgi"]` + `fingerprint: [TS0601 + _TZE200_…]`).
-    // When the incoming model matches a non-"TS0601" zigbeeModel but
-    // the manu fails Pass 1, accept the def — z2m behaves the same.
-    // Manufacturer check still enforced so two defs sharing the same
-    // non-TS0601 model with different mfgs don't collide.
-    for (const auto* def : registry) {
-        if (out(def)) continue;
-        if (!def || !is_tuya_styled(*def)) continue;
-        if (!has_exact_model(*def, model_id)) continue;
-        if (std::strcmp(model_id, "TS0601") == 0) continue;
-        if (!has_manufacturer_match(*def, manufacturer_name)) continue;
-        return def;
     }
 
     // Pass 2c: case-insensitive exact model, after every exact-case pass

@@ -62,7 +62,7 @@ extern const PreparedDefinition kDef_LZWSM16_1{
     .manufacturer_name_prefix=nullptr,
     .manufacturer_names=kManus_LZWSM16_1, .manufacturer_names_count=sizeof(kManus_LZWSM16_1)/sizeof(kManus_LZWSM16_1[0]),
     .model="LZWSM16-1", .vendor="Avatto",
-    .meta=&::zhc::tuya::extend::kTuyaMagicPacket_readAttrs,
+    .meta=nullptr,
     .exposes=kAutoExposes, .exposes_count=sizeof(kAutoExposes)/sizeof(kAutoExposes[0]),
     .white_labels=nullptr, .white_labels_count=0,
     .from_zigbee=kFz_LZWSM16_1, .from_zigbee_count=sizeof(kFz_LZWSM16_1)/sizeof(kFz_LZWSM16_1[0]),

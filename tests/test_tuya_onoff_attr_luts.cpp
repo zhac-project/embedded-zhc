@@ -47,7 +47,6 @@ namespace zhc::devices::moes {
 extern const PreparedDefinition kDefMoes__TZ3000_2xlvlnez;
 extern const PreparedDefinition kDefMoes__TZ3000_cymsnfvf;
 extern const PreparedDefinition kDefMoes__TZ3210_2uk4z8ce;
-extern const PreparedDefinition kDef_ZP_LZ_FR2U;
 }  // namespace zhc::devices::moes
 
 using namespace zhc;
@@ -109,7 +108,6 @@ int main() {
         &devices::moes::kDefMoes__TZ3000_2xlvlnez,
         &devices::moes::kDefMoes__TZ3000_cymsnfvf,
         &devices::moes::kDefMoes__TZ3210_2uk4z8ce,
-        &devices::moes::kDef_ZP_LZ_FR2U,
     };
     for (const auto* def : pob_defs) {
         const bool ts0001 = def == &devices::tuya::kDef_TS0001_bzzgvet0;   // the generic TS0001 keeps 0x8002 (W6-H3 fix 1 ruling)
@@ -143,7 +141,6 @@ int main() {
         &devices::moes::kDefMoes__TZ3000_2xlvlnez,
         &devices::moes::kDefMoes__TZ3000_cymsnfvf,
         &devices::moes::kDefMoes__TZ3210_2uk4z8ce,
-        &devices::moes::kDef_ZP_LZ_FR2U,
     };
     const char* ind_labels[] = {"off", "off/on", "on/off", "on"};
     for (const auto* def : ind_defs) {

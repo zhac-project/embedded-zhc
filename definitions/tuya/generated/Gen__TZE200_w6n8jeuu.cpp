@@ -9,13 +9,9 @@
 namespace zhc::devices::tuya {
 namespace {
 
-static constexpr const auto& kEnum__TZE200_w6n8jeuu_battery_state_dp3 = ::zhc::shared_tables::kTbl_TuyaEnumEntry_9fac48f0fe21;
 
-static constexpr const auto& kEnum__TZE200_w6n8jeuu_temperature_unit_dp9 = ::zhc::shared_tables::kTbl_TuyaEnumEntry_43fcd5c47159;
 
-static constexpr const auto& kEnum__TZE200_w6n8jeuu_temperature_alarm_dp14 = ::zhc::shared_tables::kTbl_TuyaEnumEntry_403baa773c00;
 
-static constexpr const auto& kEnum__TZE200_w6n8jeuu_humidity_alarm_dp15 = ::zhc::shared_tables::kTbl_TuyaEnumEntry_403baa773c00;
 
 static constexpr const auto& kEntries__TZE200_w6n8jeuu = ::zhc::tuya::kF3Rows_89c8475a10af;
 constexpr ::zhc::tuya::TuyaDatapointMap kMap__TZE200_w6n8jeuu{ kEntries__TZE200_w6n8jeuu, 16 };

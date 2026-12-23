@@ -8,11 +8,8 @@
 namespace zhc::devices::gledopto {
 namespace {
 
-static constexpr const auto& kEnum__TZE284_gt5al3bl_work_mode_dp2 = ::zhc::shared_tables::kTbl_TuyaEnumEntry_2d597d15ae9f;
 
-static constexpr const auto& kEnum__TZE284_gt5al3bl_light_bead_sequence_dp101 = ::zhc::shared_tables::kTbl_TuyaEnumEntry_9b7b9ee1c69a;
 
-static constexpr const auto& kEnum__TZE284_gt5al3bl_chip_type_dp102 = ::zhc::shared_tables::kTbl_TuyaEnumEntry_eae2423f41cd;
 
 static constexpr const auto& kEntries__TZE284_gt5al3bl = ::zhc::shared_tables::kTbl_TuyaDpMapEntry_ab9f630403e6;
 constexpr ::zhc::tuya::TuyaDatapointMap kMap__TZE284_gt5al3bl{ kEntries__TZE284_gt5al3bl, 9 };

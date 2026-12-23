@@ -12,15 +12,11 @@
 namespace zhc::devices::onenuo {
 namespace {
 
-static constexpr const auto& kEnum__TZE284_n4ttsck2_sensitivity_dp102 = ::zhc::shared_tables::kTbl_TuyaEnumEntry_9fac48f0fe21;
 
 // DP1 state enum (z2m lookup): 0=alarm 1=normal 2=detecting 3=unknown.
-static constexpr const auto& kEnum__TZE284_n4ttsck2_smoke_state_dp1 = ::zhc::shared_tables::kTbl_TuyaEnumEntry_102cad77870e;
 // `smoke` bool is true only in the alarm state (z2m: state === "alarm").
-static constexpr const auto& kEnum__TZE284_n4ttsck2_smoke_dp1 = ::zhc::shared_tables::kTbl_TuyaEnumEntry_2ec0af4aac2d;
 // DP101 self_test_result (z2m lookup {failure:false, success:true}) over a
 // boolean DP → string via kTuyaDpFlagBoolEnum (0=failure, 1=success).
-static constexpr const auto& kEnum__TZE284_n4ttsck2_self_test_dp101 = ::zhc::shared_tables::kTbl_TuyaEnumEntry_4df1022705c4;
 
 static constexpr const auto& kEntries__TZE284_n4ttsck2 = ::zhc::shared_tables::kTbl_TuyaDpMapEntry_abc643a38c71;
 constexpr ::zhc::tuya::TuyaDatapointMap kMap__TZE284_n4ttsck2{ kEntries__TZE284_n4ttsck2, sizeof(kEntries__TZE284_n4ttsck2)/sizeof(kEntries__TZE284_n4ttsck2[0]) };

@@ -9,11 +9,7 @@
 // (DP15 battery, DP16 silence, DP102 sensitivity) and DROPPED the two
 // primary channels — DP1 (smoke + smoke_state, the actual alarm) and
 // DP101 (self_test_result). They also carried phantom `state`/`action`
-// binary exposes that the device never reports. A sibling descriptive
-// stub (kDef_D288WZ) wired the detector to ssIasZone (0x0500) instead of
-// the Tuya DP map, which is wrong for a TS0601 0xEF00 device (it is a
-// harmless dead dup — it loses find_definition Pass 1 to these per-manu
-// DP defs, so it is left in place).
+// binary exposes that the device never reports.
 //
 // DP1 is an enum state {0:alarm,1:normal,2:detecting,3:unknown} that z2m
 // fans into BOTH a string `smoke_state` and a boolean `smoke` (= state

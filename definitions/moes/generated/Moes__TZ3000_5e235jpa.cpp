@@ -10,8 +10,6 @@
 #include "definitions/_shared_tables/tables_tuya.hpp"
 namespace zhc::devices::moes {
 namespace {
-static constexpr const auto& kEnum_action_dp1__TZ3000_5e235jpa = ::zhc::shared_tables::kTbl_TuyaEnumEntry_bc3a765e749e;
-static constexpr const auto& kEnum_action_dp2__TZ3000_5e235jpa = ::zhc::shared_tables::kTbl_TuyaEnumEntry_dbde7a447354;
 static constexpr const auto& kEntries__TZ3000_5e235jpa = ::zhc::shared_tables::kTbl_TuyaDpMapEntry_9f6b8b3678b3;
 constexpr ::zhc::tuya::TuyaDatapointMap kMap__TZ3000_5e235jpa{ kEntries__TZ3000_5e235jpa, 2 };
 constexpr FzConverter kFzDp__TZ3000_5e235jpa{
@@ -46,7 +44,7 @@ static constexpr const auto& kAutoBindings = ::zhc::shared_tables::kTbl_BindingS
 namespace {
 const FzConverter* const kFz_min_TS0042__TZ3000_5e235jpa_Moes__TZ3000_5e235jpa[] = {
     &::zhc::tuya::kFzTuyaMcuSyncTime,
-    &::zhc::tuya::kFzTuyaOnOffAction,
+    &::zhc::tuya::kFzTuyaActionFlat,
     &::zhc::generic::kFzBattery,
     &kFzDp__TZ3000_5e235jpa,
 };
@@ -54,7 +52,6 @@ const TzConverter* const kTz_min_TS0042__TZ3000_5e235jpa_Moes__TZ3000_5e235jpa[]
     &kTzDp__TZ3000_5e235jpa,
 };
 static constexpr const auto& kExp_min_TS0042__TZ3000_5e235jpa_Moes__TZ3000_5e235jpa = ::zhc::shared_tables::kTbl_Expose_3fcfd8a3eb38;
-static constexpr const auto& kBind_min_TS0042__TZ3000_5e235jpa_Moes__TZ3000_5e235jpa = ::zhc::shared_tables::kTbl_BindingSpec_9786c9267033;
 }  // namespace
 extern const PreparedDefinition kDefMoes__TZ3000_5e235jpa{
     .zigbee_models=kMMoes__TZ3000_5e235jpa,.zigbee_models_count=sizeof(kMMoes__TZ3000_5e235jpa)/sizeof(kMMoes__TZ3000_5e235jpa[0]),

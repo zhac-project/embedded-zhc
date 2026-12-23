@@ -7,7 +7,6 @@
 namespace zhc::devices::tuya {
 namespace {
 
-static constexpr const auto& kEnum__TZE204_dsagrkvg_valve_state_dp8 = ::zhc::shared_tables::kTbl_TuyaEnumEntry_a00ee87587d3;
 
 static constexpr const auto& kEntries__TZE204_dsagrkvg = ::zhc::shared_tables::kTbl_TuyaDpMapEntry_c03f9ae73087;
 constexpr ::zhc::tuya::TuyaDatapointMap kMap__TZE204_dsagrkvg{ kEntries__TZE204_dsagrkvg, 3 };

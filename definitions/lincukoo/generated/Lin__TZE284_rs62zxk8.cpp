@@ -10,11 +10,8 @@
 namespace zhc::devices::lincukoo {
 namespace {
 
-static constexpr const auto& kEnum__TZE284_rs62zxk8_temperature_unit_convert_dp9 = ::zhc::shared_tables::kTbl_TuyaEnumEntry_43fcd5c47159;
 
-static constexpr const auto& kEnum__TZE284_rs62zxk8_temperature_alarm_dp14 = ::zhc::shared_tables::kTbl_TuyaEnumEntry_96e99318d895;
 
-static constexpr const auto& kEnum__TZE284_rs62zxk8_humidity_alarm_dp15 = ::zhc::shared_tables::kTbl_TuyaEnumEntry_96e99318d895;
 
 static constexpr const auto& kEntries__TZE284_rs62zxk8 = ::zhc::shared_tables::kTbl_TuyaDpMapEntry_cc033ca3c15a;
 constexpr ::zhc::tuya::TuyaDatapointMap kMap__TZE284_rs62zxk8{ kEntries__TZE284_rs62zxk8, 12 };

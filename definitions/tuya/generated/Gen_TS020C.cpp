@@ -46,7 +46,7 @@ constexpr TzConverter kTzDp_Gen_TS020C{
 const TzConverter* const kTz_Gen_TS020C[] = { &kTzDp_Gen_TS020C };
 const FzConverter* const kFzGen_TS020C[] = {
     &::zhc::tuya::kFzTuyaMcuSyncTime,
-    &::zhc::tuya::kFzTuyaOnOffAction,
+    &::zhc::tuya::kFzTuyaActionFlat,
     &::zhc::generic::kFzIasMotionAlarm,   // z2m fz.ias_occupancy_alarm_1 (command only): occupancy, tamper, battery_low
     &::zhc::tuya::kFzTs020cIlluminance,   // z2m fzLocal.ts020cIlluminance: manuSpecificTuya2 attribute 57345 -> illuminance (tuya.ts:2087-2096)
     &kFzDp_Gen_TS020C,

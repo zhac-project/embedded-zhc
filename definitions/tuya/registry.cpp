@@ -74,7 +74,6 @@ extern const PreparedDefinition kDef_ZG_204ZV;
 extern const PreparedDefinition kDefGen_ZG_204ZX;
 extern const PreparedDefinition kDefGen_ZG_205ZL;
 extern const PreparedDefinition kDefGen_ZG_205ZL_TS0225;
-extern const PreparedDefinition kDefGen_ZG_205ZL_CK;
 extern const PreparedDefinition kDefGen_ZG_222Z;
 extern const PreparedDefinition kDef_ZG_223Z;
 extern const PreparedDefinition kDefGen_ZG_225Z;
@@ -801,27 +800,17 @@ extern const PreparedDefinition kDefTS130F;
 extern const PreparedDefinition kDefTZE200_0nmiizme;
 extern const PreparedDefinition kDefTZE200_1g_usb_cd;
 extern const PreparedDefinition kDefTZE200_1hwjutgo;
-extern const PreparedDefinition kDefTZE200_2g_relay;
 extern const PreparedDefinition kDefTZE200_4g_bl;
 extern const PreparedDefinition kDefTZE200_4hbc6bwa;
-extern const PreparedDefinition kDefTZE200_4key_pad;
 extern const PreparedDefinition kDefTZE200_5d3vhjro;
-extern const PreparedDefinition kDefTZE200_5g_scene;
-extern const PreparedDefinition kDefTZE200_6g_relay;
 extern const PreparedDefinition kDefTZE200_8nyaanzb;
 extern const PreparedDefinition kDefTZE200_aao6qtcs;
 extern const PreparedDefinition kDefTZE200_ac_remote;
 extern const PreparedDefinition kDefTZE200_accel;
-extern const PreparedDefinition kDefTZE200_air_filter;
-extern const PreparedDefinition kDefTZE200_air_fryer;
 extern const PreparedDefinition kDefTZE200_air_pressure;
 extern const PreparedDefinition kDefTZE200_airquality;
-extern const PreparedDefinition kDefTZE200_alcohol;
-extern const PreparedDefinition kDefTZE200_anemometer;
 extern const PreparedDefinition kDefTZE200_ar0slwnd;
-extern const PreparedDefinition kDefTZE200_batt_tester;
 extern const PreparedDefinition kDefTZE200_battery_mon;
-extern const PreparedDefinition kDefTZE200_bme680;
 extern const PreparedDefinition kDef_S_LUX_ZB;
 extern const PreparedDefinition kDefTZE200_bqcqqjpb;
 extern const PreparedDefinition kDefTZE200_bxeedvvy;
@@ -944,74 +933,46 @@ extern const PreparedDefinition kDefTZE200_ceiling_radar;
 extern const PreparedDefinition kDefTZE200_cjbofhxw;
 extern const PreparedDefinition kDefTZE200_clamp;
 extern const PreparedDefinition kDefTZE200_co2;
-extern const PreparedDefinition kDefTZE200_coffee;
 extern const PreparedDefinition kDef_TS0601_cover_with_1_switch;
-extern const PreparedDefinition kDefTZE200_conveyor;
 extern const PreparedDefinition kDefTZE200_cover;
 extern const PreparedDefinition kDefTZE200_dehumid;
-extern const PreparedDefinition kDefTZE200_digital_scale;
 extern const PreparedDefinition kDefTZE200_dimmer;
 extern const PreparedDefinition kDefTZE200_din_relay;
-extern const PreparedDefinition kDefTZE200_dishwasher;
 extern const PreparedDefinition kDefTZE200_door2;
-extern const PreparedDefinition kDefTZE200_doorbell;
 extern const PreparedDefinition kDefTZE200_dsjszp0x;
 extern const PreparedDefinition kDefTZE200_dual_dimmer;
-extern const PreparedDefinition kDefTZE200_dust;
 extern const PreparedDefinition kDefTZE200_e4cfv1l0;
-extern const PreparedDefinition kDefTZE200_emeter;
-extern const PreparedDefinition kDefTZE200_ev_charger;
 extern const PreparedDefinition kDefTZE200_evap_cool;
-extern const PreparedDefinition kDefTZE200_fan_dim;
 extern const PreparedDefinition kDefTZE200_fan_thermo;
 extern const PreparedDefinition kDefTZE200_floor_ctrl;
 extern const PreparedDefinition kDefTZE200_floor_thermo;
 extern const PreparedDefinition kDefTZE200_flow;
 extern const PreparedDefinition kDefTZE200_formaldehyde;
-extern const PreparedDefinition kDefTZE200_fp;
-extern const PreparedDefinition kDefTZE200_fridge;
 extern const PreparedDefinition kDefTZE200_g1o5lwkd;
 extern const PreparedDefinition kDefTZE200_garage;
 extern const PreparedDefinition kDefTZE200_garage_opener;
 extern const PreparedDefinition kDefTZE200_garden_timer;
 extern const PreparedDefinition kDefWLS_100z;
-extern const PreparedDefinition kDefTZE200_gas_det;
-extern const PreparedDefinition kDefTZE200_gate;
-extern const PreparedDefinition kDefTZE200_glass;
 extern const PreparedDefinition kDefTZE200_greenhouse;
 extern const PreparedDefinition kDefTZE200_gz8j3tva;
 extern const PreparedDefinition kDef_ZPIR_10;
 extern const PreparedDefinition kDefTZE200_heated_mat;
-extern const PreparedDefinition kDefTZE200_humidifier;
 extern const PreparedDefinition kDefTZE200_hvac;
-extern const PreparedDefinition kDefTZE200_hvac_v2;
 extern const PreparedDefinition kDefTS0601_dimmer_1_gang_2;
 extern const PreparedDefinition kDefTZE200_ir_blaster;
-extern const PreparedDefinition kDefTZE200_kettle;
-extern const PreparedDefinition kDefTZE200_leaf;
 extern const PreparedDefinition kDefTZE200_light_curtain;
-extern const PreparedDefinition kDefTZE200_light_uv;
-extern const PreparedDefinition kDefTZE200_load_relay;
 extern const PreparedDefinition kDefTZE200_lock;
 extern const PreparedDefinition kDefTZE200_mailbox;
-extern const PreparedDefinition kDefTZE200_mood_light;
 extern const PreparedDefinition kDefTZE200_motion;
 extern const PreparedDefinition kDefTZE200_motion_lux;
-extern const PreparedDefinition kDefTZE200_motor_vib;
 extern const PreparedDefinition kDefTZE200_mraovvmm;
 extern const PreparedDefinition kDefTZE200_multi_gas;
 extern const PreparedDefinition kDefTZE200_multi_outlet;
 extern const PreparedDefinition kDefTZE200_neutral_relay;
-extern const PreparedDefinition kDefTZE200_night_light;
 extern const PreparedDefinition kDefTZE200_noise;
 extern const PreparedDefinition kDefTZE200_nueqqe6k;
-extern const PreparedDefinition kDefTZE200_oled_thermo;
-extern const PreparedDefinition kDefTZE200_orp;
 extern const PreparedDefinition kDefTZE200_outdoor_plug;
-extern const PreparedDefinition kDefTZE200_outdoor_siren;
 extern const PreparedDefinition kDefTZE200_outdoor_switch;
-extern const PreparedDefinition kDefTZE200_panel_6g;
-extern const PreparedDefinition kDefTZE200_panel_light;
 extern const PreparedDefinition kDefTZE200_pet_feeder;
 extern const PreparedDefinition kDefTZE200_ph;
 extern const PreparedDefinition kDefTZE200_pir_illum;
@@ -1019,24 +980,17 @@ extern const PreparedDefinition kDefTZE200_pir_switch;
 extern const PreparedDefinition kDefTZE200_plug_metering;
 extern const PreparedDefinition kDefTZE200_pool_thermo;
 extern const PreparedDefinition kDefTZE200_presence_th;
-extern const PreparedDefinition kDefTZE200_pressure_vessel;
 extern const PreparedDefinition kDefTZE200_proj_screen;
-extern const PreparedDefinition kDefTZE200_purifier;
 extern const PreparedDefinition kDefTZE200_radon;
 extern const PreparedDefinition kDefTZE200_rain;
 extern const PreparedDefinition kDefTZE200_relay_1g;
 extern const PreparedDefinition kDefTZE200_relay_power;
 extern const PreparedDefinition kDefTZE200_rf_ctrl;
-extern const PreparedDefinition kDefTZE200_rgb_strip;
 extern const PreparedDefinition kDefTZE200_rgbww;
-extern const PreparedDefinition kDefTZE200_rice_cooker;
 extern const PreparedDefinition kDefTZE200_rmjr4ufz;
-extern const PreparedDefinition kDefTZE200_robot_vac;
 extern const PreparedDefinition kDefTZE200_roller_shade;
-extern const PreparedDefinition kDefTZE200_scada;
 extern const PreparedDefinition kDefTZE200_scale;
 extern const PreparedDefinition kDefTZE200_scenario;
-extern const PreparedDefinition kDefTZE200_shutter_ctrl;
 extern const PreparedDefinition kDefTZE200_siren;
 extern const PreparedDefinition kDef_SPM01;
 // R10 W2 (Tuya)
@@ -1054,29 +1008,20 @@ extern const PreparedDefinition kDef_ZP01;
 extern const PreparedDefinition kDef_TS0002_a8mhmsol;
 extern const PreparedDefinition kDef_TS011F_5;
 extern const PreparedDefinition kDef_TS011F_GPO;
-extern const PreparedDefinition kDefTZE200_sleep_v2;
 extern const PreparedDefinition kDefTZE200_smart_breaker;
 extern const PreparedDefinition kDefTZE200_smoke2;
 extern const PreparedDefinition kDefTZE200_nw1r9hp6;
 extern const PreparedDefinition kDefTZE200_snow;
-extern const PreparedDefinition kDefTZE200_socket_v3;
 extern const PreparedDefinition kDefTZE200_soil;
 extern const PreparedDefinition kDefTZE200_soil_ec;
 extern const PreparedDefinition kDef_TLC2206;
 extern const PreparedDefinition kDefTZE200_solar;
-extern const PreparedDefinition kDefTZE200_solar_inv;
-extern const PreparedDefinition kDefTZE200_solenoid;
-extern const PreparedDefinition kDefTZE200_sprinkler;
-extern const PreparedDefinition kDefTZE200_star_light;
-extern const PreparedDefinition kDefTZE200_street_light;
 extern const PreparedDefinition kDefTZE200_swamp;
 extern const PreparedDefinition kDefTZE200_switch_2g_cd;
 extern const PreparedDefinition kDefTZE200_switch_2gang;
 extern const PreparedDefinition kDefTZE200_switch_3g_cd;
 extern const PreparedDefinition kDefTZE200_switch_6gang;
 extern const PreparedDefinition kDefTZE200_switch_countdown;
-extern const PreparedDefinition kDefTZE200_tank;
-extern const PreparedDefinition kDefTZE200_tds;
 extern const PreparedDefinition kDefTZE200_temp;
 extern const PreparedDefinition kDefTZE200_thermostat_v3;
 extern const PreparedDefinition kDefTZE200_tilt_blinds;
@@ -1087,24 +1032,17 @@ extern const PreparedDefinition kDefTZE200_tz32mtia;
 extern const PreparedDefinition kDefTZE200_underfloor;
 extern const PreparedDefinition kDefTZE200_usb_sw;
 extern const PreparedDefinition kDefTZE200_uv;
-extern const PreparedDefinition kDefTZE200_uv_lamp;
 extern const PreparedDefinition kDefTZE200_vanadium;
 extern const PreparedDefinition kDefTZE200_vent;
 extern const PreparedDefinition kDefTZE200_voc;
 extern const PreparedDefinition kDefTZE200_volume_alarm;
 extern const PreparedDefinition kDefTZE200_vzekyi4c;
 extern const PreparedDefinition kDefTZE200_wall_airq;
-extern const PreparedDefinition kDefTZE200_wall_heater;
-extern const PreparedDefinition kDefTZE200_washer;
-extern const PreparedDefinition kDefTZE200_water_heater;
-extern const PreparedDefinition kDefTZE200_water_timer;
 extern const PreparedDefinition kDefTZE200_wind;
 extern const PreparedDefinition kDefTZE200_window;
-extern const PreparedDefinition kDefTZE200_zone_heat;
 extern const PreparedDefinition kDefTZE200_zpzndjez;
 extern const PreparedDefinition kDef_ZG_205Z;
 extern const PreparedDefinition kDefTZE204_plug;
-extern const PreparedDefinition kDefTZE204_thermostat_v4;
 
 
 // Phase TB enrollment (24 z2m models whose cpps existed but were
@@ -1310,7 +1248,6 @@ extern const PreparedDefinition* const kTuyaRegistry[] = {
     &kDefGen_ZG_204ZX,
     &kDefGen_ZG_205ZL,
     &kDefGen_ZG_205ZL_TS0225,
-    &kDefGen_ZG_205ZL_CK,
     &kDefGen_ZG_222Z,
     &kDef_ZG_223Z,
     &kDefGen_ZG_225Z,
@@ -2034,27 +1971,17 @@ extern const PreparedDefinition* const kTuyaRegistry[] = {
     &kDefTZE200_0nmiizme,
     &kDefTZE200_1g_usb_cd,
     &kDefTZE200_1hwjutgo,
-    &kDefTZE200_2g_relay,
     &kDefTZE200_4g_bl,
     &kDefTZE200_4hbc6bwa,
-    &kDefTZE200_4key_pad,
     &kDefTZE200_5d3vhjro,
-    &kDefTZE200_5g_scene,
-    &kDefTZE200_6g_relay,
     &kDefTZE200_8nyaanzb,
     &kDefTZE200_aao6qtcs,
     &kDefTZE200_ac_remote,
     &kDefTZE200_accel,
-    &kDefTZE200_air_filter,
-    &kDefTZE200_air_fryer,
     &kDefTZE200_air_pressure,
     &kDefTZE200_airquality,
-    &kDefTZE200_alcohol,
-    &kDefTZE200_anemometer,
     &kDefTZE200_ar0slwnd,
-    &kDefTZE200_batt_tester,
     &kDefTZE200_battery_mon,
-    &kDefTZE200_bme680,
     &kDef_S_LUX_ZB,
     &kDefTZE200_bqcqqjpb,
     &kDefTZE200_bxeedvvy,
@@ -2175,74 +2102,46 @@ extern const PreparedDefinition* const kTuyaRegistry[] = {
     &kDefTZE200_cjbofhxw,
     &kDefTZE200_clamp,
     &kDefTZE200_co2,
-    &kDefTZE200_coffee,
     &kDef_TS0601_cover_with_1_switch,
-    &kDefTZE200_conveyor,
     &kDefTZE200_cover,
     &kDefTZE200_dehumid,
-    &kDefTZE200_digital_scale,
     &kDefTZE200_dimmer,
     &kDefTZE200_din_relay,
-    &kDefTZE200_dishwasher,
     &kDefTZE200_door2,
-    &kDefTZE200_doorbell,
     &kDefTZE200_dsjszp0x,
     &kDefTZE200_dual_dimmer,
-    &kDefTZE200_dust,
     &kDefTZE200_e4cfv1l0,
-    &kDefTZE200_emeter,
-    &kDefTZE200_ev_charger,
     &kDefTZE200_evap_cool,
-    &kDefTZE200_fan_dim,
     &kDefTZE200_fan_thermo,
     &kDefTZE200_floor_ctrl,
     &kDefTZE200_floor_thermo,
     &kDefTZE200_flow,
     &kDefTZE200_formaldehyde,
-    &kDefTZE200_fp,
-    &kDefTZE200_fridge,
     &kDefTZE200_g1o5lwkd,
     &kDefTZE200_garage,
     &kDefTZE200_garage_opener,
     &kDefTZE200_garden_timer,
     &kDefWLS_100z,
-    &kDefTZE200_gas_det,
-    &kDefTZE200_gate,
-    &kDefTZE200_glass,
     &kDefTZE200_greenhouse,
     &kDefTZE200_gz8j3tva,
     &kDef_ZPIR_10,
     &kDefTZE200_heated_mat,
-    &kDefTZE200_humidifier,
     &kDefTZE200_hvac,
-    &kDefTZE200_hvac_v2,
     &kDefTS0601_dimmer_1_gang_2,
     &kDefTZE200_ir_blaster,
-    &kDefTZE200_kettle,
-    &kDefTZE200_leaf,
     &kDefTZE200_light_curtain,
-    &kDefTZE200_light_uv,
-    &kDefTZE200_load_relay,
     &kDefTZE200_lock,
     &kDefTZE200_mailbox,
-    &kDefTZE200_mood_light,
     &kDefTZE200_motion,
     &kDefTZE200_motion_lux,
-    &kDefTZE200_motor_vib,
     &kDefTZE200_mraovvmm,
     &kDefTZE200_multi_gas,
     &kDefTZE200_multi_outlet,
     &kDefTZE200_neutral_relay,
-    &kDefTZE200_night_light,
     &kDefTZE200_noise,
     &kDefTZE200_nueqqe6k,
-    &kDefTZE200_oled_thermo,
-    &kDefTZE200_orp,
     &kDefTZE200_outdoor_plug,
-    &kDefTZE200_outdoor_siren,
     &kDefTZE200_outdoor_switch,
-    &kDefTZE200_panel_6g,
-    &kDefTZE200_panel_light,
     &kDefTZE200_pet_feeder,
     &kDefTZE200_ph,
     &kDefTZE200_pir_illum,
@@ -2250,24 +2149,17 @@ extern const PreparedDefinition* const kTuyaRegistry[] = {
     &kDefTZE200_plug_metering,
     &kDefTZE200_pool_thermo,
     &kDefTZE200_presence_th,
-    &kDefTZE200_pressure_vessel,
     &kDefTZE200_proj_screen,
-    &kDefTZE200_purifier,
     &kDefTZE200_radon,
     &kDefTZE200_rain,
     &kDefTZE200_relay_1g,
     &kDefTZE200_relay_power,
     &kDefTZE200_rf_ctrl,
-    &kDefTZE200_rgb_strip,
     &kDefTZE200_rgbww,
-    &kDefTZE200_rice_cooker,
     &kDefTZE200_rmjr4ufz,
-    &kDefTZE200_robot_vac,
     &kDefTZE200_roller_shade,
-    &kDefTZE200_scada,
     &kDefTZE200_scale,
     &kDefTZE200_scenario,
-    &kDefTZE200_shutter_ctrl,
     &kDefTZE200_siren,
     &kDef_SPM01,
     &kDef_SPM01V25,
@@ -2284,29 +2176,20 @@ extern const PreparedDefinition* const kTuyaRegistry[] = {
     &kDef_TS0002_a8mhmsol,
     &kDef_TS011F_5,
     &kDef_TS011F_GPO,
-    &kDefTZE200_sleep_v2,
     &kDefTZE200_smart_breaker,
     &kDefTZE200_smoke2,
     &kDefTZE200_nw1r9hp6,
     &kDefTZE200_snow,
-    &kDefTZE200_socket_v3,
     &kDefTZE200_soil,
     &kDefTZE200_soil_ec,
     &kDef_TLC2206,
     &kDefTZE200_solar,
-    &kDefTZE200_solar_inv,
-    &kDefTZE200_solenoid,
-    &kDefTZE200_sprinkler,
-    &kDefTZE200_star_light,
-    &kDefTZE200_street_light,
     &kDefTZE200_swamp,
     &kDefTZE200_switch_2g_cd,
     &kDefTZE200_switch_2gang,
     &kDefTZE200_switch_3g_cd,
     &kDefTZE200_switch_6gang,
     &kDefTZE200_switch_countdown,
-    &kDefTZE200_tank,
-    &kDefTZE200_tds,
     &kDefTZE200_temp,
     // TZE200_thermostat removed (W6-T6a2 fix 1): it only took _TZE200_chyvmhay, which z2m gives Lidl 368308_2010.
     &kDefTZE200_thermostat_v3,
@@ -2318,24 +2201,17 @@ extern const PreparedDefinition* const kTuyaRegistry[] = {
     &kDefTZE200_underfloor,
     &kDefTZE200_usb_sw,
     &kDefTZE200_uv,
-    &kDefTZE200_uv_lamp,
     &kDefTZE200_vanadium,
     &kDefTZE200_vent,
     &kDefTZE200_voc,
     &kDefTZE200_volume_alarm,
     &kDefTZE200_vzekyi4c,
     &kDefTZE200_wall_airq,
-    &kDefTZE200_wall_heater,
-    &kDefTZE200_washer,
-    &kDefTZE200_water_heater,
-    &kDefTZE200_water_timer,
     &kDefTZE200_wind,
     &kDefTZE200_window,
-    &kDefTZE200_zone_heat,
     &kDefTZE200_zpzndjez,
     &kDef_ZG_205Z,
     &kDefTZE204_plug,
-    &kDefTZE204_thermostat_v4,
     &kDefD3_DPWK_TY,
     &kDefE220_KR4N0Z0_HA,
     &kDefEPJ_ZB,

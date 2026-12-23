@@ -3549,7 +3549,7 @@ void t16_twin_order() {
 
 // The flag bits stay one bit each (the static_assert in dp_extra.hpp is the compile-time guard; this pins the value the tables carry).
 void t16_flag_bits() {
-    const std::uint16_t all[] = {tuya::kTuyaDpFlagInvertBool, tuya::kTuyaDpFlagInvertPosition, tuya::kTuyaDpFlagScheduleDay,
+    const std::uint16_t all[] = {tuya::kTuyaDpFlagInvertBool, tuya::kTuyaDpFlagInvertPosition,
                                  tuya::kTuyaDpFlagBoolEnum, tuya::kTuyaDpFlagEnumBool, tuya::kTuyaDpFlagNumericLookup,
                                  tuya::kTuyaDpFlagSaswellSchedule, tuya::kTuyaDpFlagSigned8, tuya::kTuyaDpFlagSigned16,
                                  tuya::kTuyaDpFlagLookupFallback, tuya::kTuyaDpFlagText, tuya::kTuyaDpFlagDecodeOnly};
@@ -4317,7 +4317,7 @@ void t19_ts004f() {
     const Expose* v = find_expose(*d, "voltage");
     check(b && b->type == ExposeType::Numeric && b->category == ExposeCategory::Diagnostic && expose_max(*b) == 100, "t19_remotes: TS004F exposes battery 0..100 (m.battery)");
     check(v && v->type == ExposeType::Numeric && v->unit && std::strcmp(v->unit, "mV") == 0, "t19_remotes: TS004F exposes voltage mV (m.battery({voltage: true}))");
-    check(t19_has_fz(*d, &generic::kFzBattery) && t19_has_fz(*d, &tuya::kFzTuyaActionPerEp) && !t19_has_fz(*d, &tuya::kFzTuyaMultiAction),
+    check(t19_has_fz(*d, &generic::kFzBattery) && t19_has_fz(*d, &tuya::kFzTuyaActionPerEp) && !t19_has_fz(*d, &tuya::kFzTuyaActionFlat),
           "t19_remotes: TS004F decodes the battery and the per-endpoint Tuya action (not the flat legacy one)");
 
     // Event mode: the clicks, per endpoint, `<ep>_` prefixed.
@@ -6472,7 +6472,7 @@ void t23_dump_schedule() {
             if (!cfg || !seen.insert(cfg).second) return;
             const auto* m = static_cast<const tuya::TuyaDatapointMap*>(cfg);
             for (std::uint8_t r = 0; r < m->count; ++r)
-                if (m->entries[r].type == TuyaDpType::Raw && ((m->entries[r].flags & tuya::kTuyaDpFlagScheduleDay) || is_new(m->entries[r]))) rows.push_back(&m->entries[r]);
+                if (m->entries[r].type == TuyaDpType::Raw && is_new(m->entries[r])) rows.push_back(&m->entries[r]);
         };
         for (std::uint8_t i = 0; i < d->to_zigbee_count; ++i)
             if (d->to_zigbee[i] && d->to_zigbee[i]->fn == &tuya::tz_tuya_datapoints) scan(d->to_zigbee[i]->user_config);
@@ -7069,7 +7069,6 @@ void t24_hook_table() {
 // Where the rows are: every registered definition's datapoint maps. No Raw row carries the old ScheduleDay flag any more (TV02, TRV602Z and TRV603-WZ were the
 // last); T24_DUMP=1 lists the rows of the new writers per definition.
 void t24_rows_in_registry() {
-    int flagged = 0;
     std::map<std::uint8_t, int> by_writer;
     std::set<const void*> seen;
     for (const PreparedDefinition* d : registries()) {
@@ -7080,7 +7079,6 @@ void t24_rows_in_registry() {
             for (std::uint8_t r = 0; r < m->count; ++r) {
                 const tuya::TuyaDpMapEntry& e = m->entries[r];
                 if (e.type != TuyaDpType::Raw) continue;
-                if (e.flags & tuya::kTuyaDpFlagScheduleDay) ++flagged;
                 if (!e.enum_table && e.enum_count >= tuya::kTuyaRawWriterScheduleTrv602z && e.enum_count <= tuya::kTuyaRawWriterThermosphere) ++by_writer[e.enum_count];
             }
         };
@@ -7090,7 +7088,6 @@ void t24_rows_in_registry() {
             if (d->from_zigbee[i] && d->from_zigbee[i]->family == FrameFamily::TuyaDp && d->from_zigbee[i]->fn.tuya_fn == &tuya::fz_tuya_datapoints) scan(d->from_zigbee[i]->user_config);
     }
     if (std::getenv("T24_DUMP")) for (const auto& kv : by_writer) std::printf("  writer %u: %d row(s) in %zu distinct map(s) scanned\n", kv.first, kv.second, seen.size());
-    check(flagged == 0, "t24_rows_in_registry: no registered Raw row carries the old ScheduleDay flag (4 x [h, m, t * 2], z2m's format of none of them)");
     // Distinct rows (maps shared by several definitions count once): 13 TV02 defs share one table.
     check(by_writer[tuya::kTuyaRawWriterScheduleTv02] == 1 && by_writer[tuya::kTuyaRawWriterHolidayTv02] == 1, "t24_rows_in_registry: the TV02 table carries the composite and the holiday row once");
     check(by_writer[tuya::kTuyaRawWriterScheduleTrv602z] == 7 && by_writer[tuya::kTuyaRawWriterScheduleTrv603wz] == 7 && by_writer[tuya::kTuyaRawWriterHolidayUnixTs] == 1,
@@ -11874,7 +11871,7 @@ void t40_ts0026() {
     check(t40_action(recall(20, 2), "scene_2"), "t40_ts0026: TSN 20 after 10 s is free again");
     check(!has(recall(30, 2), "recall_2") && !has(t40_send(*d, 0x0005, 1, t19_cmd(31, 0x05, {0x00, 0x00, 0x02}), t19_ctx(st)), "recall_2"),
           "t40_ts0026: the label is scene_<n>, not the generic recall_<n>");
-    // The old definition decoded genOnOff 0xFD as single / double / hold (kFzTuyaOnOffAction): z2m has no such converter here.
+    // The old definition decoded genOnOff 0xFD as single / double / hold (kFzTuyaActionFlat): z2m has no such converter here.
     {
         const DispatchResult r1 = t40_send(*d, 0x0006, 1, t19_cmd(40, 0xFD, {0x00}), t19_ctx(st));
         check(!has(r1, "action"), "t40_ts0026: a genOnOff 0xFD frame publishes no single / double / hold (z2m has no converter for it)");

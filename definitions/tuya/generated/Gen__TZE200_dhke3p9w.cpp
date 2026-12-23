@@ -7,41 +7,23 @@
 namespace zhc::devices::tuya {
 namespace {
 
-static constexpr const auto& kEnum__TZE200_dhke3p9w_action_dp1 = ::zhc::shared_tables::kTbl_TuyaEnumEntry_4157f32caeaa;
 
-static constexpr const auto& kEnum__TZE200_dhke3p9w_action_dp2 = ::zhc::shared_tables::kTbl_TuyaEnumEntry_9f0a33e6d1ca;
 
-static constexpr const auto& kEnum__TZE200_dhke3p9w_action_dp3 = ::zhc::shared_tables::kTbl_TuyaEnumEntry_3964ca5923b8;
 
-static constexpr const auto& kEnum__TZE200_dhke3p9w_action_dp4 = ::zhc::shared_tables::kTbl_TuyaEnumEntry_97fc854587bd;
 
-static constexpr const auto& kEnum__TZE200_dhke3p9w_action_dp5 = ::zhc::shared_tables::kTbl_TuyaEnumEntry_943808ea4069;
 
-static constexpr const auto& kEnum__TZE200_dhke3p9w_action_dp6 = ::zhc::shared_tables::kTbl_TuyaEnumEntry_21856f487dbd;
 
-static constexpr const auto& kEnum__TZE200_dhke3p9w_action_dp7 = ::zhc::shared_tables::kTbl_TuyaEnumEntry_bbd62e0c8c3d;
 
-static constexpr const auto& kEnum__TZE200_dhke3p9w_action_dp8 = ::zhc::shared_tables::kTbl_TuyaEnumEntry_313e2eaa5ecc;
 
-static constexpr const auto& kEnum__TZE200_dhke3p9w_action_dp9 = ::zhc::shared_tables::kTbl_TuyaEnumEntry_9927a6d61d5e;
 
-static constexpr const auto& kEnum__TZE200_dhke3p9w_action_dp10 = ::zhc::shared_tables::kTbl_TuyaEnumEntry_a9cdf0d97c95;
 
-static constexpr const auto& kEnum__TZE200_dhke3p9w_action_dp11 = ::zhc::shared_tables::kTbl_TuyaEnumEntry_d857b49df0ac;
 
-static constexpr const auto& kEnum__TZE200_dhke3p9w_action_dp12 = ::zhc::shared_tables::kTbl_TuyaEnumEntry_84fda8f2a9c9;
 
-static constexpr const auto& kEnum__TZE200_dhke3p9w_action_dp13 = ::zhc::shared_tables::kTbl_TuyaEnumEntry_3c3a7f64171c;
 
-static constexpr const auto& kEnum__TZE200_dhke3p9w_action_dp14 = ::zhc::shared_tables::kTbl_TuyaEnumEntry_d95db5ceea7f;
 
-static constexpr const auto& kEnum__TZE200_dhke3p9w_action_dp15 = ::zhc::shared_tables::kTbl_TuyaEnumEntry_d321b47b73a1;
 
-static constexpr const auto& kEnum__TZE200_dhke3p9w_action_dp16 = ::zhc::shared_tables::kTbl_TuyaEnumEntry_e6764c4b8db9;
 
-static constexpr const auto& kEnum__TZE200_dhke3p9w_action_dp101 = ::zhc::shared_tables::kTbl_TuyaEnumEntry_7e42c62c32a8;
 
-static constexpr const auto& kEnum__TZE200_dhke3p9w_action_dp102 = ::zhc::shared_tables::kTbl_TuyaEnumEntry_0b72bfb14c59;
 
 static constexpr const auto& kEntries__TZE200_dhke3p9w = ::zhc::shared_tables::kTbl_TuyaDpMapEntry_8671619c7017;
 constexpr ::zhc::tuya::TuyaDatapointMap kMap__TZE200_dhke3p9w{ kEntries__TZE200_dhke3p9w, 18 };

@@ -8,43 +8,25 @@
 namespace zhc::devices::tuya {
 namespace {
 
-static constexpr const auto& kEnum__TZE284_aai5grix_gate_enable_01_dp101 = ::zhc::shared_tables::kTbl_TuyaEnumEntry_1f64d1d3cc43;
 
-static constexpr const auto& kEnum__TZE284_aai5grix_gate_enable_02_dp102 = ::zhc::shared_tables::kTbl_TuyaEnumEntry_1f64d1d3cc43;
 
-static constexpr const auto& kEnum__TZE284_aai5grix_gate_enable_03_dp103 = ::zhc::shared_tables::kTbl_TuyaEnumEntry_1f64d1d3cc43;
 
-static constexpr const auto& kEnum__TZE284_aai5grix_gate_enable_04_dp104 = ::zhc::shared_tables::kTbl_TuyaEnumEntry_1f64d1d3cc43;
 
-static constexpr const auto& kEnum__TZE284_aai5grix_gate_enable_05_dp105 = ::zhc::shared_tables::kTbl_TuyaEnumEntry_1f64d1d3cc43;
 
-static constexpr const auto& kEnum__TZE284_aai5grix_gate_enable_06_dp106 = ::zhc::shared_tables::kTbl_TuyaEnumEntry_1f64d1d3cc43;
 
-static constexpr const auto& kEnum__TZE284_aai5grix_gate_enable_07_dp107 = ::zhc::shared_tables::kTbl_TuyaEnumEntry_1f64d1d3cc43;
 
-static constexpr const auto& kEnum__TZE284_aai5grix_gate_enable_08_dp108 = ::zhc::shared_tables::kTbl_TuyaEnumEntry_1f64d1d3cc43;
 
-static constexpr const auto& kEnum__TZE284_aai5grix_gate_enable_09_dp109 = ::zhc::shared_tables::kTbl_TuyaEnumEntry_1f64d1d3cc43;
 
-static constexpr const auto& kEnum__TZE284_aai5grix_gate_enable_10_dp110 = ::zhc::shared_tables::kTbl_TuyaEnumEntry_1f64d1d3cc43;
 
-static constexpr const auto& kEnum__TZE284_aai5grix_gate_enable_11_dp111 = ::zhc::shared_tables::kTbl_TuyaEnumEntry_1f64d1d3cc43;
 
 static constexpr const auto& kEnum__TZE284_aai5grix_debug_switch_dp118_on = ::zhc::shared_tables::kTbl_TuyaEnumEntry_274321251be0;   // EnumBool: the true raw value (W6-T7c2)
 
-static constexpr const auto& kEnum__TZE284_aai5grix_led_mode_dp119 = ::zhc::shared_tables::kTbl_TuyaEnumEntry_a358b5c0cbae;
 
-static constexpr const auto& kEnum__TZE284_aai5grix_judge_logic_dp122 = ::zhc::shared_tables::kTbl_TuyaEnumEntry_8cd977b917c7;
 
-static constexpr const auto& kEnum__TZE284_aai5grix_noise_collect_status_dp123 = ::zhc::shared_tables::kTbl_TuyaEnumEntry_5dbcf07b70fb;
 
-static constexpr const auto& kEnum__TZE284_aai5grix_device_control_dp124 = ::zhc::shared_tables::kTbl_TuyaEnumEntry_d1363d651a0b;
 
-static constexpr const auto& kEnum__TZE284_aai5grix_presence_sensitivity_dp126 = ::zhc::shared_tables::kTbl_TuyaEnumEntry_424d04ec0448;
 
-static constexpr const auto& kEnum__TZE284_aai5grix_move_sensitivity_dp127 = ::zhc::shared_tables::kTbl_TuyaEnumEntry_424d04ec0448;
 
-static constexpr const auto& kEnum__TZE284_aai5grix_scene_mode_dp128 = ::zhc::shared_tables::kTbl_TuyaEnumEntry_7b3859f4947d;
 
 static constexpr const auto& kEnum__TZE284_aai5grix_illuminance_report_dp129_on = ::zhc::shared_tables::kTbl_TuyaEnumEntry_274321251be0;   // EnumBool: the true raw value (W6-T7c2)
 

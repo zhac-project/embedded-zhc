@@ -208,21 +208,9 @@ namespace {
 // heimanClusterSpecial 0xFC90, mfg 0x120B, fc=0x14 path. Read-only
 // converters still need a spec so the device can issue a get; the
 // generic encoder handles the wire format.
-constexpr ZclWriteSpec kSpecHeimanFaultState{
-    "fault_state", 0x0002, 0x19 /* BITMAP16 */, kHeimanMfgCode, nullptr, 0,
-};
-constexpr ZclWriteSpec kSpecHeimanMuted{
-    "muted", 0x0009, 0x19 /* BITMAP16 */, kHeimanMfgCode, nullptr, 0,
-};
 constexpr ZclWriteSpec kSpecHeimanIndicatorLight{"heartbeat_indicator", 0x1004, 0x20 /* UINT8 */, kHeimanMfgCode, nullptr, 0, ::zhc::generic::kZclWriteTruthy};
-constexpr ZclWriteSpec kSpecHeimanInterconnectable{
-    "interconnectable", 0x1007, 0x20 /* UINT8 */, kHeimanMfgCode, nullptr, 0,
-};
 constexpr ZclWriteSpec kSpecHeimanTemporaryMute{"temporary_mute", 0x0008, 0x20 /* UINT8 */, kHeimanMfgCode, nullptr, 0, ::zhc::generic::kZclWriteTruthy};
 // heimanClusterRadar (0xFC8B) enableIndicator — same mfg code.
-constexpr ZclWriteSpec kSpecHeimanRadarEnableIndicator{
-    "enable_indicator", 0xF001, 0x20 /* UINT8 */, kHeimanMfgCode, nullptr, 0,
-};
 
 }  // namespace
 
@@ -236,24 +224,12 @@ constexpr ZclWriteSpec kSpecHeimanRadarEnableIndicator{
         .user_config = &spec_ref,                                         \
     };
 
-ZHC_HEIMAN_TZ(kTzHeimanFaultStateRead,
-              kSpecHeimanFaultState,
-              "heimanClusterSpecial", 0xFC90, "fault_state")
-ZHC_HEIMAN_TZ(kTzHeimanMutedRead,
-              kSpecHeimanMuted,
-              "heimanClusterSpecial", 0xFC90, "muted")
 ZHC_HEIMAN_TZ(kTzHeimanIndicatorLight,
               kSpecHeimanIndicatorLight,
               "heimanClusterSpecial", 0xFC90, "heartbeat_indicator")
-ZHC_HEIMAN_TZ(kTzHeimanInterconnectableRead,
-              kSpecHeimanInterconnectable,
-              "heimanClusterSpecial", 0xFC90, "interconnectable")
 ZHC_HEIMAN_TZ(kTzHeimanTemporaryMute,
               kSpecHeimanTemporaryMute,
               "heimanClusterSpecial", 0xFC90, "temporary_mute")
-ZHC_HEIMAN_TZ(kTzHeimanRadarEnableIndicator,
-              kSpecHeimanRadarEnableIndicator,
-              "heimanClusterRadar", 0xFC8B, "enable_indicator")
 
 #undef ZHC_HEIMAN_TZ
 

@@ -139,7 +139,6 @@ static void test_bare_fallback_when_manu_null() {
 }
 
 static void test_lumi_style_still_resolves() {
-    // legacy find_definition_by_model path works through find_definition.
     const auto* d = find_definition("lumi.sensor_switch", nullptr, kRegistry);
     assert(d == &kDevLumi);
 }

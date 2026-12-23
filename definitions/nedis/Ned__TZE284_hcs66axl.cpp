@@ -12,7 +12,6 @@
 namespace zhc::devices::nedis {
 namespace {
 
-static constexpr const auto& kEnum__TZE284_hcs66axl_running_state_dp3 = ::zhc::shared_tables::kTbl_TuyaEnumEntry_2cce4939179a;
 
 static constexpr const auto& kEntries__TZE284_hcs66axl = ::zhc::shared_tables::kTbl_TuyaDpMapEntry_f560b16d0a84;
 constexpr ::zhc::tuya::TuyaDatapointMap kMap__TZE284_hcs66axl{ kEntries__TZE284_hcs66axl, 11 };

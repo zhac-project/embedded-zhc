@@ -11,17 +11,11 @@
 namespace zhc::devices::tuya {
 namespace {
 
-static constexpr const auto& kEnum__TZE204_kobbcyum_over_voltage_setting_dp102 = ::zhc::shared_tables::kTbl_TuyaEnumEntry_674ad6782128;
 
-static constexpr const auto& kEnum__TZE204_kobbcyum_under_voltage_setting_dp103 = ::zhc::shared_tables::kTbl_TuyaEnumEntry_674ad6782128;
 
-static constexpr const auto& kEnum__TZE204_kobbcyum_over_current_setting_dp104 = ::zhc::shared_tables::kTbl_TuyaEnumEntry_674ad6782128;
 
-static constexpr const auto& kEnum__TZE204_kobbcyum_over_power_setting_dp105 = ::zhc::shared_tables::kTbl_TuyaEnumEntry_674ad6782128;
 
-static constexpr const auto& kEnum__TZE204_kobbcyum_temperature_setting_dp107 = ::zhc::shared_tables::kTbl_TuyaEnumEntry_674ad6782128;
 
-static constexpr const auto& kEnum__TZE204_kobbcyum_leakage_setting_dp108 = ::zhc::shared_tables::kTbl_TuyaEnumEntry_674ad6782128;
 
 static constexpr const auto& kEntries__TZE204_kobbcyum = ::zhc::tuya::kEnergyTowsmr1Rows;
 constexpr ::zhc::tuya::TuyaDatapointMap kMap__TZE204_kobbcyum{ kEntries__TZE204_kobbcyum, sizeof(kEntries__TZE204_kobbcyum)/sizeof(kEntries__TZE204_kobbcyum[0]) };

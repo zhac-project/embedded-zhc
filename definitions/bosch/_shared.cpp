@@ -177,11 +177,7 @@ static_assert(kBindingsBoschPlugCount == std::size(kBindingsBoschPlug));
 
 // ── twinguardSmokeDetector 0xE000 sensitivity (attr 0x4003 UINT16, mfg 0x1209) ──
 namespace {
-constexpr ::zhc::generic::ZclWriteSpec kSpecTwinguardSensitivity{"sensitivity", 0x4003, 0x21, 0x1209, nullptr, 0};
 }  // namespace
-extern const ::zhc::TzConverter kTzBoschTwinguardSensitivity{
-    .key = "sensitivity", .cluster = "twinguardSmokeDetector", .cluster_id = 0xE000, .command_id = 0x02,
-    .fn = &::zhc::generic::tz_zcl_write_attr, .user_config = &kSpecTwinguardSensitivity};
 
 // ── Bosch thermostats BTH-RA / BTH-RM / BTH-RM230Z (lib/bosch.ts boschThermostatExtend, W6-T6a) ──
 // The custom hvacThermostat / hvacUserInterfaceCfg attributes carry the 0x1209 code (ROBERT_BOSCH_GMBH) in z2m's
@@ -404,7 +400,6 @@ extern const TzConverter kTzBoschDisplayBrightness{.key = "display_brightness", 
 extern const TzConverter kTzBoschValveAdaptProcess{.key = "valve_adapt_process", .cluster = "hvacThermostat",
                                                    .cluster_id = 0x0201, .command_id = 0x41, .fn = tz_bosch_adapt,
                                                    .user_config = nullptr};
-
 
 // ── boschEnergyDevice auto-off ──────────────────────────────────────
 // Decoded as a bool (the house binary shape, as 3RDP01072Z

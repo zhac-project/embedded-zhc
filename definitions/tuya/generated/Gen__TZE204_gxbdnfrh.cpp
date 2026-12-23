@@ -9,9 +9,7 @@
 namespace zhc::devices::tuya {
 namespace {
 
-static constexpr const auto& kEnum__TZE204_gxbdnfrh_power_on_behavior_dp14 = ::zhc::shared_tables::kTbl_TuyaEnumEntry_e6908795ae10;
 
-static constexpr const auto& kEnum__TZE204_gxbdnfrh_indicator_mode_dp15 = ::zhc::shared_tables::kTbl_TuyaEnumEntry_42b386f73abc;
 
 static constexpr const auto& kEntries__TZE204_gxbdnfrh = ::zhc::shared_tables::kTbl_TuyaDpMapEntry_4ed04101b182;
 constexpr ::zhc::tuya::TuyaDatapointMap kMap__TZE204_gxbdnfrh{ kEntries__TZE204_gxbdnfrh, sizeof(kEntries__TZE204_gxbdnfrh)/sizeof(kEntries__TZE204_gxbdnfrh[0]) };

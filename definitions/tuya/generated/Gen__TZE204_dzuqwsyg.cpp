@@ -9,7 +9,6 @@
 namespace zhc::devices::tuya {
 namespace {
 
-static constexpr const auto& kEnum__TZE204_dzuqwsyg_fan_mode_dp28 = ::zhc::shared_tables::kTbl_TuyaEnumEntry_25f810d475bb;
 
 static constexpr const auto& kEntries__TZE204_dzuqwsyg = ::zhc::shared_tables::kTbl_TuyaDpMapEntry_3530b6c2e695;
 constexpr ::zhc::tuya::TuyaDatapointMap kMap__TZE204_dzuqwsyg{ kEntries__TZE204_dzuqwsyg, sizeof(kEntries__TZE204_dzuqwsyg)/sizeof(kEntries__TZE204_dzuqwsyg[0]) };

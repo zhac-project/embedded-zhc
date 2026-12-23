@@ -8,13 +8,9 @@
 namespace zhc::devices::tuya {
 namespace {
 
-static constexpr const auto& kEnum__TZE284_idn2htgu_cover_state_l1_dp133 = ::zhc::shared_tables::kTbl_TuyaEnumEntry_a2292f6757ab;
 
-static constexpr const auto& kEnum__TZE284_idn2htgu_cover_state_l2_dp134 = ::zhc::shared_tables::kTbl_TuyaEnumEntry_a2292f6757ab;
 
-static constexpr const auto& kEnum__TZE284_idn2htgu_cover_state_l3_dp135 = ::zhc::shared_tables::kTbl_TuyaEnumEntry_a2292f6757ab;
 
-static constexpr const auto& kEnum__TZE284_idn2htgu_cover_state_l4_dp136 = ::zhc::shared_tables::kTbl_TuyaEnumEntry_a2292f6757ab;
 
 static constexpr const auto& kEntries__TZE284_idn2htgu = ::zhc::shared_tables::kTbl_TuyaDpMapEntry_21daab62825d;
 constexpr ::zhc::tuya::TuyaDatapointMap kMap__TZE284_idn2htgu{ kEntries__TZE284_idn2htgu, 53 };

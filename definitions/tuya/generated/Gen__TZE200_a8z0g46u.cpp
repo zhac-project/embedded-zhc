@@ -7,7 +7,6 @@
 namespace zhc::devices::tuya {
 namespace {
 
-static constexpr const auto& kEnum__TZE200_a8z0g46u_state_dp2 = ::zhc::shared_tables::kTbl_TuyaEnumEntry_63eeb7786e6b;
 
 static constexpr const auto& kEntries__TZE200_a8z0g46u = ::zhc::shared_tables::kTbl_TuyaDpMapEntry_90c3aca8fecb;
 constexpr ::zhc::tuya::TuyaDatapointMap kMap__TZE200_a8z0g46u{ kEntries__TZE200_a8z0g46u, 3 };

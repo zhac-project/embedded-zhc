@@ -105,8 +105,4 @@ extern const ::zhc::TzConverter kTzBoschActivityLed;
 extern const ::zhc::TzConverter kTzBoschDisplayBrightness;     // value × 0.1 (ENUM8)
 extern const ::zhc::TzConverter kTzBoschValveAdaptProcess;     // calibrateValve 0x41 when ready_to_calibrate / error
 
-// Twinguard sensitivity write — twinguardSmokeDetector (0xE000) attr
-// 0x4003 UINT16 with mfgcode 0x1209.
-extern const ::zhc::TzConverter kTzBoschTwinguardSensitivity;
-
 }  // namespace zhc::devices::bosch

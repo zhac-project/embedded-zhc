@@ -27,13 +27,12 @@ const FzConverter* const kFz_min_TS004F__TZ3000_kaflzta4_Moes__TZ3000_kaflzta4[]
     &::zhc::generic::kFzCommandOff,
     &::zhc::generic::kFzCommandMoveToColorTemp,
     &::zhc::generic::kFzCommandMoveToLevel, &::zhc::generic::kFzCommandMoveToLevelWithOnOff,
-    &::zhc::tuya::kFzTuyaMultiAction,
+    &::zhc::tuya::kFzTuyaActionFlat,
     &::zhc::tuya::kFzTuyaOperationMode,
     &::zhc::generic::kFzBattery,
 };
 static constexpr const auto& kTz_min_TS004F__TZ3000_kaflzta4_Moes__TZ3000_kaflzta4 = ::zhc::shared_tables::kTbl_TzPtr_f4a64f1dcd88;
 static constexpr const auto& kExp_min_TS004F__TZ3000_kaflzta4_Moes__TZ3000_kaflzta4 = ::zhc::shared_tables::kTbl_Expose_6fda906fa45d;
-static constexpr const auto& kBind_min_TS004F__TZ3000_kaflzta4_Moes__TZ3000_kaflzta4 = ::zhc::shared_tables::kTbl_BindingSpec_9786c9267033;
 }  // namespace
 // z2m configure: reporting.bind(endpoint 1, genPowerCfg / genOnOff), reporting.batteryPercentageRemaining {HOUR, MAX, 0}.
 static constexpr const auto& kZ2mReports = ::zhc::shared_tables::kTbl_ReportingSpec_e6bf04130131;

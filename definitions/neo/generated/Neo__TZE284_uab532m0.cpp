@@ -11,9 +11,7 @@
 namespace zhc::devices::neo {
 namespace {
 
-static constexpr const auto& kEnum__TZE284_uab532m0_status_dp3 = ::zhc::shared_tables::kTbl_TuyaEnumEntry_912a7e2ee06c;
 
-static constexpr const auto& kEnum__TZE284_uab532m0_weather_delay_dp37 = ::zhc::shared_tables::kTbl_TuyaEnumEntry_3c78b6f48cd8;
 
 static constexpr const auto& kEntries__TZE284_uab532m0 = ::zhc::devices::neo::wv03b::kRows21;
 constexpr ::zhc::tuya::TuyaDatapointMap kMap__TZE284_uab532m0{ kEntries__TZE284_uab532m0, 21 };

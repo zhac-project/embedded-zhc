@@ -202,15 +202,6 @@ inline constexpr std::uint8_t kTuyaDpFlagInvertBool     = 0x01;
 // Cover position inverted — emit `100 - raw` so 0=closed, 100=open
 // aligns with z2m regardless of which way the Tuya firmware counts.
 inline constexpr std::uint8_t kTuyaDpFlagInvertPosition = 0x02;
-// Thermostat schedule, the OLD layout — the raw DP bytes are a packed 4-period
-// day schedule: 4× [hour:1][minute:1][temp*2:1]. Decode emits a
-// formatted string `"HH:MM/T.T HH:MM/T.T HH:MM/T.T HH:MM/T.T"`.
-// Works only on DPs whose declared type is Raw / String (BytesRef
-// on the wire). Decode only, no z2m converter has this layout: z2m's day
-// programs are `[day] + n x [HH][MM][tHi][tLo]` (dp::schedule_day, raw_write.hpp,
-// decode and write). Only the rows of TV02-Zigbee, TRV602Z and TRV603-WZ (their own
-// z2m formats, a later task of the Tuya parity round) still carry this flag.
-inline constexpr std::uint8_t kTuyaDpFlagScheduleDay    = 0x04;
 // Bool DP fanned out to a string key via `enum_table` — z2m
 // `valueConverterBasic.lookup({heat: true, off: false})` over a boolean
 // datapoint. The DP arrives as a 1-byte Bool on the wire (decode produces
@@ -350,37 +341,10 @@ extern const FzConverter kFzTuyaOperationMode;
 //                         … keyed by src_endpoint. Use for multi-button
 //                         scene switches: TS0042, TS0043, TS0044, TS0045.
 //
-// Three legacy symbols kept for back-compat with auto-generated device
-// files (they reference these by name). All three are independent
-// FzConverter instances pointing at the same unified decode function:
-//
-//   kFzTuyaOnOffAction  ≡ kFzTuyaActionFlat   (was on/off/toggle only)
-//   kFzTuyaMultiAction  ≡ kFzTuyaActionFlat   (was 0xFD+0xFC only)
-//   kFzTuyaButtonAction ≡ kFzTuyaActionPerEp  (was 0xFD only)
-//
-// Net change vs legacy code:
-//   - kFzTuyaOnOffAction now also handles 0xFD / 0xFC (free fix for
-//     scene switches that the generator wrongly bound to it).
-//   - Direction switched from ServerToClient to ClientToServer to match
-//     actual Tuya wire frames (real devices send fc bit 3 = 0).
-//
 // z2m-sources: lib/tuya.ts `fz.on_off_action`, `fz.multi_action`.
-//
-// New code MUST use the canonical names. The legacy names are kept
-// only to spare the ~70 auto-generated files from touch-and-regen
-// churn; the `zhc_legacy_tuya_action_guard` CMake test pins the
-// usage count so new occurrences fail CI.
 
-// Canonical — preferred.
 extern const FzConverter kFzTuyaActionFlat;
 extern const FzConverter kFzTuyaActionPerEp;
-
-// LEGACY: prefer kFzTuyaActionFlat. Same configured behaviour.
-extern const FzConverter kFzTuyaOnOffAction;
-// LEGACY: prefer kFzTuyaActionFlat. Same configured behaviour.
-extern const FzConverter kFzTuyaMultiAction;
-// LEGACY: prefer kFzTuyaActionPerEp. Same configured behaviour.
-extern const FzConverter kFzTuyaButtonAction;
 
 // Decode the Tuya-private `tuyaAction` command (genOnOff cmd 0xFD) as a
 // scene selector (distinct from the action converters above):
@@ -421,7 +385,6 @@ bool tz_tuya_datapoints(std::string_view key,
                          RuntimeContext& ctx,
                          std::span<std::uint8_t> out,
                          std::size_t& out_size);
-extern const TzConverter kTzTuyaDatapointsProto;
 
 // legacy.ts convertDecimalValueTo4ByteHexArray, as z2m runs it: Number(v).toString(16) (V8's radix form, fraction
 // and sign kept), padStart(8, "0"), chunks [0,2) [2,4) [4,6) and the whole tail, each Number.parseInt(…, 16), each

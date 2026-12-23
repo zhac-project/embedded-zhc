@@ -18,9 +18,7 @@ static constexpr const auto& kAutoBindings = ::zhc::shared_tables::kTbl_BindingS
 // --- end auto-generated block ---
 
 namespace {
-static constexpr const auto& kFz_min_TS0601__TZE200_yrugsphv_Gen__TZE200_yrugsphv = ::zhc::shared_tables::kTbl_FzPtr_78b7cf9341b7;
 static constexpr const auto& kExp_min_TS0601__TZE200_yrugsphv_Gen__TZE200_yrugsphv = ::zhc::shared_tables::kTbl_Expose_328def7715b6;
-static constexpr const auto& kBind_min_TS0601__TZE200_yrugsphv_Gen__TZE200_yrugsphv = ::zhc::shared_tables::kTbl_BindingSpec_9786c9267033;
 }  // namespace
 
 // W6-H5: z2m reads this maker with legacy.fz.tuya_cover and writes it with

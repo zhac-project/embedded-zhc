@@ -6,7 +6,7 @@
 #include "definitions/_shared_tables/tables.hpp"
 namespace zhc::devices::tuya {
 namespace {
-const FzConverter* const kFz[] = { &::zhc::tuya::kFzTuyaOnOffAction };
+const FzConverter* const kFz[] = { &::zhc::tuya::kFzTuyaActionFlat };
 constexpr const char* kModels[] = { "TS0211" };
 }
 

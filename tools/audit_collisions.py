@@ -22,7 +22,7 @@ a manufacturer-gated def, is never a plain claim.
 
 Probe-diff mode (--probe-diff REF): resolve every z2m probe (the oracle's
 zigbeeModels with no manufacturer and its fingerprint pairs) through the
-hub's full match order (find_definition passes 0, 1, 1b, 2, 2b, 2c, 3 incl.
+hub's full match order (find_definition passes 0, 1, 1b, 2, 2c, 3 incl.
 the substring fallback) on this tree and on `git archive REF`, and list every
 probe whose resolved definition changed. Definitions built by a macro are
 read after running the preprocessor on their file (g++ -E). Moves between

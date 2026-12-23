@@ -195,7 +195,6 @@ extern const LumiSpecificMap kLumiManuMapWaterLeak; // SJCGQ*LM T1
 extern const FzConverter kFzLumiManuMotion;
 extern const FzConverter kFzLumiManuContact;
 extern const FzConverter kFzLumiManuTempHum;
-extern const FzConverter kFzLumiManuWaterLeak;
 
 // Canonical manu-specific tz writes (cluster 0xFCC0, manu 0x115F).
 // Every Aqara device in z2m's "modern" list for these features can
@@ -942,55 +941,6 @@ inline constexpr const char* kLumiKnobButtonStates[] = {"released", "pressed"};
 
 // (kFzLumiCurtainPosition already declared earlier in this header.)
 
-// IAS Zone status — bit 0 = alarm active. The same decoder emits one
-// of {water_leak, smoke, gas} based on the device's declared key,
-// stored in `user_config` as a `const char*`.
-bool fz_lumi_ias_alarm(const DecodedMessage& msg,
-                        const FzConverter& self,
-                        const PreparedDefinition& def,
-                        RuntimeContext& ctx,
-                        FixedPayload<ZHC_FIXED_PAYLOAD_CAP>& out);
-extern const FzConverter kFzLumiWaterLeak;
-extern const FzConverter kFzLumiSmoke;
-extern const FzConverter kFzLumiGas;
-
-// Encode a writeAttributes frame for a single Lumi-manu-specific
-// attribute on the 0xFCC0 cluster. The encoder is data-driven —
-// every device that writes a FCC0 attribute just instantiates a
-// `TzConverter` with a `LumiManuWriteSpec*` in `user_config`.
-//
-// Wire format: fc=0x14 (profile-wide + manu-specific + c→s + DDR)
-//              manu_code_LE (0x115F), tsn=0x00 placeholder,
-//              cmd=0x02 writeAttributes, [attr_id_LE, type, value].
-//
-// Input coercion:
-//   Bool    input → type 0x10 writes 0/1
-//   Uint    input → type 0x20 / 0x21 / 0x23 depending on declared
-//                    `attr_type`
-//   String  input → looks up via `lookup[]` (if provided)
-//
-// z2m-source: lumi.ts `tz.lumi_*` family.
-struct LumiManuWriteLookup {
-    const char*   label;
-    std::uint32_t value;
-};
-struct LumiManuWriteSpec {
-    const char*   key;            // payload key to claim
-    std::uint16_t attr_id;
-    std::uint8_t  attr_type;      // ZCL data-type byte
-    std::uint16_t manufacturer_code;  // usually 0x115F
-    const LumiManuWriteLookup* lookup;   // optional string → value map
-    std::uint8_t               lookup_count;
-};
-
-bool tz_lumi_manu_write(std::string_view key,
-                         const Value& input,
-                         const TzConverter& self,
-                         const PreparedDefinition& def,
-                         RuntimeContext& ctx,
-                         std::span<std::uint8_t> out,
-                         std::size_t& out_size);
-
 // Aqara Cube T1 Pro (CTP-R01) multistate decoder. Same z2m source file
 // as MFKZQ01LM but per-model branch — different value map and +1 side
 // offsets. Ranges:
@@ -1185,8 +1135,6 @@ bool fz_lumi_power(const DecodedMessage& msg,
                     RuntimeContext& ctx,
                     FixedPayload<ZHC_FIXED_PAYLOAD_CAP>& out);
 
-extern const FzConverter kFzLumiPower;
-
 bool fz_lumi_electricity_meter(const DecodedMessage& msg,
                                  const FzConverter& self,
                                  const PreparedDefinition& def,
@@ -1250,16 +1198,6 @@ bool fz_lumi_action(const DecodedMessage& msg,
                      FixedPayload<ZHC_FIXED_PAYLOAD_CAP>& out);
 
 extern const FzConverter kFzLumiAction;
-
-// `genBasic` attr 0xFF22 u8 → "operation_mode". Raw 0/1/2 mapped via
-// an attached LumiActionMap (keys reused — format is the same).
-bool fz_lumi_operation_mode_basic(const DecodedMessage& msg,
-                                    const FzConverter& self,
-                                    const PreparedDefinition& def,
-                                    RuntimeContext& ctx,
-                                    FixedPayload<ZHC_FIXED_PAYLOAD_CAP>& out);
-
-extern const FzConverter kFzLumiOperationModeBasic;
 
 // z2m lumi_curtain_position: `genAnalogOutput` attr 0x0055 → "position" (0-100,
 // as reported) and "state" (CLOSE at 0, else OPEN). ZNCLDJ12LM: an attribute

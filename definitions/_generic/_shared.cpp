@@ -1558,8 +1558,6 @@ constexpr IasAlarmLabel kLbl_AlarmOnly   { "alarm",           0, false, true };
 // z2m lumi_smoke: `test` = zoneStatus bit 1 (test mode), next to the
 // smoke alarm (Xiaomi JTYJ-GD-01LM/BW).
 constexpr IasAlarmLabel kLbl_Test        { "test",            1 };
-// zoneType "pressure", zoneAttributes ["alarm_1", "battery_low"] (Tuya C3007 pressure pad, W6-T7c2).
-constexpr IasAlarmLabel kLbl_Pressure    { "pressure",        0, false, false, true };
 // z2m m.iasZoneAlarm({zoneType, zoneAttributes: ["alarm_1", "battery_low"]}) (SONOFF SNZB-04 / 04P / 04PR2 / 03 / 05P):
 // the alarm key and battery_low, no tamper, from the status change notification AND a zoneStatus report / read response.
 constexpr IasAlarmLabel kLbl_ZoneContact   { "contact",    0, true,  false, true };   // contact = !bit 0
@@ -1616,7 +1614,6 @@ ZHC_IAS_TYPED_CVT(kFzIasMotionAlarmOnly,  &kLbl_MotionOnly);
 ZHC_IAS_TYPED_CVT(kFzIasWaterLeakAlarmOnly, &kLbl_WaterLeakOnly);
 ZHC_IAS_TYPED_CVT(kFzIasGenericAlarmOnly, &kLbl_AlarmOnly);
 ZHC_IAS_TYPED_CVT(kFzIasTestBit,        &kLbl_Test);
-ZHC_IAS_TYPED_CVT(kFzIasPressureAlarm,  &kLbl_Pressure);   // declared in _generic/ias_extra.hpp
 
 // modernExtend.ts:1964: type ["commandStatusChangeNotification", "attributeReport", "readResponse"]. A Default /
 // Write / Configure Reporting Response on the cluster is none of those (herdsman parses them as foundation

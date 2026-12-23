@@ -15,8 +15,6 @@
 namespace zhc::devices::moes {
 namespace {
 
-static constexpr const auto& kEnum_ZTS_EU_2gang_pob = ::zhc::shared_tables::kTbl_TuyaEnumEntry_e6908795ae10;
-static constexpr const auto& kEnum_ZTS_EU_2gang_il = ::zhc::shared_tables::kTbl_TuyaEnumEntry_52462a6b55ae;
 
 static constexpr const auto& kEntries_ZTS_EU_2gang = ::zhc::shared_tables::kTbl_TuyaDpMapEntry_00bc7cc2f461;
 constexpr ::zhc::tuya::TuyaDatapointMap kMap_ZTS_EU_2gang{

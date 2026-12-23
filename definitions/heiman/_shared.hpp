@@ -85,12 +85,8 @@ extern const FzConverter       kFzHeimanAirQuality;
 // (which already handles fc=0x14 + mfg-code prefix when
 // `ZclWriteSpec.manufacturer_code != 0`).
 
-extern const TzConverter kTzHeimanFaultStateRead;        // tagged "fault_state" — read-only via shadow
-extern const TzConverter kTzHeimanMutedRead;             // "muted" read-only on deviceMuteState
 extern const TzConverter kTzHeimanIndicatorLight;        // "heartbeat_indicator" → indicatorLightLevelControlOf1
-extern const TzConverter kTzHeimanInterconnectableRead;  // "interconnectable" read-only
 extern const TzConverter kTzHeimanTemporaryMute;         // "temporary_mute" → deviceMuteControl
-extern const TzConverter kTzHeimanRadarEnableIndicator;  // "enable_indicator" on heimanClusterRadar
 
 // ── iasZoneInitiateTestMode (cluster ssIasZone, cmd 0x02) ──────────
 //

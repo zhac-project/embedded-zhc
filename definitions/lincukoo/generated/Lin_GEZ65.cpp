@@ -17,7 +17,6 @@ constexpr const char* kModels_GEZ65[] = { "Zigbee-Repeater" };
 namespace {
 static constexpr const auto& kFz_min_GEZ65 = ::zhc::shared_tables::kTbl_FzPtr_661ef024fe4a;
 static constexpr const auto& kExp_min_GEZ65 = ::zhc::shared_tables::kTbl_Expose_328def7715b6;
-static constexpr const auto& kBind_min_GEZ65 = ::zhc::shared_tables::kTbl_BindingSpec_9786c9267033;
 }  // namespace
 extern const PreparedDefinition kDef_GEZ65{
     .zigbee_models=kModels_GEZ65, .zigbee_models_count=sizeof(kModels_GEZ65)/sizeof(kModels_GEZ65[0]),

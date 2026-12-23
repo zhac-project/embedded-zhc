@@ -106,13 +106,9 @@ const Device kDevices[] = {
     {"Heiman", "HS2WD-EF", 1, kAlarm},
     {"Schneider", "S520619", 1, kAlarm},
     {"Adeo", "LDSENK07", 1, kAlarm},
-    {"Lincukoo", "E04CF-Z10T", 1, kAlarm},
-    {"Lincukoo", "SZLM04U", 1, kAlarm},
     {"Bitron", "AV2010/29A", 1, kAlarm},
     {"Immax", "07504L", 1, kAlarm},
-    {"Immax", "07505L", 1, kAlarm},
     {"Ecolink", "FFZB1-SM-ECO", 1, kAlarm},
-    {"Onenuo", "288WZ", 1, kAlarm},
 };
 
 // ── Helpers ──────────────────────────────────────────────────────────────────────────────────────────────────────────

@@ -204,7 +204,7 @@ static void test_sensor_not_ias() {
 
 // --- Bug 2: JS-SLK2-ZB lock is NOT a controllable on/off switch -------------
 static void test_lock_not_onoff_switch() {
-    const auto* d = find_definition_by_model("JAVISLOCK", javis_registry());
+    const auto* d = find_definition("JAVISLOCK", nullptr, javis_registry());
     assert(d && "JAVISLOCK must resolve");
     assert(d->model && std::strcmp(d->model, "JS-SLK2-ZB") == 0);
 
@@ -221,7 +221,7 @@ static void test_lock_not_onoff_switch() {
 // battery test); the old port additionally carried a genOnOff fz/tz which must
 // now be gone.
 static void test_lock_keeps_battery_drops_onoff() {
-    const auto* d = find_definition_by_model("JAVISLOCK", javis_registry());
+    const auto* d = find_definition("JAVISLOCK", nullptr, javis_registry());
     assert(d);
 
     bool battery_fz = false;

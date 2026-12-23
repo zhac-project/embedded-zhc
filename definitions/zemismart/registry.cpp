@@ -39,12 +39,8 @@ extern const PreparedDefinition kDef_ZM_AM02_cover;
 extern const PreparedDefinition kDef_ZM_CSW032_D;
 extern const PreparedDefinition kDef_ZM_RM02;
 
-extern const PreparedDefinition kDef_ZMS_208US_2;
-extern const PreparedDefinition kDef_ZMS_208US_3;
 extern const PreparedDefinition kDef_ZMS_206EU_2;
 extern const PreparedDefinition kDef_ZMS_206US_4;
-extern const PreparedDefinition kDef_ZMS_206EU_3;
-extern const PreparedDefinition kDef_ZMS_206US_1;
 extern const PreparedDefinition kDef_ZMZ609_2;
 extern const PreparedDefinition kDef_KES_606US_L1;
 extern const PreparedDefinition kDef_ZMD_208_2;
@@ -82,12 +78,8 @@ const PreparedDefinition* const kZemismartRegistry[] = {
     &kDef_ZM_AM02_cover,
     &kDef_ZM_CSW032_D,
     &kDef_ZM_RM02,
-    &kDef_ZMS_208US_2,
-    &kDef_ZMS_208US_3,
     &kDef_ZMS_206EU_2,
     &kDef_ZMS_206US_4,
-    &kDef_ZMS_206EU_3,
-    &kDef_ZMS_206US_1,
     &kDef_ZMZ609_2,
     &kDef_KES_606US_L1,
     &kDef_ZMD_208_2,

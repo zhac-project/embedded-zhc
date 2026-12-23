@@ -4,7 +4,7 @@
 
 // Aggregated Lumi device registry. Points to every ported Lumi
 // PreparedDefinition in `definitions/lumi/*.cpp`. Adapters iterate
-// this array (e.g. via `zhc::find_definition_by_model`) to resolve an
+// this array (e.g. via `zhc::find_definition`) to resolve an
 // inbound frame's `modelIdentifier` without hardcoding per-device
 // extern declarations.
 

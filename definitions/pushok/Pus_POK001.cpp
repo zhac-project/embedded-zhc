@@ -20,7 +20,6 @@
 //
 // z2m-source: pushok.ts #POK001
 #include "definitions/_generic/_shared.hpp"
-#include "definitions/pushok/_shared.hpp"
 #include "definitions/_shared_tables/tables.hpp"
 
 namespace zhc::devices::pushok {

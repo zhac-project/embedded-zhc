@@ -11,7 +11,6 @@
 
 namespace zhc::devices::moes {
 namespace {
-static constexpr const auto& kEnum_action_dp1_ZT_B_EU1 = ::zhc::shared_tables::kTbl_TuyaEnumEntry_320fb48cab48;
 static constexpr const auto& kEntries_ZT_B_EU1 = ::zhc::shared_tables::kTbl_TuyaDpMapEntry_196005c97452;
 constexpr ::zhc::tuya::TuyaDatapointMap kMap_ZT_B_EU1{ kEntries_ZT_B_EU1, 1 };
 constexpr FzConverter kFzDp_ZT_B_EU1{
@@ -37,7 +36,7 @@ constexpr TzConverter kTzDp_ZT_B_EU1{
 };
 const FzConverter* const kFz_ZT_B_EU1[] = {
     &::zhc::tuya::kFzTuyaMcuSyncTime,
-    &::zhc::tuya::kFzTuyaOnOffAction,
+    &::zhc::tuya::kFzTuyaActionFlat,
     &::zhc::generic::kFzBattery,
     &kFzDp_ZT_B_EU1,
 };

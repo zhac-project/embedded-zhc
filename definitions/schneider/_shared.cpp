@@ -413,9 +413,6 @@ constexpr ::zhc::generic::ZclWriteLookup kLookupIndicatorModeEnum8[] = {
     {"reverse_with_load", 2}, {"consistent_with_load", 0},
     {"always_off", 3},        {"always_on", 1},
 };
-constexpr ::zhc::generic::ZclWriteLookup kLookupCurtainStatus[] = {
-    {"stop", 0}, {"opening", 1}, {"closing", 2},
-};
 constexpr ::zhc::generic::ZclWriteLookup kLookupMotorType[] = {
     {"ac_motor", 0}, {"pulse_motor", 1},
 };
@@ -468,16 +465,6 @@ constexpr ::zhc::generic::ZclWriteSpec kSpecMotorTypeCh2{
     kLookupMotorType,
     sizeof(kLookupMotorType) / sizeof(kLookupMotorType[0]),
 };
-constexpr ::zhc::generic::ZclWriteSpec kSpecCurtainStatusCh1{
-    "curtain_status_1", 0x0005, 0x20, kSchneiderMfgCode,
-    kLookupCurtainStatus,
-    sizeof(kLookupCurtainStatus) / sizeof(kLookupCurtainStatus[0]),
-};
-constexpr ::zhc::generic::ZclWriteSpec kSpecCurtainStatusCh2{
-    "curtain_status_2", 0x0006, 0x20, kSchneiderMfgCode,
-    kLookupCurtainStatus,
-    sizeof(kLookupCurtainStatus) / sizeof(kLookupCurtainStatus[0]),
-};
 
 // manuSpecificSchneiderLightSwitchConfiguration (0xFF17) — mfg 0x105E
 constexpr ::zhc::generic::ZclWriteLookup kLookupLsIndicatorMode[] = {
@@ -504,46 +491,16 @@ constexpr ::zhc::generic::ZclWriteSpec kSpecSwitchActions{
     kLookupSwitchActions,
     sizeof(kLookupSwitchActions) / sizeof(kLookupSwitchActions[0]),
 };
-constexpr ::zhc::generic::ZclWriteSpec kSpecUpSceneId{
-    "up_scene_id", 0x0010, 0x20, kSchneiderMfgCode, nullptr, 0,
-};
-constexpr ::zhc::generic::ZclWriteSpec kSpecUpGroupId{
-    "up_group_id", 0x0011, 0x21, kSchneiderMfgCode, nullptr, 0,
-};
-constexpr ::zhc::generic::ZclWriteSpec kSpecDownSceneId{
-    "down_scene_id", 0x0020, 0x20, kSchneiderMfgCode, nullptr, 0,
-};
-constexpr ::zhc::generic::ZclWriteSpec kSpecDownGroupId{
-    "down_group_id", 0x0021, 0x21, kSchneiderMfgCode, nullptr, 0,
-};
 
 // hvacThermostat (0x0201) — mfg 0x105E (Wiser custom attrs)
-constexpr ::zhc::generic::ZclWriteSpec kSpecWiserSpecific{
-    "wiser_specific", 0xE110, 0x30, kSchneiderMfgCode, nullptr, 0,
-};
-constexpr ::zhc::generic::ZclWriteSpec kSpecLocalTempSrcSelect{
-    "local_temperature_source", 0xE212, 0x20, kSchneiderMfgCode, nullptr, 0,
-};
 constexpr ::zhc::generic::ZclWriteSpec kSpecControlType{
     "control_type", 0xE213, 0x30, kSchneiderMfgCode, nullptr, 0,
-};
-constexpr ::zhc::generic::ZclWriteSpec kSpecThermoApplication{
-    "thermostat_application", 0xE216, 0x30, kSchneiderMfgCode, nullptr, 0,
 };
 constexpr ::zhc::generic::ZclWriteSpec kSpecHeatingFuel{
     "heating_fuel", 0xE217, 0x30, kSchneiderMfgCode, nullptr, 0,
 };
-constexpr ::zhc::generic::ZclWriteSpec kSpecHeatTransferMedium{
-    "heat_transfer_medium", 0xE218, 0x30, kSchneiderMfgCode, nullptr, 0,
-};
-constexpr ::zhc::generic::ZclWriteSpec kSpecHeatingEmitter{
-    "heating_emitter", 0xE21A, 0x30, kSchneiderMfgCode, nullptr, 0,
-};
 constexpr ::zhc::generic::ZclWriteSpec kSpecWiserZoneMode{
     "wiser_zone_mode", 0xE010, 0x30, kSchneiderMfgCode, nullptr, 0,
-};
-constexpr ::zhc::generic::ZclWriteSpec kSpecWiserHactConfig{
-    "wiser_hact_config", 0xE011, 0x30, kSchneiderMfgCode, nullptr, 0,
 };
 
 // lightingBallastCfg (0x0301) — mfg 0x105E
@@ -582,10 +539,6 @@ ZHC_SCHNEIDER_TZ(kTzSchneiderMotorTypeCh1, kSpecMotorTypeCh1,
                  "motor_type_1", "visaConfiguration", 0xFC04);
 ZHC_SCHNEIDER_TZ(kTzSchneiderMotorTypeCh2, kSpecMotorTypeCh2,
                  "motor_type_2", "visaConfiguration", 0xFC04);
-ZHC_SCHNEIDER_TZ(kTzSchneiderCurtainStatusCh1, kSpecCurtainStatusCh1,
-                 "curtain_status_1", "visaConfiguration", 0xFC04);
-ZHC_SCHNEIDER_TZ(kTzSchneiderCurtainStatusCh2, kSpecCurtainStatusCh2,
-                 "curtain_status_2", "visaConfiguration", 0xFC04);
 ZHC_SCHNEIDER_TZ(kTzSchneiderIndicatorLuminanceEnum8, kSpecIndicatorLuminanceEnum8,
                  "indicator_luminance_level", "visaConfiguration", 0xFC04);
 ZHC_SCHNEIDER_TZ(kTzSchneiderIndicatorColorEnum8, kSpecIndicatorColorEnum8,
@@ -600,38 +553,14 @@ ZHC_SCHNEIDER_TZ(kTzSchneiderLsIndicatorMode, kSpecLsIndicatorMode,
 ZHC_SCHNEIDER_TZ(kTzSchneiderSwitchActions, kSpecSwitchActions,
                  "switch_actions",
                  "manuSpecificSchneiderLightSwitchConfiguration", 0xFF17);
-ZHC_SCHNEIDER_TZ(kTzSchneiderUpSceneId, kSpecUpSceneId,
-                 "up_scene_id",
-                 "manuSpecificSchneiderLightSwitchConfiguration", 0xFF17);
-ZHC_SCHNEIDER_TZ(kTzSchneiderUpGroupId, kSpecUpGroupId,
-                 "up_group_id",
-                 "manuSpecificSchneiderLightSwitchConfiguration", 0xFF17);
-ZHC_SCHNEIDER_TZ(kTzSchneiderDownSceneId, kSpecDownSceneId,
-                 "down_scene_id",
-                 "manuSpecificSchneiderLightSwitchConfiguration", 0xFF17);
-ZHC_SCHNEIDER_TZ(kTzSchneiderDownGroupId, kSpecDownGroupId,
-                 "down_group_id",
-                 "manuSpecificSchneiderLightSwitchConfiguration", 0xFF17);
 
 // hvacThermostat (0x0201)
-ZHC_SCHNEIDER_TZ(kTzSchneiderWiserSpecific, kSpecWiserSpecific,
-                 "wiser_specific", "hvacThermostat", 0x0201);
-ZHC_SCHNEIDER_TZ(kTzSchneiderLocalTempSrcSelect, kSpecLocalTempSrcSelect,
-                 "local_temperature_source", "hvacThermostat", 0x0201);
 ZHC_SCHNEIDER_TZ(kTzSchneiderControlType, kSpecControlType,
                  "control_type", "hvacThermostat", 0x0201);
-ZHC_SCHNEIDER_TZ(kTzSchneiderThermoApplication, kSpecThermoApplication,
-                 "thermostat_application", "hvacThermostat", 0x0201);
 ZHC_SCHNEIDER_TZ(kTzSchneiderHeatingFuel, kSpecHeatingFuel,
                  "heating_fuel", "hvacThermostat", 0x0201);
-ZHC_SCHNEIDER_TZ(kTzSchneiderHeatTransferMedium, kSpecHeatTransferMedium,
-                 "heat_transfer_medium", "hvacThermostat", 0x0201);
-ZHC_SCHNEIDER_TZ(kTzSchneiderHeatingEmitter, kSpecHeatingEmitter,
-                 "heating_emitter", "hvacThermostat", 0x0201);
 ZHC_SCHNEIDER_TZ(kTzSchneiderWiserZoneMode, kSpecWiserZoneMode,
                  "wiser_zone_mode", "hvacThermostat", 0x0201);
-ZHC_SCHNEIDER_TZ(kTzSchneiderWiserHactConfig, kSpecWiserHactConfig,
-                 "wiser_hact_config", "hvacThermostat", 0x0201);
 
 // lightingBallastCfg (0x0301)
 ZHC_SCHNEIDER_TZ(kTzSchneiderDimmerMode, kSpecDimmerMode,

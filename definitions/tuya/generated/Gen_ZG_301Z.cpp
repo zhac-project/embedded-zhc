@@ -16,7 +16,7 @@ constexpr ::zhc::generic::ZclAttrMap kW6b_ZG_301Z_m0{kW6b_ZG_301Z_m0_rows, sizeo
 constexpr FzConverter kW6b_ZG_301Z_m0_fz = ::zhc::generic::zcl_attr_fz("manuSpecificTuya3", &kW6b_ZG_301Z_m0);
 const FzConverter* const kFzGen_ZG_301Z[] = {
     &::zhc::tuya::kFzTuyaMcuSyncTime,
-    &::zhc::tuya::kFzTuyaOnOffAction,
+    &::zhc::tuya::kFzTuyaActionFlat,
     &::zhc::generic::kFzOnOff,   // z2m tuyaOnOff: `state` from genOnOff (access round 2026-12-14)
     &kW6b_ZG_301Z_m0_fz,
 };

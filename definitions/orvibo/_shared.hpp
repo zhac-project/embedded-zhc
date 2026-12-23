@@ -32,10 +32,6 @@ namespace zhc::orvibo {
 extern const ::zhc::TzConverter kTzOrviboPowerOnBehavior;
 extern const ::zhc::FzConverter kFzOrviboPowerOnBehavior;
 
-// Static expose row reusable by every Orvibo switch port.
-//   "power_on_behavior" Enum {off, previous} StateSet, Config category.
-extern const ::zhc::Expose kExposePowerOnBehaviorOrvibo;
-
 // ── Scene-remote raw-frame action decoders ──────────────────────────
 //
 // The CR11S8UZ "sticker switch" and T40S6Z "MixSwitch 6 gangs" are

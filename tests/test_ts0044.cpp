@@ -8,9 +8,8 @@
 //   I (..) zhc_adapter: 0x...8352cf Tuya/TS0044 (no match)
 //   cluster=0x0006(genOnOff) family=Zcl type=4 cmd=0xfd zcl[4]=01 0c fd 00
 //
-// Before the fix, kFzTuyaOnOffAction matched only cmd 0x00/0x01/0x02
-// (off/on/toggle), so every press dropped silently. After: TS0044
-// uses kFzTuyaButtonAction which decodes cmd 0xFD and emits
+// A converter for cmd 0x00/0x01/0x02 (off/on/toggle) alone drops every
+// press silently. TS0044 uses kFzTuyaActionPerEp which decodes cmd 0xFD and emits
 // `action = "<src_endpoint>_<single|double|hold>"` matching the z2m
 // action enum format.
 
@@ -174,7 +173,7 @@ static void test_endpoint_out_of_range_no_match() {
     assert(!r.any_matched);
 }
 
-// After P2 unified the action converters, kFzTuyaButtonAction also
+// After P2 unified the action converters, kFzTuyaActionPerEp also
 // decodes cmd 0xFC `tuyaAction2` (rotary). A physical TS0044 has no
 // wheel and will never send 0xFC, but the converter accepts it
 // harmlessly. Lock the per-endpoint rotate label so a regression to

@@ -31,21 +31,11 @@ namespace zhc::devices::sber {
 //   0x4003 activePowerMw          (int32) → "power"   (mW)
 //
 // z2m-source: zigbee-herdsman-converters/src/devices/sber.ts
-extern const FzConverter kFzSberManuSpecific;
 
 // Canonical TZ writers (manu-specific writeAttributes, fc=0x14, mfg
 // 0x152F). All bind to cluster "manuSpecificSDevices" / cluster_id
 // 0xFCCF / command 0x02 (writeAttributes), and forward to
 // `tz_zcl_write_attr` via a `ZclWriteSpec` in `user_config`.
-extern const TzConverter kTzSberChildLock;
-extern const TzConverter kTzSberMultiClick;
-extern const TzConverter kTzSberLedOnEnable;
-extern const TzConverter kTzSberLedOffEnable;
-extern const TzConverter kTzSberLedIndicationType;
-extern const TzConverter kTzSberUpperVoltageThreshold;
-extern const TzConverter kTzSberLowerVoltageThreshold;
-extern const TzConverter kTzSberUpperCurrentThreshold;
-extern const TzConverter kTzSberUpperTempThreshold;
 
 // `state` of SBDV-00199 / SBDV-00200 on the cover's endpoint 3 (kTzCoverState); refused on the relays' endpoints, for
 // kTzOnOff to write. z2m keeps the two apart by name (the cover is `current_state`).

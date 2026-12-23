@@ -9,15 +9,11 @@
 namespace zhc::devices::tuya {
 namespace {
 
-static constexpr const auto& kEnum__TZE200_9vpe3fl1_state_dp1 = ::zhc::shared_tables::kTbl_TuyaEnumEntry_63eeb7786e6b;
 
-static constexpr const auto& kEnum__TZE200_9vpe3fl1_reverse_direction_dp5 = ::zhc::shared_tables::kTbl_TuyaEnumEntry_25841f353778;
 
-static constexpr const auto& kEnum__TZE200_9vpe3fl1_motor_working_mode_dp106 = ::zhc::shared_tables::kTbl_TuyaEnumEntry_be61c56ce14c;
 
 // z2m lookup {SET: true, RESET: false} on BOOL DPs 103-105 (exposed, but the
 // generator dropped the rows).
-static constexpr const auto& kEnum__TZE200_9vpe3fl1_stroke_limit = ::zhc::shared_tables::kTbl_TuyaEnumEntry_6816a304babb;
 
 static constexpr const auto& kEntries__TZE200_9vpe3fl1 = ::zhc::shared_tables::kTbl_TuyaDpMapEntry_4fbf1df2d5b2;
 constexpr ::zhc::tuya::TuyaDatapointMap kMap__TZE200_9vpe3fl1{ kEntries__TZE200_9vpe3fl1, sizeof(kEntries__TZE200_9vpe3fl1)/sizeof(kEntries__TZE200_9vpe3fl1[0]) };

@@ -7,13 +7,9 @@
 namespace zhc::devices::tuya {
 namespace {
 
-static constexpr const auto& kEnum__TZE204_fncxk3ob_type_dp1 = ::zhc::shared_tables::kTbl_TuyaEnumEntry_b4f88d0d3b60;
 
-static constexpr const auto& kEnum__TZE204_fncxk3ob_volume_dp5 = ::zhc::shared_tables::kTbl_TuyaEnumEntry_235b44592576;
 
-static constexpr const auto& kEnum__TZE204_fncxk3ob_battery_level_dp14 = ::zhc::shared_tables::kTbl_TuyaEnumEntry_5714a4824163;
 
-static constexpr const auto& kEnum__TZE204_fncxk3ob_ringtone_dp21 = ::zhc::shared_tables::kTbl_TuyaEnumEntry_72f172480f3c;
 
 static constexpr const auto& kEntries__TZE204_fncxk3ob = ::zhc::shared_tables::kTbl_TuyaDpMapEntry_7f525f37d765;
 constexpr ::zhc::tuya::TuyaDatapointMap kMap__TZE204_fncxk3ob{ kEntries__TZE204_fncxk3ob, sizeof(kEntries__TZE204_fncxk3ob)/sizeof(kEntries__TZE204_fncxk3ob[0]) };

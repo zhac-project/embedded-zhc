@@ -21,7 +21,6 @@ namespace {
 static constexpr const auto& kFz_min_TS011F__TZ3000_2xlvlnez_Moes__TZ3000_2xlvlnez = ::zhc::shared_tables::kTbl_FzPtr_a405630330e4;
 static constexpr const auto& kTz_min_TS011F__TZ3000_2xlvlnez_Moes__TZ3000_2xlvlnez = ::zhc::shared_tables::kTbl_TzPtr_5505e42ab7e2;
 static constexpr const auto& kExp_min_TS011F__TZ3000_2xlvlnez_Moes__TZ3000_2xlvlnez = ::zhc::shared_tables::kTbl_Expose_56a74c63c0a1;
-static constexpr const auto& kBind_min_TS011F__TZ3000_2xlvlnez_Moes__TZ3000_2xlvlnez = ::zhc::shared_tables::kTbl_BindingSpec_0d40f059ad9f;
 }  // namespace
 extern const PreparedDefinition kDefMoes__TZ3000_2xlvlnez{
     .zigbee_models=kMMoes__TZ3000_2xlvlnez,.zigbee_models_count=sizeof(kMMoes__TZ3000_2xlvlnez)/sizeof(kMMoes__TZ3000_2xlvlnez[0]),
