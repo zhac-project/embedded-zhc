@@ -8,9 +8,8 @@
 //   I (..) zhc_adapter: 0x...8352cf Tuya/TS0044 (no match)
 //   cluster=0x0006(genOnOff) family=Zcl type=4 cmd=0xfd zcl[4]=01 0c fd 00
 //
-// Before the fix, kFzTuyaActionFlat matched only cmd 0x00/0x01/0x02
-// (off/on/toggle), so every press dropped silently. After: TS0044
-// uses kFzTuyaActionPerEp which decodes cmd 0xFD and emits
+// A converter for cmd 0x00/0x01/0x02 (off/on/toggle) alone drops every
+// press silently. TS0044 uses kFzTuyaActionPerEp which decodes cmd 0xFD and emits
 // `action = "<src_endpoint>_<single|double|hold>"` matching the z2m
 // action enum format.
 

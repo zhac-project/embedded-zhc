@@ -62,9 +62,6 @@ The first, two-chip build (ESP32-P4 `zhac-main-core` + ESP32-S3
   trailing `ExposeCategory` (`State` / `Config` / `Diagnostic`) that
   the UI uses to route between States and Options tabs.
 
-- **Exposes-bindings JSON generator** — builds JSON descriptions of a
-  device's controllable surface. Consumed by `zhc_adapter_build_exposes_json`.
-
 - **Zero dynamic allocation, no exceptions, no RTTI.** Fits on MCU.
 
 ---
@@ -213,9 +210,8 @@ behaviour isn't copyleft.
 ## 8. Gotchas
 
 - **Device coverage expectation**: 98.9 % full parity with
-  zigbee-herdsman-converters (4 167 / 4 213 devices). The bindings
-  JSON and the parity stats are refreshed with each import from z2m;
-  a pull request does not need to touch them.
+  zigbee-herdsman-converters (4 167 / 4 213 devices). The maintainer
+  updates these numbers; a pull request does not need to touch them.
 - **Fingerprint collisions**: `ZB-CL01` is shared by Kurvia, Lonsonho,
   and Ysrsai. The manufacturer-filtered variants sit in Pass 1; the
   naked `Kurvia` falls through in Pass 2. Order matters.

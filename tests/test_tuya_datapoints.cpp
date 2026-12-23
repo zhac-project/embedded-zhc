@@ -15,6 +15,7 @@
 #include <span>
 
 #include "definitions/tuya/_shared.hpp"
+#include "definitions/tuya/raw_write.hpp"
 #include "zhc/runtime/dispatch.hpp"
 
 using namespace zhc;
@@ -171,11 +172,53 @@ static void test_multi_row_fanout_same_dp() {
     assert(b && b->type == ValueType::Bool && b->b == true);
 }
 
+// Avatto TRV26 uses datapoint 17 for two things: a number is open_window_time,
+// a raw payload is Monday's schedule. Each report gives one key, never both.
+static void test_one_datapoint_two_shapes() {
+    static constexpr tuya::TuyaDpMapEntry kEntries[] = {
+        { 17, "open_window_time", TuyaDpType::Numeric, 1, nullptr, 0, 0 },
+        tuya::dp::schedule_day(17, "schedule_monday", 4, 1),
+    };
+    static constexpr tuya::TuyaDatapointMap kMap{ kEntries, 2 };
+    FzConverter cvt = tuya::kFzTuyaDatapoints;
+    cvt.user_config = &kMap;
+    // Day 1, then four periods: hour, minute, temperature x 10 (two bytes).
+    const std::uint8_t day[] = {
+        1,
+        6,  0,  0x00, 0xD7,   // 06:00/21.5
+        17, 20, 0x01, 0x04,   // 17:20/26.0
+        20, 0,  0x00, 0xD2,   // 20:00/21.0
+        24, 0,  0x00, 0xB4,   // 24:00/18.0
+    };
+    DecodedMessage msg{};
+    PreparedDefinition def{};
+    {
+        const TuyaDpRecord rec[] = { { 17, 0x02, std::span<const std::uint8_t>(num_2000, 4) } };
+        FixedPayload<ZHC_FIXED_PAYLOAD_CAP> out{};
+        RuntimeContext ctx{};
+        assert(tuya::fz_tuya_datapoints(std::span<const TuyaDpRecord>(rec, 1), msg, cvt, def, ctx, out));
+        const Value* o = out.find("open_window_time");
+        assert(o && o->type == ValueType::Int && o->i == 2000);
+        assert(out.find("schedule_monday") == nullptr);
+    }
+    {
+        const TuyaDpRecord rec[] = { { 17, 0x00, std::span<const std::uint8_t>(day, sizeof(day)) } };
+        FixedPayload<ZHC_FIXED_PAYLOAD_CAP> out{};
+        RuntimeContext ctx{};
+        assert(tuya::fz_tuya_datapoints(std::span<const TuyaDpRecord>(rec, 1), msg, cvt, def, ctx, out));
+        const Value* s = out.find("schedule_monday");
+        assert(s && s->type == ValueType::StringRef);
+        assert(std::strcmp(s->str, "06:00/21.5 17:20/26.0 20:00/21.0 24:00/18.0") == 0);
+        assert(out.find("open_window_time") == nullptr);
+    }
+}
+
 int main() {
     test_pure_dp_plug();
     test_unknown_dp_silently_dropped();
     test_enum_lookup();
     test_no_user_config_returns_false();
     test_multi_row_fanout_same_dp();
+    test_one_datapoint_two_shapes();
     return 0;
 }

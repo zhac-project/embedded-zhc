@@ -964,6 +964,7 @@ extern const PreparedDefinition kDefTZE200_light_curtain;
 extern const PreparedDefinition kDefTZE200_lock;
 extern const PreparedDefinition kDefTZE200_mailbox;
 extern const PreparedDefinition kDefTZE200_motion;
+extern const PreparedDefinition kDefTZE200_motion_lux;
 extern const PreparedDefinition kDefTZE200_mraovvmm;
 extern const PreparedDefinition kDefTZE200_multi_gas;
 extern const PreparedDefinition kDefTZE200_multi_outlet;
@@ -2132,6 +2133,7 @@ extern const PreparedDefinition* const kTuyaRegistry[] = {
     &kDefTZE200_lock,
     &kDefTZE200_mailbox,
     &kDefTZE200_motion,
+    &kDefTZE200_motion_lux,
     &kDefTZE200_mraovvmm,
     &kDefTZE200_multi_gas,
     &kDefTZE200_multi_outlet,

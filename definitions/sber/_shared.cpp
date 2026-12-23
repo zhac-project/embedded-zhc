@@ -7,20 +7,8 @@
 #include "definitions/sber/_shared.hpp"
 
 #include <cstdint>
-#include <cstdio>
 
 namespace zhc::devices::sber {
-
-namespace {
-
-// ZCL data-type bytes (foundation 2.6.2.2).
-
-}  // namespace
-
-// ── TZ specs / converters ─────────────────────────────────────────
-
-namespace {
-}  // namespace
 
 namespace {
 bool tz_sber_cover_state(std::string_view key, const Value& in, const TzConverter& self, const PreparedDefinition& def,

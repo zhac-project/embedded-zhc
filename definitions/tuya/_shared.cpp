@@ -1813,10 +1813,6 @@ bool tz_tuya_datapoints(std::string_view key,
     return true;
 }
 
-// Prototype TzConverter — device cpps copy the shape and point
-// `user_config` at the device's TuyaDatapointMap (same instance used
-// by the fz side).
-
 // ── Canonical Tuya non-DP writes ────────────────────────────────
 namespace {
 

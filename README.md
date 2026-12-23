@@ -2,7 +2,7 @@
 
 Host-testable C++20 static-memory library that consolidates the
 Zigbee device-definition layer used by [ZHAC]. Hubs built on it recognise
-5 448 device definitions from 458 manufacturers, adapted from
+4 901 device definitions from 489 manufacturers, adapted from
 [zigbee-herdsman-converters] into C++ records with no heap allocation
 ([searchable list](https://zhac.org/devices/)).
 
@@ -15,8 +15,6 @@ Zigbee device-definition layer used by [ZHAC]. Hubs built on it recognise
   exposes, fromZigbee / toZigbee converters).
 - `zhc::DefinitionRegistry` — O(1) lookup by ZCL model + manufacturer.
 - `zhc::TzConverter` — write-back pipeline for attributes.
-- Exposes-bindings generator — build JSON descriptions of a device's
-  controllable surface.
 - No dynamic allocation. No exceptions. No RTTI. Fits on an MCU.
 
 ## Building standalone (host tests)

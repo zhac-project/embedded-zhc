@@ -8,10 +8,8 @@
 #include "definitions/tuya/white_labels_z2m.hpp"
 namespace zhc::devices::tuya {
 namespace {
-// kFzTuyaActionPerEp handles cmd 0xFD (commandTuyaAction). The previous
-// kFzTuyaActionFlat only mapped 0x00/0x01/0x02 (on/off/toggle), so real
-// presses (cmd 0xFD payload 0/1/2 = single/double/hold per src_endpoint)
-// fell through with "(no match)" and shadow stayed empty.
+// kFzTuyaActionPerEp handles cmd 0xFD (commandTuyaAction): the payload 0/1/2 is
+// single/double/hold, the button is the source endpoint.
 // z2m v26.105.0 TS0044 = tuyaBase() + m.battery({voltage: true,
 // percentageReporting: false}) + tuya.fz.on_off_action; the generator emitted
 // only the action half, dropping battery for every TS0044. The shared generic

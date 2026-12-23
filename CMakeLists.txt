@@ -185,6 +185,7 @@ add_library(zhc_definitions OBJECT
     definitions/tuya/TS0002_a8mhmsol.cpp
     definitions/tuya/TS011F_5.cpp
     definitions/tuya/TS011F_GPO.cpp
+    definitions/tuya/TZE200_motion_lux.cpp
     definitions/tuya/TS0601_cover_with_switch.cpp
     definitions/tuya/TZE200_noise.cpp
     definitions/tuya/TZE200_presence_th.cpp
