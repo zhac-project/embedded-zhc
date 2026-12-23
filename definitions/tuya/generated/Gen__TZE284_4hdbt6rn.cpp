@@ -9,15 +9,10 @@
 namespace zhc::devices::tuya {
 namespace {
 
-static constexpr const auto& kEnum__TZE284_4hdbt6rn_over_voltage_setting_dp102 = ::zhc::shared_tables::kTbl_TuyaEnumEntry_667b5319c164;
 
-static constexpr const auto& kEnum__TZE284_4hdbt6rn_under_voltage_setting_dp103 = ::zhc::shared_tables::kTbl_TuyaEnumEntry_667b5319c164;
 
-static constexpr const auto& kEnum__TZE284_4hdbt6rn_over_current_setting_dp104 = ::zhc::shared_tables::kTbl_TuyaEnumEntry_667b5319c164;
 
-static constexpr const auto& kEnum__TZE284_4hdbt6rn_over_power_setting_dp105 = ::zhc::shared_tables::kTbl_TuyaEnumEntry_667b5319c164;
 
-static constexpr const auto& kEnum__TZE284_4hdbt6rn_temperature_setting_dp107 = ::zhc::shared_tables::kTbl_TuyaEnumEntry_667b5319c164;
 
 static constexpr const auto& kEntries__TZE284_4hdbt6rn = ::zhc::tuya::kEnergyToQSa1Rows;
 constexpr ::zhc::tuya::TuyaDatapointMap kMap__TZE284_4hdbt6rn{ kEntries__TZE284_4hdbt6rn, sizeof(kEntries__TZE284_4hdbt6rn)/sizeof(kEntries__TZE284_4hdbt6rn[0]) };

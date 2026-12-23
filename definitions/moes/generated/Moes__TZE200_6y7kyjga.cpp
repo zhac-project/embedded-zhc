@@ -11,7 +11,6 @@
 namespace zhc::devices::moes {
 namespace {
 
-static constexpr const auto& kEnum_BRT_100_preset = ::zhc::shared_tables::kTbl_TuyaEnumEntry_e3e2128d1e85;
 
 static constexpr const auto& kEntries_BRT_100 = ::zhc::shared_tables::kTbl_TuyaDpMapEntry_4578ae12ec08;
 

@@ -8,7 +8,6 @@
 namespace zhc::devices::tuya {
 namespace {
 
-static constexpr const auto& kEnum__TZE200_wrmhp6b3_temperature_unit_dp9 = ::zhc::shared_tables::kTbl_TuyaEnumEntry_43fcd5c47159;
 
 static constexpr const auto& kEntries__TZE200_wrmhp6b3 = ::zhc::tuya::kF3Rows_cd80fb335684;
 constexpr ::zhc::tuya::TuyaDatapointMap kMap__TZE200_wrmhp6b3{ kEntries__TZE200_wrmhp6b3, 13 };

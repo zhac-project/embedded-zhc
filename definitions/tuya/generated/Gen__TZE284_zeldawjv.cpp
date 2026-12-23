@@ -7,15 +7,10 @@
 namespace zhc::devices::tuya {
 namespace {
 
-static constexpr const auto& kEnum__TZE284_zeldawjv_power_on_behavior_dp14 = ::zhc::shared_tables::kTbl_TuyaEnumEntry_e6908795ae10;
 
-static constexpr const auto& kEnum__TZE284_zeldawjv_switch_type_dp107 = ::zhc::shared_tables::kTbl_TuyaEnumEntry_a7b3420395de;
 
-static constexpr const auto& kEnum__TZE284_zeldawjv_switch_mode_l1_l2_dp113 = ::zhc::shared_tables::kTbl_TuyaEnumEntry_116c020c38ea;
 
-static constexpr const auto& kEnum__TZE284_zeldawjv_switch_mode_l3_l4_dp114 = ::zhc::shared_tables::kTbl_TuyaEnumEntry_116c020c38ea;
 
-static constexpr const auto& kEnum__TZE284_zeldawjv_switch_mode_l5_l6_dp115 = ::zhc::shared_tables::kTbl_TuyaEnumEntry_116c020c38ea;
 
 static constexpr const auto& kEntries__TZE284_zeldawjv = ::zhc::shared_tables::kTbl_TuyaDpMapEntry_d5d2bb64e70e;
 constexpr ::zhc::tuya::TuyaDatapointMap kMap__TZE284_zeldawjv{ kEntries__TZE284_zeldawjv, 12 };

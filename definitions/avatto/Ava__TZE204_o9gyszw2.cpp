@@ -18,11 +18,8 @@
 namespace zhc::devices::avatto {
 namespace {
 
-static constexpr const auto& kEnum__TZE204_o9gyszw2_switch_type_l1_dp4 = ::zhc::shared_tables::kTbl_TuyaEnumEntry_14cb43b796de;
 
-static constexpr const auto& kEnum__TZE204_o9gyszw2_switch_type_l2_dp10 = ::zhc::shared_tables::kTbl_TuyaEnumEntry_14cb43b796de;
 
-static constexpr const auto& kEnum__TZE204_o9gyszw2_power_on_behavior_dp14 = ::zhc::shared_tables::kTbl_TuyaEnumEntry_e6908795ae10;
 
 constexpr ::zhc::tuya::TuyaDpMapEntry kEntries__TZE204_o9gyszw2[] = {
     { 1, "state_l1", ::zhc::TuyaDpType::Bool, 1, nullptr, 0, 0 },

@@ -7,7 +7,6 @@
 namespace zhc::devices::tuya {
 namespace {
 
-static constexpr const auto& kEnum__TZE284_xc3vwx5a_battery_state_dp14 = ::zhc::shared_tables::kTbl_TuyaEnumEntry_5714a4824163;
 
 static constexpr const auto& kEntries__TZE284_xc3vwx5a = ::zhc::shared_tables::kTbl_TuyaDpMapEntry_4ab9a1fdfd98;
 constexpr ::zhc::tuya::TuyaDatapointMap kMap__TZE284_xc3vwx5a{ kEntries__TZE284_xc3vwx5a, 7 };

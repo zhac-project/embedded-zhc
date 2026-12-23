@@ -11,7 +11,6 @@
 #include "definitions/_shared_tables/tables_tuya.hpp"
 namespace zhc::devices::moes {
 namespace {
-static constexpr const auto& kEnum_action_dp1__TZ3000_axpdxqgu = ::zhc::shared_tables::kTbl_TuyaEnumEntry_320fb48cab48;
 static constexpr const auto& kEntries__TZ3000_axpdxqgu = ::zhc::shared_tables::kTbl_TuyaDpMapEntry_196005c97452;
 constexpr ::zhc::tuya::TuyaDatapointMap kMap__TZ3000_axpdxqgu{ kEntries__TZ3000_axpdxqgu, 1 };
 constexpr FzConverter kFzDp__TZ3000_axpdxqgu{
@@ -54,7 +53,6 @@ const TzConverter* const kTz_min_TS0041__TZ3000_axpdxqgu_Moes__TZ3000_axpdxqgu[]
     &kTzDp__TZ3000_axpdxqgu,
 };
 static constexpr const auto& kExp_min_TS0041__TZ3000_axpdxqgu_Moes__TZ3000_axpdxqgu = ::zhc::shared_tables::kTbl_Expose_3fcfd8a3eb38;
-static constexpr const auto& kBind_min_TS0041__TZ3000_axpdxqgu_Moes__TZ3000_axpdxqgu = ::zhc::shared_tables::kTbl_BindingSpec_9786c9267033;
 }  // namespace
 extern const PreparedDefinition kDefMoes__TZ3000_axpdxqgu{
     .zigbee_models=kMMoes__TZ3000_axpdxqgu,.zigbee_models_count=sizeof(kMMoes__TZ3000_axpdxqgu)/sizeof(kMMoes__TZ3000_axpdxqgu[0]),

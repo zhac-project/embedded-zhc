@@ -7,17 +7,11 @@
 namespace zhc::devices::tuya {
 namespace {
 
-static constexpr const auto& kEnum__TZE204_d6i25bwg_preset_dp2 = ::zhc::shared_tables::kTbl_TuyaEnumEntry_a88e89a0e568;
 
-static constexpr const auto& kEnum__TZE204_d6i25bwg_temperature_unit_dp46 = ::zhc::shared_tables::kTbl_TuyaEnumEntry_43fcd5c47159;
 
-static constexpr const auto& kEnum__TZE204_d6i25bwg_auto_mode_dp126 = ::zhc::shared_tables::kTbl_TuyaEnumEntry_e0104f4f7f03;
 
-static constexpr const auto& kEnum__TZE204_d6i25bwg_manual_mode_dp127 = ::zhc::shared_tables::kTbl_TuyaEnumEntry_e0104f4f7f03;
 
-static constexpr const auto& kEnum__TZE204_d6i25bwg_window_opening_mode_dp139 = ::zhc::shared_tables::kTbl_TuyaEnumEntry_e0104f4f7f03;
 
-static constexpr const auto& kEnum__TZE204_d6i25bwg_mode_switching_dp144 = ::zhc::shared_tables::kTbl_TuyaEnumEntry_2bcaaf1c8b3d;
 
 static constexpr const auto& kEntries__TZE204_d6i25bwg = ::zhc::shared_tables::kTbl_TuyaDpMapEntry_5e33b25a345f;
 constexpr ::zhc::tuya::TuyaDatapointMap kMap__TZE204_d6i25bwg{ kEntries__TZE204_d6i25bwg, sizeof(kEntries__TZE204_d6i25bwg)/sizeof(kEntries__TZE204_d6i25bwg[0]) };

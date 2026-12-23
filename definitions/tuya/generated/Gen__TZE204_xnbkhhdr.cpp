@@ -8,11 +8,8 @@
 namespace zhc::devices::tuya {
 namespace {
 
-static constexpr const auto& kEnum__TZE204_xnbkhhdr_running_state_dp101 = ::zhc::shared_tables::kTbl_TuyaEnumEntry_2cce4939179a;
 
-static constexpr const auto& kEnum__TZE204_xnbkhhdr_sensor_dp106 = ::zhc::shared_tables::kTbl_TuyaEnumEntry_ff5c4fc27184;
 
-static constexpr const auto& kEnum__TZE204_xnbkhhdr_backlight_mode_dp110 = ::zhc::shared_tables::kTbl_TuyaEnumEntry_0ca95426924a;
 
 static constexpr const auto& kEntries__TZE204_xnbkhhdr = ::zhc::shared_tables::kTbl_ZWT198_TuyaDpMapEntry;
 constexpr ::zhc::tuya::TuyaDatapointMap kMap__TZE204_xnbkhhdr{ kEntries__TZE204_xnbkhhdr, sizeof(kEntries__TZE204_xnbkhhdr)/sizeof(kEntries__TZE204_xnbkhhdr[0]) };

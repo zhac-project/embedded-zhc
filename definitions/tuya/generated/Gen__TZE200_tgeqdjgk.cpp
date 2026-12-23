@@ -8,19 +8,12 @@
 namespace zhc::devices::tuya {
 namespace {
 
-static constexpr const auto& kEnum__TZE200_tgeqdjgk_switch_mode_l1_dp131 = ::zhc::shared_tables::kTbl_TuyaEnumEntry_80bf7cb645a6;
 
-static constexpr const auto& kEnum__TZE200_tgeqdjgk_switch_mode_l2_dp132 = ::zhc::shared_tables::kTbl_TuyaEnumEntry_80bf7cb645a6;
 
-static constexpr const auto& kEnum__TZE200_tgeqdjgk_adjustment_mode_dp105 = ::zhc::shared_tables::kTbl_TuyaEnumEntry_302f4d607864;
 
-static constexpr const auto& kEnum__TZE200_tgeqdjgk_power_on_behavior_dp106 = ::zhc::shared_tables::kTbl_TuyaEnumEntry_e6908795ae10;
 
-static constexpr const auto& kEnum__TZE200_tgeqdjgk_action_dp111 = ::zhc::shared_tables::kTbl_TuyaEnumEntry_b34af3727d17;
 
-static constexpr const auto& kEnum__TZE200_tgeqdjgk_action_dp112 = ::zhc::shared_tables::kTbl_TuyaEnumEntry_c11bd98961b9;
 
-static constexpr const auto& kEnum__TZE200_tgeqdjgk_mode_dp141 = ::zhc::shared_tables::kTbl_TuyaEnumEntry_1e8b6f5dd7f5;
 
 static constexpr const auto& kEntries__TZE200_tgeqdjgk = ::zhc::tuya::kKnobDimmerDp;
 constexpr ::zhc::tuya::TuyaDatapointMap kMap__TZE200_tgeqdjgk{ kEntries__TZE200_tgeqdjgk, sizeof(kEntries__TZE200_tgeqdjgk)/sizeof(kEntries__TZE200_tgeqdjgk[0]) };

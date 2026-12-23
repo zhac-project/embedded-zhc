@@ -8,11 +8,8 @@
 namespace zhc::devices::tuya {
 namespace {
 
-static constexpr const auto& kEnum__TZE200_rtrmfadk_display_brightness_dp111 = ::zhc::shared_tables::kTbl_TuyaEnumEntry_25d16ab7d8e3;
 
-static constexpr const auto& kEnum__TZE200_rtrmfadk_screen_orientation_dp113 = ::zhc::shared_tables::kTbl_TuyaEnumEntry_c482fdb1c8d2;
 
-static constexpr const auto& kEnum__TZE200_rtrmfadk_mode_dp114 = ::zhc::shared_tables::kTbl_TuyaEnumEntry_9c7a3f9bf3f9;
 
 static constexpr const auto& kEntries__TZE200_rtrmfadk = ::zhc::shared_tables::kTbl_TuyaDpMapEntry_9e5009307d24;
 constexpr ::zhc::tuya::TuyaDatapointMap kMap__TZE200_rtrmfadk{ kEntries__TZE200_rtrmfadk, sizeof(kEntries__TZE200_rtrmfadk)/sizeof(kEntries__TZE200_rtrmfadk[0]) };

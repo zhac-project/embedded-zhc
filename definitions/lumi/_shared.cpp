@@ -1371,7 +1371,6 @@ extern const LumiSpecificMap kLumiManuMapWaterLeak{
 ZHC_LUMI_MANU_CONVERTER(kFzLumiManuMotion,    kLumiManuMapMotion)
 ZHC_LUMI_MANU_CONVERTER(kFzLumiManuContact,   kLumiManuMapContact)
 ZHC_LUMI_MANU_CONVERTER(kFzLumiManuTempHum,   kLumiManuMapTempHum)
-ZHC_LUMI_MANU_CONVERTER(kFzLumiManuWaterLeak, kLumiManuMapWaterLeak)
 #undef ZHC_LUMI_MANU_CONVERTER
 
 // Canonical tz specs + TzConverters for Lumi manu-specific writes.
@@ -2773,21 +2772,6 @@ bool fz_lumi_power(const DecodedMessage& msg,
     return emitted;
 }
 
-extern const FzConverter kFzLumiPower{
-    .family            = FrameFamily::Zcl,
-    .cluster           = "haElectricalMeasurement",
-    .type_mask         = type_bit(MessageType::AttributeReport) |
-                         type_bit(MessageType::ReadResponse),
-    .command_id        = WILDCARD_CMD_ID,
-    .attr_id           = WILDCARD_ATTR_ID,
-    .endpoint          = WILDCARD_ENDPOINT,
-    .frame_flags_mask  = 0,
-    .frame_flags_value = 0,
-    .direction         = Direction::ServerToClient,
-    .fn                = { .zcl_fn = fz_lumi_power },
-    .user_config       = nullptr,
-};
-
 // ── fz_lumi_electricity_meter ───────────────────────────────────────
 
 bool fz_lumi_electricity_meter(const DecodedMessage& msg,
@@ -3356,7 +3340,6 @@ const ReportingSpec kReportsLumiOnOffEnergy[] = {
     {1, 0x0702, 0x0000, 0x25, 5, 3600, 0, 0, kReportFlagOptional},
 };
 static_assert(kReportsLumiOnOffEnergyCount == std::size(kReportsLumiOnOffEnergy));
-
 
 // genPowerCfg batteryVoltage (100 mV units) -> voltage (mV) + battery %, z2m
 // toPercentage on 2850-3000 mV (rounded), through the generic helper.

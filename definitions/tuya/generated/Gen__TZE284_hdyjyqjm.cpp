@@ -10,9 +10,7 @@
 namespace zhc::devices::tuya {
 namespace {
 
-static constexpr const auto& kEnum__TZE284_hdyjyqjm_battery_state_dp3 = ::zhc::shared_tables::kTbl_TuyaEnumEntry_9fac48f0fe21;
 
-static constexpr const auto& kEnum__TZE284_hdyjyqjm_temperature_unit_dp9 = ::zhc::shared_tables::kTbl_TuyaEnumEntry_43fcd5c47159;
 
 static constexpr const auto& kEntries__TZE284_hdyjyqjm = ::zhc::tuya::kF3Rows_48935a2a385f;
 constexpr ::zhc::tuya::TuyaDatapointMap kMap__TZE284_hdyjyqjm{ kEntries__TZE284_hdyjyqjm, 5 };

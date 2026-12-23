@@ -9,23 +9,17 @@
 namespace zhc::devices::tuya {
 namespace {
 
-static constexpr const auto& kEnum__TZE204_rtrmfadk_display_brightness_dp111 = ::zhc::shared_tables::kTbl_TuyaEnumEntry_ad03a7416240;
 
-static constexpr const auto& kEnum__TZE204_rtrmfadk_screen_orientation_dp113 = ::zhc::shared_tables::kTbl_TuyaEnumEntry_fae6572691fc;
 
-static constexpr const auto& kEnum__TZE204_rtrmfadk_mode_dp114 = ::zhc::shared_tables::kTbl_TuyaEnumEntry_9c7a3f9bf3f9;
 
 // TRV601 DP1 (z2m v26.126.0..v26.133.0 thermostatSystemModeAndPresetMap):
 // one Tuya enum feeds both keys. fromMap 0 auto/auto, 1 heat/manual,
 // 2 off/off, 3 heat/on; toMap system_mode auto 0 / heat 1 / off 2 (first
 // label match), preset auto 0 / manual 1 / off 2 / on 3. Upstream's hidden
 // running_mode (deviceMode) is not exposed there, so it is not published here.
-static constexpr const auto& kEnum__TZE204_rtrmfadk_system_mode_dp1 = ::zhc::shared_tables::kTbl_TuyaEnumEntry_a4f48ed93a23;
-static constexpr const auto& kEnum__TZE204_rtrmfadk_preset_dp1 = ::zhc::shared_tables::kTbl_TuyaEnumEntry_2499233f0b99;
 // DP6 / DP7: upstream `lookup({heat: 1, idle: 0})` / `lookup({OPEN: 1, CLOSE: 0})` with plain
 // numbers, which decode a value DP and an enum DP alike, so each gets a NumericLookup row (first,
 // so a write would go out as a value DP, as upstream) plus an Enum row (R10 W2).
-static constexpr const auto& kEnum__TZE204_rtrmfadk_running_state_dp6 = ::zhc::shared_tables::kTbl_TuyaEnumEntry_7b4cd53a1427;
 static constexpr const auto& kEnum__TZE204_rtrmfadk_window_dp7_on = ::zhc::shared_tables::kTbl_TuyaEnumEntry_b694e61ab62e;   // EnumBool: the true raw value (W6-T7c2)
 
 static constexpr const auto& kEntries__TZE204_rtrmfadk = ::zhc::shared_tables::kTbl_TuyaDpMapEntry_d1f4ca9dae68;

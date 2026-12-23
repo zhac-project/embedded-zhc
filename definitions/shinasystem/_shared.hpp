@@ -92,7 +92,6 @@ extern const TzConverter kTzSihasOverheatMode;      // 0x9005 enum8 (read-only g
 extern const TzConverter kTzSihasCloseTimeout;      // 0x9006 u16 (seconds)
 extern const TzConverter kTzSihasCloseRemainTimeout;// 0x9007 u16 (seconds)
 extern const TzConverter kTzSihasVolume;            // 0x9008 enum8 voice/high/low
-extern const TzConverter kTzSihasDiStatus;          // 0x9009 enum8 Close/Open
 extern const TzConverter kTzSihasDiType;            // 0x900a enum8 Button/Door
 extern const TzConverter kTzSihasDoPulseTime;       // 0x900b u16 ms
 extern const TzConverter kTzSihasButtonLockMode;    // 0x900e enum8 unlock/lock
@@ -100,6 +99,5 @@ extern const TzConverter kTzSihasSwitch3WayMode;    // 0x900f enum8 disable/enab
 
 // hvacThermostat (0x0201) — HQM thermostat extras
 extern const TzConverter kTzSihasScheduleTime;      // 0x9002 u8 minutes
-extern const TzConverter kTzSihasValveStatus;       // 0x9003 bool (read-only)
 
 }  // namespace zhc::shinasystem

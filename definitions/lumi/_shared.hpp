@@ -195,7 +195,6 @@ extern const LumiSpecificMap kLumiManuMapWaterLeak; // SJCGQ*LM T1
 extern const FzConverter kFzLumiManuMotion;
 extern const FzConverter kFzLumiManuContact;
 extern const FzConverter kFzLumiManuTempHum;
-extern const FzConverter kFzLumiManuWaterLeak;
 
 // Canonical manu-specific tz writes (cluster 0xFCC0, manu 0x115F).
 // Every Aqara device in z2m's "modern" list for these features can
@@ -1135,8 +1134,6 @@ bool fz_lumi_power(const DecodedMessage& msg,
                     const PreparedDefinition& def,
                     RuntimeContext& ctx,
                     FixedPayload<ZHC_FIXED_PAYLOAD_CAP>& out);
-
-extern const FzConverter kFzLumiPower;
 
 bool fz_lumi_electricity_meter(const DecodedMessage& msg,
                                  const FzConverter& self,

@@ -8,7 +8,6 @@
 namespace zhc::devices::tuya {
 namespace {
 
-static constexpr const auto& kEnum__TZE284_vuwtqx0t_report_period_dp4 = ::zhc::shared_tables::kTbl_TuyaEnumEntry_36560fe6fc88;
 
 static constexpr const auto& kEntries__TZE284_vuwtqx0t = ::zhc::tuya::kWaterValveDp;
 constexpr ::zhc::tuya::TuyaDatapointMap kMap__TZE284_vuwtqx0t{ kEntries__TZE284_vuwtqx0t, sizeof(::zhc::tuya::kWaterValveDp)/sizeof(::zhc::tuya::kWaterValveDp[0]) };

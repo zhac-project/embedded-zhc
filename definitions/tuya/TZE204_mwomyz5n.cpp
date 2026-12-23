@@ -24,13 +24,9 @@
 namespace zhc::devices::tuya {
 namespace {
 
-static constexpr const auto& kEnum__TZE204_mwomyz5n_preset_dp4 = ::zhc::shared_tables::kTbl_TuyaEnumEntry_105bbff3b179;
 
-static constexpr const auto& kEnum__TZE204_mwomyz5n_running_state_dp101 = ::zhc::shared_tables::kTbl_TuyaEnumEntry_2cce4939179a;
 
-static constexpr const auto& kEnum__TZE204_mwomyz5n_sensor_dp106 = ::zhc::shared_tables::kTbl_TuyaEnumEntry_ff5c4fc27184;
 
-static constexpr const auto& kEnum__TZE204_mwomyz5n_backlight_mode_dp110 = ::zhc::shared_tables::kTbl_TuyaEnumEntry_2f9884ab2966;
 
 static constexpr const auto& kEntries__TZE204_mwomyz5n = ::zhc::shared_tables::kTbl_TuyaDpMapEntry_6a80a3162e56;
 constexpr ::zhc::tuya::TuyaDatapointMap kMap__TZE204_mwomyz5n{ kEntries__TZE204_mwomyz5n, sizeof(kEntries__TZE204_mwomyz5n)/sizeof(kEntries__TZE204_mwomyz5n[0]) };

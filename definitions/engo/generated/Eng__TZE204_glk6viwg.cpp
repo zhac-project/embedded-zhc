@@ -10,23 +10,14 @@
 namespace zhc::devices::engo {
 namespace {
 
-static constexpr const auto& kEnum__TZE204_glk6viwg_running_state_dp3 = ::zhc::shared_tables::kTbl_TuyaEnumEntry_d28dee8ba6f0;
 
-static constexpr const auto& kEnum__TZE204_glk6viwg_sensor_choose_dp43 = ::zhc::shared_tables::kTbl_TuyaEnumEntry_3ab320c93233;
 
-static constexpr const auto& kEnum__TZE204_glk6viwg_comfort_warm_floor_dp45 = ::zhc::shared_tables::kTbl_TuyaEnumEntry_c78603d43323;
 
-static constexpr const auto& kEnum__TZE204_glk6viwg_preset_dp58 = ::zhc::shared_tables::kTbl_TuyaEnumEntry_52f3095a5e7f;
 
-static constexpr const auto& kEnum__TZE204_glk6viwg_control_algorithm_dp101 = ::zhc::shared_tables::kTbl_TuyaEnumEntry_5c40a27a5c8d;
 
-static constexpr const auto& kEnum__TZE204_glk6viwg_device_pair_state_dp103 = ::zhc::shared_tables::kTbl_TuyaEnumEntry_c2bf962d66b9;
 
-static constexpr const auto& kEnum__TZE204_glk6viwg_valve_protection_dp107 = ::zhc::shared_tables::kTbl_TuyaEnumEntry_d49e67ff1aeb;
 
-static constexpr const auto& kEnum__TZE204_glk6viwg_relay_mode_dp108 = ::zhc::shared_tables::kTbl_TuyaEnumEntry_329d22772785;
 
-static constexpr const auto& kEnum__TZE204_glk6viwg_sensor_error_dp120 = ::zhc::shared_tables::kTbl_TuyaEnumEntry_49e05d7e300e;
 
 static constexpr const auto& kEntries__TZE204_glk6viwg = ::zhc::shared_tables::kTbl_TuyaDpMapEntry_06f8e2143ac8;
 constexpr ::zhc::tuya::TuyaDatapointMap kMap__TZE204_glk6viwg{ kEntries__TZE204_glk6viwg, 25 };

@@ -9,13 +9,9 @@
 namespace zhc::devices::tuya {
 namespace {
 
-static constexpr const auto& kEnum__TZE200_lllliz3p_preset_dp2 = ::zhc::shared_tables::kTbl_TuyaEnumEntry_194998109966;
 
-static constexpr const auto& kEnum__TZE200_lllliz3p_working_day_dp31 = ::zhc::shared_tables::kTbl_TuyaEnumEntry_d770e51a7df9;
 
-static constexpr const auto& kEnum__TZE200_lllliz3p_system_mode_dp107 = ::zhc::shared_tables::kTbl_TuyaEnumEntry_78acccfd248f;
 
-static constexpr const auto& kEnum__TZE200_lllliz3p_heating_stop_dp107 = ::zhc::shared_tables::kTbl_TuyaEnumEntry_78acccfd248f;
 
 static constexpr const auto& kEntries__TZE200_lllliz3p = ::zhc::shared_tables::kTbl_TuyaDpMapEntry_d81ed6db9c49;
 constexpr ::zhc::tuya::TuyaDatapointMap kMap__TZE200_lllliz3p{ kEntries__TZE200_lllliz3p, sizeof(kEntries__TZE200_lllliz3p)/sizeof(kEntries__TZE200_lllliz3p[0]) };

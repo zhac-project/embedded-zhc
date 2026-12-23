@@ -12,7 +12,6 @@
 namespace zhc::devices::nedis {
 namespace {
 
-static constexpr const auto& kEnum__TZE200_ne4pikwm_running_state_dp3 = ::zhc::shared_tables::kTbl_TuyaEnumEntry_2cce4939179a;
 
 static constexpr const auto& kEntries__TZE200_ne4pikwm = ::zhc::shared_tables::kTbl_TuyaDpMapEntry_f560b16d0a84;
 constexpr ::zhc::tuya::TuyaDatapointMap kMap__TZE200_ne4pikwm{ kEntries__TZE200_ne4pikwm, 11 };

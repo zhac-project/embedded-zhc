@@ -8,11 +8,8 @@
 namespace zhc::devices::moes {
 namespace {
 
-static constexpr const auto& kEnum__TZE200_ivdc0kwl_preset_dp2 = ::zhc::shared_tables::kTbl_TuyaEnumEntry_b81e01a7409f;
 
-static constexpr const auto& kEnum__TZE200_ivdc0kwl_window_dp15 = ::zhc::shared_tables::kTbl_TuyaEnumEntry_39f9322c6a95;
 
-static constexpr const auto& kEnum__TZE200_ivdc0kwl_screen_orientation_dp103 = ::zhc::shared_tables::kTbl_TuyaEnumEntry_d9be0e2d2d74;
 
 static constexpr const auto& kEntries__TZE200_ivdc0kwl = ::zhc::shared_tables::kTbl_TuyaDpMapEntry_af23f49e5e46;
 constexpr ::zhc::tuya::TuyaDatapointMap kMap__TZE200_ivdc0kwl{ kEntries__TZE200_ivdc0kwl, 20 };

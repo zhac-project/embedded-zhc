@@ -10,13 +10,9 @@ namespace {
 
 static constexpr const auto& kEnum__TZE204_ltwbm23f_window_dp15_on = ::zhc::shared_tables::kTbl_TuyaEnumEntry_b694e61ab62e;   // EnumBool: the true raw value (W6-T7c2)
 
-static constexpr const auto& kEnum__TZE204_ltwbm23f_motor_thrust_dp110 = ::zhc::shared_tables::kTbl_TuyaEnumEntry_0a984b01d947;
 
-static constexpr const auto& kEnum__TZE204_ltwbm23f_display_brightness_dp111 = ::zhc::shared_tables::kTbl_TuyaEnumEntry_25d16ab7d8e3;
 
-static constexpr const auto& kEnum__TZE204_ltwbm23f_screen_orientation_dp113 = ::zhc::shared_tables::kTbl_TuyaEnumEntry_da5ccbd5fa5e;
 
-static constexpr const auto& kEnum__TZE204_ltwbm23f_hysteresis_dp127 = ::zhc::shared_tables::kTbl_TuyaEnumEntry_9c7a3f9bf3f9;
 
 static constexpr const auto& kEntries__TZE204_ltwbm23f = ::zhc::shared_tables::kTbl_TuyaDpMapEntry_5326d21bae8b;
 constexpr ::zhc::tuya::TuyaDatapointMap kMap__TZE204_ltwbm23f{ kEntries__TZE204_ltwbm23f, sizeof(kEntries__TZE204_ltwbm23f)/sizeof(kEntries__TZE204_ltwbm23f[0]) };

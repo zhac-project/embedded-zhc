@@ -20,7 +20,6 @@ static constexpr const auto& kAutoBindings = ::zhc::shared_tables::kTbl_BindingS
 namespace {
 static constexpr const auto& kFz_min_TS0049__TZ3000_kz1anoi8_Gen__TZ3000_kz1anoi8 = ::zhc::shared_tables::kTbl_FzPtr_78b7cf9341b7;
 static constexpr const auto& kExp_min_TS0049__TZ3000_kz1anoi8_Gen__TZ3000_kz1anoi8 = ::zhc::shared_tables::kTbl_Expose_328def7715b6;
-static constexpr const auto& kBind_min_TS0049__TZ3000_kz1anoi8_Gen__TZ3000_kz1anoi8 = ::zhc::shared_tables::kTbl_BindingSpec_9786c9267033;
 }  // namespace
 // z2m m.battery() + m.onOff(): batteryPercentageRemaining {1_HOUR, MAX, 10}, onOff {MIN, MAX, 1}.
 static constexpr const auto& kZ2mReports = ::zhc::shared_tables::kTbl_ReportingSpec_fa2cea9fa098;

@@ -1904,11 +1904,6 @@ constexpr ::zhc::tuya::TuyaEnumEntry kTbl_TuyaEnumEntry_14cb43b796de[3] = {
 constexpr ::zhc::tuya::TuyaEnumEntry kTbl_TuyaEnumEntry_17efe3069714[4] = {
  {0,"low"}, {1,"medium"}, {2,"high"}, {3,"mute"} 
 };
-constexpr ::zhc::tuya::TuyaEnumEntry kTbl_TuyaEnumEntry_194998109966[3] = {
-    { 0, "schedule" },
-    { 1, "manual" },
-    { 2, "away" },
-};
 constexpr ::zhc::tuya::TuyaEnumEntry kTbl_TuyaEnumEntry_1a793c689d1e[4] = {
  {0, "Gear 0"}, {1, "Gear 1"}, {2, "Gear 2"}, {3, "Gear 3"} 
 };
@@ -2338,12 +2333,6 @@ constexpr ::zhc::tuya::TuyaEnumEntry kTbl_TuyaEnumEntry_777304b7c387[2] = {
 };
 constexpr ::zhc::tuya::TuyaEnumEntry kTbl_TuyaEnumEntry_77bf60de0003[4] = {
  {0,"low"}, {1,"middle"}, {2,"high"}, {3,"USB"} 
-};
-constexpr ::zhc::tuya::TuyaEnumEntry kTbl_TuyaEnumEntry_78acccfd248f[4] = {
-    { 0, "off" },
-    { 1, "auto" },
-    { 2, "heat" },
-    { 3, "cool" },
 };
 constexpr ::zhc::tuya::TuyaEnumEntry kTbl_TuyaEnumEntry_795fd82540aa[3] = {
  {0, "OPEN"}, {1, "CLOSE"}, {2, "STOP"} 

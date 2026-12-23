@@ -9,11 +9,8 @@
 namespace zhc::devices::tuya {
 namespace {
 
-static constexpr const auto& kEnum__TZE200_pl31aqf5_air_quality_dp1 = ::zhc::shared_tables::kTbl_TuyaEnumEntry_929ad3c2d602;
 
-static constexpr const auto& kEnum__TZE200_pl31aqf5_alarm_ringtone_dp5 = ::zhc::shared_tables::kTbl_TuyaEnumEntry_daea6c90712c;
 
-static constexpr const auto& kEnum__TZE200_pl31aqf5_battery_state_dp14 = ::zhc::shared_tables::kTbl_TuyaEnumEntry_9fac48f0fe21;
 
 static constexpr const auto& kEntries__TZE200_pl31aqf5 = ::zhc::tuya::kF3Rows_061e202296e3;
 constexpr ::zhc::tuya::TuyaDatapointMap kMap__TZE200_pl31aqf5{ kEntries__TZE200_pl31aqf5, 8 };

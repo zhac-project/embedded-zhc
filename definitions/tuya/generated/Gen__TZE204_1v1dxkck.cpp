@@ -9,15 +9,10 @@
 namespace zhc::devices::tuya {
 namespace {
 
-static constexpr const auto& kEnum__TZE204_1v1dxkck_light_type_l1_dp4 = ::zhc::shared_tables::kTbl_TuyaEnumEntry_5cfc600e1e25;
 
-static constexpr const auto& kEnum__TZE204_1v1dxkck_light_type_l2_dp10 = ::zhc::shared_tables::kTbl_TuyaEnumEntry_5cfc600e1e25;
 
-static constexpr const auto& kEnum__TZE204_1v1dxkck_power_on_behavior_dp14 = ::zhc::shared_tables::kTbl_TuyaEnumEntry_e6908795ae10;
 
-static constexpr const auto& kEnum__TZE204_1v1dxkck_light_type_l3_dp18 = ::zhc::shared_tables::kTbl_TuyaEnumEntry_5cfc600e1e25;
 
-static constexpr const auto& kEnum__TZE204_1v1dxkck_backlight_mode_dp21 = ::zhc::shared_tables::kTbl_TuyaEnumEntry_ec86f05e977d;
 
 static constexpr const auto& kEntries__TZE204_1v1dxkck = ::zhc::tuya::kDimmer3Dp;
 constexpr ::zhc::tuya::TuyaDatapointMap kMap__TZE204_1v1dxkck{ kEntries__TZE204_1v1dxkck, sizeof(kEntries__TZE204_1v1dxkck)/sizeof(kEntries__TZE204_1v1dxkck[0]) };

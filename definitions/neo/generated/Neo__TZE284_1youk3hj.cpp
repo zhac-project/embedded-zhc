@@ -10,9 +10,7 @@
 namespace zhc::devices::neo {
 namespace {
 
-static constexpr const auto& kEnum__TZE284_1youk3hj_work_mode_dp101 = ::zhc::shared_tables::kTbl_TuyaEnumEntry_c3712c692cc2;
 
-static constexpr const auto& kEnum__TZE284_1youk3hj_lux_value_dp102 = ::zhc::shared_tables::kTbl_TuyaEnumEntry_a93ae732829b;
 
 static constexpr const auto& kEntries__TZE284_1youk3hj = ::zhc::shared_tables::kTbl_TuyaDpMapEntry_bd79150073b1;
 constexpr ::zhc::tuya::TuyaDatapointMap kMap__TZE284_1youk3hj{ kEntries__TZE284_1youk3hj, 10 };

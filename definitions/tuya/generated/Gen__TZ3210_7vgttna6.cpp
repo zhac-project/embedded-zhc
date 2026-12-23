@@ -12,7 +12,6 @@
 namespace zhc::devices::tuya {
 namespace {
 
-static constexpr const auto& kEnum__TZ3210_7vgttna6_mode_dp101 = ::zhc::shared_tables::kTbl_TuyaEnumEntry_03f15c9ac6ec;
 
 static constexpr const auto& kEnum__TZ3210_7vgttna6_reverse_dp104_on = ::zhc::shared_tables::kTbl_TuyaEnumEntry_df7101932ca2;   // EnumBool: the true raw value (W6-T7c2)
 

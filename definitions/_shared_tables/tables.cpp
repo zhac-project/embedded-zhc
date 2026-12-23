@@ -87,7 +87,6 @@
 #include "definitions/plaid/_shared.hpp"
 #include "definitions/plugwise/_shared.hpp"
 #include "definitions/profalux/_shared.hpp"
-#include "definitions/pushok/_shared.hpp"
 #include "definitions/qmotion/_shared.hpp"
 #include "definitions/rgb_genie/_shared.hpp"
 #include "definitions/sengled/_shared.hpp"

@@ -385,7 +385,6 @@ bool tz_tuya_datapoints(std::string_view key,
                          RuntimeContext& ctx,
                          std::span<std::uint8_t> out,
                          std::size_t& out_size);
-extern const TzConverter kTzTuyaDatapointsProto;
 
 // legacy.ts convertDecimalValueTo4ByteHexArray, as z2m runs it: Number(v).toString(16) (V8's radix form, fraction
 // and sign kept), padStart(8, "0"), chunks [0,2) [2,4) [4,6) and the whole tail, each Number.parseInt(…, 16), each

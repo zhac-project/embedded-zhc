@@ -14,11 +14,6 @@
 
 namespace zhc::devices::onokom {
 
-extern const FzConverter kFzOnokomExternalSensor;
-extern const TzConverter kTzOnokomExternalSensorAllow;
-extern const TzConverter kTzOnokomExternalAirTemperature;
-extern const TzConverter kTzOnokomExternalSensorValidity;
-
 inline constexpr const char* kOnokomNoYes[] = { "No", "Yes" };
 
 #define ZHC_ONOKOM_EXTERNAL_SENSOR_EXPOSES \

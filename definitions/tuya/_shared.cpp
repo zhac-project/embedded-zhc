@@ -1816,14 +1816,6 @@ bool tz_tuya_datapoints(std::string_view key,
 // Prototype TzConverter — device cpps copy the shape and point
 // `user_config` at the device's TuyaDatapointMap (same instance used
 // by the fz side).
-extern const TzConverter kTzTuyaDatapointsProto{
-    .key         = nullptr,                // wildcard — claims any mapped key
-    .cluster     = "manuSpecificTuya",
-    .cluster_id  = 0xEF00,
-    .command_id  = 0x00,                   // setData
-    .fn          = &tz_tuya_datapoints,
-    .user_config = nullptr,
-};
 
 // ── Canonical Tuya non-DP writes ────────────────────────────────
 namespace {
@@ -2380,7 +2372,6 @@ bool tuya_dp_expand_fault_bitmap(const TuyaDpMapEntry& e, const Value& raw,
     out.put(e.out_key, v);
     return true;
 }
-
 
 bool tuya_dp_expand_position_overflow(const TuyaDpMapEntry& e, const Value& raw,
                                        RuntimeContext&,

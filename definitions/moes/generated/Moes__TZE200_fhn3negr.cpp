@@ -8,7 +8,6 @@
 namespace zhc::devices::moes {
 namespace {
 
-static constexpr const auto& kEnum__TZE200_fhn3negr_preset_dp2 = ::zhc::shared_tables::kTbl_TuyaEnumEntry_a88e89a0e568;
 
 static constexpr const auto& kEntries__TZE200_fhn3negr = ::zhc::shared_tables::kTbl_TuyaDpMapEntry_c06687ec19d1;
 constexpr ::zhc::tuya::TuyaDatapointMap kMap__TZE200_fhn3negr{ kEntries__TZE200_fhn3negr, 15 };

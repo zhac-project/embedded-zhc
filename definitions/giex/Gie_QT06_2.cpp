@@ -35,7 +35,6 @@ namespace {
 
 // z2m: mode = value ? "capacity" : "duration" (bool DP fanned to a string
 // label via kTuyaDpFlagBoolEnum, keyed 0/1).
-static constexpr const auto& kEnum_QT06_2_mode_dp1 = ::zhc::shared_tables::kTbl_TuyaEnumEntry_40b1fdd3d24f;
 // z2m: state = value ? "ON" : "OFF" (binary expose publishes the string).
 
 static constexpr const auto& kEntries_QT06_2 = ::zhc::shared_tables::kTbl_TuyaDpMapEntry_f56a6da65a57;

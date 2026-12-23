@@ -8,17 +8,11 @@
 namespace zhc::devices::moes {
 namespace {
 
-static constexpr const auto& kEnum__TZE200_dq8bu0pt_mode_l1_dp18 = ::zhc::shared_tables::kTbl_TuyaEnumEntry_e9a8a92a2cd5;
 
-static constexpr const auto& kEnum__TZE200_dq8bu0pt_mode_l2_dp19 = ::zhc::shared_tables::kTbl_TuyaEnumEntry_a67769acc149;
 
-static constexpr const auto& kEnum__TZE200_dq8bu0pt_mode_l3_dp20 = ::zhc::shared_tables::kTbl_TuyaEnumEntry_cdc309f41af1;
 
-static constexpr const auto& kEnum__TZE200_dq8bu0pt_mode_l4_dp21 = ::zhc::shared_tables::kTbl_TuyaEnumEntry_968edcb2f9ff;
 
-static constexpr const auto& kEnum__TZE200_dq8bu0pt_indicator_status_dp37 = ::zhc::shared_tables::kTbl_TuyaEnumEntry_07d98debab00;
 
-static constexpr const auto& kEnum__TZE200_dq8bu0pt_power_on_behavior_dp38 = ::zhc::shared_tables::kTbl_TuyaEnumEntry_e6908795ae10;
 
 static constexpr const auto& kEntries__TZE200_dq8bu0pt = ::zhc::shared_tables::kTbl_TuyaDpMapEntry_d95f0fe88682;
 constexpr ::zhc::tuya::TuyaDatapointMap kMap__TZE200_dq8bu0pt{ kEntries__TZE200_dq8bu0pt, 24 };

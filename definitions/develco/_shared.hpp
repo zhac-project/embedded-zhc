@@ -52,61 +52,6 @@ bool fz_develco_voc(const DecodedMessage& msg,
 
 extern const FzConverter kFzDevelcoVoc;
 
-// ── LED control decoder (cluster genBasic 0x8001) ─────────────────
-//
-// Decodes `develcoLedControl` (manu-specific bitmap8 on genBasic
-// attr 0x8001) into a string enum:
-//   0   → "off"
-//   1   → "fault_only"
-//   2   → "motion_only"
-//   255 → "both"
-//
-// Used by MOSZB-140 / MOSZB-153 motion sensors. Output key is
-// `led_control`.
-//
-// z2m-source: devices/develco.ts `develco.fz.led_control`.
-bool fz_develco_led_control(const DecodedMessage& msg,
-                              const FzConverter& self,
-                              const PreparedDefinition& def,
-                              RuntimeContext& ctx,
-                              FixedPayload<ZHC_FIXED_PAYLOAD_CAP>& out);
-
-extern const FzConverter kFzDevelcoLedControl;
-
-// ── IAS occupancy timeout decoder (cluster ssIasZone 0x8001) ──────
-//
-// Decodes `develcoAlarmOffDelay` (manu-specific uint16 on ssIasZone
-// attr 0x8001) into a numeric `occupancy_timeout` (seconds). z2m
-// validates a 5-second floor on the write side (see
-// `kTzDevelcoOccupancyTimeout`); reads are pass-through.
-//
-// z2m-source: devices/develco.ts `develco.fz.ias_occupancy_timeout`.
-bool fz_develco_occupancy_timeout(const DecodedMessage& msg,
-                                    const FzConverter& self,
-                                    const PreparedDefinition& def,
-                                    RuntimeContext& ctx,
-                                    FixedPayload<ZHC_FIXED_PAYLOAD_CAP>& out);
-
-extern const FzConverter kFzDevelcoOccupancyTimeout;
-
-// ── Canonical TZ writes ──────────────────────────────────────────
-//
-// Both writes target Develco manu-specific attributes (mfg 0x1015):
-//
-//   kTzDevelcoLedControl       genBasic   attr 0x8001 enum8
-//                              lookup → {off=0, fault_only=1,
-//                                         motion_only=2, both=255}
-//   kTzDevelcoOccupancyTimeout ssIasZone  attr 0x8001 uint16 (seconds)
-//
-// Both rely on `::zhc::generic::tz_zcl_write_attr` for ZCL framing
-// (fc=0x14 + manu_code + writeAttributes). No 5-second clamp on the
-// write side here — adapter / SPA can enforce. Behavioural match.
-//
-// z2m-source: devices/develco.ts `develco.tz.led_control` /
-//             `develco.tz.ias_occupancy_timeout`.
-extern const TzConverter kTzDevelcoLedControl;
-extern const TzConverter kTzDevelcoOccupancyTimeout;
-
 // ── Fault status (develcoModernExtend.faultStatus, z2m v26.114.0) ──
 //
 // genBinaryInput reliability (0x0067) -> `reliability` (0 no_fault_detected,

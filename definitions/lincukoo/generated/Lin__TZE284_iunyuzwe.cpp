@@ -8,11 +8,8 @@
 namespace zhc::devices::lincukoo {
 namespace {
 
-static constexpr const auto& kEnum__TZE284_iunyuzwe_battery_state_dp3 = ::zhc::shared_tables::kTbl_TuyaEnumEntry_5714a4824163;
 
-static constexpr const auto& kEnum__TZE284_iunyuzwe_alarm_switch_dp101 = ::zhc::shared_tables::kTbl_TuyaEnumEntry_b87334c3b4cf;
 
-static constexpr const auto& kEnum__TZE284_iunyuzwe_alarm_ringtone_dp102 = ::zhc::shared_tables::kTbl_TuyaEnumEntry_6e68d7224105;
 
 static constexpr const auto& kEntries__TZE284_iunyuzwe = ::zhc::shared_tables::kTbl_TuyaDpMapEntry_f8617103f31e;
 constexpr ::zhc::tuya::TuyaDatapointMap kMap__TZE284_iunyuzwe{ kEntries__TZE284_iunyuzwe, 4 };

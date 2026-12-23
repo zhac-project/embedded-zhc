@@ -325,9 +325,6 @@ constexpr ::zhc::generic::ZclWriteLookup kLkOverheat[] = {
 constexpr ::zhc::generic::ZclWriteLookup kLkVolume[] = {
     {"voice", 1}, {"high", 2}, {"low", 3},
 };
-constexpr ::zhc::generic::ZclWriteLookup kLkDiStatus[] = {
-    {"Close", 0}, {"Open", 1},
-};
 constexpr ::zhc::generic::ZclWriteLookup kLkDiType[] = {
     {"Button", 0}, {"Door", 1},
 };
@@ -336,9 +333,6 @@ constexpr ::zhc::generic::ZclWriteLookup kLkButtonLock[] = {
 };
 constexpr ::zhc::generic::ZclWriteLookup kLk3way[] = {
     {"disable", 0}, {"enable", 1},
-};
-constexpr ::zhc::generic::ZclWriteLookup kLkValveStatus[] = {
-    {"close", 0}, {"open", 1},
 };
 
 // Specs.  attr_id, attr_type (0x20=u8/enum8, 0x21=u16, 0x10=bool), manuf=0.
@@ -353,10 +347,6 @@ constexpr ::zhc::generic::ZclWriteSpec kSpecRfPairing{
 constexpr ::zhc::generic::ZclWriteSpec kSpecScheduleTime{
     "schedule_time", 0x9002, 0x20, 0, nullptr, 0,
 };
-constexpr ::zhc::generic::ZclWriteSpec kSpecValveStatus{
-    "valve_status", 0x9003, 0x10, 0,
-    kLkValveStatus, sizeof(kLkValveStatus)/sizeof(kLkValveStatus[0]),
-};
 constexpr ::zhc::generic::ZclWriteSpec kSpecOverheatMode{
     "overheat_mode", 0x9005, 0x20, 0,
     kLkOverheat, sizeof(kLkOverheat)/sizeof(kLkOverheat[0]),
@@ -366,10 +356,6 @@ constexpr ::zhc::generic::ZclWriteSpec kSpecCloseRemainTimeout{"close_remain_tim
 constexpr ::zhc::generic::ZclWriteSpec kSpecVolume{
     "volume", 0x9008, 0x20, 0,
     kLkVolume, sizeof(kLkVolume)/sizeof(kLkVolume[0]),
-};
-constexpr ::zhc::generic::ZclWriteSpec kSpecDiStatus{
-    "di_status", 0x9009, 0x20, 0,
-    kLkDiStatus, sizeof(kLkDiStatus)/sizeof(kLkDiStatus[0]),
 };
 constexpr ::zhc::generic::ZclWriteSpec kSpecDiType{
     "di_type", 0x900a, 0x20, 0,
@@ -402,13 +388,11 @@ ZHC_SHINA_TZ(kTzSihasOverheatMode,       kSpecOverheatMode,       "overheat_mode
 ZHC_SHINA_TZ(kTzSihasCloseTimeout,       kSpecCloseTimeout,       "close_timeout",       "genOnOff",       0x0006)
 ZHC_SHINA_TZ(kTzSihasCloseRemainTimeout, kSpecCloseRemainTimeout, "close_remain_timeout","genOnOff",       0x0006)
 ZHC_SHINA_TZ(kTzSihasVolume,             kSpecVolume,             "volume",              "genOnOff",       0x0006)
-ZHC_SHINA_TZ(kTzSihasDiStatus,           kSpecDiStatus,           "di_status",           "genOnOff",       0x0006)
 ZHC_SHINA_TZ(kTzSihasDiType,             kSpecDiType,             "di_type",             "genOnOff",       0x0006)
 ZHC_SHINA_TZ(kTzSihasDoPulseTime,        kSpecDoPulseTime,        "do_pulse_time",       "genOnOff",       0x0006)
 ZHC_SHINA_TZ(kTzSihasButtonLockMode,     kSpecButtonLockMode,     "button_lock_mode",    "genOnOff",       0x0006)
 ZHC_SHINA_TZ(kTzSihasSwitch3WayMode,     kSpecSwitch3Way,         "switch_3way_mode",    "genOnOff",       0x0006)
 ZHC_SHINA_TZ(kTzSihasScheduleTime,       kSpecScheduleTime,       "schedule_time",       "hvacThermostat", 0x0201)
-ZHC_SHINA_TZ(kTzSihasValveStatus,        kSpecValveStatus,        "valve_status",        "hvacThermostat", 0x0201)
 
 #undef ZHC_SHINA_TZ
 

@@ -8,13 +8,9 @@
 namespace zhc::devices::tuya {
 namespace {
 
-static constexpr const auto& kEnum__TZE284_ajuasrmx_current_status_dp108 = ::zhc::shared_tables::kTbl_TuyaEnumEntry_11e8b7e43424;
 
-static constexpr const auto& kEnum__TZE284_ajuasrmx_sensitivity_dp110 = ::zhc::shared_tables::kTbl_TuyaEnumEntry_cdd0502b0adc;
 
-static constexpr const auto& kEnum__TZE284_ajuasrmx_lux_mode_dp119 = ::zhc::shared_tables::kTbl_TuyaEnumEntry_dffdce39dee7;
 
-static constexpr const auto& kEnum__TZE284_ajuasrmx_lux_report_mode_dp120 = ::zhc::shared_tables::kTbl_TuyaEnumEntry_56996e194e06;
 
 // z2m tuya.ts:29103 MSA201Z: the shared 20 rows + DP1 state / presence (radar_rows.hpp, Task 56).
 static constexpr const auto& kEntries__TZE284_ajuasrmx = ::zhc::tuya::kMsa201zRows;

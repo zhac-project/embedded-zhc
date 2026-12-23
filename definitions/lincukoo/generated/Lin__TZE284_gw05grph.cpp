@@ -9,7 +9,6 @@
 namespace zhc::devices::lincukoo {
 namespace {
 
-static constexpr const auto& kEnum__TZE284_gw05grph_mode_dp2 = ::zhc::shared_tables::kTbl_TuyaEnumEntry_243bf106d83f;
 
 static constexpr const auto& kEntries__TZE284_gw05grph = ::zhc::shared_tables::kTbl_TuyaDpMapEntry_71b925188e31;
 constexpr ::zhc::tuya::TuyaDatapointMap kMap__TZE284_gw05grph{ kEntries__TZE284_gw05grph, 8 };

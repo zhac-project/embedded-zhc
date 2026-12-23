@@ -24,8 +24,6 @@ constexpr ::zhc::generic::ZclWriteSpec kSpecPowerOnBehavior{"power_on_behavior",
     /* manufacturer_code = */ 0x0000, /* lookup            = */ kPowerOnBehaviorLookup, /* lookup_count      = */ sizeof(kPowerOnBehaviorLookup) /
                               sizeof(kPowerOnBehaviorLookup[0]), ::zhc::generic::kZclWriteLabelOrZero};
 
-constexpr const char* kPowerOnBehaviorEnum[] = {"off", "previous"};
-
 // The read side (orviboSwitchPowerOnBehavior's fz, readResponse only).
 constexpr ::zhc::generic::ZclAttrRow kPowerOnBehaviorRows[] = {
     {0x0001, "power_on_behavior", 1, kPowerOnBehaviorLookup,
@@ -110,17 +108,6 @@ bool fz_orvibo_raw2(const ::zhc::DecodedMessage& msg, const ::zhc::FzConverter&,
 }
 
 }  // namespace
-
-extern const ::zhc::Expose kExposePowerOnBehaviorOrvibo{
-    /* name        = */ "power_on_behavior",
-    /* type        = */ ::zhc::ExposeType::Enum,
-    /* access      = */ ::zhc::Access::StateSet,
-    /* unit        = */ nullptr,
-    /* description = */ nullptr,
-    /* enum_values = */ kPowerOnBehaviorEnum,
-    /* enum_count  = */ 2,
-    /* category    = */ ::zhc::ExposeCategory::Config,
-};
 
 extern const ::zhc::FzConverter kFzOrviboPowerOnBehavior =
     read_response_only(::zhc::generic::zcl_attr_fz("manuSpecificOrvibo2", &kPowerOnBehaviorMap));

@@ -58,26 +58,6 @@ constexpr std::uint16_t kInovelliMMWaveClusterId = 0xFC32;
 // `inovelliExtend.device({attrs:[{attributes: VZM*_ATTRIBUTES, ...}]})`,
 // which is what the SPA / front-ends learned to send.
 
-extern const TzConverter kTzInoDimmingSpeedUpRemote;     // attr 1 u8
-extern const TzConverter kTzInoDimmingSpeedUpLocal;      // attr 2 u8
-extern const TzConverter kTzInoRampRateOffToOnRemote;    // attr 3 u8
-extern const TzConverter kTzInoRampRateOffToOnLocal;     // attr 4 u8
-extern const TzConverter kTzInoDimmingSpeedDownRemote;   // attr 5 u8
-extern const TzConverter kTzInoDimmingSpeedDownLocal;    // attr 6 u8
-extern const TzConverter kTzInoRampRateOnToOffRemote;    // attr 7 u8
-extern const TzConverter kTzInoRampRateOnToOffLocal;     // attr 8 u8
-extern const TzConverter kTzInoInvertSwitch;             // attr 11 bool
-extern const TzConverter kTzInoAutoTimerOff;             // attr 12 u16
-extern const TzConverter kTzInoDefaultLevelLocal;        // attr 13 u8
-extern const TzConverter kTzInoDefaultLevelRemote;       // attr 14 u8
-extern const TzConverter kTzInoStateAfterPowerRestored;  // attr 15 u8
-
-// COMMON_DIMMER_ATTRIBUTES — writeable scalars (dimmer-only)
-extern const TzConverter kTzInoMinimumLevel;             // attr 9  u8
-extern const TzConverter kTzInoMaximumLevel;             // attr 10 u8
-extern const TzConverter kTzInoOutputMode;               // attr 21 bool
-extern const TzConverter kTzInoSmartBulbMode;            // attr 22 bool
-
 // W6-T7b4 (_effects.cpp): inovelli.m.ledEffects / energyReset / fan.
 //   led_effect, individual_led_effect: object values (JSON text) → ledEffect (0x01) / individualLedEffect (0x03),
 //   values clamped as z2m; an unknown effect, a missing or non-numeric field, a led that is no number refused.

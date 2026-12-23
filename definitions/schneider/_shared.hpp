@@ -166,8 +166,6 @@ extern const TzConverter kTzSchneiderIndicatorColor;      // 0x0001 uint8
 extern const TzConverter kTzSchneiderIndicatorMode;       // 0x0002 uint8, [0, 1, 2, 3]
 extern const TzConverter kTzSchneiderMotorTypeCh1;        // 0x0003 u8
 extern const TzConverter kTzSchneiderMotorTypeCh2;        // 0x0004 u8
-extern const TzConverter kTzSchneiderCurtainStatusCh1;    // 0x0005 u8
-extern const TzConverter kTzSchneiderCurtainStatusCh2;    // 0x0006 u8
 extern const TzConverter kTzSchneiderIndicatorLuminanceEnum8;  // 0x0000 enum8
 extern const TzConverter kTzSchneiderIndicatorColorEnum8;      // 0x0001 enum8
 extern const TzConverter kTzSchneiderIndicatorModeEnum8;       // 0x0002 enum8, [2, 0, 3, 1]
@@ -175,21 +173,11 @@ extern const TzConverter kTzSchneiderIndicatorModeEnum8;       // 0x0002 enum8, 
 // manuSpecificSchneiderLightSwitchConfiguration (0xFF17, mfg 0x105E):
 extern const TzConverter kTzSchneiderLsIndicatorMode;     // 0x0000 enum8 indicator_mode
 extern const TzConverter kTzSchneiderSwitchActions;       // 0x0001 enum8 switch_actions
-extern const TzConverter kTzSchneiderUpSceneId;           // 0x0010 u8
-extern const TzConverter kTzSchneiderUpGroupId;           // 0x0011 u16
-extern const TzConverter kTzSchneiderDownSceneId;         // 0x0020 u8
-extern const TzConverter kTzSchneiderDownGroupId;         // 0x0021 u16
 
 // hvacThermostat (0x0201, mfg 0x105E) — Wiser custom attrs:
-extern const TzConverter kTzSchneiderWiserSpecific;       // 0xE110 enum8
-extern const TzConverter kTzSchneiderLocalTempSrcSelect;  // 0xE212 u8
 extern const TzConverter kTzSchneiderControlType;         // 0xE213 enum8
-extern const TzConverter kTzSchneiderThermoApplication;   // 0xE216 enum8
 extern const TzConverter kTzSchneiderHeatingFuel;         // 0xE217 enum8
-extern const TzConverter kTzSchneiderHeatTransferMedium;  // 0xE218 enum8
-extern const TzConverter kTzSchneiderHeatingEmitter;      // 0xE21A enum8
 extern const TzConverter kTzSchneiderWiserZoneMode;       // 0xE010 enum8
-extern const TzConverter kTzSchneiderWiserHactConfig;     // 0xE011 enum8
 
 // lightingBallastCfg (0x0301, mfg 0x105E) — Wiser custom attr:
 extern const TzConverter kTzSchneiderDimmerMode;          // 0xE000 enum8 auto / rc / rl / rl_led

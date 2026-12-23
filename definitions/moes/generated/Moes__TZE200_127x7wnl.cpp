@@ -16,9 +16,6 @@
 namespace zhc::devices::moes {
 namespace {
 
-static constexpr const auto& kEnum_EURC_state = ::zhc::shared_tables::kTbl_TuyaEnumEntry_63eeb7786e6b;
-static constexpr const auto& kEnum_EURC_calibration = ::zhc::shared_tables::kTbl_TuyaEnumEntry_c5501a781525;
-static constexpr const auto& kEnum_EURC_motor_reversal = ::zhc::shared_tables::kTbl_TuyaEnumEntry_64c830a7c845;
 
 static constexpr const auto& kEntries_EURC = ::zhc::shared_tables::kTbl_TuyaDpMapEntry_42f6a0f37826;
 constexpr ::zhc::tuya::TuyaDatapointMap kMap_EURC{

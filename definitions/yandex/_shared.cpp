@@ -25,19 +25,11 @@ constexpr std::uint8_t kZclBool  = 0x10;
 // and cover (591); per-device ports for those declare their own
 // ZclWriteSpec inline (see e.g. Yan_YNDX_00591.cpp).
 
-constexpr ::zhc::generic::ZclWriteSpec kSpecSwitchMode      { "operation_mode",  0x0001, kZclEnum8, kManuOld, nullptr, 0 };
-constexpr ::zhc::generic::ZclWriteSpec kSpecSwitchType      { "switch_type",     0x0002, kZclEnum8, kManuOld, nullptr, 0 };
-constexpr ::zhc::generic::ZclWriteSpec kSpecPowerType       { "power_type",      0x0003, kZclEnum8, kManuOld, nullptr, 0 };
 // m.binary led_indicator: valueOn ["ON", 1] / valueOff ["OFF", 0] (a Bool still writes 1 / 0).
 constexpr ::zhc::generic::ZclWriteLookup kOnOffWords[] = { {"ON", 1}, {"OFF", 0} };
 constexpr ::zhc::generic::ZclWriteSpec kSpecLedIndicator    {"led_indicator", 0x0005, kZclBool, kManuOld, kOnOffWords, 2, ::zhc::generic::kZclWriteBinary};
-constexpr ::zhc::generic::ZclWriteSpec kSpecInterlock       { "interlock",       0x0007, kZclBool,  kManuOld, nullptr, 0 };
 constexpr ::zhc::generic::ZclWriteSpec kSpecButtonMode      { "button_mode",     0x0008, kZclEnum8, kManuOld, nullptr, 0 };
 constexpr ::zhc::generic::ZclWriteSpec kSpecDisplayFlip     { "display_flip",    0x0009, kZclBool,  kManuNew, nullptr, 0 };
-constexpr ::zhc::generic::ZclWriteSpec kSpecWindowDetection { "window_detection",0x000A, kZclBool,  kManuNew, nullptr, 0 };
-constexpr ::zhc::generic::ZclWriteSpec kSpecFrostProtection { "frost_protection",0x000D, kZclBool,  kManuNew, nullptr, 0 };
-constexpr ::zhc::generic::ZclWriteSpec kSpecScaleProtection { "scale_protection",0x000E, kZclBool,  kManuNew, nullptr, 0 };
-constexpr ::zhc::generic::ZclWriteSpec kSpecAutoCalibration { "auto_calibration",0x000F, kZclBool,  kManuNew, nullptr, 0 };
 
 }  // namespace
 
@@ -51,17 +43,9 @@ constexpr ::zhc::generic::ZclWriteSpec kSpecAutoCalibration { "auto_calibration"
         .user_config = &spec_ref,                                              \
     };
 
-ZHC_YANDEX_TZ(kTzYxSwitchMode,      kSpecSwitchMode,      "operation_mode")
-ZHC_YANDEX_TZ(kTzYxSwitchType,      kSpecSwitchType,      "switch_type")
-ZHC_YANDEX_TZ(kTzYxPowerType,       kSpecPowerType,       "power_type")
 ZHC_YANDEX_TZ(kTzYxLedIndicator,    kSpecLedIndicator,    "led_indicator")
-ZHC_YANDEX_TZ(kTzYxInterlock,       kSpecInterlock,       "interlock")
 ZHC_YANDEX_TZ(kTzYxButtonMode,      kSpecButtonMode,      "button_mode")
 ZHC_YANDEX_TZ(kTzYxDisplayFlip,     kSpecDisplayFlip,     "display_flip")
-ZHC_YANDEX_TZ(kTzYxWindowDetection, kSpecWindowDetection, "window_detection")
-ZHC_YANDEX_TZ(kTzYxFrostProtection, kSpecFrostProtection, "frost_protection")
-ZHC_YANDEX_TZ(kTzYxScaleProtection, kSpecScaleProtection, "scale_protection")
-ZHC_YANDEX_TZ(kTzYxAutoCalibration, kSpecAutoCalibration, "auto_calibration")
 
 #undef ZHC_YANDEX_TZ
 

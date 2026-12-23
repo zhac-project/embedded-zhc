@@ -8,11 +8,8 @@
 namespace zhc::devices::tuya {
 namespace {
 
-static constexpr const auto& kEnum__TZE284_g2e6cpnw_temperature_alarm_dp101 = ::zhc::shared_tables::kTbl_TuyaEnumEntry_403baa773c00;
 
-static constexpr const auto& kEnum__TZE284_g2e6cpnw_humidity_alarm_dp102 = ::zhc::shared_tables::kTbl_TuyaEnumEntry_403baa773c00;
 
-static constexpr const auto& kEnum__TZE284_g2e6cpnw_battery_state_dp14 = ::zhc::shared_tables::kTbl_TuyaEnumEntry_9fac48f0fe21;
 
 static constexpr const auto& kEntries__TZE284_g2e6cpnw = ::zhc::tuya::kF3Rows_4c1735865a22;
 constexpr ::zhc::tuya::TuyaDatapointMap kMap__TZE284_g2e6cpnw{ kEntries__TZE284_g2e6cpnw, 15 };
