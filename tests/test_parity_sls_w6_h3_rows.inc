@@ -1336,8 +1336,8 @@
     {"TS011F__TZ3210_2uk4z8ce", 0, 3, "child_lock", 'b', "true", "00801001"},   // house rule: on = LOCK
     {"TS011F__TZ3210_2uk4z8ce", 0, 3, "child_lock", 'b', "false", "00801000"},   // house rule: off = UNLOCK
     // Moes ZP-LZ-FR2U child_lock
-    {"ZP-LZ-FR2U", 0, 3, "child_lock", 'b', "true", "00801001"},   // house rule: on = LOCK
-    {"ZP-LZ-FR2U", 0, 3, "child_lock", 'b', "false", "00801000"},   // house rule: off = UNLOCK
+    {"TS011F__TZ3000_cymsnfvf", 0, 3, "child_lock", 'b', "true", "00801001"},   // house rule: on = LOCK
+    {"TS011F__TZ3000_cymsnfvf", 0, 3, "child_lock", 'b', "false", "00801000"},   // house rule: off = UNLOCK
     // SONOFF SWV auto_close_when_water_shortage
     {"SWV", 0, 1, "auto_close_when_water_shortage", 'b', "true", "1150211e00"},   // house rule: on = ENABLE
     {"SWV", 0, 1, "auto_close_when_water_shortage", 'b', "false", "1150210000"},   // house rule: off = DISABLE

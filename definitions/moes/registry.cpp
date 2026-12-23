@@ -50,6 +50,7 @@ extern const PreparedDefinition kDefMoes__TZE284_vawy74yh;
 extern const PreparedDefinition kDefMoes__TZE284_vizxbhco;
 
 extern const PreparedDefinition kDef_ZS_EUB_1gang;
+extern const PreparedDefinition kDef_ZTS_EU_2gang;
 extern const PreparedDefinition kDef_ZHT_SR;
 extern const PreparedDefinition kDef_SFD02_Z;
 extern const PreparedDefinition kDef_SFD02_Z_2;
@@ -61,6 +62,7 @@ extern const PreparedDefinition kDef_ZT_B_EU2;
 extern const PreparedDefinition kDef_FWJZCEH18A001_dp;
 extern const PreparedDefinition kDef_ZK_EU_2U;
 extern const PreparedDefinition kDef_BRT_100_TRV;
+extern const PreparedDefinition kDef_ZTS_EU_4gang;
 extern const PreparedDefinition kDef_SFL02_Z_2_dp;
 extern const PreparedDefinition kDef_ZT_B_EU1;
 extern const PreparedDefinition kDef_SR_ZS;
@@ -68,6 +70,7 @@ extern const PreparedDefinition kDef_MS_104BZ;
 extern const PreparedDefinition kDef_ZC_LP01;
 extern const PreparedDefinition kDef_GM25TEQ_TYZ_2_25;
 extern const PreparedDefinition kDef_ZC_HM_dp;
+extern const PreparedDefinition kDef_ZTS_EU_3gang;
 extern const PreparedDefinition kDef_ZTS_EU_1gang;
 extern const PreparedDefinition kDef_ERS_10TZBVB_AA;
 extern const PreparedDefinition kDef_ADCBZI01;
@@ -128,6 +131,7 @@ extern const PreparedDefinition* const kMoesRegistry[] = {
     &kDefMoes__TZE284_vawy74yh,
     &kDefMoes__TZE284_vizxbhco,
     &kDef_ZS_EUB_1gang,
+    &kDef_ZTS_EU_2gang,
     &kDef_ZHT_SR,
     &kDef_SFD02_Z,
     &kDef_SFD02_Z_2,
@@ -139,6 +143,7 @@ extern const PreparedDefinition* const kMoesRegistry[] = {
     &kDef_FWJZCEH18A001_dp,
     &kDef_ZK_EU_2U,
     &kDef_BRT_100_TRV,
+    &kDef_ZTS_EU_4gang,
     &kDef_SFL02_Z_2_dp,
     &kDef_ZT_B_EU1,
     &kDef_SR_ZS,
@@ -146,6 +151,7 @@ extern const PreparedDefinition* const kMoesRegistry[] = {
     &kDef_ZC_LP01,
     &kDef_GM25TEQ_TYZ_2_25,
     &kDef_ZC_HM_dp,
+    &kDef_ZTS_EU_3gang,
     &kDef_ZTS_EU_1gang,
     &kDef_ERS_10TZBVB_AA,
     &kDef_ADCBZI01,
