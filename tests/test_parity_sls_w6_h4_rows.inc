@@ -67,7 +67,7 @@
     {"ow/cal 0.05", {{"open_window_detection", 'f', "0.05", true}, {"local_temperature_calibration", 'f', "0.05", true}}, 'T', 0, {"0 0201 145e10000213e0200414e0215802", "11 0201 10000210002801"}},
     {"ow/cal -0.05", {{"open_window_detection", 'f', "-0.05", true}, {"local_temperature_calibration", 'f', "-0.05", true}}, 'T', 0, {"0 0201 145e10000213e0200414e0215802", "11 0201 10000210002800"}},
     {"calibrate \"CALIBRATE\"", {{"calibrate_valve", 's', "CALIBRATE", true}}, 'T', 0, {}},
-    {"calibrate true", {{"calibrate_valve", 'b', "true", true}}, 'T', 0, {}},
+    {"calibrate true", {{"calibrate_valve", 'b', "true", true}}, 'T', 0, {"11 0201 155e1000e2"}},   // house rule: on = calibrate
     {"calibrate \"Calibrate\"", {{"calibrate_valve", 's', "Calibrate", true}}, 'T', 0, {}},
     {"zone \"Manual\"", {{"occupied_heating_setpoint", 'u', "20", true}, {"zone_mode", 's', "Manual", true}}, 'T', 0, {"11 0201 155e1000e00001d007ff"}},
     {"zone \"SCHEDULE\"", {{"occupied_heating_setpoint", 'u', "20", true}, {"zone_mode", 's', "SCHEDULE", true}}, 'T', 0, {"11 0201 155e1000e00002d007ff"}},

@@ -18,8 +18,8 @@
 // which decodes 0x0012 → occupied_heating_setpoint, 0x0014 →
 // unoccupied_heating_setpoint and 0x0029 → running_state.
 //
-// Outbound: kTzThermostat handles occupied_heating_setpoint +
-// system_mode; other writes come through the generic write path.
+// Outbound: system_mode with Acova's own codes (kTzAcovaSystemMode),
+// occupied_heating_setpoint; other writes come through the generic write path.
 // fz.hvac_user_interface (keypad lockout / display mode) has no
 // shared helper — tracked as PARTIAL.
 #include "definitions/acova/_shared.hpp"
@@ -29,8 +29,14 @@ namespace zhc::devices::acova {
 namespace {
 const FzConverter* const kFz_ALCANTARA2[] = {
     &kFzAcovaThermostatExtras,
+    &kFzAcovaSystemMode,
 };
-static constexpr const auto& kTz_ALCANTARA2 = ::zhc::shared_tables::kTbl_TzPtr_fc9bfa4463a6;
+const TzConverter* const kTz_ALCANTARA2[] = {
+    &::zhc::generic::kTzThermostatOccupiedHeatingSetpoint,
+    &kTzAcovaSystemMode,
+    &::zhc::generic::kTzThermostat,
+};
+constexpr const char* kSystemModes[] = { "off", "heat", "auto" };
 constexpr const char* kModels_ALCANTARA2[] = { "ALCANTARA2 D1.00P1.01Z1.00", "ALCANTARA2 D1.00P1.02Z1.00" };
 
 }  // namespace
@@ -40,7 +46,7 @@ constexpr Expose kAutoExposes[] = {
     {"local_temperature",            ExposeType::Numeric, Access::State,    "°C", nullptr, nullptr, 0},
     {"occupied_heating_setpoint",    ExposeType::Numeric, Access::StateSet, "°C", nullptr, nullptr, 0},
     {"unoccupied_heating_setpoint",  ExposeType::Numeric, Access::StateSet, "°C", nullptr, nullptr, 0},
-    {"system_mode",                  ExposeType::Binary,  Access::StateSet, nullptr, nullptr, nullptr, 0},
+    {"system_mode",                  ExposeType::Enum,    Access::StateSet, nullptr, nullptr, kSystemModes, sizeof(kSystemModes)/sizeof(kSystemModes[0])},
     {"running_state",                ExposeType::Binary,  Access::State,    nullptr, nullptr, nullptr, 0},
 };
 

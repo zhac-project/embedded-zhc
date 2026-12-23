@@ -82,11 +82,8 @@ bool tz_ts0505b1_transition(std::string_view key, const Value& input, const TzCo
     for (std::uint8_t i = 0; !st && ctx.tz_message && i < ctx.tz_message_count && i < 32; ++i)
         if (ctx.tz_message[i].key && std::strcmp(ctx.tz_message[i].key, "state") == 0) st = &ctx.tz_message[i].value;
     // z2m: a string, lower-cased, equal to "off"; the hub also sends the booleans and numbers it takes for off.
-    bool off = false;
-    if (st && st->type == ValueType::StringRef && st->str) off = strcasecmp(st->str, "off") == 0;
-    else if (st && st->type == ValueType::Bool) off = !st->b;
-    else if (st && st->type == ValueType::Uint) off = st->u == 0;
-    else if (st && st->type == ValueType::Int) off = st->i == 0;
+    const Value v = st ? binary_input(*st) : Value{};
+    const bool off = v.type == ValueType::Bool ? !v.b : v.type == ValueType::StringRef && v.str && strcasecmp(v.str, "off") == 0;
     ctx.transition_ds = off ? kTransitionUnset : std::uint16_t{1};
     return false;
 }

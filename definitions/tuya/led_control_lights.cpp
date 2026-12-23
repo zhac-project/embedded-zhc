@@ -415,7 +415,7 @@ bool tz_tyzs1l_brightness(std::string_view key, const Value& in, const TzConvert
     if (!kTzBrightness.fn(key, in, kTzBrightness, def, ctx, out, out_size)) return false;   // the generic writer refuses what z2m throws on
     for (std::uint8_t i = 0; ctx.tz_message && i < ctx.tz_message_count; ++i) {
         bool off = false;
-        if (!ctx.tz_message[i].key || std::strcmp(ctx.tz_message[i].key, "state") != 0 || !tyzs1l_is_off(ctx.tz_message[i].value, off) || !off) continue;
+        if (!ctx.tz_message[i].key || std::strcmp(ctx.tz_message[i].key, "state") != 0 || !tyzs1l_is_off(binary_input(ctx.tz_message[i].value), off) || !off) continue;
         if (out_size < 4 || out[2] != 0x04 || out[3] == 0) break;   // a level 0 is already moveToLevelWithOnOff 0
         if (transition_specified(ctx)) { out[3] = 0x00; break; }    // the fade to off keeps its transition
         if (!led_header(out, 0x00, 0, out_size)) return false;     // genOnOff off

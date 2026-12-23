@@ -18,8 +18,15 @@ extern const TzConverter kTzThermostatUnoccupiedCoolingSetpoint;
 // tz.thermostat_system_mode: 0x001C enum8 by constants.thermostatSystemModes (off, auto, cool, heat,
 // emergency_heating, precooling, fan_only, dry, sleep). kTzThermostat knows off / auto / cool / heat only.
 extern const TzConverter kTzThermostatSystemModeZ2m;
+// The same, but a word that is no mode is refused; z2m writes 0 = off for it. For a device that showed its mode as a
+// switch before: a rule made then says `on`, which must not switch the heating off.
+extern const TzConverter kTzThermostatSystemModeKnown;
 // tz.thermostat_programming_operation_mode: 0x0025 bitmap8 by constants.thermostatProgrammingOperationModes.
 extern const TzConverter kTzThermostatProgrammingOperationMode;
+
+// `system_mode` as its word (off, auto, cool, heat, emergency_heating, …), for a definition whose other decoder
+// publishes the number: listed after it, so its value stays.
+extern const FzConverter kFzThermostatSystemModeZ2m;
 
 // kFzThermostatZ2m with meta.thermostat.dontMapPIHeatingDemand: pi_heating_demand / pi_cooling_demand published
 // as sent (0–100) instead of mapped from 0–255.

@@ -15,6 +15,7 @@
 // state, the setpoint poll.
 // z2m-source: schneider.ts #S520619.
 #include "definitions/_generic/_shared.hpp"
+#include "definitions/_generic/thermostat_extra.hpp"
 
 namespace zhc::devices::schneider {
 namespace {
@@ -47,18 +48,20 @@ constexpr TzConverter kTzPilotMode = ::zhc::generic::zcl_write_tz("heatingCoolin
 const FzConverter* const kFz_S520619[] = {
     &::zhc::generic::kFzMetering,
     &::zhc::generic::kFzThermostat,
+    &::zhc::generic::kFzThermostatSystemModeZ2m,
     &::zhc::generic::kFzIasZone,
     &kFzDisplay,
     &kFzPilotMode,
 };
 const TzConverter* const kTz_S520619[] = {
-    &::zhc::generic::kTzThermostatOccupiedHeatingSetpoint, &::zhc::generic::kTzThermostat,
+    &::zhc::generic::kTzThermostatOccupiedHeatingSetpoint, &::zhc::generic::kTzThermostatSystemModeKnown, &::zhc::generic::kTzThermostat,
     &kTzBrightnessActive,
     &kTzBrightnessInactive,
     &kTzActiveTimeout,
     &kTzPilotMode,
 };
 constexpr const char* kModels_S520619[] = { "S520619" };
+constexpr const char* kSystemModes[] = { "off", "heat", "cool" };
 constexpr const char* kPilotModeValues[] = { "disabled", "contactor", "pilot" };
 constexpr std::uint8_t kReadDisplay[] = { 0x00, 0xE0, 0x01, 0xE0, 0x02, 0xE0 };
 constexpr std::uint8_t kReadPilot[] = { 0x31, 0x00 };
@@ -76,7 +79,7 @@ constexpr Expose kAutoExposes[] = {
     {"power", ExposeType::Numeric, Access::State, "W", nullptr, nullptr, 0},
     {"local_temperature", ExposeType::Numeric, Access::State, "°C", nullptr, nullptr, 0},
     {"current_heating_setpoint", ExposeType::Numeric, Access::StateSet, "°C", nullptr, nullptr, 0},
-    {"system_mode", ExposeType::Binary, Access::StateSet, nullptr, nullptr, nullptr, 0},
+    {"system_mode", ExposeType::Enum, Access::StateSet, nullptr, nullptr, kSystemModes, sizeof(kSystemModes)/sizeof(kSystemModes[0])},
     {"alarm", ExposeType::Binary, Access::State, nullptr, nullptr, nullptr, 0},
     {"tamper", ExposeType::Binary, Access::State, nullptr, nullptr, nullptr, 0},
     {"battery_low", ExposeType::Binary, Access::State, nullptr, nullptr, nullptr, 0},

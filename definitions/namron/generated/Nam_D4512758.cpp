@@ -5,6 +5,7 @@
 // z2m-source: namron.ts #4512758.
 #include "definitions/_generic/_shared.hpp"
 #include "definitions/_generic/metering.hpp"
+#include "definitions/_generic/thermostat_extra.hpp"
 #include "definitions/_shared_tables/tables.hpp"
 
 namespace zhc::devices::namron {
@@ -22,14 +23,16 @@ const FzConverter* const kFz_D4512758[] = {
     &::zhc::generic::kFzMetering,
     &::zhc::generic::kFzElectricalMeasurement,
     &::zhc::generic::kFzThermostat,
+    &::zhc::generic::kFzThermostatSystemModeZ2m,
     &kW6b_4512758_m0_fz,
 };
 const TzConverter* const kTz_D4512758[] = {
     &kW6b_4512758_0_tz,
     &::zhc::generic::kTzOnOff,
-    &::zhc::generic::kTzThermostatOccupiedHeatingSetpoint, &::zhc::generic::kTzThermostat,
+    &::zhc::generic::kTzThermostatOccupiedHeatingSetpoint, &::zhc::generic::kTzThermostatSystemModeKnown, &::zhc::generic::kTzThermostat,
 };
 constexpr const char* kModels_D4512758[] = { "4512758", "4512759" };
+constexpr const char* kSystemModes[] = { "off", "heat" };
 
 static constexpr const auto& kMeterReports_Def_D4512758 = ::zhc::shared_tables::kTbl_ReportingSpec_a493547b2b1a;
 static constexpr const auto& kMeterSteps_Def_D4512758 = ::zhc::shared_tables::kTbl_ConfigStep_bc2e331871d3;
@@ -45,7 +48,7 @@ constexpr Expose kAutoExposes[] = {
     {"current", ExposeType::Numeric, Access::State, "A", nullptr, nullptr, 0},
     {"local_temperature", ExposeType::Numeric, Access::State, "°C", nullptr, nullptr, 0},
     {"current_heating_setpoint", ExposeType::Numeric, Access::StateSet, "°C", nullptr, nullptr, 0},
-    {"system_mode", ExposeType::Binary, Access::StateSet, nullptr, nullptr, nullptr, 0},
+    {"system_mode", ExposeType::Enum, Access::StateSet, nullptr, nullptr, kSystemModes, sizeof(kSystemModes)/sizeof(kSystemModes[0])},
     {"child_lock", ExposeType::Binary, Access::StateSet, nullptr, nullptr, nullptr, 0, ExposeCategory::Config},
 };
 

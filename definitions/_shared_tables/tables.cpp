@@ -1570,10 +1570,12 @@ constexpr ::zhc::Expose kTbl_Expose_3ae993967908[25] = {
     {"schedule_sunday", ExposeType::String, Access::StateSet, nullptr, "Schedule for sunday, example: \"HH:MM/C HH:MM/C HH:MM/C HH:MM/C HH:MM/C HH:MM/C\"", nullptr, 0},
     {"local_temperature_calibration", ExposeType::Numeric, Access::State, nullptr, nullptr, nullptr, 0},
 };
+// Valves (the first two words) and vents, by the words they report.
+constexpr const char* kCoverStates[] = { "OPEN", "CLOSE", "STOP" };
 constexpr ::zhc::Expose kTbl_Expose_3f84cc7db783[4] = {
     {"battery", ExposeType::Numeric, Access::State, "%", nullptr, nullptr, 0},
     {"voltage", ExposeType::Numeric, Access::State, "mV", nullptr, nullptr, 0},
-    {"state", ExposeType::Binary, Access::StateSet, nullptr, nullptr, nullptr, 0},
+    {"state", ExposeType::Enum, Access::StateSet, nullptr, nullptr, kCoverStates, 2},
     {"position", ExposeType::Numeric, Access::StateSet, "%", nullptr, nullptr, 0},
 };
 constexpr ::zhc::Expose kTbl_Expose_3fcfd8a3eb38[3] = {
@@ -1620,7 +1622,7 @@ constexpr ::zhc::Expose kTbl_Expose_4671bfa2e0c6[6] = {
     {"battery",     ExposeType::Numeric, ::zhc::Access::State,    "%",   nullptr, nullptr, 0},
     {"voltage",     ExposeType::Numeric, ::zhc::Access::State,    "mV",  nullptr, nullptr, 0},
     {"position",    ExposeType::Numeric, ::zhc::Access::StateSet, "%",   nullptr, nullptr, 0},
-    {"state",       ExposeType::Binary,  ::zhc::Access::StateSet, nullptr, nullptr, nullptr, 0},
+    {"state", ExposeType::Enum, Access::StateSet, nullptr, nullptr, kCoverStates, 3},
     {"temperature", ExposeType::Numeric, ::zhc::Access::State,    "°C",  nullptr, nullptr, 0},
     {"pressure",    ExposeType::Numeric, ::zhc::Access::State,    "hPa", nullptr, nullptr, 0},
 };
@@ -2892,13 +2894,6 @@ constexpr ::zhc::Expose kTbl_Expose_e9ce1d34caca[4] = {
     {"humidity",    ExposeType::Numeric, Access::State, "%",  nullptr, nullptr, 0},
     {"battery",     ExposeType::Numeric, Access::State, "%",  nullptr, nullptr, 0},
     {"voltage",     ExposeType::Numeric, Access::State, "mV", nullptr, nullptr, 0},
-};
-constexpr ::zhc::Expose kTbl_Expose_ec4d515e41c2[5] = {
-    {"energy", ExposeType::Numeric, Access::State, "kWh", nullptr, nullptr, 0},
-    {"power", ExposeType::Numeric, Access::State, "W", nullptr, nullptr, 0},
-    {"local_temperature", ExposeType::Numeric, Access::State, "°C", nullptr, nullptr, 0},
-    {"current_heating_setpoint", ExposeType::Numeric, Access::StateSet, "°C", nullptr, nullptr, 0},
-    {"system_mode", ExposeType::Binary, Access::StateSet, nullptr, nullptr, nullptr, 0},
 };
 constexpr ::zhc::Expose kTbl_Expose_ecfd826b6c02[1] = {
     {"device_temperature", ExposeType::Numeric, Access::State, "°C", nullptr, nullptr, 0},

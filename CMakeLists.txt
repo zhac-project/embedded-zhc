@@ -1093,6 +1093,10 @@ target_link_libraries(zhc_fingerprint_match_tests PRIVATE zhc_runtime)
 add_executable(zhc_dispatch_tz_override_tests tests/test_dispatch_tz_override.cpp)
 target_link_libraries(zhc_dispatch_tz_override_tests PRIVATE zhc_runtime)
 
+# Every on / off setting of every definition takes the hub's forms of on / off.
+add_executable(zhc_onoff_forms_tests tests/test_onoff_forms.cpp)
+target_link_libraries(zhc_onoff_forms_tests PRIVATE zhc_definitions)
+
 add_executable(zhc_tuya_dp_tests tests/test_tuya_dp.cpp)
 target_link_libraries(zhc_tuya_dp_tests PRIVATE zhc_parser)
 
@@ -3719,6 +3723,7 @@ add_test(NAME zhc_registry_owners_tests COMMAND zhc_registry_owners_tests)
 add_test(NAME zhc_tuya_matcher_tests  COMMAND zhc_tuya_matcher_tests)
 add_test(NAME zhc_fingerprint_match_tests COMMAND zhc_fingerprint_match_tests)
 add_test(NAME zhc_dispatch_tz_override_tests COMMAND zhc_dispatch_tz_override_tests)
+add_test(NAME zhc_onoff_forms_tests   COMMAND zhc_onoff_forms_tests)
 add_test(NAME zhc_tuya_dp_tests       COMMAND zhc_tuya_dp_tests)
 add_test(NAME zhc_tuya_calibration_tests COMMAND zhc_tuya_calibration_tests)
 add_test(NAME zhc_tuya_mcu_sync_time_tests COMMAND zhc_tuya_mcu_sync_time_tests)
@@ -4174,14 +4179,15 @@ add_test(NAME zhc_tier_check
 #      cmake --build build-fuzz --target zhc_fuzz_parsers zhc_fuzz_tuya
 # What each target links besides ZHC_PARSER_SRCS. The Tuya decoder needs only
 # definitions/tuya/_shared.cpp and what it pulls in (an nm closure over the ez
-# objects: these six files plus src/zcl, no registry, no device definition).
+# objects: these seven files plus src/zcl, no registry, no device definition).
 set(ZHC_TUYA_FUZZ_SRCS
     definitions/tuya/_shared.cpp
     definitions/tuya/dp_extra.cpp
     definitions/tuya/raw_write.cpp
     definitions/_generic/_shared.cpp
     definitions/lumi/_shared.cpp
-    definitions/_shared_tables/tables_tuya.cpp)
+    definitions/_shared_tables/tables_tuya.cpp
+    src/runtime/dispatch.cpp)
 set(ZHC_FUZZ_SRCS_parsers "")
 set(ZHC_FUZZ_SRCS_tuya ${ZHC_TUYA_FUZZ_SRCS})
 

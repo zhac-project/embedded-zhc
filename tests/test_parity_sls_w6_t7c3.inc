@@ -486,11 +486,12 @@ void w6_t7c3_zero_expose() {
     bytes_are(encode(*sk, "fan_state", no(), ctx), wr(0x0006, 0x20, 0), "w6_t7c3 E2007: fan_state false -> off");
     bytes_are(encode(*sk, "child_lock", str("LOCK"), ctx), wr(0x0005, 0x10, 1), "w6_t7c3 E2007: child_lock LOCK");
     bytes_are(encode(*sk, "child_lock", no(), ctx), wr(0x0005, 0x10, 0), "w6_t7c3 E2007: child_lock false = UNLOCK");
+    bytes_are(encode(*sk, "child_lock", num(1), ctx), wr(0x0005, 0x10, 1), "w6_t7c3 E2007: child_lock 1 = LOCK");
     bytes_are(encode(*sk, "led_enable", yes(), ctx), wr(0x0003, 0x10, 0), "w6_t7c3 E2007: led_enable true -> 0");
     bytes_are(encode(*sk, "led_enable", str("false"), ctx), wr(0x0003, 0x10, 1), "w6_t7c3 E2007: led_enable false -> 1");
     check(!encode(*sk, "fan_mode", str("turbo"), ctx).r.ok && !encode(*sk, "fan_mode", str("1.3"), ctx).r.ok &&
-              !encode(*sk, "fan_mode", num(60), ctx).r.ok && !encode(*sk, "child_lock", num(1), ctx).r.ok,
-          "w6_t7c3 E2007: refusals (unknown word, a fan mode that is no whole raw value, past a byte, child_lock number)");
+              !encode(*sk, "fan_mode", num(60), ctx).r.ok,
+          "w6_t7c3 E2007: refusals (unknown word, a fan mode that is no whole raw value, past a byte)");
     check(binds(*sk, 0xFC7D) && reports_attr(*sk, 0xFC7D, 0x0004, 60, 3600) && reports_attr(*sk, 0xFC7D, 0x0000, 3600, 3600) &&
               reports_attr(*sk, 0xFC7D, 0x0006, 0, 3600) && reports_attr(*sk, 0xFC7D, 0x0007, 0, 3600) &&
               reads(*sk, 0xFC7D, 0x0003) && reads(*sk, 0xFC7D, 0x0005) && reads(*sk, 0xFC7D, 0x0000),

@@ -116,7 +116,10 @@ inline bool tz_tuya_ts110e_brightness(std::string_view, const Value& v, const Tz
     double b = 0;
     if (!ts110e_number(v, b) || out.size() < 7) return false;
     char st[48], br[48];
-    if (ts110e_kept(def, ctx, "state", st) && std::strcmp(st, "OFF") == 0 && ts110e_kept(def, ctx, "brightness", br)) {
+    Value kept_state{}; kept_state.type = ValueType::StringRef; kept_state.str = st;   // the hub keeps a switch as "1" / "0"
+    bool on = true;
+    if (ts110e_kept(def, ctx, "state", st) && ::zhc::tuya::value_as_bool(binary_input(kept_state), on) && !on &&
+        ts110e_kept(def, ctx, "brightness", br)) {
         char* end = nullptr;
         const double kept = std::strtod(br, &end);
         if (end != br && std::fabs(static_cast<double>(ts110e_map(b, 0, 254, 0, 254)) - kept) <= 1) {
@@ -153,7 +156,7 @@ inline constexpr TzConverter kTzTuyaTs110eCountdown{ .key = "countdown", .cluste
 // z2m `message.state === "ON"`: the hub writes a Bool, 0 / 1 or the words (value_as_bool); anything else is not ON.
 inline bool ts110e_is_on(const Value& v) {
     bool on = false;
-    return ::zhc::tuya::value_as_bool(v, on) && on;
+    return ::zhc::tuya::value_as_bool(binary_input(v), on) && on;
 }
 // tuya.tz.TS110E_light_onoff_brightness (lib/tuya.ts:3563-3573): `if (message.state === "ON" || (typeof message.brightness === "number" &&
 // message.brightness > 1)) entity.command("genOnOff", "on")`, then tz.light_onoff_brightness. A wildcard converter, listed before the generic

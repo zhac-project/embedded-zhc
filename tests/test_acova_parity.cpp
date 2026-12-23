@@ -141,13 +141,13 @@ int main() {
                                    attr_report(0x0029, 0x30, idle));
             assert(str_is(r2.merged.find("running_state"), "idle"));
         }
-        // system_mode (0x001C u8 enum) raw passthrough still works.
+        // system_mode (0x001C u8 enum): the word of Acova's own code.
         {
-            const std::uint8_t sm[] = {0x04};  // heat
+            const std::uint8_t sm[] = {0x01};  // heat
             auto r = dispatch_zcl(def, 0x0201, "hvacThermostat", 1,
                                   attr_report(0x001C, 0x30, sm));
             assert(r.any_matched);
-            assert(r.merged.find("system_mode") != nullptr);
+            assert(str_is(r.merged.find("system_mode"), "heat"));
         }
     }
 

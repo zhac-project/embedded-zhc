@@ -20,14 +20,16 @@
 //   0x0010 localTemperatureCalibration→ local_temperature_calibration (°C, s8 / 10)
 //   0x0012 occupiedHeatingSetpoint    → occupied_heating_setpoint      (°C, s16 / 100)
 //   0x0014 unoccupiedHeatingSetpoint  → unoccupied_heating_setpoint    (°C, s16 / 100)
-//   0x001C systemMode                 → system_mode                    (raw u8 enum)
 //   0x0029 runningState               → running_state                  (string idle/heat)
 //
 // Temperatures are °C Floats scaled as z2m fz.thermostat does
-// (put_thermostat_celsius). system_mode keeps the raw enum (same contract
-// as the generic decoder). running_state emits z2m's string form
+// (put_thermostat_celsius). running_state emits z2m's string form
 // (matching fz.thermostat getFromLookup); the Acova devices declare only
 // {idle, heat}.
+//
+// 0x001C systemMode → system_mode, a word: IHC-Enki has the standard codes
+// (kFzThermostatSystemModeZ2m, kTzThermostat), ALCANTARA2 and TAFFETAS2 /
+// PERCALE2 have Acova's own (off 0, heat 1, auto 3, away 4).
 #pragma once
 
 #include "definitions/_generic/_shared.hpp"
@@ -35,5 +37,11 @@
 namespace zhc::devices::acova {
 
 extern const ::zhc::FzConverter kFzAcovaThermostatExtras;
+
+// z2m acova.fz.thermostat's system_mode and tz.acova_thermostat_system_mode: Acova's words, a number as given; any
+// other word is refused (z2m sends the standard code of `cool`, which is Acova's auto). z2m reads the reports of
+// TAFFETAS2 / PERCALE2 with the standard codes although it writes Acova's; here a mode reads back as it was written.
+extern const ::zhc::FzConverter kFzAcovaSystemMode;
+extern const ::zhc::TzConverter kTzAcovaSystemMode;
 
 }  // namespace zhc::devices::acova

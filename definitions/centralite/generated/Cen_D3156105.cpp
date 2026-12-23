@@ -4,6 +4,7 @@
 // HA thermostat
 // z2m-source: centralite.ts #3156105.
 #include "definitions/_generic/_shared.hpp"
+#include "definitions/_generic/thermostat_extra.hpp"
 #include "definitions/_shared_tables/tables.hpp"
 
 namespace zhc::devices::centralite {
@@ -11,10 +12,14 @@ namespace {
 const FzConverter* const kFz_D3156105[] = {
     &::zhc::generic::kFzBattery,
     &::zhc::generic::kFzThermostat,
+    &::zhc::generic::kFzThermostatSystemModeZ2m,
     &::zhc::generic::kFzFanMode,
 };
-static constexpr const auto& kTz_D3156105 = ::zhc::shared_tables::kTbl_TzPtr_fc9bfa4463a6;
+const TzConverter* const kTz_D3156105[] = {
+    &::zhc::generic::kTzThermostatOccupiedHeatingSetpoint, &::zhc::generic::kTzThermostatSystemModeKnown, &::zhc::generic::kTzThermostat,
+};
 constexpr const char* kModels_D3156105[] = { "3156105" };
+constexpr const char* kSystemModes[] = { "off", "heat", "cool", "emergency_heating" };
 
 }  // namespace
 
@@ -25,7 +30,7 @@ constexpr Expose kAutoExposes[] = {
     {"voltage", ExposeType::Numeric, Access::State, "mV", nullptr, nullptr, 0},
     {"local_temperature", ExposeType::Numeric, Access::State, "°C", nullptr, nullptr, 0},
     {"current_heating_setpoint", ExposeType::Numeric, Access::StateSet, "°C", nullptr, nullptr, 0},
-    {"system_mode", ExposeType::Binary, Access::StateSet, nullptr, nullptr, nullptr, 0},
+    {"system_mode", ExposeType::Enum, Access::StateSet, nullptr, nullptr, kSystemModes, sizeof(kSystemModes)/sizeof(kSystemModes[0])},
     {"fan_mode", ExposeType::Binary, Access::StateSet, nullptr, nullptr, nullptr, 0},
 };
 

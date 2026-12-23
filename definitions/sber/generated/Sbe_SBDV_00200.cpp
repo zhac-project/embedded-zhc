@@ -9,6 +9,7 @@
 #include "definitions/_generic/_shared.hpp"
 #include "definitions/_generic/zcl_extend.hpp"
 #include "definitions/_shared_tables/tables.hpp"
+#include "definitions/sber/_shared.hpp"
 
 namespace zhc::devices::sber {
 namespace {
@@ -134,7 +135,7 @@ const FzConverter* const kFz[] = {
 };
 const TzConverter* const kTz[] = {
     &::zhc::generic::kTzCoverPositionZ2m,
-    &::zhc::generic::kTzCoverState,
+    &kTzSberCoverState,
     &::zhc::generic::kTzOnOff,
     &kTzA0,
     &kTzA1,

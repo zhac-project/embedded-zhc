@@ -112,10 +112,11 @@ static void test_multi_gang_words() {
 }
 
 // z2m has no TOGGLE on a datapoint switch (onOff has no such key), and no
-// other word; the numbers and JSON words as strings are not keys either.
+// other word; the JSON words as strings are not keys either ("1" / "0" are the
+// hub's own forms of on / off, tests/test_onoff_forms.cpp).
 static void test_other_strings_refused() {
     const auto& def = tuya_def("TS0601", "_TZE284_xnwxmj8z", devices::tuya::kDefGen__TZE284_xnwxmj8z);
-    for (const char* s : {"TOGGLE", "toggle", "LOCK", "UNLOCK", "", "1", "0", "true", "false",
+    for (const char* s : {"TOGGLE", "toggle", "LOCK", "UNLOCK", "", "true", "false",
                           "ONN", "O", "OF", " ON", "ON ", "yes"}) {
         expect_refused(def, "state", str(s));
     }

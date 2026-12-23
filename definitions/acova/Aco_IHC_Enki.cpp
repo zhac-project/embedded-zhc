@@ -21,6 +21,7 @@
 // local_temperature_calibration were dead keys. Now routed through
 // kFzAcovaThermostatExtras (see _shared): 0x0012 →
 // occupied_heating_setpoint, 0x0010 → local_temperature_calibration.
+#include "definitions/_generic/thermostat_extra.hpp"
 #include "definitions/acova/_shared.hpp"
 #include "definitions/_shared_tables/tables.hpp"
 
@@ -31,14 +32,18 @@ constexpr const char* kModels_IHC_Enki[] = { "IHC-Enki" };
 
 const FzConverter* const kFz_IHC_Enki[] = {
     &kFzAcovaThermostatExtras,
+    &::zhc::generic::kFzThermostatSystemModeZ2m,
 };
-static constexpr const auto& kTz_IHC_Enki = ::zhc::shared_tables::kTbl_TzPtr_fc9bfa4463a6;
+constexpr const char* kSystemModes[] = { "off", "heat", "auto" };
+const TzConverter* const kTz_IHC_Enki[] = {
+    &::zhc::generic::kTzThermostatOccupiedHeatingSetpoint, &::zhc::generic::kTzThermostatSystemModeKnown, &::zhc::generic::kTzThermostat,
+};
 
 constexpr Expose kExp_IHC_Enki[] = {
     {"local_temperature",              ExposeType::Numeric, Access::State,    "°C", nullptr, nullptr, 0},
     {"occupied_heating_setpoint",      ExposeType::Numeric, Access::StateSet, "°C", nullptr, nullptr, 0},
     {"local_temperature_calibration",  ExposeType::Numeric, Access::StateSet, "°C", nullptr, nullptr, 0},
-    {"system_mode",                    ExposeType::Binary,  Access::StateSet, nullptr, nullptr, nullptr, 0},
+    {"system_mode",                    ExposeType::Enum,    Access::StateSet, nullptr, nullptr, kSystemModes, sizeof(kSystemModes)/sizeof(kSystemModes[0])},
 };
 
 static constexpr const auto& kBind_IHC_Enki = ::zhc::shared_tables::kTbl_BindingSpec_dae2f7da3bcf;

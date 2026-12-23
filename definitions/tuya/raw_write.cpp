@@ -142,7 +142,7 @@ bool encode_record(const TuyaDpMapEntry& e, std::string_view key, const Value& i
         if (!value_as_bool(in, on) || !sibling(ctx, def->value_key, other, buf) || !threshold_value(other, slot->one_byte, 1.0, value))
             return false;
     } else {
-        if (!threshold_value(in, slot->one_byte, 1.0, value) || !sibling(ctx, def->enabled_key, other, buf) || !value_as_bool(other, on))
+        if (!threshold_value(in, slot->one_byte, 1.0, value) || !sibling(ctx, def->enabled_key, other, buf) || !value_as_bool(binary_input(other), on))
             return false;
     }
     std::memset(payload, 0, slot->offset + 4u);
@@ -185,7 +185,7 @@ bool encode_threshold_blocks(const TuyaDpMapEntry& e, std::string_view key, cons
         Value v{};
         bool on = false;
         unsigned value = 0;
-        if (!value_for(ctx, key, in, d.enabled_key, v, buf) || !value_as_bool(v, on)) return false;
+        if (!value_for(ctx, key, in, d.enabled_key, v, buf) || !value_as_bool(binary_input(v), on)) return false;
         if (!value_for(ctx, key, in, d.value_key, v, buf) || !threshold_value(v, false, 0.0, value)) return false;
         std::uint8_t* r = payload + 4u * i;
         r[0] = d.id;
@@ -301,7 +301,7 @@ bool encode_alarm_set(const TuyaDpMapEntry& e, std::string_view key, const Value
         // z2m leaves a record out when its flag or its value is unknown (message and state both lack it); a kept value that is no value is unknown too. A value the user gave
         // (written, or a sibling of the message) that is no value makes z2m throw: the whole write is refused, nothing goes out and nothing is consumed.
         if (!alarm_src(ctx, key, in, d.enabled_key, f)) { if (mine) return false; continue; }
-        if (!value_as_bool(f.v, on)) { if (mine || f.user) return false; continue; }
+        if (!value_as_bool(binary_input(f.v), on)) { if (mine || f.user) return false; continue; }
         if (d.value_key) {
             if (!alarm_src(ctx, key, in, d.value_key, s)) { if (mine) return false; continue; }
             // A kept interval from before this boot's first DP18 report with the interval record is unknown (see kAlarmIntervalSlot): its record is left out, a write whose own record it is refused.
@@ -391,7 +391,7 @@ bool encode_meter(std::string_view key, const Value& in, RuntimeContext& ctx, st
         bool user = false;
         if (r.on_key) {
             bool on = false;
-            if (!fetch(ctx, key, in, r.on_key, v, buf, user) || !value_as_bool(v, on)) return false;
+            if (!fetch(ctx, key, in, r.on_key, v, buf, user) || !value_as_bool(binary_input(v), on)) return false;
             p[1] = on ? 1 : 0;
         }
         if (r.val_key) {
@@ -519,7 +519,7 @@ bool encode_rcbo(const TuyaDpMapEntry& e, std::string_view key, const Value& in,
         std::uint8_t* p = payload + f.off;
         if (f.kind == RK::Flag) {
             bool on = false;
-            if (!value_as_bool(v, on)) return false;
+            if (!value_as_bool(binary_input(v), on)) return false;
             p[0] = on ? 1 : 0;
             continue;
         }

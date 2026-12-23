@@ -215,7 +215,7 @@ void check_bri4p() {
     auto rm = dispatch_zcl(def, 0x0201, "hvacThermostat", 1,
                            attr_report(0x001C, 0x30, sm));
     const Value* mv = rm.merged.find("system_mode_l1");
-    assert(mv && mv->type == ValueType::Uint && mv->u == 3);
+    assert(mv && mv->type == ValueType::StringRef && std::strcmp(mv->str, "cool") == 0);
 }
 
 }  // namespace

@@ -161,4 +161,17 @@ ZHC_SBER_TZ(kTzSberUpperCurrentThreshold,  kSpecUpperCurrentThreshold,  "upper_c
 ZHC_SBER_TZ(kTzSberUpperTempThreshold,     kSpecUpperTempThreshold,     "temperature_threshold")
 #undef ZHC_SBER_TZ
 
+namespace {
+bool tz_sber_cover_state(std::string_view key, const Value& in, const TzConverter& self, const PreparedDefinition& def,
+                         RuntimeContext& ctx, std::span<std::uint8_t> out, std::size_t& n) {
+    // Endpoint not known (0): the words only, a relay is written with a Bool or a number.
+    if (ctx.tz_endpoint ? ctx.tz_endpoint != 3 : in.type != ValueType::StringRef) return false;
+    return ::zhc::generic::kTzCoverState.fn(key, in, self, def, ctx, out, n);
+}
+}  // namespace
+
+extern const TzConverter kTzSberCoverState{
+    .key = "state", .cluster = "closuresWindowCovering", .cluster_id = 0x0102, .command_id = 0x00,
+    .fn = tz_sber_cover_state, .user_config = nullptr};
+
 }  // namespace zhc::devices::sber

@@ -311,8 +311,9 @@ bool kept_is(RuntimeContext& ctx, const char* key, const char* want, bool& kept)
 // radiator (z2m throws); then a plain write.
 bool tz_bosch_boost(std::string_view key, const Value& in, const TzConverter& self, const PreparedDefinition& def,
                     RuntimeContext& ctx, std::span<std::uint8_t> out, std::size_t& size) {
-    const bool on = (in.type == ValueType::StringRef && in.str && std::strcmp(in.str, "ON") == 0) ||
-                    (in.type == ValueType::Bool && in.b);
+    const Value v = binary_input(in);
+    const bool on = (v.type == ValueType::StringRef && v.str && std::strcmp(v.str, "ON") == 0) ||
+                    (v.type == ValueType::Bool && v.b);
     if (on) {
         bool kept = false;
         if (!kept_is(ctx, "system_mode", "heat", kept) && kept) return false;

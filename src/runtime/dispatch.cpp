@@ -10,6 +10,7 @@
 #include "zhc/runtime/attr_store.hpp"   // kStepFlagEveryEndpoint
 #include "zhc/runtime/poll.hpp"         // is_poll_step
 #include "zhc/runtime/store.hpp"        // already_processed
+#include "zhc/runtime/switch_number.hpp"
 
 namespace zhc {
 
@@ -625,12 +626,39 @@ bool run_configure(const PreparedDefinition& def, RuntimeContext& ctx) {
     return ok;
 }
 
+bool binary_expose(const PreparedDefinition& def, std::string_view key, std::uint8_t endpoint) {
+    for (std::size_t i = 0; def.exposes && i < def.exposes_count; ++i) {
+        const Expose& e = def.exposes[i];
+        if (e.type != ExposeType::Binary || e.access == Access::State || !e.name) continue;
+        const std::string_view n = e.name;
+        if (n == key) return true;
+        if (n.size() <= key.size() + 1 || n.substr(0, key.size()) != key || n[key.size()] != '_') continue;
+        for (std::size_t l = 0; def.endpoint_map && l < def.endpoint_map_count; ++l) {
+            const EndpointLabel& m = def.endpoint_map[l];
+            if (m.label && n.substr(key.size() + 1) == m.label && (!endpoint || m.endpoint == endpoint)) return true;
+        }
+    }
+    return false;
+}
+
+Value binary_input(const Value& in) {
+    Value b{};
+    b.type = ValueType::Bool;
+    if (switch_number(in, b.b)) return b;
+    if (in.type != ValueType::StringRef || !in.str || (std::strcmp(in.str, "1") && std::strcmp(in.str, "0"))) return in;
+    b.b = in.str[0] == '1';
+    return b;
+}
+
 TzDispatchResult dispatch_to_zigbee(const PreparedDefinition& def,
                                      std::string_view key,
                                      const Value& input,
                                      RuntimeContext& ctx,
                                      std::span<std::uint8_t> out_frame) {
     TzDispatchResult r{};
+    // An on / off switch is written with a Bool, 1 / 0 or "1" / "0": the converters are asked with the Bool. Any other
+    // key or value goes through as given.
+    const Value value = binary_expose(def, key, ctx.tz_endpoint) ? binary_input(input) : input;
     for (std::uint8_t i = 0; i < def.to_zigbee_count; ++i) {
         const TzConverter* cvt = def.to_zigbee[i];
         if (!cvt || !cvt->fn) continue;
@@ -651,7 +679,7 @@ TzDispatchResult dispatch_to_zigbee(const PreparedDefinition& def,
         ctx.tz_gap_ms           = 0;
         ctx.tz_queue_key        = nullptr;
         std::size_t n = 0;
-        if (!cvt->fn(key, input, *cvt, def, ctx, out_frame, n)) continue;
+        if (!cvt->fn(key, value, *cvt, def, ctx, out_frame, n)) continue;
         r.ok         = true;
         r.cluster_id = ctx.tz_cluster_override != 0xFFFF ? ctx.tz_cluster_override
                                                          : cvt->cluster_id;

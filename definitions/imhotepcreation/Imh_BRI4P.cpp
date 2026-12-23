@@ -18,6 +18,7 @@
 // kTzThermostat covers heating + system_mode only.)
 // z2m-source: imhotepcreation.ts #BRI4P + fromZigbee.ts fz.thermostat.
 #include "definitions/_generic/_shared.hpp"
+#include "definitions/_generic/thermostat_extra.hpp"
 #include "definitions/imhotepcreation/_shared.hpp"
 #include "definitions/_shared_tables/tables.hpp"
 
@@ -25,10 +26,11 @@ namespace zhc::devices::imhotepcreation {
 namespace {
 const FzConverter* const kFz_BRI4P[] = {
     &::zhc::generic::kFzThermostat,
+    &::zhc::generic::kFzThermostatSystemModeZ2m,
     &::zhc::imhotepcreation::kFzImhotepThermostatExtras,
 };
 const TzConverter* const kTz_BRI4P[] = {
-    &::zhc::generic::kTzThermostatOccupiedHeatingSetpoint, &::zhc::generic::kTzThermostat,
+    &::zhc::generic::kTzThermostatOccupiedHeatingSetpoint, &::zhc::generic::kTzThermostatSystemModeKnown, &::zhc::generic::kTzThermostat,
     &::zhc::generic::kTzMinHeatSetpointLimit,
     &::zhc::generic::kTzMaxHeatSetpointLimit,
     &::zhc::generic::kTzMinCoolSetpointLimit,
@@ -36,6 +38,7 @@ const TzConverter* const kTz_BRI4P[] = {
     &::zhc::generic::kTzSetpointRaiseLower,
 };
 constexpr const char* kModels_BRI4P[] = { "BRI4P" };
+constexpr const char* kSystemModes[] = { "off", "cool", "heat" };
 
 constexpr ::zhc::EndpointLabel kEndpoints_BRI4P[] = { {"l1", 1}, {"l2", 2}, {"l3", 3}, {"l4", 4}, {"l5", 5}, {"l6", 6}, {"l7", 7}, {"l8", 8}, {"l9", 9}, {"l10", 10}, {"l11", 11}, {"l12", 12}, {"l13", 13}, {"l14", 14}, {"l15", 15}, {"l16", 16} };
 
@@ -49,7 +52,7 @@ constexpr Expose kAutoExposes[] = {
     {"local_temperature", ExposeType::Numeric, Access::State, "°C", nullptr, nullptr, 0},
     {"current_heating_setpoint", ExposeType::Numeric, Access::StateSet, "°C", nullptr, nullptr, 0},
     {"current_cooling_setpoint", ExposeType::Numeric, Access::StateSet, "°C", nullptr, nullptr, 0},
-    {"system_mode", ExposeType::Binary, Access::StateSet, nullptr, nullptr, nullptr, 0},
+    {"system_mode", ExposeType::Enum, Access::StateSet, nullptr, nullptr, kSystemModes, sizeof(kSystemModes)/sizeof(kSystemModes[0])},
     {"min_heat_setpoint_limit", ExposeType::Numeric, Access::StateSet, "°C", nullptr, nullptr, 0},
     {"max_heat_setpoint_limit", ExposeType::Numeric, Access::StateSet, "°C", nullptr, nullptr, 0},
     {"min_cool_setpoint_limit", ExposeType::Numeric, Access::StateSet, "°C", nullptr, nullptr, 0},

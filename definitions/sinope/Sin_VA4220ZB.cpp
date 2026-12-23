@@ -27,13 +27,14 @@ const TzConverter* const kTz_VA4220ZB[] = {
     &::zhc::sinope::kTzSinopeValvePosition,  // position + state → genLevelCtrl
 };
 constexpr const char* kModels_VA4220ZB[] = { "VA4220ZB" };
+constexpr const char* kValveStates[] = { "OPEN", "CLOSE" };
 
 }  // namespace
 
 constexpr Expose kAutoExposes[] = {
     {"battery", ExposeType::Numeric, Access::State, "%", nullptr, nullptr, 0},
     {"voltage", ExposeType::Numeric, Access::State, "mV", nullptr, nullptr, 0},
-    {"state", ExposeType::Binary, Access::StateSet, nullptr, nullptr, nullptr, 0},
+    {"state", ExposeType::Enum, Access::StateSet, nullptr, nullptr, kValveStates, sizeof(kValveStates)/sizeof(kValveStates[0])},
     {"position", ExposeType::Numeric, Access::StateSet, "%", nullptr, nullptr, 0},
     {"energy", ExposeType::Numeric, Access::State, "kWh", nullptr, nullptr, 0},
     {"power", ExposeType::Numeric, Access::State, "W", nullptr, nullptr, 0},

@@ -469,7 +469,6 @@ extern const ::zhc::Expose kTbl_Expose_e41cd058703f[8];
 extern const ::zhc::Expose kTbl_Expose_e65f2da9d075[5];
 extern const ::zhc::Expose kTbl_Expose_e66d69f7102f[5];
 extern const ::zhc::Expose kTbl_Expose_e9ce1d34caca[4];
-extern const ::zhc::Expose kTbl_Expose_ec4d515e41c2[5];
 extern const ::zhc::Expose kTbl_Expose_ecfd826b6c02[1];
 extern const ::zhc::Expose kTbl_Expose_ee2a9c8ed41f[1];
 extern const ::zhc::Expose kTbl_Expose_ee9fde60f773[2];

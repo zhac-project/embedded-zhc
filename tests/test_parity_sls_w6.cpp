@@ -3974,12 +3974,11 @@ void w6_t7a_binary_audit() {
     // keys z2m exposes as binary (need kTuyaDpFlagEnumBool) or does not have. The count must not grow.
     // W6-T7c2 (T7c review m-1): Bool rows fanned to words (kTuyaDpFlagBoolEnum) are counted too: +16 seen (TYST11
     // frost_protection / child_lock / anti_scaling …, Essentials window_open, HS209Z indicator), Futurehome
-    // running_state fixed (Enum) -> 102. W6-T7c2 batch 4: the 67 keys z2m exposes as binary publish Bool -> 35 (left:
-    // TV02 heating_stop ×13 — z2m TV02SystemMode writes dp 107 bool / dp 2 enum, a composite; NAS-WV03B weather_delay
-    // ×10, V04-Z10T / W04-Z10T keys, R7067 / R7049, ZM16B border, ivdc0kwl window CLOSED / OPENED, robot_vac state).
+    // running_state fixed (Enum) -> 102. W6-T7c2 batch 4: the 67 keys z2m exposes as binary publish Bool -> 35. Now 4:
+    // R7049 battery_level, ivdc0kwl window CLOSED / OPENED, i48qyn9s window_open, robot_vac state.
     char what[128];
-    std::snprintf(what, sizeof what, "w6_t7a: Binary exposes decoded to words by a table: %d (ratchet 35, W6-T7c2)", bad);
-    check(bad <= 35, what);
+    std::snprintf(what, sizeof what, "w6_t7a: Binary exposes decoded to words by a table: %d (ratchet 4)", bad);
+    check(bad <= 4, what);
     // The 7 keys: decode with the DP type z2m's device sends (enum 0x04, R7067 child_lock bool 0x01, window_detection
     // raw 0x00), and every way a boolean arrives for a write (Bool, Int 1 / 0, "1" / "0", the old words) → the
     // datapoint and raw value z2m sends (fix round 1, I-1 / I-2).
@@ -4025,9 +4024,6 @@ void w6_t7a_binary_audit() {
                           {str("1"), true, "\"1\""}, {str("0"), false, "\"0\""}, {str(w.on_word), true, w.on_word},
                           {str(w.off_word), false, w.off_word}};
         for (const In& in : ins) {
-            // A plain Bool datapoint (R7067 child_lock) takes only z2m's words as text: "1" / "0" stay refused there,
-            // as on every Tuya bool DP (test_tuya_dp_onoff_words); numbers and Bool work.
-            if (w.type == 0x01 && in.v.type == ValueType::StringRef && (in.v.str[0] == '1' || in.v.str[0] == '0')) continue;
             RuntimeContext& c = test_ctx();
             const Encoded e = encode(*d, w.key, in.v, c);
             const std::uint8_t raw = in.b ? w.on : static_cast<std::uint8_t>(1 - w.on);

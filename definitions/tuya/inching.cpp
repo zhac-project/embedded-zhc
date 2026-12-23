@@ -110,7 +110,7 @@ bool tz_tuya_inching(std::string_view key, const Value& v, const TzConverter&, c
     const char* other = is_control ? kt : kc;
     const Value* sib = tz_take(ctx, other);
     const Value sv = sib ? *sib : kept(ctx, other, buf, sizeof buf);
-    g[i].control = control_of(is_control ? v : sv);
+    g[i].control = control_of(binary_input(is_control ? v : sv));   // the hub keeps a switch as "1" / "0"
     g[i].time = time_of(is_control ? sv : v);
     if (g[i].control < 0 || g[i].time < 0) return false;   // the sibling is unknown: z2m sends both
     return build(g, out, n);

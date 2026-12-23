@@ -1164,7 +1164,7 @@ constexpr ::zhc::tuya::TuyaDpMapEntry kTbl_TuyaDpMapEntry_abc643a38c71[6] = {
     { 1, "smoke_state", ::zhc::TuyaDpType::Enum, 1, ::zhc::shared_tables::kTbl_TuyaEnumEntry_102cad77870e, sizeof(::zhc::shared_tables::kTbl_TuyaEnumEntry_102cad77870e)/sizeof(::zhc::shared_tables::kTbl_TuyaEnumEntry_102cad77870e[0]) },
     { 1, "smoke", ::zhc::TuyaDpType::Enum, 1, ::zhc::shared_tables::kTbl_TuyaEnumEntry_2ec0af4aac2d, sizeof(::zhc::shared_tables::kTbl_TuyaEnumEntry_2ec0af4aac2d)/sizeof(::zhc::shared_tables::kTbl_TuyaEnumEntry_2ec0af4aac2d[0]), ::zhc::tuya::kTuyaDpFlagEnumBool },
     { 15, "battery", ::zhc::TuyaDpType::Numeric, 1, nullptr, 0, 0 },
-    { 16, "silence", ::zhc::TuyaDpType::Numeric, 1, nullptr, 0, 0 },
+    { 16, "silence", ::zhc::TuyaDpType::Bool, 1, nullptr, 0, 0 },
     { 101, "self_test_result", ::zhc::TuyaDpType::Bool, 1, ::zhc::shared_tables::kTbl_TuyaEnumEntry_4df1022705c4, sizeof(::zhc::shared_tables::kTbl_TuyaEnumEntry_4df1022705c4)/sizeof(::zhc::shared_tables::kTbl_TuyaEnumEntry_4df1022705c4[0]), ::zhc::tuya::kTuyaDpFlagBoolEnum },
     { 102, "sensitivity", ::zhc::TuyaDpType::Enum, 1, ::zhc::shared_tables::kTbl_TuyaEnumEntry_9fac48f0fe21, sizeof(::zhc::shared_tables::kTbl_TuyaEnumEntry_9fac48f0fe21)/sizeof(::zhc::shared_tables::kTbl_TuyaEnumEntry_9fac48f0fe21[0]) },
 };

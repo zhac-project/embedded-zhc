@@ -128,14 +128,15 @@ bool tz_vact_setpoint(std::string_view key, const Value& in, const TzConverter&,
     return true;
 }
 
-// tzLocal.wiser_vact_calibrate_valve: the command only for "calibrate"; any other value is queued too and sends
-// nothing (it replaces a queued "calibrate").
+// tzLocal.wiser_vact_calibrate_valve: the command only for "calibrate" (the hub's true: z2m's binary has it as the on
+// word); any other value is queued too and sends nothing (it replaces a queued "calibrate").
 bool tz_vact_calibrate(std::string_view key, const Value& in, const TzConverter&, const PreparedDefinition&,
                        RuntimeContext& ctx, std::span<std::uint8_t> out, std::size_t& n) {
     n = 0;
     if (!ctx.tz_flush) { ctx.tz_queue_key = "calibrate_valve"; return true; }
-    if (in.type != ValueType::StringRef || !in.str || std::strcmp(in.str, "calibrate") != 0 || out.size() < 5)
-        return false;
+    const bool on = in.type == ValueType::Bool ? in.b
+                                               : in.type == ValueType::StringRef && in.str && !std::strcmp(in.str, "calibrate");
+    if (!on || out.size() < 5) return false;
     n = header(out, true, true, 0xE2);
     (void)key;
     return true;
