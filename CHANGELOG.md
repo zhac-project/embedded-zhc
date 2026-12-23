@@ -1219,8 +1219,8 @@ misaligned). The P4 rev3x image is about 94 % of its 6 MB app slot. The definiti
   last setpoint the valve reported (not boost's 30 °C or off's 0, as z2m), so heat / manual now ends a boost.
 - **Moes BHT-002 / ZHT-002 weekly schedules as z2m**. BHT-002 `program` is now z2m's object
   (`weekdays_p1_hour`, `weekdays_p1_minute`, `weekdays_p1_temperature` … `sunday_p4_temperature`) instead of the
-  "HH:MM/T.t | …" string; a write is an object merged into the kept program (nothing is sent before the thermostat has
-  reported one, as z2m). ZHT-002 gains `programming_mode` (z2m publishes the raw 48-byte buffer; a write takes slots
+  "HH:MM/T.t | …" string; a write is an object merged into the kept program. A write that holds all 36 values goes out
+  even when the hub keeps no program (z2m sends nothing then); one that leaves a value unknown is refused. ZHT-002 gains `programming_mode` (z2m publishes the raw 48-byte buffer; a write takes slots
   "0".."47" merged into the kept value), and its `local_temperature_calibration` now reads / writes negatives as z2m
   (4096 + offset; was 4093 for -3 on read and a 32-bit negative on write). Rules or scripts that set or match the old
   `program` string need the object form.

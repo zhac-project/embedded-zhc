@@ -84,11 +84,14 @@ constexpr TzConverter tz(const char* key, const Takes& t) {
 }
 constexpr TzConverter kConverters[] = {
     tz("lamp", kA), tz("fan", kB), tz("siren", kC), tz("siren", kA), tz("level", kD), tz("contact", kD), tz("state", kD)};
+constexpr Expose row(const char* name, ExposeType type, Access access) {
+    return {name, type, access, nullptr, nullptr, nullptr, 0};
+}
 constexpr Expose kExposes[] = {
-    {"lamp", ExposeType::Binary, Access::StateSet}, {"fan", ExposeType::Binary, Access::StateSet},
-    {"siren", ExposeType::Binary, Access::StateSet}, {"level", ExposeType::Numeric, Access::StateSet},
-    {"contact", ExposeType::Binary, Access::State},
-    {"state_l1", ExposeType::Binary, Access::StateSet}, {"state_cover", ExposeType::Enum, Access::StateSet}};
+    row("lamp", ExposeType::Binary, Access::StateSet), row("fan", ExposeType::Binary, Access::StateSet),
+    row("siren", ExposeType::Binary, Access::StateSet), row("level", ExposeType::Numeric, Access::StateSet),
+    row("contact", ExposeType::Binary, Access::State),
+    row("state_l1", ExposeType::Binary, Access::StateSet), row("state_cover", ExposeType::Enum, Access::StateSet)};
 constexpr EndpointLabel kLabels[] = {{"l1", 1}, {"cover", 3}};
 
 // One write; the converters asked and, after "->", the frame ("refused" when none was made).

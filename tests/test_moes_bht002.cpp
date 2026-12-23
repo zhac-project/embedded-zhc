@@ -28,6 +28,7 @@
 #include <cstdio>
 #include <cstring>
 #include <span>
+#include <string>
 #include <vector>
 
 #include "definitions/tuya/_shared.hpp"
@@ -518,6 +519,40 @@ static void test_program_everywhere() {
     }
 }
 
+// All 36 values in one write need no kept program (z2m sends nothing then): a thermostat that has not reported its
+// program since the hub started can still be given one. A value that is in neither the write nor the kept program is
+// refused, never sent as 00:00 and 0 degrees: the hub keeps a write as it was sent until the thermostat reports.
+static void test_program_whole_or_refused() {
+    std::string all;
+    for (const char* day : {"weekdays", "saturday", "sunday"})
+        for (int p = 1; p <= 4; ++p) {
+            char b[128];
+            std::snprintf(b, sizeof b, ",\"%s_p%d_hour\":%d,\"%s_p%d_minute\":30,\"%s_p%d_temperature\":20.5",
+                          day, p, 5 + p, day, p, day, p);
+            all += b;
+        }
+    all[0] = '{';
+    const std::string cut  = all.substr(0, all.rfind(',')) + "}";   // the last temperature is missing
+    const std::string null = all.substr(0, all.rfind(':')) + ":null}";
+    all += "}";
+    std::uint8_t frame[64]{};
+    for (const auto* def : kFamily) {
+        RuntimeContext ctx{};
+        auto r = dispatch_to_zigbee(*def, "program", str_v(all.c_str()), ctx, frame);
+        assert(r.ok && r.frame_size == 45 && frame[8] == 36);
+        for (int i = 0; i < 12; ++i)
+            assert(frame[9 + i * 3] == 6 + i % 4 && frame[10 + i * 3] == 30 && frame[11 + i * 3] == 41);
+        ctx.state_text = kept_program;   // keeps nothing
+        assert(dispatch_to_zigbee(*def, "program", str_v(all.c_str()), ctx, frame).ok);
+        assert(!dispatch_to_zigbee(*def, "program", str_v(cut.c_str()), ctx, frame).ok);
+        assert(!dispatch_to_zigbee(*def, "program", str_v(null.c_str()), ctx, frame).ok);
+        g_kept = "{\"weekdays_p1_hour\":7}";
+        assert(!dispatch_to_zigbee(*def, "program", str_v("{\"weekdays_p1_minute\":30}"), ctx, frame).ok);
+        assert(dispatch_to_zigbee(*def, "program", str_v(all.c_str()), ctx, frame).ok);
+        g_kept = nullptr;
+    }
+}
+
 // The one read the ConfigureFn sends while the definition is configured.
 struct BhtRead { int n = 0; std::uint8_t ep = 0; std::uint16_t cluster = 0xFFFF; std::uint8_t count = 0; std::uint16_t manu = 1;
                  std::vector<std::uint8_t> ids; };
@@ -585,6 +620,7 @@ int main() {
     test_setpoint_scaling();
     test_local_temperature_groups();
     test_program_everywhere();
+    test_program_whole_or_refused();
     test_configure();
     test_matcher();
     return 0;
