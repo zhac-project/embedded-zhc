@@ -7,6 +7,8 @@
 
 #include "definitions/heiman/_shared.hpp"
 #include "definitions/_generic/_shared.hpp"   // ZclWriteSpec / tz_zcl_write_attr
+#include "definitions/_generic/command_dedupe.hpp"
+#include "definitions/_generic/ias_zone_alarm.hpp"
 
 #include <cstdint>
 #include <cstdio>
@@ -322,5 +324,18 @@ extern const FzConverter kFzHeimanIasTestAttr{
     .command_id = WILDCARD_CMD_ID, .attr_id = WILDCARD_ATTR_ID, .endpoint = WILDCARD_ENDPOINT, .frame_flags_mask = 0,
     .frame_flags_value = 0, .direction = Direction::ServerToClient, .fn = { .zcl_fn = fz_heiman_ias_test_attr },
     .user_config = nullptr };
+
+bool fz_heiman_doorbell(const DecodedMessage& msg, const FzConverter&, const PreparedDefinition&, RuntimeContext&,
+                        FixedPayload<ZHC_FIXED_PAYLOAD_CAP>& out) {
+    std::uint32_t status = 0;
+    if (!::zhc::generic::ias_zone_status(msg, status) || (status != 0x8000 && status != 0x8004)) return false;
+    Value v{}; v.type = ValueType::StringRef; v.str = "pressed";
+    return out.put("action", v);
+}
+extern const FzConverter kFzHeimanDoorbell{
+    .family = FrameFamily::Zcl, .cluster = "ssIasZone", .type_mask = type_bit(MessageType::Command),
+    .command_id = 0x00, .attr_id = WILDCARD_ATTR_ID, .endpoint = WILDCARD_ENDPOINT, .frame_flags_mask = 0,
+    .frame_flags_value = 0, .direction = Direction::ServerToClient,
+    .fn = { .zcl_fn = ::zhc::generic::tsn_deduped<fz_heiman_doorbell> }, .user_config = nullptr };
 
 }  // namespace zhc::heiman

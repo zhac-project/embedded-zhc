@@ -167,32 +167,23 @@ static void test_smoke()       { check_typed_ias(devices::bosch::kDef_BSD_2, "sm
 // ── water: zoneStatus bit 0 -> `water_leak` ──────────────────────────
 static void test_water()       { check_typed_ias(devices::bosch::kDef_BSEN_W, "water_leak"); }
 
-// ── siren: kept on IAS-zone state (alarm), no phantom light ──────────
+// ── siren: z2m's own keys for its zone bits, no phantom light ────────
 static void test_siren() {
     const auto& def = devices::bosch::kDef_BSIR_EZ;
     // Must no longer be a light.
     assert(!def_exposes(def, "brightness"));
     assert(!def_exposes(def, "color_temp"));
-    // `alarm` is the correct semantic key for a siren's alarm-active bit.
-    assert(def_exposes(def, "alarm"));
+    // Bit 0 is the TRIGGER_IN connector and bit 1 a power outage, neither
+    // says that the siren sounds: no `alarm`.
+    assert(def_exposes(def, "external_trigger"));
+    assert(def_exposes(def, "power_outage"));
+    assert(!def_exposes(def, "alarm"));
     assert(def_binds(def, 0x0500));
 
-    // The siren rides the generic kFzIasZone, which reads the ZoneStatus
-    // *attribute* (0x0002), not the cmd-0x00 notification. Feed a Report
-    // Attributes frame: attr 0x0002 (u16) bit 0 set -> alarm.
-    const std::uint8_t kZoneStatus[] = {
-        0x18, 0x10, 0x0A,        // fc, tsn, cmd=Report Attributes
-        0x02, 0x00, 0x21,        // attr 0x0002, type uint16
-        0x01, 0x00,             // value 0x0001 (bit 0 = alarm)
-    };
-    auto raw = make_frame(0x0500, 1, kZoneStatus);
-    DecodedMessage msg{};
-    assert(decode_frame(raw, {}, msg));
-    msg.cluster = "ssIasZone";
-    RuntimeContext ctx{};
-    auto on = dispatch_from_zigbee(msg, {}, def, raw, ctx);
+    auto on = dispatch_ias(def, ias_notif(0x0001));
     assert(on.any_matched);
-    assert(b_true(on.merged.find("alarm")));
+    assert(b_true(on.merged.find("external_trigger")));
+    assert(b_false(on.merged.find("power_outage")));
 }
 
 // ── smart plug: state + power/energy, binds onOff + metering ─────────

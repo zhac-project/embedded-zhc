@@ -4,11 +4,17 @@
 // Smart doorbell button
 // z2m-source: heiman.ts #HS2DB.
 #include "definitions/_generic/_shared.hpp"
+#include "definitions/_generic/ias_zone_alarm.hpp"
+#include "definitions/heiman/_shared.hpp"
 #include "definitions/_shared_tables/tables.hpp"
 
 namespace zhc::devices::heiman {
 namespace {
-static constexpr const auto& kFz_HS2DB = ::zhc::shared_tables::kTbl_FzPtr_2b874369e67c;
+namespace g = ::zhc::generic;
+// tamper and battery_low from the zone status; the press has a decoder of its own.
+constexpr g::IasZoneAlarmCfg kIas{nullptr, nullptr, g::kIasTamper | g::kIasBatteryLow, false};
+constexpr FzConverter kFzIas = g::ias_zone_alarm_fz(&kIas);
+const FzConverter* const kFz_HS2DB[] = { &g::kFzOnOff, &g::kFzBattery, &kFzIas, &::zhc::heiman::kFzHeimanDoorbell };
 static constexpr const auto& kTz_HS2DB = ::zhc::shared_tables::kTbl_TzPtr_19d4b7010b2f;
 
 }  // namespace

@@ -2220,11 +2220,12 @@ constexpr ::zhc::Expose kTbl_Expose_96a9af9f0dc3[3] = {
     {"voltage", ExposeType::Numeric, Access::State, "mV", nullptr, nullptr, 0},
     {"temperature", ExposeType::Numeric, Access::State, "°C", nullptr, nullptr, 0},
 };
+constexpr const char* kPressed[] = { "pressed" };
 constexpr ::zhc::Expose kTbl_Expose_974b7199603d[6] = {
     {"state", ExposeType::Binary, Access::StateSet, nullptr, nullptr, nullptr, 0},
     {"battery", ExposeType::Numeric, Access::State, "%", nullptr, nullptr, 0},
     {"voltage", ExposeType::Numeric, Access::State, "mV", nullptr, nullptr, 0},
-    {"alarm", ExposeType::Binary, Access::State, nullptr, nullptr, nullptr, 0},
+    {"action", ExposeType::Enum, Access::State, nullptr, nullptr, kPressed, sizeof(kPressed) / sizeof(kPressed[0])},
     {"tamper", ExposeType::Binary, Access::State, nullptr, nullptr, nullptr, 0},
     {"battery_low", ExposeType::Binary, Access::State, nullptr, nullptr, nullptr, 0},
 };
@@ -2730,12 +2731,14 @@ constexpr ::zhc::Expose kTbl_Expose_d1ee7127c494[6] = {
     {"alarm_switch", ExposeType::Binary, Access::StateSet, nullptr, nullptr, nullptr, 0},
     {"silence", ExposeType::Binary, Access::StateSet, nullptr, nullptr, nullptr, 0},
 };
-constexpr ::zhc::Expose kTbl_Expose_d438a5eba36a[8] = {
+constexpr ::zhc::Expose kTbl_Expose_d438a5eba36a[10] = {
     {"battery", ExposeType::Numeric, Access::State, "%", nullptr, nullptr, 0},
     {"voltage", ExposeType::Numeric, Access::State, "mV", nullptr, nullptr, 0},
-    {"alarm", ExposeType::Binary, Access::State, nullptr, nullptr, nullptr, 0},
-    {"tamper", ExposeType::Binary, Access::State, nullptr, nullptr, nullptr, 0},
+    {"smoke", ExposeType::Binary, Access::State, nullptr, nullptr, nullptr, 0},
     {"battery_low", ExposeType::Binary, Access::State, nullptr, nullptr, nullptr, 0},
+    {"supervision_reports", ExposeType::Binary, Access::State, nullptr, nullptr, nullptr, 0},
+    {"restore_reports", ExposeType::Binary, Access::State, nullptr, nullptr, nullptr, 0},
+    {"test", ExposeType::Binary, Access::State, nullptr, nullptr, nullptr, 0},
     ::zhc::generic::kExposeWarning,
     ::zhc::generic::kExposeSquawk,
     {"max_duration", ExposeType::Numeric, Access::StateSet, "s", "Max duration in seconds of the alarm", nullptr, 0, ExposeCategory::State, 0, 900},
@@ -3237,11 +3240,6 @@ constexpr const ::zhc::FzConverter* kTbl_FzPtr_2aa901c4f078[2] = {
     &::zhc::generic::kFzBattery,
     &::zhc::generic::kFzTemperature,
 };
-constexpr const ::zhc::FzConverter* kTbl_FzPtr_2b874369e67c[3] = {
-    &::zhc::generic::kFzOnOff,
-    &::zhc::generic::kFzBattery,
-    &::zhc::generic::kFzIasZone,
-};
 constexpr const ::zhc::FzConverter* kTbl_FzPtr_31f1facd5373[4] = {
     &::zhc::generic::kFzBattery,
     &::zhc::generic::kFzLock,
@@ -3732,11 +3730,6 @@ constexpr const ::zhc::FzConverter* kTbl_FzPtr_9b1ea8054350[5] = {
     &::zhc::generic::kFzOnOff, &::zhc::generic::kFzBrightness,
     &::zhc::tuya::kFzTuyaBrightness,
     &::zhc::generic::kFzColorTemperature, &::zhc::generic::kFzColor 
-};
-constexpr const ::zhc::FzConverter* kTbl_FzPtr_9b9534c64828[3] = {
-    &::zhc::generic::kFzBattery,
-    &::zhc::generic::kFzIasZone,
-    &::zhc::generic::kFzOnOff,        // alarm bool ← genOnOff onOff
 };
 constexpr const ::zhc::FzConverter* kTbl_FzPtr_9dccc2cd273a[1] = {
     &::zhc::generic::kFzCoverPositionTiltZ2m,

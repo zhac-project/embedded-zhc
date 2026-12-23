@@ -6,11 +6,7 @@
 
 namespace zhc::generic {
 
-bool fz_ias_zone_alarm(const DecodedMessage& msg, const FzConverter& self, const PreparedDefinition&,
-                       RuntimeContext&, FixedPayload<ZHC_FIXED_PAYLOAD_CAP>& out) {
-    const auto* cfg = static_cast<const IasZoneAlarmCfg*>(self.user_config);
-    if (!cfg) return false;
-    std::uint32_t status = 0;
+bool ias_zone_status(const DecodedMessage& msg, std::uint32_t& status) {
     if (msg.type == MessageType::Command) {
         // commandStatusChangeNotification: zoneStatus u16 first in the payload.
         if (msg.command_id != 0x00) return false;
@@ -23,6 +19,14 @@ bool fz_ias_zone_alarm(const DecodedMessage& msg, const FzConverter& self, const
         if (!v || v->type != ValueType::Uint) return false;
         status = static_cast<std::uint32_t>(v->u);
     }
+    return true;
+}
+
+bool fz_ias_zone_alarm(const DecodedMessage& msg, const FzConverter& self, const PreparedDefinition&,
+                       RuntimeContext&, FixedPayload<ZHC_FIXED_PAYLOAD_CAP>& out) {
+    const auto* cfg = static_cast<const IasZoneAlarmCfg*>(self.user_config);
+    std::uint32_t status = 0;
+    if (!cfg || !ias_zone_status(msg, status)) return false;
     struct Bit { std::uint16_t attr; std::uint8_t bit; const char* key; };
     static constexpr Bit kBits[] = {
         {kIasTamper, 2, "tamper"}, {kIasBatteryLow, 3, "battery_low"}, {0x0010, 4, "supervision_reports"},

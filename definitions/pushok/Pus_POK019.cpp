@@ -9,21 +9,24 @@
 //     kTzCoverState/kTzCoverPositionLift (mirrors POK016).
 //   m.battery({percentage,voltage})       -> kFzBattery (genPowerCfg 0x0001).
 //   m.iasZoneAlarm({zoneType:"contact", zoneAttributes:["alarm_1"]}) ->
-//     ssIasZone (0x0500) alarm_1 -> `contact` via generic kFzIasContactAlarm1
+//     ssIasZone (0x0500) alarm_1 -> `contact`
 //     ("closed = true, opened = false" per upstream).
 // Two vendor enums ride genMultistateOutput/genMultistateInput presentValue
 // with no generic decoder (same stance as POK016 force_level/status):
 //   window_opening_mode  (access ALL   -> StateSet, Config) exposed only.
 //   status               (access STATE -> State)           exposed only.
 #include "definitions/_generic/_shared.hpp"
+#include "definitions/_generic/ias_zone_alarm.hpp"
 #include "definitions/_shared_tables/tables.hpp"
 
 namespace zhc::devices::pushok {
 namespace {
+constexpr ::zhc::generic::IasZoneAlarmCfg kIas_POK019{"contact", nullptr, ::zhc::generic::kIasAlarm1, true};
+constexpr FzConverter kFzIas_POK019 = ::zhc::generic::ias_zone_alarm_fz(&kIas_POK019);
 const FzConverter* const kFz_POK019[] = {
     &::zhc::generic::kFzCoverPositionTiltZ2m,
     &::zhc::generic::kFzBattery,
-    &::zhc::generic::kFzIasContactAlarm1,
+    &kFzIas_POK019,
 };
 static constexpr const auto& kTz_POK019 = ::zhc::shared_tables::kTbl_TzPtr_f1215a9ecf8c;
 constexpr const char* kModels_POK019[] = { "POK019" };

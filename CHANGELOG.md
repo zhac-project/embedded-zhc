@@ -1643,6 +1643,31 @@ misaligned). The P4 rev3x image is about 94 % of its 6 MB app slot. The definiti
 - `README.md`: the library holds 5 226 device definitions from 436 manufacturers, as the supported-devices list says (the README still said 4 989 from 400).
 
 ### Fixed
+- **Door, leak, smoke and motion sensors that stayed silent now report, among them IKEA PARASOLL and BADRING.** A Zigbee
+  alarm sensor announces an alarm with a message of its own. For 37 models the hub read only a status report that many
+  sensors never send, or kept the value under a name it does not show: the door opened or the water leaked, and the hub
+  showed nothing. It now takes the message, and the value has the name Zigbee2MQTT gives it. The hub's own burglar, leak
+  and smoke alarm looks for the first four:
+  - `contact`: IKEA PARASOLL (E2013, also with its first firmware 20230406, which has a message of its own), SiHAS
+    DSM-300ZB, ROBB ROB_200-001-0, Sunricher SR-ZG9010A, Slacky-DIY TS0203-z-Sld, PushOk POK019 window handle.
+  - `water_leak`: IKEA BADRING (E2202) and KNYCKLAN (E1842), Slacky-DIY water meter (Watermeter_TLSR8258).
+  - `smoke`: SiHAS FAM-300Z; HALO and HALO+, these two `carbon_monoxide` as well; the sirens Develco SIRZB-110 and
+    SIRZB-111, for which Zigbee2MQTT uses the same name.
+  - `occupancy`: Immax 07502L, Somfy 1811681, NoDieby ND-01. Vesternet VES-ZB-PIR-21 has `occupancy_alarm_1` and
+    `occupancy_alarm_2` instead of `occupancy`.
+  - `alarm_1` and `alarm_2`: ROBB ROB_200-070-0, Feibit FB56-DOS06HM1.1; `alarm_1` alone: Somfy 1811680.
+  - `alarm_alarm_1` and `alarm_alarm_2`: Frient SIRZB-112. `external_trigger` and `power_outage`: Bosch BSIR-EZ.
+  - `action` = `pressed`: the doorbell buttons Heiman HS2DB, HS2SS-E_V03 and Lidl HG06668.
+  - `alarm`, as before: Heiman HS2WD-EF, Schneider S520619, Adeo LDSENK07, Immax 07504L, Ecolink FFZB1-SM-ECO. Bitron
+    AV2010/29A has it too, instead of the empty rows `alarm_1` and `alarm_2`.
+  - `tamper` and `battery_low` only: Develco KEYZB-110, Climax KP-23EL-ZBS-ACE, ptvo.switch; `battery_low` only: eWeLink
+    NAS-AB03B3 and NAS-AB06B3.
+
+  **Most of them called it `alarm` before: a rule, a script or an automation that used `alarm` needs the new name.** The
+  rows `tamper` and `battery_low` are gone where Zigbee2MQTT has none (PARASOLL and BADRING, for example; the battery
+  percentage stays). PARASOLL, BADRING, FAM-300Z, SIRZB-110 and SIRZB-111 also report their state from time to time, so a
+  door that opened and closed quickly does not stay "open"; re-interview such a device once after the update. The Bosch
+  BSIR-EZ reports its battery. Not tested on hardware yet.
 - **PJ-1203A (`_TZE204_81yrt3lo`, `_TZE284_81yrt3lo`): no arithmetic overflow for the lowest 32-bit power reading** (found by the Tuya fuzz target). A producing channel that reported a power of exactly -214,748,364.8 W (the raw value -2,147,483,648) overflowed while its signed power was cached for `power_ab`; the cached value is now 214,748,364.7 W, so `power_ab` is 0.1 W short for that one reading, and every other value is as before. The meter never sends such a value. Not tested on hardware yet.
 - **Tuya settings that are a plain-number lookup are written as a value datapoint, as Zigbee2MQTT does** (owner follow-up 2026-12-15, answer to the Tuya round's question 5: Tuya writes follow
   z2m's datapoint type). A lookup such as `temperatureUnit` = `lookup({celsius: 0, fahrenheit: 1})` (no `tuya.enum()`) returns a number, and z2m sends a number as a value datapoint (type 2, four

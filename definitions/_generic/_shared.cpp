@@ -1646,6 +1646,9 @@ ZHC_IAS_ZONE_ALARM_CVT(kFzIasZoneAlarmSmokeTamper, &kLbl_ZoneSmokeTamper);
 // zoneType "contact", zoneAttributes ["alarm_1", "tamper", "battery_low"] / fz.ias_contact_alarm_1 + _report (Tuya TS0203, SNTZ007):
 // contact = !bit 0, tamper, battery_low — the label of kFzIasContactAlarm on all three frame types.
 ZHC_IAS_ZONE_ALARM_CVT(kFzIasZoneAlarmContactTB,   &kLbl_Contact);
+// The plain zone decoder, for a definition with an `alarm` row and no key of its own: `alarm` (bit 0), tamper, battery_low.
+// The notification is what counts: a sensor announces an alarm with it, and many never report the attribute.
+ZHC_IAS_ZONE_ALARM_CVT(kFzIasZone,                 &kLbl_Alarm);
 #undef ZHC_IAS_ZONE_ALARM_CVT
 
 // ── ssIasAce arm / panic command decoders ───────────────────────────
@@ -5262,50 +5265,6 @@ extern const FzConverter kFzLock{
     .frame_flags_value = 0,
     .direction         = Direction::ServerToClient,
     .fn                = { .zcl_fn = fz_lock },
-    .user_config       = nullptr,
-};
-
-// ── fz_ias_zone ─────────────────────────────────────────────────────
-//
-// ssIasZone (0x0500). Decodes ZoneStatus (attr 0x0002, u16):
-//   bit 0 — alarm1       → "alarm" (Bool)
-//   bit 2 — tamper       → "tamper"
-//   bit 3 — battery_low  → "battery_low"
-// Semantic key ("water_leak", "contact", "smoke", …) is device-
-// specific; the generic emits "alarm" and callers rename via an
-// outer layer (per-device z2m key lives in the `exposes[]`).
-
-bool fz_ias_zone(const DecodedMessage& msg,
-                  const FzConverter&,
-                  const PreparedDefinition&,
-                  RuntimeContext&,
-                  FixedPayload<ZHC_FIXED_PAYLOAD_CAP>& out) {
-    // attr 0x0002 — ZoneStatus (u16).
-    const Value* v = msg.payload.find("2");
-    if (!v || v->type != ValueType::Uint) return false;
-    const std::uint32_t s = static_cast<std::uint32_t>(v->u);
-    Value a{};  a.type  = ValueType::Bool; a.b  = (s & 0x0001) != 0;
-    Value tp{}; tp.type = ValueType::Bool; tp.b = (s & 0x0004) != 0;
-    Value bl{}; bl.type = ValueType::Bool; bl.b = (s & 0x0008) != 0;
-    out.put("alarm", a);
-    out.put("tamper", tp);
-    out.put("battery_low", bl);
-    return true;
-}
-
-extern const FzConverter kFzIasZone{
-    .family            = FrameFamily::Zcl,
-    .cluster           = "ssIasZone",
-    .type_mask         = type_bit(MessageType::AttributeReport) |
-                         type_bit(MessageType::ReadResponse) |
-                         type_bit(MessageType::Command),
-    .command_id        = WILDCARD_CMD_ID,
-    .attr_id           = WILDCARD_ATTR_ID,
-    .endpoint          = WILDCARD_ENDPOINT,
-    .frame_flags_mask  = 0,
-    .frame_flags_value = 0,
-    .direction         = Direction::ServerToClient,
-    .fn                = { .zcl_fn = fz_ias_zone },
     .user_config       = nullptr,
 };
 

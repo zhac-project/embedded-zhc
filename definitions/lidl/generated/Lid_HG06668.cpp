@@ -4,11 +4,31 @@
 // Silvercrest smart wireless door bell button
 // z2m-source: lidl.ts #HG06668.
 #include "definitions/_generic/_shared.hpp"
+#include "definitions/_generic/command_dedupe.hpp"
+#include "definitions/_generic/ias_zone_alarm.hpp"
 #include "definitions/_shared_tables/tables.hpp"
 
 namespace zhc::devices::lidl {
 namespace {
-static constexpr const auto& kFz_HG06668 = ::zhc::shared_tables::kTbl_FzPtr_2b874369e67c;
+namespace g = ::zhc::generic;
+// tamper and battery_low from the zone status; the press has a decoder of its own.
+constexpr g::IasZoneAlarmCfg kIas{nullptr, nullptr, g::kIasTamper | g::kIasBatteryLow, false};
+constexpr FzConverter kFzIas = g::ias_zone_alarm_fz(&kIas);
+// fzLocal.HG06668_doorbell_button: a press is bit 0. From the notification alone: a report or a read answer repeats
+// the last status and would ring again.
+bool fz_doorbell(const DecodedMessage& msg, const FzConverter&, const PreparedDefinition&, RuntimeContext&,
+                 FixedPayload<ZHC_FIXED_PAYLOAD_CAP>& out) {
+    std::uint32_t status = 0;
+    if (!::zhc::generic::ias_zone_status(msg, status) || !(status & 0x0001)) return false;
+    Value v{}; v.type = ValueType::StringRef; v.str = "pressed";
+    return out.put("action", v);
+}
+constexpr FzConverter kFzDoorbell{
+    .family = FrameFamily::Zcl, .cluster = "ssIasZone", .type_mask = type_bit(MessageType::Command),
+    .command_id = 0x00, .attr_id = WILDCARD_ATTR_ID, .endpoint = WILDCARD_ENDPOINT, .frame_flags_mask = 0,
+    .frame_flags_value = 0, .direction = Direction::ServerToClient,
+    .fn = { .zcl_fn = ::zhc::generic::tsn_deduped<fz_doorbell> }, .user_config = nullptr };
+const FzConverter* const kFz_HG06668[] = { &g::kFzOnOff, &g::kFzBattery, &kFzIas, &kFzDoorbell };
 static constexpr const auto& kTz_HG06668 = ::zhc::shared_tables::kTbl_TzPtr_19d4b7010b2f;
 constexpr const char* kModels_HG06668[] = { "TS0211" };
 constexpr const char* kManus_HG06668[] = { "_TZ1800_ladpngdx", "_TZ1800_akzvkzqq" };

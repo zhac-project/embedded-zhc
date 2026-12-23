@@ -237,10 +237,9 @@ void check_pir_sensor(const PreparedDefinition& def) {
     assert(lv && lv->type == ValueType::Float && std::fabs(lv->f - 1.25864f) < 0.001f);
 
     // The original IAS path is retained alongside the new sensors: its zone
-    // alarm/tamper/battery_low exposes must still be present (kFzIasZone is
-    // unchanged by this fix; enrollment is global, so we assert the exposes
-    // rather than re-dispatch an enrollment-dependent notification here).
-    assert(def_exposes(def, "alarm"));
+    // rows must still be present (test_zone_alarm_message decodes them).
+    assert(def_exposes(def, "alarm_1"));
+    assert(def_exposes(def, "alarm_2"));
     assert(def_exposes(def, "tamper"));
     assert(def_exposes(def, "battery_low"));
 }
