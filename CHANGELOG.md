@@ -1668,6 +1668,23 @@ misaligned). The P4 rev3x image is about 94 % of its 6 MB app slot. The definiti
   percentage stays). PARASOLL, BADRING, FAM-300Z, SIRZB-110 and SIRZB-111 also report their state from time to time, so a
   door that opened and closed quickly does not stay "open"; re-interview such a device once after the update. The Bosch
   BSIR-EZ reports its battery. Not tested on hardware yet.
+- **Fourteen Tuya and Moes devices get their real controls instead of an old placeholder.** An early, unfinished
+  definition took these devices before the maintained one: a Neo siren showed a single switch that did nothing, and a
+  Saswell or Moes radiator valve had no usable settings. They now pick the full definition: Neo NAS-AB02B2 siren and
+  NAS-PD07 sensor, Nous SZ-T04 and E6, GiEX QT06_2 water valve, Saswell SEA801/SEA802 valve (`_TZE200_c88teujp`,
+  `_TZE200_azqp6ssj`), Moes BRT-100-TRV valve (`_TZE200_b6wax7g0`), ZTS-EU 1 gang switch (`_TZE200_amp6tsvy`),
+  ZS-SF-EUC-WH-MS curtain switch (`_TZE284_upt8lzi0`), SR-ZS switch (`_TZ3002_vaq2bfcu`) and GM25TEQ blind motor
+  (`_TZE200_xtrnjaoz`, `_TZE204_xtrnjaoz`, `_TZE284_8whfphjv`), which also lists open / stop / close.
+  **Breaking for a rule on such a device:** nine of them published raw `dp_<number>` values, which have names now (on the
+  ZTS-EU `dp_1` is `state`, on the Neo siren `dp_15` is `battpercentage` and `dp_5` = 2 is `volume` = `high`). On the
+  SR-ZS `state` is `state_l1` to `state_l3`, `action` is `button_1_up` … `button_3_down` instead of `switch_scene`, and
+  `action_scene`, `battery` and `voltage` are gone, the switch has none. Re-interview the device once after the update.
+- **Moes BRT-100-TRV valve: `running_state` and `window` were the wrong way round.** An idle valve was shown as heating
+  and a closed window as open (`_TZE200_b6wax7g0`, `_TZE200_6y7kyjga`, `_TZE200_qsoecqlk`). **Breaking for a rule that
+  reads them:** `window` is true while the window is open, and `running_state` is the word `idle` or `heat`.
+- **Settings that did not work on three devices.** The melody of the Neo NAS-AB02B2 siren is picked from a list of 18 and
+  reaches the siren. The Neo NAS-PD07 sensor switches its display between °C and °F, and shows `battery_low` and which
+  limit it reports (`alarm`). Nous E6 has its report interval and sensitivities.
 - **PJ-1203A (`_TZE204_81yrt3lo`, `_TZE284_81yrt3lo`): no arithmetic overflow for the lowest 32-bit power reading** (found by the Tuya fuzz target). A producing channel that reported a power of exactly -214,748,364.8 W (the raw value -2,147,483,648) overflowed while its signed power was cached for `power_ab`; the cached value is now 214,748,364.7 W, so `power_ab` is 0.1 W short for that one reading, and every other value is as before. The meter never sends such a value. Not tested on hardware yet.
 - **Tuya settings that are a plain-number lookup are written as a value datapoint, as Zigbee2MQTT does** (owner follow-up 2026-12-15, answer to the Tuya round's question 5: Tuya writes follow
   z2m's datapoint type). A lookup such as `temperatureUnit` = `lookup({celsius: 0, fahrenheit: 1})` (no `tuya.enum()`) returns a number, and z2m sends a number as a value datapoint (type 2, four

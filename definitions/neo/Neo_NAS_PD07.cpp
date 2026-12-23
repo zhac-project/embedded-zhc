@@ -42,10 +42,11 @@ constexpr ::zhc::tuya::TuyaEnumEntry kEnum_PD07_alarm[] = {
 constexpr ::zhc::tuya::TuyaDpMapEntry kEntries_PD07[] = {
     { 101, "occupancy",       ::zhc::TuyaDpType::Bool,    1, nullptr, 0 },             // neoOccupancy (value>0)
     { 102, "power_type",      ::zhc::TuyaDpType::Enum,    1, kEnum_PD07_power_type, 5 },
+    { 102, "battery_low",     ::zhc::TuyaDpType::Enum,    1, kEnum_PD07_power_type + 3, 1, ::zhc::tuya::kTuyaDpFlagEnumBool },
     { 103, "tamper",          ::zhc::TuyaDpType::Bool,    1, nullptr, 0 },             // neoTamper (value>0)
     { 104, "temperature",     ::zhc::TuyaDpType::Numeric, 10, nullptr, 0 },            // z2m: value/10
     { 105, "humidity",        ::zhc::TuyaDpType::Numeric, 1, nullptr, 0 },
-    { 106, "temperature_scale", ::zhc::TuyaDpType::Enum,  1, kEnum_PD07_temp_scale, 2 },
+    { 106, "temperature_scale", ::zhc::TuyaDpType::Bool,  1, kEnum_PD07_temp_scale, 2, ::zhc::tuya::kTuyaDpFlagBoolEnum },
     { 107, "temperature_min", ::zhc::TuyaDpType::Numeric, 1, nullptr, 0 },
     { 108, "temperature_max", ::zhc::TuyaDpType::Numeric, 1, nullptr, 0 },
     { 109, "humidity_min",    ::zhc::TuyaDpType::Numeric, 1, nullptr, 0 },
@@ -86,12 +87,17 @@ const TzConverter* const kTz_NAS_PD07[] = { &kTzDp_PD07 };
 constexpr const char* kModels_NAS_PD07[] = { "TS0601" };
 constexpr const char* kManus_NAS_PD07[] = { "_TZE200_7hfcudw5" };
 
+constexpr const char* kScaleValues[] = { "°C", "°F" };
+constexpr const char* kAlarmValues[] = { "over_temperature", "over_humidity", "below_min_temperature", "below_min_humdity", "off" };
 constexpr Expose kExposes_NAS_PD07[] = {
     {"occupancy",       ExposeType::Binary,  Access::State,    nullptr, nullptr, nullptr, 0},
     {"temperature",     ExposeType::Numeric, Access::State,    "°C", nullptr, nullptr, 0},
     {"humidity",        ExposeType::Numeric, Access::State,    "%",  nullptr, nullptr, 0},
     {"tamper",          ExposeType::Binary,  Access::State,    nullptr, nullptr, nullptr, 0},
+    {"battery_low",     ExposeType::Binary,  Access::State,    nullptr, nullptr, nullptr, 0},
     {"power_type",      ExposeType::Enum,    Access::State,    nullptr, nullptr, nullptr, 0},
+    {"alarm",           ExposeType::Enum,    Access::State,    nullptr, "Temperature/humidity alarm status", kAlarmValues, 5},
+    {"temperature_scale", ExposeType::Enum,  Access::StateSet, nullptr, "Temperature scale (°F/°C)", kScaleValues, 2},
     {"temperature_min", ExposeType::Numeric, Access::StateSet, "°C", nullptr, nullptr, 0},
     {"temperature_max", ExposeType::Numeric, Access::StateSet, "°C", nullptr, nullptr, 0},
     {"humidity_min",    ExposeType::Numeric, Access::StateSet, "%",  nullptr, nullptr, 0},

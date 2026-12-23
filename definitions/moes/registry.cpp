@@ -15,7 +15,6 @@ extern const PreparedDefinition kDefMoes__TZ3000_ja5osu5g;
 extern const PreparedDefinition kDefMoes__TZ3000_kaflzta4;
 extern const PreparedDefinition kDefMoes__TZ3000_kjfzuycl;
 extern const PreparedDefinition kDefMoes__TZ3000_lrfvzq1e;
-extern const PreparedDefinition kDefMoes__TZ3002_vaq2bfcu;
 extern const PreparedDefinition kDefMoes__TZ3210_2uk4z8ce;
 extern const PreparedDefinition kDef_UFO_R11;
 extern const PreparedDefinition kDefMoes__TZE200_127x7wnl;
@@ -23,8 +22,6 @@ extern const PreparedDefinition kDefMoes__TZE200_1ozguk6x;
 extern const PreparedDefinition kDefMoes__TZE200_6y7kyjga;
 extern const PreparedDefinition kDefMoes__TZE200_9dhenr94;
 extern const PreparedDefinition kDefMoes__TZE200_a1ovdobn;
-extern const PreparedDefinition kDefMoes__TZE200_amp6tsvy;
-extern const PreparedDefinition kDefMoes__TZE200_b6wax7g0;
 extern const PreparedDefinition kDefMoes__TZE200_dq8bu0pt;
 extern const PreparedDefinition kDefMoes__TZE200_fhn3negr;
 extern const PreparedDefinition kDefMoes__TZE200_g1ib5ldv;
@@ -38,7 +35,6 @@ extern const PreparedDefinition kDefMoes__TZE200_stvgmdjz;
 extern const PreparedDefinition kDefMoes__TZE200_tviaymwx;
 extern const PreparedDefinition kDefMoes__TZE200_tz32mtza;
 extern const PreparedDefinition kDefMoes__TZE200_wv9ukqca;
-extern const PreparedDefinition kDefMoes__TZE200_xtrnjaoz;
 extern const PreparedDefinition kDefMoes__TZE200_ydkqbmpt;
 extern const PreparedDefinition kDefMoes__TZE200_z3u99qxt;
 extern const PreparedDefinition kDefMoes__TZE200_zo0cfekv;
@@ -46,13 +42,10 @@ extern const PreparedDefinition kDefMoes__TZE204_5slehgeo;
 extern const PreparedDefinition kDef_ZS_SR_EUC_cover;
 extern const PreparedDefinition kDefMoes__TZE204_vawy74yh;
 extern const PreparedDefinition kDefMoes__TZE204_x9usygq1;
-extern const PreparedDefinition kDefMoes__TZE204_xtrnjaoz;
 extern const PreparedDefinition kDefMoes__TZE204_zxkwaztm;
 extern const PreparedDefinition kDefMoes__TZE284_5slehgeo;
-extern const PreparedDefinition kDefMoes__TZE284_8whfphjv;
 extern const PreparedDefinition kDefMoes__TZE284_a1ovdobn;
 extern const PreparedDefinition kDefMoes__TZE284_rlytpmij;
-extern const PreparedDefinition kDefMoes__TZE284_upt8lzi0;
 extern const PreparedDefinition kDefMoes__TZE284_vawy74yh;
 extern const PreparedDefinition kDefMoes__TZE284_vizxbhco;
 
@@ -116,7 +109,6 @@ extern const PreparedDefinition* const kMoesRegistry[] = {
     &kDefMoes__TZ3000_kaflzta4,
     &kDefMoes__TZ3000_kjfzuycl,
     &kDefMoes__TZ3000_lrfvzq1e,
-    &kDefMoes__TZ3002_vaq2bfcu,
     &kDefMoes__TZ3210_2uk4z8ce,
     // TS0601 / _TZ3210_5rta89nj: kDef_ZC_LP01 (z2m model, W6-T7c2; the generated stub is unregistered).
     // TS030F / _TZ3210_sxtfesc6: kDef_ADCBZI01 (z2m model, W6-T7c2; the generated stub is unregistered).
@@ -125,8 +117,6 @@ extern const PreparedDefinition* const kMoesRegistry[] = {
     &kDefMoes__TZE200_6y7kyjga,
     &kDefMoes__TZE200_9dhenr94,
     &kDefMoes__TZE200_a1ovdobn,
-    &kDefMoes__TZE200_amp6tsvy,
-    &kDefMoes__TZE200_b6wax7g0,
     &kDefMoes__TZE200_dq8bu0pt,
     &kDefMoes__TZE200_fhn3negr,
     &kDefMoes__TZE200_g1ib5ldv,
@@ -140,7 +130,6 @@ extern const PreparedDefinition* const kMoesRegistry[] = {
     &kDefMoes__TZE200_tviaymwx,
     &kDefMoes__TZE200_tz32mtza,
     &kDefMoes__TZE200_wv9ukqca,
-    &kDefMoes__TZE200_xtrnjaoz,
     &kDefMoes__TZE200_ydkqbmpt,
     &kDefMoes__TZE200_z3u99qxt,
     &kDefMoes__TZE200_zo0cfekv,
@@ -148,13 +137,10 @@ extern const PreparedDefinition* const kMoesRegistry[] = {
     &kDef_ZS_SR_EUC_cover,
     &kDefMoes__TZE204_vawy74yh,
     &kDefMoes__TZE204_x9usygq1,
-    &kDefMoes__TZE204_xtrnjaoz,
     &kDefMoes__TZE204_zxkwaztm,
     &kDefMoes__TZE284_5slehgeo,
-    &kDefMoes__TZE284_8whfphjv,
     &kDefMoes__TZE284_a1ovdobn,
     &kDefMoes__TZE284_rlytpmij,
-    &kDefMoes__TZE284_upt8lzi0,
     &kDefMoes__TZE284_vawy74yh,
     &kDefMoes__TZE284_vizxbhco,
     &kDef_ZS_EUB_1gang,

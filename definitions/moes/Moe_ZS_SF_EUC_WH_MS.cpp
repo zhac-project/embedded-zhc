@@ -51,13 +51,14 @@ struct cfg_zs_sf {
 };
 using FXZsSf = ::zhc::tuya::factory::TuyaRw<cfg_zs_sf>;
 
-constexpr const char* kStateOpts[]      = { "OPEN", "STOP", "CLOSE", "CONTINUE" };
+// z2m coverPosition() lists three commands; a CONTINUE write is still accepted, as coverAction has it.
+constexpr const char* kStateOpts[]      = { "OPEN", "CLOSE", "STOP" };
 constexpr const char* kCalibrationOpts[] = { "start", "end" };
 constexpr const char* kDirectionOpts[]  = { "normal", "reversed" };
 
 constexpr Expose kExposes_ZS_SF[] = {
     { "state",              ExposeType::Enum,    ::zhc::Access::StateSet, nullptr, "Cover command",
-      kStateOpts, 4 },
+      kStateOpts, 3 },
     { "position",           ExposeType::Numeric, ::zhc::Access::StateSet, "%",     "Cover position",
       nullptr, 0, ExposeCategory::State, 0, 100, 1 },
     { "calibration",        ExposeType::Enum,    ::zhc::Access::StateSet, nullptr, "Calibration mode",

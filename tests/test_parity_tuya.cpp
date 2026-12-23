@@ -2975,13 +2975,13 @@ void t14_inverted_covers() {
 // clamped as it always was (a malformed report is not a negative percent).
 void t14_no_double_inversion() {
     RuntimeContext& ctx = test_ctx();
-    // Moes GM25TEQ-TYZ-2/25 (moes.ts:2258, coverPositionInverted DP9 / DP8): a def on the plain inversion flag, not changed by this task.
+    // Moes GM25TEQ-TYZ-2/25 (moes.ts:2258, coverPositionInverted DP9 / DP8): 100 - v, inverted once.
     if (const PreparedDefinition* g = resolve("TS0601", "_TZE204_xtrnjaoz")) {
         check(i_of(tuya_report(*g, 9, 0x02, t14_value(30), ctx), "position", 70) &&
               i_of(tuya_report(*g, 8, 0x02, t14_value(30), ctx), "position", 70),
-              "t14_cover_state: GM25TEQ (left on the plain inversion) DP9 / DP8 30 -> position 70, inverted once");
+              "t14_cover_state: GM25TEQ DP9 / DP8 30 -> position 70, inverted once");
         bytes_are(encode(*g, "position", ival(70), ctx), tuya_frame({9, 0x02, 0, 4, 0, 0, 0, 30}),
-                  "t14_cover_state: GM25TEQ (left on the plain inversion) position 70 -> DP9 30, inverted once");
+                  "t14_cover_state: GM25TEQ position 70 -> DP9 30, inverted once");
     } else {
         check(false, "t14_cover_state: GM25TEQ TS0601 / _TZE204_xtrnjaoz resolves");
     }
