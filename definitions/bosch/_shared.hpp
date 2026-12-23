@@ -20,14 +20,9 @@ extern const ::zhc::BindingSpec        kBindingsBoschLight[];
 inline constexpr std::uint8_t          kBindingsBoschLightCount = 3;
 
 // ── IAS-zone battery sensor (motion / contact / smoke / water) ──────
-// Bundle: kFzBattery + kFzIasZone + battery/alarm/tamper exposes.
 // Used by BSEN-M, BSEN-C2, BSEN-C2D, BSEN-CV, BSD-2, BSEN-W, BSIR-EZ
 // at the IAS-Zone level (their per-device manuSpec extras still need
 // dedicated work — see BOSCH_PARITY.md).
-extern const ::zhc::FzConverter* const kFzBoschIasBattery[];
-inline constexpr std::uint8_t          kFzBoschIasBatteryCount = 2;
-extern const ::zhc::Expose             kExposesBoschIasBattery[];
-inline constexpr std::uint8_t          kExposesBoschIasBatteryCount = 5;
 extern const ::zhc::BindingSpec        kBindingsBoschIasBattery[];
 inline constexpr std::uint8_t          kBindingsBoschIasBatteryCount = 2;
 

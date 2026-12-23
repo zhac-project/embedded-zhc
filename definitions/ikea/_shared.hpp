@@ -59,4 +59,6 @@ extern const ::zhc::FzConverter kFzIkeaMediaVolume;
 extern const ::zhc::FzConverter kFzIkeaMediaVolumeHold;
 extern const ::zhc::FzConverter kFzIkeaMediaTrack;
 extern const ::zhc::FzConverter kFzIkeaBilresaDouble;
+// PARASOLL fw 20230406 has its contact in a raw 0xFF55 frame (ikea.ts ikeaParasollRawConverter).
+extern const ::zhc::FzConverter kFzIkeaParasollRaw;
 }

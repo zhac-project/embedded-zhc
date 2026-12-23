@@ -6,11 +6,17 @@
 //   zoneAttributes: ["alarm_1", "alarm_2", "tamper", "battery_low"]}).
 // z2m-source: vesternet.ts #VES-ZB-PIR-21.
 #include "definitions/_generic/_shared.hpp"
+#include "definitions/_generic/ias_zone_alarm.hpp"
 #include "definitions/_shared_tables/tables.hpp"
 
 namespace zhc::devices::vesternet {
 namespace {
-static constexpr const auto& kFz_VES_ZB_PIR_21 = ::zhc::shared_tables::kTbl_FzPtr_403850072f55;
+namespace g = ::zhc::generic;
+// Both alarm bits are listed, so z2m splits the key: occupancy_alarm_1 and occupancy_alarm_2.
+constexpr g::IasZoneAlarmCfg kIas{"occupancy_alarm_1", "occupancy_alarm_2",
+                                  g::kIasAlarm1 | g::kIasAlarm2 | g::kIasTamper | g::kIasBatteryLow, false};
+constexpr FzConverter kFzIas = g::ias_zone_alarm_fz(&kIas);
+const FzConverter* const kFz_VES_ZB_PIR_21[] = { &g::kFzBattery, &kFzIas };
 // IAS zone sensors are read-only — no toZigbee converters.
 constexpr const char* kModels_VES_ZB_PIR_21[] = { "VES-ZB-PIR-21" };
 
@@ -22,12 +28,8 @@ constexpr Expose kAutoExposes[] = {
     {"battery", ExposeType::Numeric, Access::State, "%", nullptr, nullptr, 0},
     {"voltage", ExposeType::Numeric, Access::State, "mV", nullptr, nullptr, 0},
     {"battery_low", ExposeType::Binary, Access::State, nullptr, nullptr, nullptr, 0},
-    {"occupancy", ExposeType::Binary, Access::State, nullptr, nullptr, nullptr, 0},
-    // m.iasZoneAlarm exposes alarm_1, alarm_2, tamper as binaries when
-    // their bits are listed in zoneAttributes. The generic kFzIasZone
-    // emits these keys directly from zone-status bits.
-    {"alarm_1", ExposeType::Binary, Access::State, nullptr, nullptr, nullptr, 0},
-    {"alarm_2", ExposeType::Binary, Access::State, nullptr, nullptr, nullptr, 0},
+    {"occupancy_alarm_1", ExposeType::Binary, Access::State, nullptr, nullptr, nullptr, 0},
+    {"occupancy_alarm_2", ExposeType::Binary, Access::State, nullptr, nullptr, nullptr, 0},
     {"tamper", ExposeType::Binary, Access::State, nullptr, nullptr, nullptr, 0},
 };
 

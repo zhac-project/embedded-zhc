@@ -48,23 +48,7 @@ const ::zhc::BindingSpec kBindingsBoschLight[] = {
 };
 static_assert(kBindingsBoschLightCount == std::size(kBindingsBoschLight));
 
-// ── IAS battery sensor bundle ───────────────────────────────────────
-const ::zhc::FzConverter* const kFzBoschIasBattery[] = {
-    &::zhc::generic::kFzBattery,
-    &::zhc::generic::kFzIasZone,
-};
-static_assert(kFzBoschIasBatteryCount == std::size(kFzBoschIasBattery));
-const ::zhc::Expose kExposesBoschIasBattery[] = {
-    { "battery",     ::zhc::ExposeType::Numeric, ::zhc::Access::State, "%",  nullptr, nullptr, 0,
-      ::zhc::ExposeCategory::Diagnostic },
-    { "voltage",     ::zhc::ExposeType::Numeric, ::zhc::Access::State, "mV", nullptr, nullptr, 0,
-      ::zhc::ExposeCategory::Diagnostic },
-    { "battery_low", ::zhc::ExposeType::Binary,  ::zhc::Access::State, nullptr, nullptr, nullptr, 0,
-      ::zhc::ExposeCategory::Diagnostic },
-    { "alarm",       ::zhc::ExposeType::Binary,  ::zhc::Access::State, nullptr, nullptr, nullptr, 0 },
-    { "tamper",      ::zhc::ExposeType::Binary,  ::zhc::Access::State, nullptr, nullptr, nullptr, 0 },
-};
-static_assert(kExposesBoschIasBatteryCount == std::size(kExposesBoschIasBattery));
+// ── IAS battery sensor bindings ─────────────────────────────────────
 const ::zhc::BindingSpec kBindingsBoschIasBattery[] = {
     { 1, 0x0001 },  // genPowerCfg
     { 1, 0x0500 },  // ssIasZone
@@ -72,7 +56,7 @@ const ::zhc::BindingSpec kBindingsBoschIasBattery[] = {
 static_assert(kBindingsBoschIasBatteryCount == std::size(kBindingsBoschIasBattery));
 
 // ── Typed IAS-zone sensor bundles ───────────────────────────────────
-// The generic `kFzIasZone` above emits a bare `alarm` (zoneStatus bit 0).
+// The generic `kFzIasZone` emits a bare `alarm` (zoneStatus bit 0).
 // z2m's Bosch security sensors expose the *semantic* key for their zone
 // type instead — `contact` (door/window), `occupancy` (motion) and
 // `water_leak` (water alarm). Wire the zone-type-specific converters so

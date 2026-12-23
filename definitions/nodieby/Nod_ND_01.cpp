@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // Tier 3: NoDieby ND-01 — infrasonic intrusion detector (z2m v26.77.0 parity).
 // z2m-source: nodieby.ts #ND-01
-//   Occupancy via IAS Zone alarm_1 (kFzIasOccupancyAlarm1) + on/off for the
+//   Occupancy via IAS Zone alarm_1 + on/off for the
 //   armed state (EP1 "state") and siren (EP2 "state_siren" via endpoint_map),
 //   wired to kFzOnOff / kTzOnOff.
 //   The five settings live on the vendor custom cluster 0xFC00 (z2m
@@ -13,14 +13,17 @@
 //   no read-back fz (z2m reads them only on a get). Defaults to EP1 (alarm)
 //   where the attrs live.
 #include "definitions/_generic/_shared.hpp"
+#include "definitions/_generic/ias_zone_alarm.hpp"
 #include "zhc/runtime/dispatch.hpp"   // RuntimeContext::tz_endpoint
 #include "zhc/runtime/switch_number.hpp"
 
 namespace zhc::devices::nodieby {
 namespace {
 
+constexpr ::zhc::generic::IasZoneAlarmCfg kIas_ND_01{"occupancy", nullptr, ::zhc::generic::kIasAlarm1, false};
+constexpr FzConverter kFzIas_ND_01 = ::zhc::generic::ias_zone_alarm_fz(&kIas_ND_01);
 const FzConverter* const kFz_ND_01[] = {
-    &::zhc::generic::kFzIasOccupancyAlarm1,  // ssIasZone alarm_1 -> "occupancy"
+    &kFzIas_ND_01,                           // ssIasZone alarm_1 -> "occupancy"
     &::zhc::generic::kFzOnOff,               // genOnOff -> "state" (armed EP1 / siren EP2)
 };
 

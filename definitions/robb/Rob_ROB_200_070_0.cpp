@@ -19,13 +19,19 @@
 // illuminance report on ep3/4/5 and the runtime suffixes them <key>_<n> via the
 // endpoint_map, matching z2m's withEndpoint("3"/"4"/"5").
 #include "definitions/_generic/_shared.hpp"
+#include "definitions/_generic/ias_zone_alarm.hpp"
 #include "definitions/_shared_tables/tables.hpp"
 
 namespace zhc::devices::robb {
 namespace {
+namespace g = ::zhc::generic;
+// zoneType "generic" with both alarm bits: alarm_1 and alarm_2.
+constexpr g::IasZoneAlarmCfg kIas{"alarm_1", "alarm_2",
+                                  g::kIasAlarm1 | g::kIasAlarm2 | g::kIasTamper | g::kIasBatteryLow, false};
+constexpr FzConverter kFzIas = g::ias_zone_alarm_fz(&kIas);
 const FzConverter* const kFz_ROB_200_070_0[] = {
     &::zhc::generic::kFzBattery,
-    &::zhc::generic::kFzIasZone,
+    &kFzIas,
     &::zhc::generic::kFzOccupancy,
     &::zhc::generic::kFzTemperature,
     &::zhc::generic::kFzHumidity,
@@ -42,7 +48,8 @@ static constexpr const auto& kEndpoints_ROB_200_070_0 = ::zhc::shared_tables::kT
 constexpr Expose kAutoExposes[] = {
     {"battery",     ExposeType::Numeric, Access::State, "%",  nullptr, nullptr, 0},
     {"voltage",     ExposeType::Numeric, Access::State, "mV", nullptr, nullptr, 0},
-    {"alarm",       ExposeType::Binary,  Access::State, nullptr, nullptr, nullptr, 0},
+    {"alarm_1",     ExposeType::Binary,  Access::State, nullptr, nullptr, nullptr, 0},
+    {"alarm_2",     ExposeType::Binary,  Access::State, nullptr, nullptr, nullptr, 0},
     {"tamper",      ExposeType::Binary,  Access::State, nullptr, nullptr, nullptr, 0},
     {"battery_low", ExposeType::Binary,  Access::State, nullptr, nullptr, nullptr, 0},
     {"occupancy",   ExposeType::Binary,  Access::State, nullptr, nullptr, nullptr, 0},

@@ -10,6 +10,7 @@
 
 #include "zhc/types.hpp"
 #include "definitions/_generic/_shared.hpp"
+#include "definitions/_generic/ias_zone_alarm.hpp"
 #include "zhc/runtime/dispatch.hpp"
 #include <cstring>
 
@@ -24,14 +25,9 @@ bool fz_halo_ias_zone(const ::zhc::DecodedMessage& msg,
                       const ::zhc::PreparedDefinition&,
                       ::zhc::RuntimeContext&,
                       ::zhc::FixedPayload<ZHC_FIXED_PAYLOAD_CAP>& out) {
-    // attr 0x0002 — ZoneStatus (u16). We accept only attribute reports
-    // / read responses on this path; the generic IAS zone-status-change
-    // command is intentionally not handled here because Halo also sends
-    // it but with the same demuxing (z2m treats both alike via
-    // commandStatusChangeNotification + attributeReport).
-    const ::zhc::Value* v = msg.payload.find("2");
-    if (!v || v->type != ::zhc::ValueType::Uint) return false;
-    const std::uint32_t s = static_cast<std::uint32_t>(v->u);
+    // The status change notification (how the detector reports an alarm) and the ZoneStatus attribute alike, as z2m.
+    std::uint32_t s = 0;
+    if (!::zhc::generic::ias_zone_status(msg, s)) return false;
 
     if (msg.src_endpoint == 1) {
         ::zhc::Value smoke{};   smoke.type   = ::zhc::ValueType::Bool;

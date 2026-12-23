@@ -39,6 +39,9 @@ struct IasZoneAlarmCfg {
     bool          invert;   // zoneType "contact" (xor invertAlarm)
 };
 
+// The zone status of either message form, for a decoder with rules of its own. False when the frame carries none.
+bool ias_zone_status(const DecodedMessage& msg, std::uint32_t& status);
+
 bool fz_ias_zone_alarm(const DecodedMessage& msg, const FzConverter& self, const PreparedDefinition& def,
                        RuntimeContext& ctx, FixedPayload<ZHC_FIXED_PAYLOAD_CAP>& out);
 
@@ -58,5 +61,10 @@ constexpr FzConverter ias_zone_alarm_fz(const IasZoneAlarmCfg* cfg) {
         .user_config       = cfg,
     };
 }
+
+// m.iasZoneAlarm({zoneStatusReporting: true}): {attribute: "zoneStatus", min: "MIN", max: "MAX", change: 0}. A state can
+// stick without it when it changes back and forth quickly (z2m ikea.ts). Use with a bind of 0x0500 on that endpoint.
+template <std::uint8_t Endpoint>
+inline constexpr ReportingSpec kIasZoneStatusReport[1] = {{Endpoint, 0x0500, 0x0002, 0x19, 0, 65000, 0, 0}};
 
 }  // namespace zhc::generic

@@ -9,7 +9,8 @@
 
 namespace zhc::devices::shinasystem {
 namespace {
-static constexpr const auto& kFz_DSM_300ZB = ::zhc::shared_tables::kTbl_FzPtr_403850072f55;
+// fz.ias_contact_alarm_1: contact = !bit 0, tamper, battery_low.
+const FzConverter* const kFz_DSM_300ZB[] = { &::zhc::generic::kFzBattery, &::zhc::generic::kFzIasZoneAlarmContactTB };
 
 constexpr const char* kModels_DSM_300ZB[] = { "DSM-300Z" };
 

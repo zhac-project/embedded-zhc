@@ -8,11 +8,8 @@
 //   exposes [warning, squawk, battery_low, tamper].
 //
 // Mapped:
-//   kFzIasZone — ssIasZone raw status → "alarm_1" + "alarm_2" + "tamper"
-//                + "battery_low". `fz.ias_siren` is a multi-bit composite
-//                that doesn't fit a single semantic-label kFzIas*Alarm.
-//                Generic decoder keeps both alarm bits, which is the closest
-//                approximation we can offer.
+//   kFzIasZone — zone status → "alarm" + "tamper" + "battery_low", as
+//                fz.ias_siren (whose other status bits z2m does not expose).
 //   kTzWarningReversed — ssIasWd warning, reversed info byte (tz.warning model list).
 //   NOTE: tz.squawk has no generic ZHC analogue yet; the squawk write path
 //         is unwired (see docs/BITRON_PARITY.md).
@@ -33,8 +30,7 @@ constexpr const char* kModels_AV2010_29A[] = { "AV2010/29A", "902010/29A" };
 
 
 constexpr Expose kAutoExposes[] = {
-    {"alarm_1", ExposeType::Binary, Access::State, nullptr, nullptr, nullptr, 0},
-    {"alarm_2", ExposeType::Binary, Access::State, nullptr, nullptr, nullptr, 0},
+    {"alarm", ExposeType::Binary, Access::State, nullptr, nullptr, nullptr, 0},
     {"tamper", ExposeType::Binary, Access::State, nullptr, nullptr, nullptr, 0},
     {"battery_low", ExposeType::Binary, Access::State, nullptr, nullptr, nullptr, 0},
     ::zhc::generic::kExposeWarning,

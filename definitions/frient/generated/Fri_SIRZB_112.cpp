@@ -5,11 +5,18 @@
 // z2m-source: frient.ts #SIRZB-112.
 #include "definitions/_generic/_shared.hpp"
 #include "definitions/_generic/ias_wd.hpp"
+#include "definitions/_generic/ias_zone_alarm.hpp"
 #include "definitions/_shared_tables/tables.hpp"
 
 namespace zhc::devices::frient {
 namespace {
-static constexpr const auto& kFz_SIRZB_112 = ::zhc::shared_tables::kTbl_FzPtr_2b874369e67c;
+namespace g = ::zhc::generic;
+// m.iasZoneAlarm({zoneType: "alarm", zoneAttributes: ["alarm_1", "alarm_2", "tamper", "battery_low"]}): both alarm bits,
+// so z2m splits the key.
+constexpr g::IasZoneAlarmCfg kIas{"alarm_alarm_1", "alarm_alarm_2",
+                                  g::kIasAlarm1 | g::kIasAlarm2 | g::kIasTamper | g::kIasBatteryLow, false};
+constexpr FzConverter kFzIas = g::ias_zone_alarm_fz(&kIas);
+const FzConverter* const kFz_SIRZB_112[] = { &g::kFzOnOff, &g::kFzBattery, &kFzIas };
 const TzConverter* const kTz_SIRZB_112[] = {
     &::zhc::generic::kTzOnOff,
     &::zhc::generic::kTzIasWarning,
@@ -24,7 +31,8 @@ constexpr Expose kAutoExposes[] = {
     {"state", ExposeType::Binary, Access::StateSet, nullptr, nullptr, nullptr, 0},
     {"battery", ExposeType::Numeric, Access::State, "%", nullptr, nullptr, 0},
     {"voltage", ExposeType::Numeric, Access::State, "mV", nullptr, nullptr, 0},
-    {"alarm", ExposeType::Binary, Access::State, nullptr, nullptr, nullptr, 0},
+    {"alarm_alarm_1", ExposeType::Binary, Access::State, nullptr, nullptr, nullptr, 0},
+    {"alarm_alarm_2", ExposeType::Binary, Access::State, nullptr, nullptr, nullptr, 0},
     {"tamper", ExposeType::Binary, Access::State, nullptr, nullptr, nullptr, 0},
     {"battery_low", ExposeType::Binary, Access::State, nullptr, nullptr, nullptr, 0},
     ::zhc::generic::kExposeWarning,

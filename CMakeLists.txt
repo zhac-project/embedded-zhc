@@ -1417,6 +1417,10 @@ add_executable(zhc_adurosmart_81868_tests tests/test_adurosmart_81868.cpp)
 target_link_libraries(zhc_adurosmart_81868_tests PRIVATE zhc_definitions)
 add_executable(zhc_ias_warning_tests tests/test_ias_warning.cpp)
 target_link_libraries(zhc_ias_warning_tests PRIVATE zhc_definitions)
+# Every definition that reads the IAS Zone cluster understands its alarm message (Zone Status Change Notification) and
+# publishes the keys it shows.
+add_executable(zhc_zone_alarm_message_tests tests/test_zone_alarm_message.cpp)
+target_link_libraries(zhc_zone_alarm_message_tests PRIVATE zhc_definitions)
 
 add_executable(zhc_tuya_wsd500a_parity_tests tests/test_tuya_wsd500a_parity.cpp)
 target_link_libraries(zhc_tuya_wsd500a_parity_tests PRIVATE zhc_definitions)
@@ -3788,6 +3792,7 @@ add_test(NAME zhc_tuya_ts0052_tests COMMAND zhc_tuya_ts0052_tests)
 add_test(NAME zhc_nodieby_nd01_tests COMMAND zhc_nodieby_nd01_tests)
 add_test(NAME zhc_adurosmart_81868_tests COMMAND zhc_adurosmart_81868_tests)
 add_test(NAME zhc_ias_warning_tests COMMAND zhc_ias_warning_tests)
+add_test(NAME zhc_zone_alarm_message_tests COMMAND zhc_zone_alarm_message_tests)
 add_test(NAME zhc_tuya_wsd500a_parity_tests COMMAND zhc_tuya_wsd500a_parity_tests)
 add_test(NAME zhc_tuya_weather_exposes_tests COMMAND zhc_tuya_weather_exposes_tests)
 add_test(NAME zhc_ysrsai_rgbcct_tz_tests    COMMAND zhc_ysrsai_rgbcct_tz_tests)

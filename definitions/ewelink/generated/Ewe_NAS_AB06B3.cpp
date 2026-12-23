@@ -7,11 +7,16 @@
 // frames (no manuf code) via the canonical ZclWriteSpec runtime.
 // z2m-source: ewelink.ts #NAS-AB06B3.
 #include "definitions/_generic/_shared.hpp"
+#include "definitions/_generic/ias_zone_alarm.hpp"
 #include "definitions/_shared_tables/tables.hpp"
 
 namespace zhc::devices::ewelink {
 namespace {
-static constexpr const auto& kFz_NAS_AB06B3 = ::zhc::shared_tables::kTbl_FzPtr_9b9534c64828;
+namespace g = ::zhc::generic;
+// m.iasZoneAlarm({zoneType: "generic", zoneAttributes: ["battery_low"]}); `alarm` is the siren itself (genOnOff).
+constexpr g::IasZoneAlarmCfg kIas{nullptr, nullptr, g::kIasBatteryLow, false};
+constexpr FzConverter kFzIas = g::ias_zone_alarm_fz(&kIas);
+const FzConverter* const kFz_NAS_AB06B3[] = { &g::kFzBattery, &kFzIas, &g::kFzOnOff };
 
 constexpr ::zhc::generic::ZclWriteLookup kLook_VolumeOutdoor[] = {
     {"low",    0x01},

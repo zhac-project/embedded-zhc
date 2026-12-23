@@ -4,20 +4,26 @@
 // Water Meter
 // z2m-source: slacky_diy.ts #Watermeter_TLSR8258.
 #include "definitions/_generic/_shared.hpp"
+#include "definitions/_generic/ias_zone_alarm.hpp"
 #include "definitions/_generic/metering.hpp"
 #include "definitions/_shared_tables/tables.hpp"
 
 namespace zhc::devices::slacky_diy {
 namespace {
+namespace g = ::zhc::generic;
+// m.iasZoneAlarm({zoneType: "water_leak", zoneAttributes: ["alarm_1"]}): water_leak = bit 0, nothing else.
+constexpr g::IasZoneAlarmCfg kIas{"water_leak", nullptr, g::kIasAlarm1, false};
+constexpr FzConverter kFzIas = g::ias_zone_alarm_fz(&kIas);
 const FzConverter* const kFz_Watermeter_TLSR8258[] = {
     &::zhc::generic::kFzBattery,
-    &::zhc::generic::kFzIasZone,
+    &kFzIas,
     &::zhc::generic::kFzMetering,
 };
 
 constexpr const char* kModels_Watermeter_TLSR8258[] = { "Watermeter_TLSR8258" };
 
 static constexpr const auto& kEndpoints_Watermeter_TLSR8258 = ::zhc::shared_tables::kTbl_EndpointLabel_9ccf865c25ae;
+constexpr const char* kSkip[] = { "water_leak" };   // z2m publishes it without an endpoint name
 
 constexpr ReportingSpec kMeterReports_Def_Watermeter_TLSR8258[] = {
     {1, 0x0702, 0x0000, 0x25, 0, 300, 0, 0},
@@ -34,9 +40,7 @@ constexpr ReportingSpec kMeterReports_Def_Watermeter_TLSR8258[] = {
 constexpr Expose kAutoExposes[] = {
     {"battery", ExposeType::Numeric, Access::State, "%", nullptr, nullptr, 0},
     {"voltage", ExposeType::Numeric, Access::State, "mV", nullptr, nullptr, 0},
-    {"alarm", ExposeType::Binary, Access::State, nullptr, nullptr, nullptr, 0},
-    {"tamper", ExposeType::Binary, Access::State, nullptr, nullptr, nullptr, 0},
-    {"battery_low", ExposeType::Binary, Access::State, nullptr, nullptr, nullptr, 0},
+    {"water_leak", ExposeType::Binary, Access::State, nullptr, nullptr, nullptr, 0},
     {"energy", ExposeType::Numeric, Access::State, "L", nullptr, nullptr, 0},
 };
 
@@ -63,6 +67,7 @@ extern const PreparedDefinition kDef_Watermeter_TLSR8258{
 .reports_count=sizeof(kMeterReports_Def_Watermeter_TLSR8258)/sizeof(kMeterReports_Def_Watermeter_TLSR8258[0]),
     .endpoint_map       = kEndpoints_Watermeter_TLSR8258,
     .endpoint_map_count = sizeof(kEndpoints_Watermeter_TLSR8258)/sizeof(kEndpoints_Watermeter_TLSR8258[0]),
+    .endpoint_skip_keys = kSkip, .endpoint_skip_keys_count = sizeof(kSkip)/sizeof(kSkip[0]),
 };
 
 }  // namespace zhc::devices::slacky_diy

@@ -13,11 +13,16 @@
 // the existing kFzOnOff/kTzOnOff which already drive genOnOff.
 // z2m-source: ewelink.ts #NAS-AB03B3 + ewelinkExtend.sirenAlarm.
 #include "definitions/_generic/_shared.hpp"
+#include "definitions/_generic/ias_zone_alarm.hpp"
 #include "definitions/_shared_tables/tables.hpp"
 
 namespace zhc::devices::ewelink {
 namespace {
-static constexpr const auto& kFz_NAS_AB03B3 = ::zhc::shared_tables::kTbl_FzPtr_9b9534c64828;
+namespace g = ::zhc::generic;
+// m.iasZoneAlarm({zoneType: "generic", zoneAttributes: ["battery_low"]}); `alarm` is the siren itself (genOnOff).
+constexpr g::IasZoneAlarmCfg kIas{nullptr, nullptr, g::kIasBatteryLow, false};
+constexpr FzConverter kFzIas = g::ias_zone_alarm_fz(&kIas);
+const FzConverter* const kFz_NAS_AB03B3[] = { &g::kFzBattery, &kFzIas, &g::kFzOnOff };
 
 // FC11 manuSpec write specs (no manuf code — z2m's deviceAddCustomCluster
 // for customEwelinkSiren has no manufacturerCode → standard fc=0x10).

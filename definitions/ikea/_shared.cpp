@@ -206,6 +206,13 @@ bool fz_dots_raw(const ::zhc::DecodedMessage& msg, const ::zhc::FzConverter& sel
     }
     return dots(self, msg.raw_data[5], kind, out);
 }
+// 0xFF55 raw: z2m reads the last byte of the frame, 0 = closed.
+bool fz_parasoll_raw(const ::zhc::DecodedMessage& msg, const ::zhc::FzConverter&, const ::zhc::PreparedDefinition&,
+                     ::zhc::RuntimeContext&, ::zhc::FixedPayload<ZHC_FIXED_PAYLOAD_CAP>& out) {
+    if (msg.raw_body.empty()) return false;
+    ::zhc::Value v{}; v.type = ::zhc::ValueType::Bool; v.b = msg.raw_body.back() == 0; out.put("contact", v);
+    return true;
+}
 bool fz_media_volume(const ::zhc::DecodedMessage& msg, const ::zhc::FzConverter&, const ::zhc::PreparedDefinition&,
                      ::zhc::RuntimeContext&, ::zhc::FixedPayload<ZHC_FIXED_PAYLOAD_CAP>& out) {
     put_action(out, msg.raw_body.size() >= 1 && msg.raw_body[0] == 1 ? "volume_down" : "volume_up");
@@ -240,6 +247,7 @@ extern const ::zhc::FzConverter kFzIkeaDotsButton = cmd("tradfriButton", ::zhc::
 extern const ::zhc::FzConverter kFzIkeaDotsButtonPrefixed = cmd("tradfriButton", ::zhc::WILDCARD_CMD_ID, &fz_dots_button, &kPrefixed);
 extern const ::zhc::FzConverter kFzIkeaDotsRaw = cmd("ikeaDots64639", ::zhc::WILDCARD_CMD_ID, &fz_dots_raw, &kPlain);
 extern const ::zhc::FzConverter kFzIkeaDotsRawPrefixed = cmd("ikeaDots64639", ::zhc::WILDCARD_CMD_ID, &fz_dots_raw, &kPrefixed);
+extern const ::zhc::FzConverter kFzIkeaParasollRaw = cmd("ikeaParasoll65365", ::zhc::WILDCARD_CMD_ID, &fz_parasoll_raw);
 extern const ::zhc::FzConverter kFzIkeaMediaVolume = cmd("genLevelCtrl", 0x05, &fz_media_volume);
 extern const ::zhc::FzConverter kFzIkeaMediaVolumeHold = cmd("genLevelCtrl", 0x01, &fz_media_volume_hold);
 extern const ::zhc::FzConverter kFzIkeaMediaTrack = cmd("genLevelCtrl", 0x02, &fz_media_track);

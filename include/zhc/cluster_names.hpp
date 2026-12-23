@@ -300,6 +300,7 @@ inline constexpr VendorCluster kVendorClusters[] = {
     {0xFC10, "h2ActionEvent"},                     // Coselig
     {0xFE05, "65029"},                             // Tuya U86KCJ-ZP / TS0026 scene keys (z2m raw cluster 65029)
     {0xFC7F, "ikeaDots64639"},                     // IKEA dots remotes fw 1.0.012 raw frames (z2m cluster 64639)
+    {0xFF55, "ikeaParasoll65365"},                 // IKEA PARASOLL fw 20230406 raw frames (z2m cluster 65365)
     {0xFC80, "tradfriButton"},                     // IKEA dots remotes (code 0x117C)
     {0xFC7D, "manuSpecificIkeaAirPurifier"},       // IKEA STARKVIND E2007 (code 0x117C, W6-T7c3)
     {0xFF03, "sunricherFF03"},                     // Sunricher Pro remotes raw frames (z2m cluster 65283)

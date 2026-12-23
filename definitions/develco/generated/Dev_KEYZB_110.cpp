@@ -7,12 +7,17 @@
 // response / panel status the hub would send back.
 // z2m-source: develco.ts #KEYZB-110.
 #include "definitions/_generic/_shared.hpp"
+#include "definitions/_generic/ias_zone_alarm.hpp"
 
 namespace zhc::devices::develco {
 namespace {
+namespace g = ::zhc::generic;
+// fz.ias_no_alarm: tamper and battery_low, no alarm.
+constexpr g::IasZoneAlarmCfg kIas{nullptr, nullptr, g::kIasTamper | g::kIasBatteryLow, false};
+constexpr FzConverter kFzIas = g::ias_zone_alarm_fz(&kIas);
 const FzConverter* const kFz_KEYZB_110[] = {
     &::zhc::generic::kFzBattery,
-    &::zhc::generic::kFzIasZone,
+    &kFzIas,
     &::zhc::generic::kFzIasAceArmWithTransaction,
     &::zhc::generic::kFzIasAceEmergency,
 };
@@ -28,7 +33,6 @@ constexpr Expose kAutoExposes[] = {
      sizeof(kActions) / sizeof(kActions[0])},
     {"battery", ExposeType::Numeric, Access::State, "%", nullptr, nullptr, 0},
     {"voltage", ExposeType::Numeric, Access::State, "mV", nullptr, nullptr, 0},
-    {"alarm", ExposeType::Binary, Access::State, nullptr, nullptr, nullptr, 0},
     {"tamper", ExposeType::Binary, Access::State, nullptr, nullptr, nullptr, 0},
     {"battery_low", ExposeType::Binary, Access::State, nullptr, nullptr, nullptr, 0},
 };

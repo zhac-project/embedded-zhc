@@ -226,15 +226,13 @@ void check_two_channel_switch(const PreparedDefinition& def) {
 }
 
 // ─────────────────────────────────────────────────────────────────────────
-// Regression: PIR-21 is an IAS occupancy sensor (battery + iasZoneAlarm). It
-// wires kFzIasZone, which decodes the ZoneStatus attribute (0x0002) into
-// occupancy/alarm_1/alarm_2/tamper/battery_low. IAS enrollment is global and
-// the live decode path is enrollment-gated, so — mirroring the robb PIR
-// precedent — we assert the wiring (exposes present, read-only) rather than
-// re-dispatch an enrollment-dependent notification here.
+// Regression: PIR-21 is an IAS occupancy sensor (battery + iasZoneAlarm with
+// both alarm bits: occupancy_alarm_1 and occupancy_alarm_2). We assert the
+// wiring (exposes present, read-only); test_zone_alarm_message decodes it.
 // ─────────────────────────────────────────────────────────────────────────
 void check_pir_occupancy(const PreparedDefinition& def) {
-    assert(def_exposes(def, "occupancy"));
+    assert(def_exposes(def, "occupancy_alarm_1"));
+    assert(def_exposes(def, "occupancy_alarm_2"));
     assert(def_exposes(def, "tamper"));
     assert(def_exposes(def, "battery_low"));
     assert(def_exposes(def, "battery"));

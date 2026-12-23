@@ -112,4 +112,8 @@ extern const TzConverter kTzHeimanInitiateTestMode;
 extern const FzConverter kFzHeimanIasTest;
 extern const FzConverter kFzHeimanIasTestAttr;   // the same bit from zoneStatus attribute reports
 
+// The doorbell buttons (z2m fzLocal.heiman_doorbell_button): a press is the zone status 0x8000, or 0x8004 with the
+// tamper bit. From the notification alone: a report or a read answer repeats the last status and would ring again.
+extern const FzConverter kFzHeimanDoorbell;
+
 }  // namespace zhc::heiman

@@ -14,61 +14,13 @@
 #include <initializer_list>
 #include <span>
 #include <vector>
-#include "zhc/devices/adeo_registry.hpp"
-#include "zhc/devices/adurosmart_registry.hpp"
-#include "zhc/devices/aurora_lighting_registry.hpp"
-#include "zhc/devices/bitron_registry.hpp"
-#include "zhc/devices/bosch_registry.hpp"
-#include "zhc/devices/candeo_registry.hpp"
-#include "zhc/devices/develco_registry.hpp"
-#include "zhc/devices/efekta_registry.hpp"
-#include "zhc/devices/ewelink_registry.hpp"
-#include "zhc/devices/feibit_registry.hpp"
-#include "zhc/devices/gledopto_registry.hpp"
-#include "zhc/devices/heiman_registry.hpp"
-#include "zhc/devices/hive_registry.hpp"
-#include "zhc/devices/ikea_registry.hpp"
-#include "zhc/devices/iluminize_registry.hpp"
-#include "zhc/devices/immax_registry.hpp"
-#include "zhc/devices/innr_registry.hpp"
-#include "zhc/devices/ledvance_registry.hpp"
-#include "zhc/devices/legrand_registry.hpp"
-#include "zhc/devices/lincukoo_registry.hpp"
-#include "zhc/devices/lumi_registry.hpp"
-#include "zhc/devices/moes_registry.hpp"
-#include "zhc/devices/muller_licht_registry.hpp"
-#include "zhc/devices/namron_registry.hpp"
-#include "zhc/devices/nue_3a_registry.hpp"
-#include "zhc/devices/orvibo_registry.hpp"
-#include "zhc/devices/osram_registry.hpp"
-#include "zhc/devices/owon_registry.hpp"
-#include "zhc/devices/paulmann_registry.hpp"
-#include "zhc/devices/philips_registry.hpp"
-#include "zhc/devices/qa_registry.hpp"
-#include "zhc/devices/robb_registry.hpp"
-#include "zhc/devices/saswell_registry.hpp"
-#include "zhc/devices/schneider_registry.hpp"
-#include "zhc/devices/sengled_registry.hpp"
-#include "zhc/devices/shelly_registry.hpp"
-#include "zhc/devices/shinasystem_registry.hpp"
-#include "zhc/devices/sinope_registry.hpp"
-#include "zhc/devices/slacky_diy_registry.hpp"
-#include "zhc/devices/smartthings_registry.hpp"
-#include "zhc/devices/sonoff_registry.hpp"
-#include "zhc/devices/sunricher_registry.hpp"
-#include "zhc/devices/sylvania_registry.hpp"
-#include "zhc/devices/third_reality_registry.hpp"
-#include "zhc/devices/tier_e_registries.hpp"
-#include "zhc/devices/tuya_registry.hpp"
-#include "zhc/devices/yale_registry.hpp"
-#include "zhc/devices/yokis_registry.hpp"
-#include "zhc/devices/zemismart_registry.hpp"
 #include "zhc/runtime/definition.hpp"
 #include "zhc/runtime/definition_runtime.hpp"
 #include "zhc/runtime/dispatch.hpp"
 #include "zhc/types.hpp"
 #include "zhc/zcl/decoder.hpp"
 #include "definitions/_generic/_shared.hpp"
+#include "registry_order.hpp"
 #include "test_ctx.hpp"
 
 using namespace zhc;
@@ -78,68 +30,6 @@ namespace {
 int g_failures = 0;
 void check(bool cond, const char* what) {
     if (!cond) { std::printf("  FAIL: %s\n", what); ++g_failures; }
-}
-
-
-// The registries in zhc_adapter.cpp's order: vendor registries, tier E last.
-const std::vector<const PreparedDefinition*>& registries() {
-    static std::vector<const PreparedDefinition*> reg;
-    if (!reg.empty()) return reg;
-    auto add = [&](const PreparedDefinition* const* r, std::size_t n) { reg.insert(reg.end(), r, r + n); };
-    add(devices::lumi::kLumiRegistry, devices::lumi::kLumiRegistryCount);
-    add(devices::tuya::kTuyaRegistry, devices::tuya::kTuyaRegistryCount);
-    add(devices::moes::kMoesRegistry, devices::moes::kMoesRegistryCount);
-    add(devices::philips::kPhilipsRegistry, devices::philips::kPhilipsRegistryCount);
-    add(devices::sonoff::kSonoffRegistry, devices::sonoff::kSonoffRegistryCount);
-    add(devices::heiman::kHeimanRegistry, devices::heiman::kHeimanRegistryCount);
-    add(devices::saswell::kSaswellRegistry, devices::saswell::kSaswellRegistryCount);
-    add(devices::efekta::kEfektaRegistry, devices::efekta::kEfektaRegistryCount);
-    add(devices::schneider::kSchneiderRegistry, devices::schneider::kSchneiderRegistryCount);
-    add(devices::ikea::kIkeaRegistry, devices::ikea::kIkeaRegistryCount);
-    add(devices::innr::kInnrRegistry, devices::innr::kInnrRegistryCount);
-    add(devices::gledopto::kGledoptoRegistry, devices::gledopto::kGledoptoRegistryCount);
-    add(devices::sunricher::kSunricherRegistry, devices::sunricher::kSunricherRegistryCount);
-    add(devices::namron::kNamronRegistry, devices::namron::kNamronRegistryCount);
-    add(devices::ledvance::kLedvanceRegistry, devices::ledvance::kLedvanceRegistryCount);
-    add(devices::osram::kOsramRegistry, devices::osram::kOsramRegistryCount);
-    add(devices::adeo::kAdeoRegistry, devices::adeo::kAdeoRegistryCount);
-    add(devices::legrand::kLegrandRegistry, devices::legrand::kLegrandRegistryCount);
-    add(devices::shinasystem::kShinasystemRegistry, devices::shinasystem::kShinasystemRegistryCount);
-    add(devices::third_reality::kThirdRealityRegistry, devices::third_reality::kThirdRealityRegistryCount);
-    add(devices::robb::kRobbRegistry, devices::robb::kRobbRegistryCount);
-    add(devices::paulmann::kPaulmannRegistry, devices::paulmann::kPaulmannRegistryCount);
-    add(devices::orvibo::kOrviboRegistry, devices::orvibo::kOrviboRegistryCount);
-    add(devices::slacky_diy::kSlackyDiyRegistry, devices::slacky_diy::kSlackyDiyRegistryCount);
-    add(devices::nue_3a::kNue3aRegistry, devices::nue_3a::kNue3aRegistryCount);
-    add(devices::muller_licht::kMullerLichtRegistry, devices::muller_licht::kMullerLichtRegistryCount);
-    add(devices::develco::kDevelcoRegistry, devices::develco::kDevelcoRegistryCount);
-    add(devices::iluminize::kIluminizeRegistry, devices::iluminize::kIluminizeRegistryCount);
-    add(devices::hive::kHiveRegistry, devices::hive::kHiveRegistryCount);
-    add(devices::feibit::kFeibitRegistry, devices::feibit::kFeibitRegistryCount);
-    add(devices::yale::kYaleRegistry, devices::yale::kYaleRegistryCount);
-    add(devices::sengled::kSengledRegistry, devices::sengled::kSengledRegistryCount);
-    add(devices::smartthings::kSmartthingsRegistry, devices::smartthings::kSmartthingsRegistryCount);
-    add(devices::yokis::kYokisRegistry, devices::yokis::kYokisRegistryCount);
-    add(devices::zemismart::kZemismartRegistry, devices::zemismart::kZemismartRegistryCount);
-    add(devices::ewelink::kEwelinkRegistry, devices::ewelink::kEwelinkRegistryCount);
-    add(devices::candeo::kCandeoRegistry, devices::candeo::kCandeoRegistryCount);
-    add(devices::sylvania::kSylvaniaRegistry, devices::sylvania::kSylvaniaRegistryCount);
-    add(devices::sinope::kSinopeRegistry, devices::sinope::kSinopeRegistryCount);
-    add(devices::qa::kQaRegistry, devices::qa::kQaRegistryCount);
-    add(devices::lincukoo::kLincukooRegistry, devices::lincukoo::kLincukooRegistryCount);
-    add(devices::bitron::kBitronRegistry, devices::bitron::kBitronRegistryCount);
-    add(devices::aurora_lighting::kAuroraLightingRegistry, devices::aurora_lighting::kAuroraLightingRegistryCount);
-    add(devices::immax::kImmaxRegistry, devices::immax::kImmaxRegistryCount);
-    add(devices::bosch::kBoschRegistry, devices::bosch::kBoschRegistryCount);
-    add(devices::shelly::kShellyRegistry, devices::shelly::kShellyRegistryCount);
-    add(devices::owon::kOwonRegistry, devices::owon::kOwonRegistryCount);
-    add(devices::adurosmart::kAdurosmartRegistry, devices::adurosmart::kAdurosmartRegistryCount);
-    for (std::size_t i = 0; i < devices::tier_e::kTierERegistriesCount; ++i)
-        add(devices::tier_e::kTierERegistries[i].reg, devices::tier_e::kTierERegistries[i].count);
-    return reg;
-}
-std::span<const PreparedDefinition* const> all() {
-    return std::span<const PreparedDefinition* const>(registries().data(), registries().size());
 }
 
 const PreparedDefinition& by_model(const char* model) {
