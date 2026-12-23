@@ -27,7 +27,7 @@ const FzConverter* const kFz_min_TS004F__TZ3000_kaflzta4_Moes__TZ3000_kaflzta4[]
     &::zhc::generic::kFzCommandOff,
     &::zhc::generic::kFzCommandMoveToColorTemp,
     &::zhc::generic::kFzCommandMoveToLevel, &::zhc::generic::kFzCommandMoveToLevelWithOnOff,
-    &::zhc::tuya::kFzTuyaMultiAction,
+    &::zhc::tuya::kFzTuyaActionFlat,
     &::zhc::tuya::kFzTuyaOperationMode,
     &::zhc::generic::kFzBattery,
 };

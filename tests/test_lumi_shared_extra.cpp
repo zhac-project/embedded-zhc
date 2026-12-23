@@ -171,50 +171,6 @@ static void test_lumi_action_via_click_count_attr() {
     assert(std::strcmp(action->str, "double") == 0);
 }
 
-// ── fz_lumi_operation_mode_basic ──────────────────────────────────
-
-static void test_lumi_operation_mode_basic_maps_via_user_config() {
-    static constexpr lumi::LumiActionEntry kEntries[] = {
-        {0, "disabled"},
-        {1, "on_off"},
-        {2, "toggle"},
-    };
-    static constexpr lumi::LumiActionMap kMap{ kEntries, 3 };
-
-    static constexpr FzConverter kFz{
-        .family            = FrameFamily::Zcl,
-        .cluster           = "genBasic",
-        .type_mask         = type_bit(MessageType::AttributeReport) |
-                             type_bit(MessageType::ReadResponse),
-        .command_id        = WILDCARD_CMD_ID,
-        .attr_id           = WILDCARD_ATTR_ID,
-        .endpoint          = WILDCARD_ENDPOINT,
-        .frame_flags_mask  = 0,
-        .frame_flags_value = 0,
-        .direction         = Direction::ServerToClient,
-        .fn                = { .zcl_fn = &lumi::fz_lumi_operation_mode_basic },
-        .user_config       = &kMap,
-    };
-    static const FzConverter* const list[] = { &kFz };
-    auto def = make_def(list, 1);
-
-    // genBasic attr 0xFF22 type 0x20 u8 = 2 → "toggle".
-    constexpr std::uint8_t kFrame[] = {
-        0x18, 0x01, 0x0A,
-        0x22, 0xFF, 0x20, 0x02,
-    };
-    auto raw = build_frame(0x0000, 1, kFrame);
-    DecodedMessage msg{};
-    assert(decode_frame(raw, {}, msg));
-    msg.cluster = "genBasic";
-
-    RuntimeContext ctx{};
-    const auto r = dispatch_from_zigbee(msg, {}, def, raw, ctx);
-    assert(r.any_matched);
-    const Value* mode = r.merged.find("operation_mode");
-    assert(mode && std::strcmp(mode->str, "toggle") == 0);
-}
-
 // ── fz_lumi_curtain_position ──────────────────────────────────────
 
 static void test_lumi_curtain_position_emits_float() {
@@ -274,7 +230,6 @@ int main() {
     test_lumi_on_off_without_endpoint_map_emits_state();
     test_lumi_on_off_with_endpoint_map_emits_state_label();
     test_lumi_action_via_click_count_attr();
-    test_lumi_operation_mode_basic_maps_via_user_config();
     test_lumi_curtain_position_emits_float();
     test_lumi_door_lock_report_maps_to_locked();
     return 0;

@@ -1292,86 +1292,6 @@ bool fz_lumi_manu_specific(const DecodedMessage& msg,
     return emitted;
 }
 
-// ── tz_lumi_manu_write ────────────────────────────────────────────
-
-namespace {
-
-std::size_t attr_type_value_len(std::uint8_t t) {
-    switch (t) {
-        case 0x10: return 1;   // boolean
-        case 0x20: return 1;   // u8
-        case 0x21: return 2;   // u16
-        case 0x22: return 3;   // u24
-        case 0x23: return 4;   // u32
-        case 0x28: return 1;   // s8
-        case 0x29: return 2;   // s16
-        default:   return 0;   // unsupported in v1
-    }
-}
-
-bool coerce_input(const Value& in,
-                   const LumiManuWriteSpec& s,
-                   std::uint32_t& out) {
-    if (in.type == ValueType::Bool) { out = in.b ? 1 : 0; return true; }
-    if (in.type == ValueType::Uint) { out = static_cast<std::uint32_t>(in.u); return true; }
-    if (in.type == ValueType::Int)  { out = static_cast<std::uint32_t>(in.i); return true; }
-    if (in.type == ValueType::Float) {   // wire unit as-is: round, never truncate
-        if (in.f != in.f) return false;
-        out = static_cast<std::uint32_t>(static_cast<std::int64_t>(
-                  in.f + (in.f >= 0.0f ? 0.5f : -0.5f)));
-        return true;
-    }
-    if (in.type == ValueType::StringRef && in.str && s.lookup) {
-        for (std::uint8_t i = 0; i < s.lookup_count; ++i) {
-            if (s.lookup[i].label &&
-                std::strcmp(s.lookup[i].label, in.str) == 0) {
-                out = s.lookup[i].value; return true;
-            }
-        }
-    }
-    return false;
-}
-
-}  // namespace
-
-bool tz_lumi_manu_write(std::string_view key,
-                         const Value& input,
-                         const TzConverter& self,
-                         const PreparedDefinition&,
-                         RuntimeContext&,
-                         std::span<std::uint8_t> out,
-                         std::size_t& out_size) {
-    out_size = 0;
-    const auto* spec = static_cast<const LumiManuWriteSpec*>(self.user_config);
-    if (!spec) return false;
-    if (spec->key && key != spec->key) return false;
-
-    std::uint32_t v = 0;
-    if (!coerce_input(input, *spec, v)) return false;
-
-    const std::size_t vlen = attr_type_value_len(spec->attr_type);
-    if (vlen == 0) return false;
-
-    // fc=0x14 + manu_code:2 + tsn + cmd:1 + attr_id:2 + type:1 + value:vlen
-    const std::size_t total = 1 + 2 + 1 + 1 + 2 + 1 + vlen;
-    if (out.size() < total) return false;
-
-    std::size_t p = 0;
-    out[p++] = 0x14;                                    // fc
-    out[p++] = static_cast<std::uint8_t>(spec->manufacturer_code & 0xFF);
-    out[p++] = static_cast<std::uint8_t>((spec->manufacturer_code >> 8) & 0xFF);
-    out[p++] = 0x00;                                    // tsn placeholder
-    out[p++] = 0x02;                                    // cmd writeAttributes
-    out[p++] = static_cast<std::uint8_t>(spec->attr_id & 0xFF);
-    out[p++] = static_cast<std::uint8_t>((spec->attr_id >> 8) & 0xFF);
-    out[p++] = spec->attr_type;
-    for (std::size_t i = 0; i < vlen; ++i) {
-        out[p++] = static_cast<std::uint8_t>((v >> (i * 8)) & 0xFF);
-    }
-    out_size = total;
-    return true;
-}
-
 // ── Canonical manu-specific maps per sensor family ───────────────
 
 namespace {
@@ -2618,45 +2538,6 @@ extern const FzConverter kFzLumiSettings{
 // (fz_lumi_curtain_position already exists lower in this file with
 // the ZHC_LUMI_ATTRREPORT_CONVERTER macro — don't duplicate.)
 
-// IAS Zone — attr 0x0002 zoneStatus. Bit 0 = alarm. Output key is
-// passed via `user_config` as `const char*` (e.g. "water_leak").
-bool fz_lumi_ias_alarm(const DecodedMessage& msg,
-                        const FzConverter& self,
-                        const PreparedDefinition&,
-                        RuntimeContext&,
-                        FixedPayload<ZHC_FIXED_PAYLOAD_CAP>& out) {
-    const char* key = static_cast<const char*>(self.user_config);
-    if (!key) return false;
-    const Value* v = msg.payload.find("2");   // 0x0002 zoneStatus
-    if (!v) return false;
-    std::uint64_t status = 0;
-    if      (v->type == ValueType::Uint) status = v->u;
-    else if (v->type == ValueType::Int)  status = static_cast<std::uint64_t>(v->i);
-    else return false;
-    Value o{}; o.type = ValueType::Bool; o.b = (status & 1) != 0;
-    out.put(key, o);
-    return true;
-}
-
-#define ZHC_LUMI_IAS(var, key_str)                                    \
-    extern const FzConverter var{                                     \
-        .family            = FrameFamily::Zcl,                        \
-        .cluster           = "ssIasZone",                             \
-        .type_mask         = type_bit(MessageType::AttributeReport) | \
-                             type_bit(MessageType::ReadResponse),     \
-        .command_id        = WILDCARD_CMD_ID,                         \
-        .attr_id           = WILDCARD_ATTR_ID,                        \
-        .endpoint          = WILDCARD_ENDPOINT,                       \
-        .frame_flags_mask  = 0, .frame_flags_value = 0,               \
-        .direction         = Direction::ServerToClient,               \
-        .fn                = { .zcl_fn = &fz_lumi_ias_alarm },        \
-        .user_config       = const_cast<char*>(key_str),              \
-    };
-ZHC_LUMI_IAS(kFzLumiWaterLeak, "water_leak")
-ZHC_LUMI_IAS(kFzLumiSmoke,     "smoke")
-ZHC_LUMI_IAS(kFzLumiGas,       "gas")
-#undef ZHC_LUMI_IAS
-
 extern const FzConverter kFzLumiManuSpecific{
     .family            = FrameFamily::Zcl,
     .cluster           = "manuSpecificLumi",
@@ -3054,39 +2935,6 @@ bool fz_lumi_action(const DecodedMessage& msg,
 }
 
 ZHC_LUMI_ATTRREPORT_CONVERTER(kFzLumiAction, "genOnOff", fz_lumi_action);
-
-// ── fz_lumi_operation_mode_basic ────────────────────────────────────
-
-bool fz_lumi_operation_mode_basic(const DecodedMessage& msg,
-                                    const FzConverter& self,
-                                    const PreparedDefinition&,
-                                    RuntimeContext&,
-                                    FixedPayload<ZHC_FIXED_PAYLOAD_CAP>& out) {
-    // attr 0xFF22 (decimal 65314) u8 — matches z2m `fp1e` / switches.
-    const Value* v = msg.payload.find("65314");
-    if (!v) return false;
-
-    std::uint64_t raw;
-    if      (v->type == ValueType::Uint) raw = v->u;
-    else if (v->type == ValueType::Int)  raw = static_cast<std::uint64_t>(v->i);
-    else return false;
-
-    const auto* map = static_cast<const LumiActionMap*>(self.user_config);
-    if (!map || !map->entries || map->count == 0) return false;
-
-    for (std::uint8_t i = 0; i < map->count; ++i) {
-        if (map->entries[i].value == raw) {
-            Value o{}; o.type = ValueType::StringRef;
-            o.str = map->entries[i].action;
-            out.put("operation_mode", o);
-            return true;
-        }
-    }
-    return false;
-}
-
-ZHC_LUMI_ATTRREPORT_CONVERTER(kFzLumiOperationModeBasic, "genBasic",
-                              fz_lumi_operation_mode_basic);
 
 // ── fz_lumi_curtain_position ────────────────────────────────────────
 

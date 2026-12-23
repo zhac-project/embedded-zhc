@@ -778,44 +778,6 @@ bool emit_from_entry(const TuyaDpMapEntry& e,
                 out.put(e.out_key, v);
                 return true;
             }
-            // Schedule day, the OLD layout, 4 × [h, m, t*2]: since Task 24 no registered definition carries the
-            // flag (z2m's day codecs are the dp::schedule_* rows of raw_write.hpp); kept for the maps of
-            // tests/test_tuya_datapoints.cpp. Some devices reuse the same DP
-            // for schedule frames and a short non-schedule value (e.g. TRV26
-            // DP17 carries either open_window_time or schedule_monday). Use
-            // content shape to disambiguate: a schedule-day entry MUST see a
-            // 12+ byte BytesRef payload, otherwise it has to abstain so the
-            // sibling non-schedule entry on the same DP can claim the value.
-            if (e.flags & kTuyaDpFlagScheduleDay) {
-                if (raw.type != ValueType::BytesRef ||
-                    raw.bytes.size() < 12) {
-                    return false;
-                }
-                // Per-dispatch arena: a 4-period TRV schedule arriving
-                // as four back-to-back DP frames previously overwrote
-                // earlier slots in a 4-entry static ring. Per-dispatch
-                // lifetime is the right shape — the StringRef only
-                // needs to outlive the DispatchResult merge.
-                char tmp[64];
-                const auto* b = raw.bytes.data();
-                const int n = std::snprintf(tmp, sizeof(tmp),
-                    "%02u:%02u/%.1f %02u:%02u/%.1f "
-                    "%02u:%02u/%.1f %02u:%02u/%.1f",
-                    b[0], b[1], b[2] / 2.0,
-                    b[3], b[4], b[5] / 2.0,
-                    b[6], b[7], b[8] / 2.0,
-                    b[9], b[10], b[11] / 2.0);
-                if (n <= 0) return false;
-                const std::size_t slen =
-                    static_cast<std::size_t>(n) >= sizeof(tmp)
-                        ? sizeof(tmp) - 1
-                        : static_cast<std::size_t>(n);
-                const char* s = ctx.alloc_str(tmp, slen);
-                if (!s) return false;
-                Value v{}; v.type = ValueType::StringRef; v.str = s;
-                out.put(e.out_key, v);
-                return true;
-            }
             out.put(e.out_key, raw);
             return true;
     }
@@ -1005,11 +967,7 @@ bool fz_tuya_operation_mode(const DecodedMessage& msg,
 //   per-ep — emit `"1_single"`, `"2_off"`, `"3_rotate_right"`, …
 //
 // Two pre-baked converter symbols are exported (`kFzTuyaActionFlat`,
-// `kFzTuyaActionPerEp`). Three legacy symbols
-// (`kFzTuyaOnOffAction`, `kFzTuyaMultiAction`, `kFzTuyaButtonAction`)
-// are kept as separate FzConverter objects pointing at the same
-// underlying function with the historically-correct config so existing
-// auto-generated device files compile unchanged.
+// `kFzTuyaActionPerEp`).
 
 namespace {
 
@@ -1188,19 +1146,8 @@ ZHC_TUYA_ATTR_CVT(kFzTuyaOperationMode,   "genOnOff", fz_tuya_operation_mode);
         .user_config       = cfg_ptr,                                      \
     }
 
-// Canonical names — preferred for new defs.
 ZHC_TUYA_ACTION_CVT(kFzTuyaActionFlat,   &kCfgActFlat);
 ZHC_TUYA_ACTION_CVT(kFzTuyaActionPerEp,  &kCfgActPerEp);
-
-// Legacy names — kept as separate FzConverter instances pointing at the
-// same unified function with the config each name historically implied:
-//   kFzTuyaOnOffAction  was bare on/off/toggle  → flat
-//   kFzTuyaMultiAction  was bare single/double  → flat
-//   kFzTuyaButtonAction was "<ep>_<click>"      → per-ep
-// Auto-generated device files still reference these by name.
-ZHC_TUYA_ACTION_CVT(kFzTuyaOnOffAction,  &kCfgActFlat);
-ZHC_TUYA_ACTION_CVT(kFzTuyaMultiAction,  &kCfgActFlat);
-ZHC_TUYA_ACTION_CVT(kFzTuyaButtonAction, &kCfgActPerEp);
 
 // MUTUALLY EXCLUSIVE with `fz_tuya_action` (which also matches cmd
 // 0xFD on genOnOff). Wire only one of these per device:

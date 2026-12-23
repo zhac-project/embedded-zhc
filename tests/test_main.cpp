@@ -11,7 +11,6 @@
 // real unit tests per subsystem.
 int main() {
     static_assert(ZHC_FIXED_PAYLOAD_CAP > 0, "payload cap must be > 0");
-    static_assert(ZHC_MAX_DEVICES > 0,       "device cap must be > 0");
 
     zhc::FixedPayload<4> payload{};
     zhc::Value v{};

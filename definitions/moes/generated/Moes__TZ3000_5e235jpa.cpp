@@ -46,7 +46,7 @@ static constexpr const auto& kAutoBindings = ::zhc::shared_tables::kTbl_BindingS
 namespace {
 const FzConverter* const kFz_min_TS0042__TZ3000_5e235jpa_Moes__TZ3000_5e235jpa[] = {
     &::zhc::tuya::kFzTuyaMcuSyncTime,
-    &::zhc::tuya::kFzTuyaOnOffAction,
+    &::zhc::tuya::kFzTuyaActionFlat,
     &::zhc::generic::kFzBattery,
     &kFzDp__TZ3000_5e235jpa,
 };

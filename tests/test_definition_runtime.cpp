@@ -1,6 +1,6 @@
 // SPDX-FileCopyrightText: 2025-2026 Evgenij Cjura and project contributors
 // SPDX-License-Identifier: Apache-2.0
-// Exercises find_definition_by_model with overlapping zigbeeModel
+// Exercises find_definition without a manufacturer, with overlapping zigbeeModel
 // prefixes — confirms exact match wins over substring, and that
 // substring fallback picks the longest matching entry.
 
@@ -191,52 +191,50 @@ static void test_exact_match_wins_over_substring() {
     // Exact match for the shortest model id should bind to kDefMotion
     // even though both other defs' zigbeeModels contain this string
     // as a substring.
-    const auto* d = find_definition_by_model("lumi.sensor_motion", kRegistry);
+    const auto* d = find_definition("lumi.sensor_motion", nullptr, kRegistry);
     assert(d == &kDefMotion);
 }
 
 static void test_longer_exact_match_wins() {
-    const auto* d = find_definition_by_model("lumi.sensor_motion.aq2", kRegistry);
+    const auto* d = find_definition("lumi.sensor_motion.aq2", nullptr, kRegistry);
     assert(d == &kDefMotionAq2);
 }
 
 static void test_second_alias_in_multi_model_def() {
     // The second string of kZmMotionAc01 — verifies array iteration.
-    const auto* d = find_definition_by_model("lumi.sensor_motion.ac01_v2", kRegistry);
+    const auto* d = find_definition("lumi.sensor_motion.ac01_v2", nullptr, kRegistry);
     assert(d == &kDefMotionAc01);
 }
 
 static void test_short_model_is_not_a_substring_candidate() {
     // Before the fix, "CCT" captured every modelID containing it.
-    assert(find_definition_by_model("TRADFRI bulb E27 CCT 806lm", kRegistryShort) == nullptr);
+    assert(find_definition("TRADFRI bulb E27 CCT 806lm", nullptr, kRegistryShort) == nullptr);
     assert(find_definition("TRADFRI bulb E27 CCT 806lm", nullptr, kRegistryShort) == nullptr);
     // Exact matching of the short model is unaffected.
-    assert(find_definition_by_model("CCT", kRegistryShort) == &kDefCct);
+    assert(find_definition("CCT", nullptr, kRegistryShort) == &kDefCct);
     // A long model still substring-matches (the lumi-style tolerance).
-    assert(find_definition_by_model("lumi.sensor_motion.aq2_v9", kRegistryShort) == &kDefMotionAq2);
+    assert(find_definition("lumi.sensor_motion.aq2_v9", nullptr, kRegistryShort) == &kDefMotionAq2);
 }
 
 static void test_replacement_char_model_never_substring_matches() {
-    assert(find_definition_by_model("lumi.\xEF\xBF\xBD.sensor", kRegistryShort) == nullptr);
+    assert(find_definition("lumi.\xEF\xBF\xBD.sensor", nullptr, kRegistryShort) == nullptr);
 }
 
 static void test_substring_fallback_longest_wins() {
     // Input carries extra suffix; no exact match. Both kDefMotion and
     // kDefMotionAq2 zigbeeModels are substrings. Longer one wins.
-    const auto* d = find_definition_by_model("lumi.sensor_motion.aq2_xxx",
-                                              kRegistry);
+    const auto* d = find_definition("lumi.sensor_motion.aq2_xxx", nullptr, kRegistry);
     assert(d == &kDefMotionAq2);
 }
 
 static void test_unknown_model_id_returns_null() {
-    const auto* d = find_definition_by_model("vendor.something_unrelated",
-                                              kRegistry);
+    const auto* d = find_definition("vendor.something_unrelated", nullptr, kRegistry);
     assert(d == nullptr);
 }
 
 static void test_empty_or_null_model_id_returns_null() {
-    assert(find_definition_by_model(nullptr, kRegistry) == nullptr);
-    assert(find_definition_by_model("",      kRegistry) == nullptr);
+    assert(find_definition(nullptr, nullptr, kRegistry) == nullptr);
+    assert(find_definition("", nullptr, kRegistry) == nullptr);
 }
 
 static void test_manufacturer_twin_prefix_falls_back_to_legacy() {

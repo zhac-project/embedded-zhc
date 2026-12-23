@@ -9,7 +9,6 @@
 #include "zhc/platform.hpp"
 #include "zhc/runtime/definition.hpp"
 #include "zhc/runtime/store.hpp"
-#include "zhc/runtime/timer.hpp"
 #include "zhc/types.hpp"
 
 namespace zhc {
@@ -153,7 +152,6 @@ struct RuntimeContext {
     UnhandledFrameFn     unhandled;
     void*                store;
     StoreGetFn           store_get;
-    TimerScheduler*      timers;          // optional — nullable on platforms without timers
     TuyaSyncTimeReplyFn  tuya_sync_time;    // optional — Tuya-only
     ConfigureBindFn      configure_bind;    // optional — join-time bind
     ConfigureReportFn    configure_report;  // optional — join-time report setup

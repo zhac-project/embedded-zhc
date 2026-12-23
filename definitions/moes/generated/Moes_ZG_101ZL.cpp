@@ -7,7 +7,7 @@ namespace zhc::devices::moes {
 namespace {
 const FzConverter* const kFzMoes_ZG_101ZL[] = {
     &::zhc::tuya::kFzTuyaMcuSyncTime,
-    &::zhc::tuya::kFzTuyaOnOffAction,
+    &::zhc::tuya::kFzTuyaActionFlat,
 };
 constexpr const char* kModelsMoes_ZG_101ZL[] = { "ZG-101ZL" };
 }

@@ -63,10 +63,10 @@ void fp_only_def_survives_model_passes() {
     assert(r.find("R", "DOMRAEM") != &r.a);     // substring pass
     assert(r.find("rgb", "Acme") == &r.b);      // case-insensitive pass
     assert(r.find("RGBWWW", "Acme") != &r.a);
-    // find_definition_by_model has no manufacturer: it must skip A too.
-    assert(find_definition_by_model("RGB", r.ptrs) == &r.b);
-    assert(find_definition_by_model("rgb", r.ptrs) == &r.b);
-    assert(find_definition_by_model("RGBWWW", r.ptrs) != &r.a);
+    // Without a manufacturer it must skip A too.
+    assert(find_definition("RGB", nullptr, r.ptrs) == &r.b);
+    assert(find_definition("rgb", nullptr, r.ptrs) == &r.b);
+    assert(find_definition("RGBWWW", nullptr, r.ptrs) != &r.a);
 }
 
 void registry_order_decides_between_pairs() {

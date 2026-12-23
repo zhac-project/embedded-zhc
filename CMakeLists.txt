@@ -943,9 +943,6 @@ target_link_libraries(zhc_configure_write_defs_tests PRIVATE zhc_definitions)
 add_executable(zhc_matcher_tests tests/test_definition_runtime.cpp)
 target_link_libraries(zhc_matcher_tests PRIVATE zhc_runtime)
 
-add_executable(zhc_timer_tests tests/test_timer.cpp)
-target_link_libraries(zhc_timer_tests PRIVATE zhc_core)
-
 add_executable(zhc_expose_range_tests tests/test_expose_range.cpp)
 target_link_libraries(zhc_expose_range_tests PRIVATE zhc_core)
 
@@ -988,9 +985,6 @@ add_executable(zhc_lumi_qbkg11lm_tests tests/test_lumi_qbkg11lm.cpp)
 target_link_libraries(zhc_lumi_qbkg11lm_tests PRIVATE zhc_definitions)
 add_executable(zhc_lumi_jtyj_smoke_tests tests/test_lumi_jtyj_smoke.cpp)
 target_link_libraries(zhc_lumi_jtyj_smoke_tests PRIVATE zhc_definitions)
-
-add_executable(zhc_lumi_extend_tests tests/test_lumi_extend.cpp)
-target_link_libraries(zhc_lumi_extend_tests PRIVATE zhc_definitions)
 
 add_executable(zhc_wave_a_tests tests/test_wave_a.cpp)
 target_link_libraries(zhc_wave_a_tests PRIVATE zhc_definitions)
@@ -3634,7 +3628,6 @@ add_test(NAME zhc_decoder_cluster_tests COMMAND zhc_decoder_cluster_tests)
 add_test(NAME zhc_config_steps_tests COMMAND zhc_config_steps_tests)
 add_test(NAME zhc_configure_write_defs_tests COMMAND zhc_configure_write_defs_tests)
 add_test(NAME zhc_matcher_tests   COMMAND zhc_matcher_tests)
-add_test(NAME zhc_timer_tests     COMMAND zhc_timer_tests)
 add_test(NAME zhc_expose_range_tests COMMAND zhc_expose_range_tests)
 add_test(NAME zhc_color_hex_tests COMMAND zhc_color_hex_tests)
 add_test(NAME zhc_wxkg01lm_tests  COMMAND zhc_wxkg01lm_tests)
@@ -3650,7 +3643,6 @@ add_test(NAME zhc_lgzcdd01lm_tests    COMMAND zhc_lgzcdd01lm_tests)
 add_test(NAME zhc_lumi_factories_tests COMMAND zhc_lumi_factories_tests)
 add_test(NAME zhc_lumi_qbkg11lm_tests COMMAND zhc_lumi_qbkg11lm_tests)
 add_test(NAME zhc_lumi_jtyj_smoke_tests COMMAND zhc_lumi_jtyj_smoke_tests)
-add_test(NAME zhc_lumi_extend_tests   COMMAND zhc_lumi_extend_tests)
 add_test(NAME zhc_wave_a_tests        COMMAND zhc_wave_a_tests)
 add_test(NAME zhc_wave_b_tests        COMMAND zhc_wave_b_tests)
 add_test(NAME zhc_wave_c_tests        COMMAND zhc_wave_c_tests)
@@ -4079,14 +4071,6 @@ add_test(NAME zhc_collision_audit
          COMMAND python3 ${CMAKE_CURRENT_SOURCE_DIR}/tools/audit_collisions.py)
 add_test(NAME zhc_collision_audit_selftest
          COMMAND python3 ${CMAKE_CURRENT_SOURCE_DIR}/tools/test_audit_collisions.py)
-
-# Legacy Tuya action-name guard: pins kFzTuya{OnOff,Multi,Button}Action
-# usage to its 2026-05-15 baseline. New uses (or growth in an existing
-# file) fail; reductions are always allowed. Drains as the generator is
-# updated to emit canonical kFzTuyaAction{Flat,PerEp} names.
-add_test(NAME zhc_legacy_tuya_action_guard
-         COMMAND python3
-            ${CMAKE_CURRENT_SOURCE_DIR}/tools/lint_no_new_legacy_tuya_action.py)
 
 # Tier-comment guard: every device cpp under definitions/<vendor>/
 # (excluding shared + registry scaffolding) must carry a

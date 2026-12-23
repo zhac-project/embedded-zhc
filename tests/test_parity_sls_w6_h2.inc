@@ -210,7 +210,7 @@ void w6_h2_minors() {
     check(arrow.merged.find("action") && !arrow.merged.find("action_group"),
           "w6_h2: STYRBAR arrow click (ikeaArrowClick): no action_group");
     // Tuya on_off_action / switch_scene sent to a group: no action_group (z2m's Tuya converters never add it).
-    static const FzConverter* const kOnOffCvt[] = {&tuya::kFzTuyaOnOffAction};
+    static const FzConverter* const kOnOffCvt[] = {&tuya::kFzTuyaActionFlat};
     static const FzConverter* const kSceneCvt[] = {&tuya::kFzTuyaSwitchScene};
     PreparedDefinition tdef{};
     tdef.model = "h2-tuya"; tdef.vendor = "test";

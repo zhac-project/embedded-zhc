@@ -50,7 +50,7 @@ constexpr FzConverter kFzIas_Gen_ZG_101Z = ::zhc::generic::ias_zone_alarm_fz(&kI
 const FzConverter* const kFzGen_ZG_101Z[] = {
     &::zhc::tuya::kFzTuyaMcuSyncTime,
     &kFzIas_Gen_ZG_101Z,
-    &::zhc::tuya::kFzTuyaOnOffAction,
+    &::zhc::tuya::kFzTuyaActionFlat,
     &kFzDp_Gen_ZG_101Z,
 };
 constexpr const char* kModelsGen_ZG_101Z[] = { "TS0601", "ZG-101Z" };

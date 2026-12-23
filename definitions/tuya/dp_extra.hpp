@@ -73,10 +73,10 @@ inline constexpr std::uint16_t kTuyaDpFlagSkipOnBrightness = 0x2000;
 // enum datapoint (type 4), not the value datapoint a plain-number lookup writes (tz_tuya_datapoints, has_value_twin). The twin still decodes a value report.
 inline constexpr std::uint16_t kTuyaDpFlagTwinEnumWire = 0x4000;
 // Every TuyaDpMapEntry::flags bit is one distinct bit: a new flag that reuses a value fails to compile.
-static_assert(kTuyaDpFlagInvertBool + kTuyaDpFlagInvertPosition + kTuyaDpFlagScheduleDay + kTuyaDpFlagBoolEnum +
+static_assert(kTuyaDpFlagInvertBool + kTuyaDpFlagInvertPosition + kTuyaDpFlagBoolEnum +
                       kTuyaDpFlagEnumBool + kTuyaDpFlagNumericLookup + kTuyaDpFlagSaswellSchedule + kTuyaDpFlagSigned8 +
                       kTuyaDpFlagSigned16 + kTuyaDpFlagLookupFallback + kTuyaDpFlagText + kTuyaDpFlagDecodeOnly + kTuyaDpFlagSkipOnBrightness + kTuyaDpFlagTwinEnumWire ==
-                  (kTuyaDpFlagInvertBool | kTuyaDpFlagInvertPosition | kTuyaDpFlagScheduleDay | kTuyaDpFlagBoolEnum |
+                  (kTuyaDpFlagInvertBool | kTuyaDpFlagInvertPosition | kTuyaDpFlagBoolEnum |
                    kTuyaDpFlagEnumBool | kTuyaDpFlagNumericLookup | kTuyaDpFlagSaswellSchedule | kTuyaDpFlagSigned8 |
                    kTuyaDpFlagSigned16 | kTuyaDpFlagLookupFallback | kTuyaDpFlagText | kTuyaDpFlagDecodeOnly | kTuyaDpFlagSkipOnBrightness | kTuyaDpFlagTwinEnumWire),
               "TuyaDpMapEntry::flags: two flags share a bit");

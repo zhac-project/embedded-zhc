@@ -7,7 +7,6 @@
 #include "definitions/_generic/ballast.hpp"
 #include "definitions/_generic/bit_flags.hpp"
 #include "definitions/_generic/command_actions.hpp"
-#include "definitions/_generic/ias_extra.hpp"
 #include "definitions/_generic/ias_wd.hpp"
 #include "definitions/_generic/ias_zone_alarm.hpp"
 #include "definitions/_generic/light.hpp"
@@ -900,12 +899,6 @@ constexpr ::zhc::BindingSpec kTbl_BindingSpec_f97a8c19518a[6] = {
     {25, 0x0204},  // hvacUserInterfaceCfg
     {25, 0x0402},  // msTemperatureMeasurement
 };
-constexpr ::zhc::BindingSpec kTbl_BindingSpec_f9a57976efb8[4] = {
-    {1, 0x0006},
-    {1, 0xFC11},
-    {2, 0x0006},
-    {2, 0xFC11},
-};
 constexpr ::zhc::BindingSpec kTbl_BindingSpec_fac588940e7e[2] = {
     { 1, 0x0006 },  // genOnOff (z2m configure)
     { 1, 0x0008 },  // genLevelCtrl (z2m configure)
@@ -1114,9 +1107,6 @@ constexpr ::zhc::EndpointLabel kTbl_EndpointLabel_7d056f1afaed[3] = {
 };
 constexpr ::zhc::EndpointLabel kTbl_EndpointLabel_7f796e9de49f[1] = {
  {"light", 2} 
-};
-constexpr ::zhc::EndpointLabel kTbl_EndpointLabel_80422050f758[7] = {
- {"l1", 1}, {"l2", 1}, {"l3", 1}, {"l4", 1}, {"state", 1}, {"backlight", 1}, {"induction", 1} 
 };
 constexpr ::zhc::EndpointLabel kTbl_EndpointLabel_8a5c716889b4[3] = {
  {"1", 1}, {"2", 2}, {"3", 3} 
@@ -1542,33 +1532,6 @@ constexpr ::zhc::Expose kTbl_Expose_398543078576[5] = {
 };
 constexpr ::zhc::Expose kTbl_Expose_3a41b90237a5[1] = {
     {"occupancy", ExposeType::Binary, Access::State, nullptr, nullptr, nullptr, 0},
-};
-constexpr ::zhc::Expose kTbl_Expose_3ae993967908[25] = {
-    {"state", ExposeType::Binary, Access::StateSet, nullptr, nullptr, nullptr, 0},
-    {"action", ExposeType::Binary, Access::State, nullptr, nullptr, nullptr, 0},
-    {"system_mode", ExposeType::Numeric, Access::State, nullptr, nullptr, nullptr, 0},
-    {"preset", ExposeType::Numeric, Access::State, nullptr, nullptr, nullptr, 0},
-    {"current_heating_setpoint", ExposeType::Numeric, Access::State, nullptr, nullptr, nullptr, 0},
-    {"local_temperature", ExposeType::Numeric, Access::State, nullptr, nullptr, nullptr, 0},
-    {"battery", ExposeType::Numeric, Access::State, nullptr, nullptr, nullptr, 0},
-    {"child_lock", ExposeType::Binary, Access::StateSet, nullptr, nullptr, nullptr, 0},
-    {"eco_temperature", ExposeType::Numeric, Access::State, nullptr, nullptr, nullptr, 0},
-    {"comfort_temperature", ExposeType::Numeric, Access::State, nullptr, nullptr, nullptr, 0},
-    {"frost_temperature", ExposeType::Numeric, Access::State, nullptr, nullptr, nullptr, 0},
-    {"temperature_sensitivity", ExposeType::Numeric, Access::State, nullptr, nullptr, nullptr, 0},
-    {"holiday_temperature", ExposeType::Numeric, Access::State, nullptr, nullptr, nullptr, 0},
-    {"window_detection", ExposeType::Binary, Access::StateSet, nullptr, nullptr, nullptr, 0},
-    {"window_open", ExposeType::Binary, Access::StateSet, nullptr, nullptr, nullptr, 0},
-    {"alarm_switch", ExposeType::Binary, Access::StateSet, nullptr, nullptr, nullptr, 0},
-    {"frost_protection", ExposeType::Binary, Access::StateSet, nullptr, nullptr, nullptr, 0},
-    {"schedule_monday", ExposeType::String, Access::StateSet, nullptr, "Schedule for monday, example: \"HH:MM/C HH:MM/C HH:MM/C HH:MM/C HH:MM/C HH:MM/C\"", nullptr, 0},
-    {"schedule_tuesday", ExposeType::String, Access::StateSet, nullptr, "Schedule for tuesday, example: \"HH:MM/C HH:MM/C HH:MM/C HH:MM/C HH:MM/C HH:MM/C\"", nullptr, 0},
-    {"schedule_wednesday", ExposeType::String, Access::StateSet, nullptr, "Schedule for wednesday, example: \"HH:MM/C HH:MM/C HH:MM/C HH:MM/C HH:MM/C HH:MM/C\"", nullptr, 0},
-    {"schedule_thursday", ExposeType::String, Access::StateSet, nullptr, "Schedule for thursday, example: \"HH:MM/C HH:MM/C HH:MM/C HH:MM/C HH:MM/C HH:MM/C\"", nullptr, 0},
-    {"schedule_friday", ExposeType::String, Access::StateSet, nullptr, "Schedule for friday, example: \"HH:MM/C HH:MM/C HH:MM/C HH:MM/C HH:MM/C HH:MM/C\"", nullptr, 0},
-    {"schedule_saturday", ExposeType::String, Access::StateSet, nullptr, "Schedule for saturday, example: \"HH:MM/C HH:MM/C HH:MM/C HH:MM/C HH:MM/C HH:MM/C\"", nullptr, 0},
-    {"schedule_sunday", ExposeType::String, Access::StateSet, nullptr, "Schedule for sunday, example: \"HH:MM/C HH:MM/C HH:MM/C HH:MM/C HH:MM/C HH:MM/C\"", nullptr, 0},
-    {"local_temperature_calibration", ExposeType::Numeric, Access::State, nullptr, nullptr, nullptr, 0},
 };
 // Valves (the first two words) and vents, by the words they report.
 constexpr const char* kCoverStates[] = { "OPEN", "CLOSE", "STOP" };
@@ -2076,21 +2039,6 @@ constexpr ::zhc::Expose kTbl_Expose_7b24a0d06fc2[4] = {
     {"device_temperature", ExposeType::Numeric, Access::State, "°C", nullptr, nullptr, 0},
     {"power_outage_count", ExposeType::Numeric, Access::State, nullptr, nullptr, nullptr, 0},
 };
-constexpr ::zhc::Expose kTbl_Expose_7ce37539faa4[13] = {
-    {"state", ExposeType::Binary, Access::StateSet, nullptr, nullptr, nullptr, 0},
-    {"action", ExposeType::Binary, Access::State, nullptr, nullptr, nullptr, 0},
-    {"state_l1", ExposeType::Binary, Access::StateSet, nullptr, nullptr, nullptr, 0},
-    {"state_l2", ExposeType::Binary, Access::StateSet, nullptr, nullptr, nullptr, 0},
-    {"state_l3", ExposeType::Binary, Access::StateSet, nullptr, nullptr, nullptr, 0},
-    {"countdown_l1", ExposeType::Numeric, Access::State, nullptr, nullptr, nullptr, 0},
-    {"countdown_l2", ExposeType::Numeric, Access::State, nullptr, nullptr, nullptr, 0},
-    {"countdown_l3", ExposeType::Numeric, Access::State, nullptr, nullptr, nullptr, 0},
-    {"relay_status", ExposeType::Numeric, Access::State, nullptr, nullptr, nullptr, 0},
-    {"backlight_mode", ExposeType::Binary, Access::StateSet, nullptr, nullptr, nullptr, 0},
-    {"test_bit", ExposeType::Numeric, Access::State, nullptr, nullptr, nullptr, 0},
-    {"child_lock", ExposeType::Binary, Access::StateSet, nullptr, nullptr, nullptr, 0},
-    {"backlight_brightness", ExposeType::Numeric, Access::State, nullptr, nullptr, nullptr, 0},
-};
 constexpr ::zhc::Expose kTbl_Expose_7d2eab8d1a47[2] = {
     {"occupancy", ExposeType::Binary, Access::State, nullptr, nullptr, nullptr, 0},
     {"battery_low", ExposeType::Binary, Access::State, nullptr, nullptr, nullptr, 0},
@@ -2300,16 +2248,6 @@ constexpr ::zhc::Expose kTbl_Expose_9fb70543eb37[6] = {
     ::zhc::generic::kExposeColorTempStartup,
     {"color_temp", ExposeType::Numeric, Access::StateSet, "mired", nullptr, nullptr, 0, ExposeCategory::State, 200, 454},
     {"color_mode", ExposeType::Enum, Access::State, nullptr, nullptr, ::zhc::generic::kColorModes, sizeof(::zhc::generic::kColorModes) / sizeof(::zhc::generic::kColorModes[0])},
-};
-constexpr ::zhc::Expose kTbl_Expose_a0ada5032277[8] = {
-    {"state", ExposeType::Binary, Access::StateSet, nullptr, nullptr, nullptr, 0},
-    {"action", ExposeType::Binary, Access::State, nullptr, nullptr, nullptr, 0},
-    {"occupancy", ExposeType::Binary, Access::StateSet, nullptr, nullptr, nullptr, 0},
-    {"illuminance", ExposeType::Numeric, Access::State, nullptr, nullptr, nullptr, 0},
-    {"battery", ExposeType::Numeric, Access::State, nullptr, nullptr, nullptr, 0},
-    {"usb_power", ExposeType::Binary, Access::StateSet, nullptr, nullptr, nullptr, 0},
-    {"switch", ExposeType::Binary, Access::StateSet, nullptr, nullptr, nullptr, 0},
-    {"fading_time", ExposeType::Numeric, Access::State, nullptr, nullptr, nullptr, 0},
 };
 constexpr ::zhc::Expose kTbl_Expose_a32fe48727d9[4] = {
     {"energy", ExposeType::Numeric, Access::State, "kWh", nullptr, nullptr, 0},
@@ -2818,11 +2756,6 @@ constexpr ::zhc::Expose kTbl_Expose_dc2b4a0defab[13] = {
     {"sleep", ExposeType::Binary, Access::StateSet, nullptr, nullptr, nullptr, 0},
     {"radar_switch", ExposeType::Binary, Access::StateSet, nullptr, nullptr, nullptr, 0},
 };
-constexpr ::zhc::Expose kTbl_Expose_dd631d0a7d6c[3] = {
-    {"alarm", ExposeType::Binary, Access::State, nullptr, nullptr, nullptr, 0},
-    {"tamper", ExposeType::Binary, Access::State, nullptr, nullptr, nullptr, 0},
-    {"battery_low", ExposeType::Binary, Access::State, nullptr, nullptr, nullptr, 0},
-};
 constexpr ::zhc::Expose kTbl_Expose_e044022459cc[7] = {
     {"state", ExposeType::Binary, Access::StateSet, nullptr, nullptr, nullptr, 0},
     {"energy", ExposeType::Numeric, Access::State, "kWh", nullptr, nullptr, 0},
@@ -2865,16 +2798,6 @@ constexpr ::zhc::Expose kTbl_Expose_e1d2cfb54ef1[6] = {
     {"device_temperature", ExposeType::Numeric, Access::State, "°C", nullptr, nullptr, 0},
     ::zhc::lumi::kLumiExposePowerOutageMemory,
 };
-constexpr ::zhc::Expose kTbl_Expose_e41cd058703f[8] = {
-    {"state", ExposeType::Binary, Access::StateSet, nullptr, nullptr, nullptr, 0},
-    {"action", ExposeType::Binary, Access::State, nullptr, nullptr, nullptr, 0},
-    {"countdown", ExposeType::Numeric, Access::State, nullptr, nullptr, nullptr, 0},
-    {"relay_status", ExposeType::Numeric, Access::State, nullptr, nullptr, nullptr, 0},
-    {"backlight_mode", ExposeType::Binary, Access::StateSet, nullptr, nullptr, nullptr, 0},
-    {"test_bit", ExposeType::Numeric, Access::State, nullptr, nullptr, nullptr, 0},
-    {"child_lock", ExposeType::Binary, Access::StateSet, nullptr, nullptr, nullptr, 0},
-    {"backlight_brightness", ExposeType::Numeric, Access::State, nullptr, nullptr, nullptr, 0},
-};
 constexpr ::zhc::Expose kTbl_Expose_e65f2da9d075[5] = {
     {"battery", ExposeType::Numeric, Access::State, "%", nullptr, nullptr, 0},
     {"voltage", ExposeType::Numeric, Access::State, "mV", nullptr, nullptr, 0},
@@ -2904,11 +2827,6 @@ constexpr ::zhc::Expose kTbl_Expose_ee2a9c8ed41f[1] = {
 constexpr ::zhc::Expose kTbl_Expose_ee9fde60f773[2] = {
     {"state_left", ExposeType::Binary, Access::StateSet, nullptr, nullptr, nullptr, 0},
     {"state_right", ExposeType::Binary, Access::StateSet, nullptr, nullptr, nullptr, 0},
-};
-constexpr ::zhc::Expose kTbl_Expose_f088434ffc7f[3] = {
-    {"local_temperature", ExposeType::Numeric, Access::State, "°C", nullptr, nullptr, 0},
-    {"current_heating_setpoint", ExposeType::Numeric, Access::StateSet, "°C", nullptr, nullptr, 0},
-    {"system_mode", ExposeType::Binary, Access::StateSet, nullptr, nullptr, nullptr, 0},
 };
 constexpr ::zhc::Expose kTbl_Expose_f0955a04447b[6] = {
     {"state", ExposeType::Binary, Access::StateSet, nullptr, nullptr, nullptr, 0},
@@ -3363,14 +3281,6 @@ constexpr const ::zhc::FzConverter* kTbl_FzPtr_4f3178e0eb78[3] = {
     &::zhc::generic::kFzElectricalMeasurement,
     &::zhc::generic::kFzPowerOnBehavior1,
 };
-constexpr const ::zhc::FzConverter* kTbl_FzPtr_522d0e1fab1a[6] = {
-    &::zhc::generic::kFzOnOff,
-    &::zhc::generic::kFzTemperature,
-    &::zhc::generic::kFzHumidity,
-    &::zhc::generic::kFzIlluminance,
-    &::zhc::generic::kFzOccupancy,   // msOccupancySensing 0x0406 → occupancy (z2m fz.occupancy)
-    &::zhc::generic::kFzCO2,         // msCO2 0x040D → co2 ppm        (z2m fz.co2)
-};
 constexpr const ::zhc::FzConverter* kTbl_FzPtr_525b2a246240[3] = {
     &::zhc::generic::kFzOnOff,
     &::zhc::tuya::kFzTuyaPowerOnBehavior2,
@@ -3480,9 +3390,6 @@ constexpr const ::zhc::FzConverter* kTbl_FzPtr_66755e24bd18[3] = {
     &::zhc::lumi::kFzLumiManuContact,
     &::zhc::lumi::kFzLumiContact,
 };
-constexpr const ::zhc::FzConverter* kTbl_FzPtr_66e31b02af5a[1] = {
-    &::zhc::generic::kFzCoverPosition,
-};
 constexpr const ::zhc::FzConverter* kTbl_FzPtr_6758692495a4[5] = {
     &::zhc::generic::kFzOnOff,
     &::zhc::generic::kFzBrightness,
@@ -3548,10 +3455,6 @@ constexpr const ::zhc::FzConverter* kTbl_FzPtr_71b33c00f23d[6] = {
     &::zhc::generic::kFzCommandStep, &::zhc::generic::kFzCommandStepWithOnOff,            // brightness_step_up / _down
     &::zhc::generic::kFzCommandStepColorTemp,   // color_temperature_step_up / _down
 };
-constexpr const ::zhc::FzConverter* kTbl_FzPtr_7269c8309c42[2] = {
-    &::zhc::generic::kFzIasZone,
-    &::zhc::generic::kFzBattery,
-};
 constexpr const ::zhc::FzConverter* kTbl_FzPtr_72e83ea00280[11] = {
     &::zhc::generic::kFzCommandOn,
     &::zhc::generic::kFzCommandOff,
@@ -3616,9 +3519,6 @@ constexpr const ::zhc::FzConverter* kTbl_FzPtr_7b253cd3edb6[13] = {
 constexpr const ::zhc::FzConverter* kTbl_FzPtr_7baa70ce26a9[2] = {
     &::zhc::generic::kFzBattery,
     &::zhc::generic::kFzIasCoAlarm,
-};
-constexpr const ::zhc::FzConverter* kTbl_FzPtr_7c89b671ebb9[1] = {
-    &::zhc::generic::kFzThermostat,
 };
 constexpr const ::zhc::FzConverter* kTbl_FzPtr_7fbfa93257c8[8] = {
     &::zhc::generic::kFzOnOff,
@@ -4126,12 +4026,6 @@ constexpr ::zhc::ReportingSpec kTbl_ReportingSpec_00f9c9f6cae3[4] = {
 };
 constexpr ::zhc::ReportingSpec kTbl_ReportingSpec_017f9a6836a2[1] = {
     {4, 0x0702, 0x0400, 0x2A, 5, 3600, 1, 0},
-};
-constexpr ::zhc::ReportingSpec kTbl_ReportingSpec_06eda0722cec[4] = {
-    {1, 0x0006, 0x0000, 0x10, 1, 1800, 0, 0},
-    {2, 0x0006, 0x0000, 0x10, 1, 1800, 0, 0},
-    {1, 0xFC11, 0x0016, 0x20, 0, 3600, 1, 0},
-    {2, 0xFC11, 0x0016, 0x20, 0, 3600, 1, 0},
 };
 constexpr ::zhc::ReportingSpec kTbl_ReportingSpec_0c3ff98559ba[1] = {
     {2, 0x0702, 0x0400, 0x2A, 5, 3600, 1, 0},
@@ -4671,9 +4565,6 @@ constexpr ::zhc::ReportingSpec kTbl_ReportingSpec_f876cab142f4[5] = {
     {1, 0x0400, 0x0000, 0x21, 0, 21600, 0, 0x0000},
     {1, 0x0402, 0x0000, 0x29, 0, 21600, 0, 0x0000},
     {1, 0x0405, 0x0000, 0x21, 0, 21600, 0, 0x0000},
-};
-constexpr ::zhc::ReportingSpec kTbl_ReportingSpec_f99d41822509[1] = {
-    {1, 0x0702, 0x0000, 0x25, 5, 3600, 257, 0},
 };
 constexpr ::zhc::ReportingSpec kTbl_ReportingSpec_fa2cea9fa098[2] = {
     {1, 0x0001, 0x0021, 0x20, 3600, 65000, 10, 0},
@@ -5342,9 +5233,6 @@ constexpr ::zhc::WhiteLabel kTbl_WhiteLabel_0e674dc2b140[7] = {
     {"THALEOS","TRV06-AT"},
     {"Echos","Eco-4160"},
 };
-constexpr ::zhc::WhiteLabel kTbl_WhiteLabel_0f262bf11d2c[1] = {
-    {"Nova Digital","WS-US-ZB"},
-};
 constexpr ::zhc::WhiteLabel kTbl_WhiteLabel_10518e686ca6[2] = {
     {"Tuya","ZT24"},
     {"Tuya","ZX24"},
@@ -5372,10 +5260,6 @@ constexpr ::zhc::WhiteLabel kTbl_WhiteLabel_14e1c2039615[18] = {
     {"Mercator Ikuü","SSWD01"},
     {"Moes","ZS-USD"},
     {"Moes","EDM-1ZBB-EU"},
-};
-constexpr ::zhc::WhiteLabel kTbl_WhiteLabel_18854942c462[2] = {
-    {"MatSee Plus","PJ-ZGD01"},
-    {"Moes","ZM-102-M"},
 };
 constexpr ::zhc::WhiteLabel kTbl_WhiteLabel_193206c545ea[3] = {
     {"Moes","ZS-SR-EUD-2"},
@@ -5439,12 +5323,6 @@ constexpr ::zhc::WhiteLabel kTbl_WhiteLabel_6bac95eace5c[2] = {
     {"id3","GTZ06"},
     {"AVATTO","TRV07"},
 };
-constexpr ::zhc::WhiteLabel kTbl_WhiteLabel_70a7a5458c26[4] = {
-    {"Norklmes","MKS-CM-W5"},
-    {"Somgoms","ZSQB-SMB-ZB"},
-    {"Moes","WS-EUB1-ZG"},
-    {"AVATTO","ZGB-WS-EU"},
-};
 constexpr ::zhc::WhiteLabel kTbl_WhiteLabel_71312a29339c[4] = {
     {"Tuya","MTG275-ZB-RL"},
     {"Tuya","MTG035-ZB-RL"},
@@ -5464,9 +5342,6 @@ constexpr ::zhc::WhiteLabel kTbl_WhiteLabel_7a51ff1a6819[2] = {
 constexpr ::zhc::WhiteLabel kTbl_WhiteLabel_7eb180aebc1e[1] = {
     {"Moes","MS-105-M"},
 };
-constexpr ::zhc::WhiteLabel kTbl_WhiteLabel_7f4da36dd7be[1] = {
-    {"Shawader","SMKG-1KNL-US/TZB-W"},
-};
 constexpr ::zhc::WhiteLabel kTbl_WhiteLabel_7ffd8a1ba687[1] = {
     {"Nous","E8"},
 };
@@ -5484,9 +5359,6 @@ constexpr ::zhc::WhiteLabel kTbl_WhiteLabel_8451b08a21e7[3] = {
 };
 constexpr ::zhc::WhiteLabel kTbl_WhiteLabel_86ad0628dfca[1] = {
     {"iHseno","TY_24G_Sensor_V2"},
-};
-constexpr ::zhc::WhiteLabel kTbl_WhiteLabel_8780124cbc72[1] = {
-    {"LoraTap","GDC311ZBQ1"},
 };
 constexpr ::zhc::WhiteLabel kTbl_WhiteLabel_87f19c66379e[1] = {
  {"Liwokit", "Fan+Light-01"} 
@@ -5539,32 +5411,6 @@ constexpr ::zhc::WhiteLabel kTbl_WhiteLabel_ae4a892519fd[1] = {
 constexpr ::zhc::WhiteLabel kTbl_WhiteLabel_b5a52adace9c[1] = {
     {"Lincukoo","W10-Z10T"},
 };
-constexpr ::zhc::WhiteLabel kTbl_WhiteLabel_bb254a9e0425[24] = {
-    {"Yushun","YS-MT750L"},
-    {"Shenzhen Golden Security Technology","GM46"},
-    {"Roximo","CRTZ01"},
-    {"Somgoms","ZSTY-SM-1DMZG-US-W_1"},
-    {"HUARUI","CMD900LE"},
-    {"Novato","WPK"},
-    {"Zemismart","ZMS1-TYZ"},
-    {"Trublockout","TB25-DC-10/25Z"},
-    {"Yushun","YS-MT750"},
-    {"Zemismart","ZM79E-DT"},
-    {"Binthen","BCM100D"},
-    {"Binthen","CV01A"},
-    {"Zemismart","M515EGB"},
-    {"Oz Smart Things","ZM85EL-1Z"},
-    {"Tuya","M515EGZT"},
-    {"Tuya","DT82LEMA-1.2N"},
-    {"Tuya","ZD82TN"},
-    {"Larkkey","ZSTY-SM-1SRZG-EU"},
-    {"Zemismart","AM43"},
-    {"Zemismart","M2805EGBZTN"},
-    {"Zemismart","BCM500DS-TYZ"},
-    {"A-OK","AM25"},
-    {"Alutech","AM/R-Sm"},
-    {"Quoya","AT8510-TY"},
-};
 constexpr ::zhc::WhiteLabel kTbl_WhiteLabel_bf3f7ec3e6df[10] = {
     {"Moes","ZTRV-ZX-TV01-MS"},
     {"Moes","TV01-ZB"},
@@ -5577,26 +5423,11 @@ constexpr ::zhc::WhiteLabel kTbl_WhiteLabel_bf3f7ec3e6df[10] = {
     {"Tesla Smart","TSL-TRV-TV05ZG"},
     {"Unknown/id3.pl","GTZ08"},
 };
-constexpr ::zhc::WhiteLabel kTbl_WhiteLabel_c14ab48e0529[2] = {
-    {"Zemismart","BCM100DB"},
-    {"Nova Digital","ZBCMR-01"},
-};
 constexpr ::zhc::WhiteLabel kTbl_WhiteLabel_c20459d4c1f7[1] = {
     {"Lerlink","T2-Z67/T2-W67"},
 };
 constexpr ::zhc::WhiteLabel kTbl_WhiteLabel_c655cf8b0df6[1] = {
     {"Nous","E10"},
-};
-constexpr ::zhc::WhiteLabel kTbl_WhiteLabel_caec1a8f67e8[9] = {
-    {"Immax","07732L"},
-    {"Emos","P5630S"},
-    {"THALEOS","HY368"},
-    {"Moes","HY368"},
-    {"Moes","HY369RT"},
-    {"SHOJZJ","378RT"},
-    {"Silvercrest","TVR01"},
-    {"Immax","07732B"},
-    {"Evolveo","Heat M30"},
 };
 constexpr ::zhc::WhiteLabel kTbl_WhiteLabel_cf2b8078b6d8[1] = {
     {"Adaprox","TS0001_fingerbot_1"},
