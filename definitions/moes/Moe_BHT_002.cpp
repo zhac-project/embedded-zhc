@@ -25,8 +25,9 @@
 //   43   sensor                         IN / AL / OU
 //  101   program                        z2m's composite as JSON text {weekdays_p1_hour, …_minute,
 //                                       …_temperature (byte / 2), … sunday_p4_temperature}; a write
-//                                       merges into the kept program (z2m: none kept → nothing sent)
-//                                       and sends all 36 bytes (W6-T6a2)
+//                                       merges into the kept program and sends all 36 bytes; a value
+//                                       in neither is refused (z2m: none kept → nothing sent; here a
+//                                       write of all 36 needs none)
 //
 // preset writes DP2 and DP3 in one setData frame (z2m sends two frames).
 // Not ported: forceTimeUpdates (z2m pushes the time hourly), z2m's per-ID
@@ -109,28 +110,31 @@ bool program_fz(const TuyaDpMapEntry& e, const Value& raw, RuntimeContext&, Payl
     return true;
 }
 // moes_thermostat_program_schedule: {...meta.state.program, ...value}, then Math.floor(hour / minute),
-// Math.round(temperature * 2), Buffer.from (low byte; NaN → 0). No kept program → z2m sends nothing.
+// Math.round(temperature * 2), Buffer.from (low byte). No kept program → z2m sends nothing; here a write that
+// holds all 36 values goes out, as the hub forgets a long text at a restart and the thermostat may not report it again.
 bool tz_program(std::string_view, const Value& in, const TzConverter&, const PreparedDefinition&, RuntimeContext& ctx,
                 std::span<std::uint8_t> out, std::size_t& out_size) {
     out_size = 0;
-    if (in.type != ValueType::StringRef || !in.str || !ctx.state_text) return false;
+    if (in.type != ValueType::StringRef || !in.str) return false;
     ::zhc::JsonSpan set{}, kept{};
     if (!::zhc::json_parse(in.str, ::zhc::kTextMax + 1, set) || set.kind() != '{') return false;
     ZHC_PSRAM_BSS static char k[::zhc::kTextMax + 2];
-    if (!ctx.state_text(ctx.device_index, "program", k, sizeof k)) return false;
-    const char* kt = k[0] == ::zhc::kJsonTextMark ? k + 1 : k;
-    if (!::zhc::json_parse(kt, sizeof k - static_cast<std::size_t>(kt - k), kept) || kept.kind() != '{') return false;
+    bool have = ctx.state_text && ctx.state_text(ctx.device_index, "program", k, sizeof k);
+    if (have) {
+        const char* kt = k[0] == ::zhc::kJsonTextMark ? k + 1 : k;
+        have = ::zhc::json_parse(kt, sizeof k - static_cast<std::size_t>(kt - k), kept) && kept.kind() == '{';
+    }
     if (out.size() < 9 + 36) return false;
     const std::uint8_t head[] = {0x01, 0x00, 0x00, 0x00, 0x01, 101, 0x00, 0x00, 36};
     std::memcpy(out.data(), head, sizeof head);
     for (std::size_t i = 0; i < 36; ++i) {
         ::zhc::JsonSpan m{};
         double d = NAN;
-        if (::zhc::json_member(set, kProgramKeys[i], m) || ::zhc::json_member(kept, kProgramKeys[i], m)) {
-            if (!::zhc::json_number(m, d)) d = ::zhc::json_is_null(m) ? 0 : NAN;
-        }
-        d = i % 3 == 2 ? std::floor(d * 2 + 0.5) : std::floor(d);
-        out[9 + i] = std::isfinite(d) ? static_cast<std::uint8_t>(static_cast<std::int64_t>(d)) : 0;
+        // A value in neither, or not a number, is refused: never sent as 00:00 or 0 degrees.
+        if ((!::zhc::json_member(set, kProgramKeys[i], m) && !(have && ::zhc::json_member(kept, kProgramKeys[i], m))) ||
+            !::zhc::json_number(m, d) || !std::isfinite(d))
+            return false;
+        out[9 + i] = static_cast<std::uint8_t>(static_cast<std::int64_t>(i % 3 == 2 ? std::floor(d * 2 + 0.5) : std::floor(d)));
     }
     out_size = 9 + 36;
     return true;
