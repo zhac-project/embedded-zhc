@@ -96,7 +96,7 @@ constexpr Expose kAutoExposes[] = {
     {"program_mode", ExposeType::Enum, Access::StateSet, nullptr, nullptr, kAutoExposes_program_mode_values, sizeof(kAutoExposes_program_mode_values)/sizeof(kAutoExposes_program_mode_values[0])},
     {"deadzone_temperature", ExposeType::Numeric, Access::State, nullptr, nullptr, nullptr, 0},
     {"eco_temperature", ExposeType::Numeric, Access::State, nullptr, nullptr, nullptr, 0},
-    {"current_heating_setpoint", ExposeType::Numeric, Access::State, nullptr, nullptr, nullptr, 0},
+    {"current_heating_setpoint", ExposeType::Numeric, Access::StateSet, "°C", nullptr, nullptr, 0, ExposeCategory::State, 50, 350, 5, 1},
     {"max_temperature_limit", ExposeType::Numeric, Access::State, nullptr, nullptr, nullptr, 0},
     {"min_temperature_limit", ExposeType::Numeric, Access::State, nullptr, nullptr, nullptr, 0},
 };
@@ -108,7 +108,7 @@ extern const PreparedDefinition kDefMoes__TZE284_rlytpmij{
     .zigbee_models=kM__TZE284_rlytpmij,.zigbee_models_count=sizeof(kM__TZE284_rlytpmij)/sizeof(kM__TZE284_rlytpmij[0]),
     .manufacturer_name_prefix=nullptr,
     .manufacturer_names=kN__TZE284_rlytpmij,.manufacturer_names_count=1,
-    .model="TS0601__TZE284_rlytpmij",.vendor="Moes",
+    .model="ZHT-S01",.vendor="Moes",
     .meta=nullptr,.exposes=kAutoExposes,.exposes_count=sizeof(kAutoExposes)/sizeof(kAutoExposes[0]),
     .white_labels=nullptr,.white_labels_count=0,
     .from_zigbee=kFz__TZE284_rlytpmij,

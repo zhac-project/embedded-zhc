@@ -54,10 +54,11 @@ constexpr const char* kModels_ZTS_EU_1gang[] = { "TS0601" };
 constexpr const char* kManus_ZTS_EU_1gang[] = { "_TZE200_amp6tsvy", "_TZE200_tviaymwx" };
 
 constexpr const char* kPowerOnBehaviorZ2m[] = { "off", "on", "previous" };   // z2m power_on_behavior values (W3-T2 fix round 1)
+constexpr const char* kIndicateLight[] = { "off", "switch", "position", "freeze" };
 constexpr Expose kExp_ZTS_EU_1gang[] = {
     { "state",         ExposeType::Binary,  ::zhc::Access::StateSet, nullptr, nullptr, nullptr, 0 },
     {"power_on_behavior", ExposeType::Enum, Access::StateSet, nullptr, "Controls the behavior when the device is powered on after power loss", kPowerOnBehaviorZ2m, sizeof(kPowerOnBehaviorZ2m) / sizeof(kPowerOnBehaviorZ2m[0]), ExposeCategory::Config},
-    { "indicate_light",    ExposeType::Enum, ::zhc::Access::StateSet, nullptr, nullptr, nullptr, 0 },
+    { "indicate_light",    ExposeType::Enum, ::zhc::Access::StateSet, nullptr, "Indicator light status", kIndicateLight, sizeof(kIndicateLight) / sizeof(kIndicateLight[0]) },
 };
 static constexpr const auto& kBind_ZTS_EU_1gang = ::zhc::shared_tables::kTbl_BindingSpec_4d448fc26748;
 }  // namespace

@@ -67,7 +67,7 @@ constexpr Expose kAutoExposes[] = {
     {"screen_orientation", ExposeType::Enum, Access::StateSet, nullptr, nullptr, kAutoExposes_screen_orientation_values, sizeof(kAutoExposes_screen_orientation_values)/sizeof(kAutoExposes_screen_orientation_values[0])},
     {"eco_temperature", ExposeType::Numeric, Access::State, nullptr, nullptr, nullptr, 0},
     {"eco", ExposeType::Binary, Access::StateSet, nullptr, nullptr, nullptr, 0},
-    {"current_heating_setpoint", ExposeType::Numeric, Access::State, nullptr, nullptr, nullptr, 0},
+    {"current_heating_setpoint", ExposeType::Numeric, Access::StateSet, "°C", nullptr, nullptr, 0, ExposeCategory::State, 50, 350, 5, 1},
     {"local_temperature", ExposeType::Numeric, Access::State, nullptr, nullptr, nullptr, 0},
 };
 
@@ -78,7 +78,7 @@ extern const PreparedDefinition kDefMoes__TZE200_ivdc0kwl{
     .zigbee_models=kM__TZE200_ivdc0kwl,.zigbee_models_count=sizeof(kM__TZE200_ivdc0kwl)/sizeof(kM__TZE200_ivdc0kwl[0]),
     .manufacturer_name_prefix=nullptr,
     .manufacturer_names=kN__TZE200_ivdc0kwl,.manufacturer_names_count=1,
-    .model="TS0601__TZE200_ivdc0kwl",.vendor="Moes",
+    .model="ZTRV-S01",.vendor="Moes",
     .meta=nullptr,.exposes=kAutoExposes,.exposes_count=sizeof(kAutoExposes)/sizeof(kAutoExposes[0]),
     .white_labels=nullptr,.white_labels_count=0,
     .from_zigbee=kFz__TZE200_ivdc0kwl,

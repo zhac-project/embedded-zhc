@@ -9,13 +9,10 @@
 //
 //   * occupied_cooling_setpoint     (attr 0x0011, s16, 1/100 °C → °C)
 //   * local_temperature_calibration (attr 0x0010, s8)
-//   * running_state                 (attr 0x0029, map16 enum, raw)
+//   * running_state                 (attr 0x0029, map16, z2m's words)
 //
-// Fixed by wiring the vendor `kFzZenThermostat` (definitions/zen/_shared.cpp)
-// alongside the generic decoder + kFzFanMode. The core surface
-// (local_temperature / occupied_heating_setpoint / system_mode) stays on the
-// generic `kFzThermostat` and fan_mode on the generic `kFzFanMode`; all are
-// regression-guarded here.
+// `kFzThermostatZ2m` decodes all of them now, next to the generic
+// `kFzFanMode` for fan_mode; all are regression-guarded here.
 //
 // z2m-source: zigbee-herdsman-converters/src/devices/zen.ts #Zen-01-W.
 
@@ -99,6 +96,14 @@ void check_zen01() {
     assert(def_exposes(def, "battery"));
     assert(def_exposes(def, "voltage"));
 
+    // The words running_state takes, z2m withRunningState.
+    for (std::size_t i = 0; i < def.exposes_count; ++i) {
+        const Expose& e = def.exposes[i];
+        if (std::strcmp(e.name, "running_state") != 0) continue;
+        assert(e.enum_count == 3 && std::strcmp(e.enum_values[0], "idle") == 0 &&
+               std::strcmp(e.enum_values[1], "heat") == 0 && std::strcmp(e.enum_values[2], "cool") == 0);
+    }
+
     // ── occupied_cooling_setpoint (0x0011, s16) = 0x09C4 = 2500 (25.00 °C) ──
     const std::uint8_t cool[] = {0xC4, 0x09};
     auto rc = dispatch_zcl(def, 0x0201, "hvacThermostat", kEp,
@@ -114,19 +119,19 @@ void check_zen01() {
     const Value* lv = rca.merged.find("local_temperature_calibration");
     assert(lv && lv->type == ValueType::Float && lv->f == -1.0f);
 
-    // ── running_state (0x0029, map16) = 0x0002 = "cool" (raw enum forward) ──
+    // ── running_state (0x0029, map16) = 0x0002 → "cool" ──
     const std::uint8_t rs[] = {0x02, 0x00};
     auto rrs = dispatch_zcl(def, 0x0201, "hvacThermostat", kEp,
                             attr_report(0x0029, 0x19, rs));
     const Value* rv = rrs.merged.find("running_state");
-    assert(rv && rv->type == ValueType::Uint && rv->u == 2);
+    assert(rv && rv->type == ValueType::StringRef && std::strcmp(rv->str, "cool") == 0);
 
-    // running_state = 0 ("idle") must still be emitted, not swallowed as falsy.
+    // 0 → "idle".
     const std::uint8_t idle[] = {0x00, 0x00};
     auto rid = dispatch_zcl(def, 0x0201, "hvacThermostat", kEp,
                             attr_report(0x0029, 0x19, idle));
     const Value* iv = rid.merged.find("running_state");
-    assert(iv && iv->type == ValueType::Uint && iv->u == 0);
+    assert(iv && iv->type == ValueType::StringRef && std::strcmp(iv->str, "idle") == 0);
 
     // ── Regression: core surface still decodes via generic kFzThermostat ──
     // 0x0000 LocalTemperature, s16 = 0x0834 = 2100.

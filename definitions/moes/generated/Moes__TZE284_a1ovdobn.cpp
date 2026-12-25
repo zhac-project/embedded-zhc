@@ -65,7 +65,7 @@ extern const PreparedDefinition kDefMoes__TZE284_a1ovdobn{
     .zigbee_models=kM__TZE284_a1ovdobn,.zigbee_models_count=sizeof(kM__TZE284_a1ovdobn)/sizeof(kM__TZE284_a1ovdobn[0]),
     .manufacturer_name_prefix=nullptr,
     .manufacturer_names=kN__TZE284_a1ovdobn,.manufacturer_names_count=1,
-    .model="TS0601__TZE284_a1ovdobn",.vendor="Moes",
+    .model="ZS-D1",.vendor="Moes",
     .meta=nullptr,.exposes=kAutoExposes,.exposes_count=sizeof(kAutoExposes)/sizeof(kAutoExposes[0]),
     .white_labels=nullptr,.white_labels_count=0,
     .from_zigbee=kFz__TZE284_a1ovdobn,

@@ -67,7 +67,7 @@ extern const PreparedDefinition kDefMoes__TZE200_ydkqbmpt{
     .zigbee_models=kM__TZE200_ydkqbmpt,.zigbee_models_count=sizeof(kM__TZE200_ydkqbmpt)/sizeof(kM__TZE200_ydkqbmpt[0]),
     .manufacturer_name_prefix=nullptr,
     .manufacturer_names=kN__TZE200_ydkqbmpt,.manufacturer_names_count=1,
-    .model="TS0601__TZE200_ydkqbmpt",.vendor="Moes",
+    .model="TPZ-1",.vendor="Nova Digital",
     .meta=nullptr,.exposes=kAutoExposes,.exposes_count=sizeof(kAutoExposes)/sizeof(kAutoExposes[0]),
     .white_labels=nullptr,.white_labels_count=0,
     .from_zigbee=kFz__TZE200_ydkqbmpt,

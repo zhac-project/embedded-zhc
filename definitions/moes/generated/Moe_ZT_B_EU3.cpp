@@ -35,7 +35,7 @@ constexpr TzConverter kTzDp_ZT_B_EU3{
 };
 const FzConverter* const kFz_ZT_B_EU3[] = {
     &::zhc::tuya::kFzTuyaMcuSyncTime,
-    &::zhc::tuya::kFzTuyaActionFlat,
+    &::zhc::tuya::kFzTuyaActionPerEp,
     &::zhc::generic::kFzBattery,
     &kFzDp_ZT_B_EU3,
 };

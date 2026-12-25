@@ -6,11 +6,8 @@
 namespace zhc::devices::moes {
 extern const PreparedDefinition kDefMoes_ZG_101ZL;
 extern const PreparedDefinition kDefMoes__TZ3000_2xlvlnez;
-extern const PreparedDefinition kDefMoes__TZ3000_5e235jpa;
-extern const PreparedDefinition kDefMoes__TZ3000_axpdxqgu;
 extern const PreparedDefinition kDefMoes__TZ3000_cymsnfvf;
 extern const PreparedDefinition kDefMoes__TZ3000_egvb1p2g;
-extern const PreparedDefinition kDefMoes__TZ3000_gbm10jnj;
 extern const PreparedDefinition kDefMoes__TZ3000_ja5osu5g;
 extern const PreparedDefinition kDefMoes__TZ3000_kaflzta4;
 extern const PreparedDefinition kDefMoes__TZ3000_kjfzuycl;
@@ -18,13 +15,11 @@ extern const PreparedDefinition kDefMoes__TZ3000_lrfvzq1e;
 extern const PreparedDefinition kDefMoes__TZ3210_2uk4z8ce;
 extern const PreparedDefinition kDef_UFO_R11;
 extern const PreparedDefinition kDefMoes__TZE200_127x7wnl;
-extern const PreparedDefinition kDefMoes__TZE200_1ozguk6x;
 extern const PreparedDefinition kDefMoes__TZE200_6y7kyjga;
 extern const PreparedDefinition kDefMoes__TZE200_9dhenr94;
 extern const PreparedDefinition kDefMoes__TZE200_a1ovdobn;
 extern const PreparedDefinition kDefMoes__TZE200_dq8bu0pt;
 extern const PreparedDefinition kDefMoes__TZE200_fhn3negr;
-extern const PreparedDefinition kDefMoes__TZE200_g1ib5ldv;
 extern const PreparedDefinition kDefMoes__TZE200_hmabvy81;
 extern const PreparedDefinition kDefMoes__TZE200_ivdc0kwl;
 extern const PreparedDefinition kDefMoes__TZE200_nhyj64w2;
@@ -32,8 +27,6 @@ extern const PreparedDefinition kDefMoes__TZE200_qsoecqlk;
 extern const PreparedDefinition kDefMoes__TZE200_rd8cdssd;
 extern const PreparedDefinition kDefMoes__TZE200_rlqamjhp;
 extern const PreparedDefinition kDefMoes__TZE200_stvgmdjz;
-extern const PreparedDefinition kDefMoes__TZE200_tviaymwx;
-extern const PreparedDefinition kDefMoes__TZE200_tz32mtza;
 extern const PreparedDefinition kDefMoes__TZE200_wv9ukqca;
 extern const PreparedDefinition kDefMoes__TZE200_ydkqbmpt;
 extern const PreparedDefinition kDefMoes__TZE200_z3u99qxt;
@@ -87,11 +80,8 @@ extern const PreparedDefinition* const kMoesRegistry[] = {
     &kDef_UFO_R11,
     &kDefMoes_ZG_101ZL,
     &kDefMoes__TZ3000_2xlvlnez,
-    &kDefMoes__TZ3000_5e235jpa,
-    &kDefMoes__TZ3000_axpdxqgu,
     &kDefMoes__TZ3000_cymsnfvf,
     &kDefMoes__TZ3000_egvb1p2g,
-    &kDefMoes__TZ3000_gbm10jnj,
     &kDefMoes__TZ3000_ja5osu5g,
     &kDefMoes__TZ3000_kaflzta4,
     &kDefMoes__TZ3000_kjfzuycl,
@@ -100,13 +90,11 @@ extern const PreparedDefinition* const kMoesRegistry[] = {
     // TS0601 / _TZ3210_5rta89nj: kDef_ZC_LP01 (z2m model, W6-T7c2; the generated stub is unregistered).
     // TS030F / _TZ3210_sxtfesc6: kDef_ADCBZI01 (z2m model, W6-T7c2; the generated stub is unregistered).
     &kDefMoes__TZE200_127x7wnl,
-    &kDefMoes__TZE200_1ozguk6x,
     &kDefMoes__TZE200_6y7kyjga,
     &kDefMoes__TZE200_9dhenr94,
     &kDefMoes__TZE200_a1ovdobn,
     &kDefMoes__TZE200_dq8bu0pt,
     &kDefMoes__TZE200_fhn3negr,
-    &kDefMoes__TZE200_g1ib5ldv,
     &kDefMoes__TZE200_hmabvy81,
     &kDefMoes__TZE200_ivdc0kwl,
     &kDefMoes__TZE200_nhyj64w2,
@@ -114,8 +102,6 @@ extern const PreparedDefinition* const kMoesRegistry[] = {
     &kDefMoes__TZE200_rd8cdssd,
     &kDefMoes__TZE200_rlqamjhp,
     &kDefMoes__TZE200_stvgmdjz,
-    &kDefMoes__TZE200_tviaymwx,
-    &kDefMoes__TZE200_tz32mtza,
     &kDefMoes__TZE200_wv9ukqca,
     &kDefMoes__TZE200_ydkqbmpt,
     &kDefMoes__TZE200_z3u99qxt,

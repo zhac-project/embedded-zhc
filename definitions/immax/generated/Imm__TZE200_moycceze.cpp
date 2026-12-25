@@ -50,7 +50,7 @@ extern const PreparedDefinition kDefImm__TZE200_moycceze{
     .zigbee_models=kM__TZE200_moycceze,.zigbee_models_count=sizeof(kM__TZE200_moycceze)/sizeof(kM__TZE200_moycceze[0]),
     .manufacturer_name_prefix=nullptr,
     .manufacturer_names=kN__TZE200_moycceze,.manufacturer_names_count=1,
-    .model="TS0601__TZE200_moycceze",.vendor="Immax",
+    .model="07505L",.vendor="Immax",
     .meta=nullptr,.exposes=kAutoExposes,.exposes_count=sizeof(kAutoExposes)/sizeof(kAutoExposes[0]),
     .white_labels=nullptr,.white_labels_count=0,
     .from_zigbee=kFz__TZE200_moycceze,

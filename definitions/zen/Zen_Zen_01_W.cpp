@@ -3,17 +3,10 @@
 // Tier 2: Zen Zen-01-W — graduated from generated/ for a real decoder fix.
 // Thermostat (heat + cool + fan).
 //
-// z2m wires `fz.thermostat` (full hvacThermostat surface) + `fz.fan` +
-// `fz.battery`. The generic `kFzThermostat` decodes only 0x0000 / 0x0012 /
-// 0x001C, leaving three declared exposes dead: occupied_cooling_setpoint
-// (0x0011), running_state (0x0029) and local_temperature_calibration (0x0010).
-// The vendor `kFzZenThermostat` (definitions/zen/_shared.cpp) decodes those
-// alongside the generic decoder; fan_mode stays on the generic kFzFanMode.
 // z2m-source: zen.ts #Zen-01-W.
 // W6-T4: z2m fz.thermostat names / tz.thermostat_* writers (z2m-source: zen.ts #Zen-01-W).
 #include "definitions/_generic/_shared.hpp"
 #include "definitions/_generic/thermostat_extra.hpp"
-#include "definitions/zen/_shared.hpp"
 #include "definitions/_shared_tables/tables.hpp"
 
 namespace zhc::devices::zen {
@@ -21,7 +14,6 @@ namespace {
 const FzConverter* const kFz_Zen_01_W[] = {
     &::zhc::generic::kFzBattery,
     &::zhc::generic::kFzThermostatZ2m,
-    &kFzZenThermostat,
     &::zhc::generic::kFzFanMode,
 };
 static constexpr const auto& kTz_Zen_01_W = ::zhc::shared_tables::kTbl_TzPtr_e0868bfd0e1b;
@@ -37,6 +29,7 @@ constexpr const char* kModels_Zen_01_W[] = { "Zen-01" };
 // auto-port wrongly typed them Binary and omitted the cooling setpoint,
 // running_state and calibration exposes — all now restored.
 constexpr const char* kW6V_Zen_01_W_sm_system_mode[] = {"off", "auto", "heat", "cool", "emergency_heating"};
+constexpr const char* kRunningState_Zen_01_W[] = {"idle", "heat", "cool"};
 constexpr Expose kAutoExposes[] = {
     {"battery", ExposeType::Numeric, Access::State, "%", nullptr, nullptr, 0},
     {"voltage", ExposeType::Numeric, Access::State, "mV", nullptr, nullptr, 0},
@@ -44,7 +37,7 @@ constexpr Expose kAutoExposes[] = {
     {"occupied_heating_setpoint", ExposeType::Numeric, Access::StateSet, "°C", nullptr, nullptr, 0},
     {"occupied_cooling_setpoint", ExposeType::Numeric, Access::StateSet, "°C", nullptr, nullptr, 0},
     {"local_temperature_calibration", ExposeType::Numeric, Access::StateSet, "°C", nullptr, nullptr, 0},
-    {"running_state", ExposeType::Enum, Access::State, nullptr, nullptr, nullptr, 0},
+    {"running_state", ExposeType::Enum, Access::State, nullptr, nullptr, kRunningState_Zen_01_W, sizeof(kRunningState_Zen_01_W)/sizeof(kRunningState_Zen_01_W[0])},
     {"system_mode", ExposeType::Enum, Access::StateSet, nullptr, nullptr, kW6V_Zen_01_W_sm_system_mode, sizeof(kW6V_Zen_01_W_sm_system_mode) / sizeof(kW6V_Zen_01_W_sm_system_mode[0])},
     {"fan_mode", ExposeType::Enum, Access::StateSet, nullptr, nullptr, nullptr, 0},
 };
