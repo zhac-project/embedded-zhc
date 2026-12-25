@@ -1644,6 +1644,9 @@ misaligned). The P4 rev3x image is about 94 % of its 6 MB app slot. The definiti
 - `README.md`: the library holds 5 226 device definitions from 436 manufacturers, as the supported-devices list says (the README still said 4 989 from 400).
 
 ### Fixed
+- **Moes ZTS-EU touch switches with 1 to 4 gangs: `power_on_behavior` and `indicate_light` can be set.** Both were shown
+  without the values they take, so there was nothing to choose. The device now has its product name (`ZTS-EU_2gang`, for
+  example, was `TS0601__TZE200_g1ib5ldv`). Re-interview it once after the update.
 - **Door, leak, smoke and motion sensors that stayed silent now report, among them IKEA PARASOLL and BADRING.** A Zigbee
   alarm sensor announces an alarm with a message of its own. For 37 models the hub read only a status report that many
   sensors never send, or kept the value under a name it does not show: the door opened or the water leaked, and the hub

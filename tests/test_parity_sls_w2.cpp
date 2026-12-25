@@ -2255,7 +2255,6 @@ const CRow kC5dRows[] = {
     {"TS004F__TZ3000_kaflzta4", {kBindPower, kBindOnOff}, {kRepBatteryReporting}},
     {"TS004F__TZ3000_kjfzuycl", {kBindPower, kBindOnOff}, {kRepBatteryReporting}},
     {"TS004F__TZ3000_lrfvzq1e", {kBindPower, kBindOnOff}, {kRepBatteryReporting}},
-    {"TS0601__TZE200_tviaymwx", {kBindOnOff}, {}},
     {"ZTS-EU_1gang", {kBindOnOff}, {}},
     {"SNZB-01-KF", {kBindPower}, {kRepEwelinkPct, kRepEwelinkVolt}},           // sonoff.ts ewelinkBattery
     {"SNZB-03", {kBindPower}, {kRepEwelinkPct, kRepEwelinkVolt}},

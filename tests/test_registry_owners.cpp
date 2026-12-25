@@ -5,9 +5,11 @@
 // names must come back to a definition of the same vendor: a stub of another vendor registered earlier hides the real
 // one.
 
+#include <algorithm>
 #include <cstdio>
 #include <cstdlib>
 #include <cstring>
+#include <initializer_list>
 
 #include "registry_order.hpp"
 #include "test_ctx.hpp"
@@ -96,6 +98,10 @@ void maintained_definition_wins() {
         {"TS0601", "_TZE204_xtrnjaoz", "Moes", "GM25TEQ-TYZ-2/25"},
         {"TS0601", "_TZE200_xtrnjaoz", "Moes", "GM25TEQ-TYZ-2/25"},
         {"TS0601", "_TZE284_8whfphjv", "Moes", "GM25TEQ-TYZ-2/25"},
+        {"TS0601", "_TZE200_tviaymwx", "Moes", "ZTS-EU_1gang"},
+        {"TS0601", "_TZE200_g1ib5ldv", "Moes", "ZTS-EU_2gang"},
+        {"TS0601", "_TZE200_tz32mtza", "Moes", "ZTS-EU_3gang"},
+        {"TS0601", "_TZE200_1ozguk6x", "Moes", "ZTS-EU_4gang"},
     };
     for (const Row& r : rows) {
         const zhc::PreparedDefinition* got = pick(r.model, r.manufacturer);
@@ -178,6 +184,28 @@ void maintained_definition_speaks_the_device() {
     }
 }
 
+bool lists(const zhc::PreparedDefinition& d, const char* key, std::initializer_list<const char*> words) {
+    for (std::size_t i = 0; i < d.exposes_count; ++i) {
+        const zhc::Expose& e = d.exposes[i];
+        if (std::strcmp(e.name, key) != 0 || e.enum_count != words.size()) continue;
+        return std::equal(words.begin(), words.end(), e.enum_values,
+                          [](const char* a, const char* b) { return std::strcmp(a, b) == 0; });
+    }
+    return false;
+}
+
+// The touch switches list the words their two settings take: without them a UI has nothing to offer.
+void moes_switch_settings_list_their_words() {
+    for (const char* manufacturer : {"_TZE200_tviaymwx", "_TZE200_amp6tsvy", "_TZE200_g1ib5ldv", "_TZE200_tz32mtza",
+                                     "_TZE200_1ozguk6x"}) {
+        const zhc::PreparedDefinition& d = *pick("TS0601", manufacturer);
+        if (lists(d, "power_on_behavior", {"off", "on", "previous"}) &&
+            lists(d, "indicate_light", {"off", "switch", "position", "freeze"})) continue;
+        ++g_failed;
+        std::printf("FAIL %s: power_on_behavior or indicate_light does not list its words\n", manufacturer);
+    }
+}
+
 // z2m's coverPosition() lists `state` next to `position`; a UI draws the cover buttons from it.
 void gm25_exposes_state() {
     if (shown(*pick("TS0601", "_TZE204_xtrnjaoz"), "state")) return;
@@ -192,6 +220,7 @@ int main() {
     maintained_definition_wins();
     maintained_definition_speaks_the_device();
     gm25_exposes_state();
+    moes_switch_settings_list_their_words();
     std::printf("registry_owners: %d failed\n", g_failed);
     return g_failed ? 1 : 0;
 }
