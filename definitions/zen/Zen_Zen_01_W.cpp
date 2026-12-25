@@ -29,6 +29,7 @@ constexpr const char* kModels_Zen_01_W[] = { "Zen-01" };
 // auto-port wrongly typed them Binary and omitted the cooling setpoint,
 // running_state and calibration exposes — all now restored.
 constexpr const char* kW6V_Zen_01_W_sm_system_mode[] = {"off", "auto", "heat", "cool", "emergency_heating"};
+constexpr const char* kRunningState_Zen_01_W[] = {"idle", "heat", "cool"};
 constexpr Expose kAutoExposes[] = {
     {"battery", ExposeType::Numeric, Access::State, "%", nullptr, nullptr, 0},
     {"voltage", ExposeType::Numeric, Access::State, "mV", nullptr, nullptr, 0},
@@ -36,7 +37,7 @@ constexpr Expose kAutoExposes[] = {
     {"occupied_heating_setpoint", ExposeType::Numeric, Access::StateSet, "°C", nullptr, nullptr, 0},
     {"occupied_cooling_setpoint", ExposeType::Numeric, Access::StateSet, "°C", nullptr, nullptr, 0},
     {"local_temperature_calibration", ExposeType::Numeric, Access::StateSet, "°C", nullptr, nullptr, 0},
-    {"running_state", ExposeType::Enum, Access::State, nullptr, nullptr, nullptr, 0},
+    {"running_state", ExposeType::Enum, Access::State, nullptr, nullptr, kRunningState_Zen_01_W, sizeof(kRunningState_Zen_01_W)/sizeof(kRunningState_Zen_01_W[0])},
     {"system_mode", ExposeType::Enum, Access::StateSet, nullptr, nullptr, kW6V_Zen_01_W_sm_system_mode, sizeof(kW6V_Zen_01_W_sm_system_mode) / sizeof(kW6V_Zen_01_W_sm_system_mode[0])},
     {"fan_mode", ExposeType::Enum, Access::StateSet, nullptr, nullptr, nullptr, 0},
 };

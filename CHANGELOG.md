@@ -1661,7 +1661,7 @@ misaligned). The P4 rev3x image is about 94 % of its 6 MB app slot. The definiti
   07505L, Nedis ZBHTR20WT, Onenuo 288WZ. The ids `_TZE200_ydkqbmpt`, `_TZE200_rd8cdssd` and `_TZE200_hmabvy81` are the
   Nova Digital TPZ-1, TPZ-3 and TPZ-4, as in Zigbee2MQTT.
 - **Ubisys H1 shows the heating demand the valve reports** (100 % was shown as 39 %), and **Zen Zen-01-W shows
-  `running_state` as `idle`, `heat` or `cool`**, as Zigbee2MQTT does. **Breaking for a rule that reads it:** it was the
+  `running_state` as `idle`, `heat` or `cool`** and lists these words, as Zigbee2MQTT does. **Breaking for a rule that reads it:** it was the
   number 0, 1 or 2.
 - **Door, leak, smoke and motion sensors that stayed silent now report, among them IKEA PARASOLL and BADRING.** A Zigbee
   alarm sensor announces an alarm with a message of its own. For 37 models the hub read only a status report that many

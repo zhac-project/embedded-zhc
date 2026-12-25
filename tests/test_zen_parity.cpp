@@ -96,6 +96,14 @@ void check_zen01() {
     assert(def_exposes(def, "battery"));
     assert(def_exposes(def, "voltage"));
 
+    // The words running_state takes, z2m withRunningState.
+    for (std::size_t i = 0; i < def.exposes_count; ++i) {
+        const Expose& e = def.exposes[i];
+        if (std::strcmp(e.name, "running_state") != 0) continue;
+        assert(e.enum_count == 3 && std::strcmp(e.enum_values[0], "idle") == 0 &&
+               std::strcmp(e.enum_values[1], "heat") == 0 && std::strcmp(e.enum_values[2], "cool") == 0);
+    }
+
     // ── occupied_cooling_setpoint (0x0011, s16) = 0x09C4 = 2500 (25.00 °C) ──
     const std::uint8_t cool[] = {0xC4, 0x09};
     auto rc = dispatch_zcl(def, 0x0201, "hvacThermostat", kEp,
