@@ -15,6 +15,7 @@
 #include "test_ctx.hpp"
 #include "zhc/runtime/definition_runtime.hpp"
 #include "zhc/runtime/dispatch.hpp"
+#include "zhc/zcl/decoder.hpp"
 
 namespace {
 
@@ -102,6 +103,9 @@ void maintained_definition_wins() {
         {"TS0601", "_TZE200_g1ib5ldv", "Moes", "ZTS-EU_2gang"},
         {"TS0601", "_TZE200_tz32mtza", "Moes", "ZTS-EU_3gang"},
         {"TS0601", "_TZE200_1ozguk6x", "Moes", "ZTS-EU_4gang"},
+        {"TS0041", "_TZ3000_axpdxqgu", "Moes", "ZT-B-EU1"},
+        {"TS0042", "_TZ3000_5e235jpa", "Moes", "ZT-B-EU2"},
+        {"TS0043", "_TZ3000_gbm10jnj", "Moes", "ZT-B-EU3"},
     };
     for (const Row& r : rows) {
         const zhc::PreparedDefinition* got = pick(r.model, r.manufacturer);
@@ -207,6 +211,46 @@ void moes_switch_settings_list_their_words() {
     }
 }
 
+// z2m gives the ZT-B-EU remotes a battery and a list of actions, no voltage, and binds nothing: battery reporting makes
+// remotes of this kind drop off the network.
+void moes_remotes_as_z2m() {
+    struct Row {
+        const char* model;
+        const char* manufacturer;
+        std::initializer_list<const char*> actions;
+        const char* second_button_twice;
+    };
+    const Row rows[] = {
+        {"TS0041", "_TZ3000_axpdxqgu", {"single", "double", "hold"}, "double"},
+        {"TS0042", "_TZ3000_5e235jpa", {"1_single", "1_double", "1_hold", "2_single", "2_double", "2_hold"},
+         "2_double"},
+        {"TS0043", "_TZ3000_gbm10jnj", {"1_single", "1_double", "1_hold", "2_single", "2_double", "2_hold", "3_single",
+                                        "3_double", "3_hold"},
+         "2_double"},
+    };
+    for (const Row& r : rows) {
+        const zhc::PreparedDefinition& d = *pick(r.model, r.manufacturer);
+        if (!lists(d, "action", r.actions) || !shown(d, "battery") || shown(d, "voltage") || d.bindings_count) {
+            ++g_failed;
+            std::printf("FAIL %s|%s: actions, battery, voltage or binds are not z2m's\n", r.model, r.manufacturer);
+        }
+        const std::uint8_t press[] = {0x01, 0x0C, 0xFD, 0x01};   // commandTuyaAction, 1 = double
+        zhc::InboundApsFrame raw{};
+        raw.cluster_id = 0x0006;
+        raw.src_endpoint = 2;
+        raw.dst_endpoint = 1;
+        raw.data = press;
+        zhc::DecodedMessage msg{};
+        const bool decoded = zhc::decode_frame(raw, {}, msg);
+        msg.cluster = "genOnOff";
+        const auto got = zhc::dispatch_from_zigbee(msg, {}, d, raw, test_ctx());
+        const zhc::Value* v = got.merged.find("action");
+        if (decoded && v && v->type == zhc::ValueType::StringRef && std::strcmp(v->str, r.second_button_twice) == 0) continue;
+        ++g_failed;
+        std::printf("FAIL %s|%s: a double press on endpoint 2 is not %s\n", r.model, r.manufacturer, r.second_button_twice);
+    }
+}
+
 // z2m's coverPosition() lists `state` next to `position`; a UI draws the cover buttons from it.
 void gm25_exposes_state() {
     if (shown(*pick("TS0601", "_TZE204_xtrnjaoz"), "state")) return;
@@ -222,6 +266,7 @@ int main() {
     maintained_definition_speaks_the_device();
     gm25_exposes_state();
     moes_switch_settings_list_their_words();
+    moes_remotes_as_z2m();
     std::printf("registry_owners: %d failed\n", g_failed);
     return g_failed ? 1 : 0;
 }

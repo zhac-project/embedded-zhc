@@ -6,11 +6,8 @@
 namespace zhc::devices::moes {
 extern const PreparedDefinition kDefMoes_ZG_101ZL;
 extern const PreparedDefinition kDefMoes__TZ3000_2xlvlnez;
-extern const PreparedDefinition kDefMoes__TZ3000_5e235jpa;
-extern const PreparedDefinition kDefMoes__TZ3000_axpdxqgu;
 extern const PreparedDefinition kDefMoes__TZ3000_cymsnfvf;
 extern const PreparedDefinition kDefMoes__TZ3000_egvb1p2g;
-extern const PreparedDefinition kDefMoes__TZ3000_gbm10jnj;
 extern const PreparedDefinition kDefMoes__TZ3000_ja5osu5g;
 extern const PreparedDefinition kDefMoes__TZ3000_kaflzta4;
 extern const PreparedDefinition kDefMoes__TZ3000_kjfzuycl;
@@ -83,11 +80,8 @@ extern const PreparedDefinition* const kMoesRegistry[] = {
     &kDef_UFO_R11,
     &kDefMoes_ZG_101ZL,
     &kDefMoes__TZ3000_2xlvlnez,
-    &kDefMoes__TZ3000_5e235jpa,
-    &kDefMoes__TZ3000_axpdxqgu,
     &kDefMoes__TZ3000_cymsnfvf,
     &kDefMoes__TZ3000_egvb1p2g,
-    &kDefMoes__TZ3000_gbm10jnj,
     &kDefMoes__TZ3000_ja5osu5g,
     &kDefMoes__TZ3000_kaflzta4,
     &kDefMoes__TZ3000_kjfzuycl,

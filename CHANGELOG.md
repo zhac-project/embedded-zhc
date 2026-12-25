@@ -1648,6 +1648,10 @@ misaligned). The P4 rev3x image is about 94 % of its 6 MB app slot. The definiti
   without the values they take, so there was nothing to choose. The device now has its product name (`ZTS-EU_2gang`, for
   example, was `TS0601__TZE200_g1ib5ldv`). Re-interview it once after the update.
 - **Moes SH4-ZB radiator valve (`_TZE200_fhn3negr`) shows its battery.**
+- **Moes scene remotes ZT-B-EU1, ZT-B-EU2 and ZT-B-EU3 (`_TZ3000_axpdxqgu`, `_TZ3000_5e235jpa`, `_TZ3000_gbm10jnj`)
+  follow Zigbee2MQTT.** They list their actions and show `battery`; the row `voltage` is gone, Zigbee2MQTT has none. On the
+  remotes with 2 and 3 keys an action names the key. **Breaking for a rule on such a remote:** `single`, `double` and
+  `hold` may arrive as `1_single` … `3_hold`.
 - **Door, leak, smoke and motion sensors that stayed silent now report, among them IKEA PARASOLL and BADRING.** A Zigbee
   alarm sensor announces an alarm with a message of its own. For 37 models the hub read only a status report that many
   sensors never send, or kept the value under a name it does not show: the door opened or the water leaked, and the hub
