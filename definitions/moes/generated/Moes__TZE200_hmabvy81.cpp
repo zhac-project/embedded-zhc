@@ -85,7 +85,7 @@ extern const PreparedDefinition kDefMoes__TZE200_hmabvy81{
     .zigbee_models=kM__TZE200_hmabvy81,.zigbee_models_count=sizeof(kM__TZE200_hmabvy81)/sizeof(kM__TZE200_hmabvy81[0]),
     .manufacturer_name_prefix=nullptr,
     .manufacturer_names=kN__TZE200_hmabvy81,.manufacturer_names_count=1,
-    .model="SFL02-Z-4",.vendor="Moes",
+    .model="TPZ-4",.vendor="Nova Digital",
     .meta=nullptr,.exposes=kAutoExposes,.exposes_count=sizeof(kAutoExposes)/sizeof(kAutoExposes[0]),
     .white_labels=nullptr,.white_labels_count=0,
     .from_zigbee=kFz__TZE200_hmabvy81,

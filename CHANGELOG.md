@@ -1654,7 +1654,8 @@ misaligned). The P4 rev3x image is about 94 % of its 6 MB app slot. The definiti
   `hold` may arrive as `1_single` … `3_hold`.
 - **Sixteen products show their name instead of an id such as `TS0601__TZE200_a1ovdobn`:** Moes SFL02-Z-1, SFL02-Z-3,
   SFL02-Z-4, SH4-ZB, ZHT-PT01-M-MS, ZHT-S01, ZHT-S03, ZP-LZ-FR2U, ZS-D1, ZS-D2, ZS-D3, ZTRV-S01 and ZTS-EUR-C, Immax
-  07505L, Nedis ZBHTR20WT, Onenuo 288WZ.
+  07505L, Nedis ZBHTR20WT, Onenuo 288WZ. The ids `_TZE200_ydkqbmpt`, `_TZE200_rd8cdssd` and `_TZE200_hmabvy81` are the
+  Nova Digital TPZ-1, TPZ-3 and TPZ-4, as in Zigbee2MQTT.
 - **Ubisys H1 shows the heating demand the valve reports** (100 % was shown as 39 %), and **Zen Zen-01-W shows
   `running_state` as `idle`, `heat` or `cool`**, as Zigbee2MQTT does. **Breaking for a rule that reads it:** it was the
   number 0, 1 or 2.
