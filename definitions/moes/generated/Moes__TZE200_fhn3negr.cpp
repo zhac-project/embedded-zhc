@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // Auto-generated from z2m devices/moes.ts (fingerprint TS0601 / _TZE200_fhn3negr).
 #include "definitions/tuya/_shared.hpp"
+#include "definitions/tuya/dp_extra.hpp"
 #include "definitions/tuya/extend.hpp"
 #include "definitions/_shared_tables/tables.hpp"
 #include "definitions/_shared_tables/tables_tuya.hpp"
@@ -9,8 +10,25 @@ namespace zhc::devices::moes {
 namespace {
 
 
-static constexpr const auto& kEntries__TZE200_fhn3negr = ::zhc::shared_tables::kTbl_TuyaDpMapEntry_c06687ec19d1;
-constexpr ::zhc::tuya::TuyaDatapointMap kMap__TZE200_fhn3negr{ kEntries__TZE200_fhn3negr, 15 };
+constexpr ::zhc::tuya::TuyaDpMapEntry kEntries__TZE200_fhn3negr[] = {
+    { 2, "preset", ::zhc::TuyaDpType::Enum, 1, ::zhc::shared_tables::kTbl_TuyaEnumEntry_a88e89a0e568, sizeof(::zhc::shared_tables::kTbl_TuyaEnumEntry_a88e89a0e568)/sizeof(::zhc::shared_tables::kTbl_TuyaEnumEntry_a88e89a0e568[0]) },
+    { 16, "current_heating_setpoint", ::zhc::TuyaDpType::Numeric, 2, nullptr, 0, 0 },
+    { 24, "local_temperature", ::zhc::TuyaDpType::Numeric, 10, nullptr, 0, 0 },
+    { 30, "child_lock", ::zhc::TuyaDpType::Bool, 1, nullptr, 0, 0 },
+    ::zhc::tuya::dp::battery_minus_50(34, "battery"),   // z2m scale(0, 100, 50, 150)
+    { 45, "error_status", ::zhc::TuyaDpType::Numeric, 1, nullptr, 0, 0 },
+    { 101, "comfort_temperature", ::zhc::TuyaDpType::Numeric, 2, nullptr, 0, 0 },
+    { 102, "eco_temperature", ::zhc::TuyaDpType::Numeric, 2, nullptr, 0, 0 },
+    { 104, "local_temperature_calibration", ::zhc::TuyaDpType::Numeric, 10, nullptr, 0, 0 },
+    { 105, "auto_setpoint_override", ::zhc::TuyaDpType::Numeric, 2, nullptr, 0, 0 },
+    { 106, "boost_heating", ::zhc::TuyaDpType::Bool, 1, nullptr, 0, 0 },
+    { 107, "window_detection", ::zhc::TuyaDpType::Bool, 1, nullptr, 0, 0 },
+    { 116, "open_window_temperature", ::zhc::TuyaDpType::Numeric, 2, nullptr, 0, 0 },
+    { 117, "window_detection_time", ::zhc::TuyaDpType::Numeric, 1, nullptr, 0, 0 },
+    { 118, "boost_heating_countdown", ::zhc::TuyaDpType::Numeric, 1, nullptr, 0, 0 },
+    { 120, "online", ::zhc::TuyaDpType::Bool, 1, nullptr, 0, 0 },
+};
+constexpr ::zhc::tuya::TuyaDatapointMap kMap__TZE200_fhn3negr{ kEntries__TZE200_fhn3negr, sizeof(kEntries__TZE200_fhn3negr)/sizeof(kEntries__TZE200_fhn3negr[0]) };
 constexpr FzConverter kFzDp__TZE200_fhn3negr{
     .family            = FrameFamily::TuyaDp,
     .cluster           = "manuSpecificTuya",
@@ -50,6 +68,7 @@ constexpr Expose kAutoExposes[] = {
     {"current_heating_setpoint", ExposeType::Numeric, Access::State, nullptr, nullptr, nullptr, 0},
     {"local_temperature", ExposeType::Numeric, Access::State, nullptr, nullptr, nullptr, 0},
     {"child_lock", ExposeType::Binary, Access::StateSet, nullptr, nullptr, nullptr, 0},
+    {"battery", ExposeType::Numeric, Access::State, "%", nullptr, nullptr, 0},
     {"error_status", ExposeType::Numeric, Access::State, nullptr, nullptr, nullptr, 0},
     {"comfort_temperature", ExposeType::Numeric, Access::State, nullptr, nullptr, nullptr, 0},
     {"eco_temperature", ExposeType::Numeric, Access::State, nullptr, nullptr, nullptr, 0},

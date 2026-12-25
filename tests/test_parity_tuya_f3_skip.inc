@@ -71,7 +71,7 @@ const F3Skip k_f3_skip[] = {
     {"TS0601__TZE200_ivdc0kwl", "child_lock", 'R', "LOCK|UNLOCK", "the hub lists no such key (class C, the missing-keys round); the hub refuses LOCK (z2m dp7 type 1 data 01)"},
     {"TS0601__TZE200_ivdc0kwl", "window_detection", 'R', "true|false", "the hub lists no such key (class C, the missing-keys round); the hub refuses true (z2m dp14 type 1 data 01)"},
     {"TS0601__TZE200_ivdc0kwl", "frost_protection", 'R', "ON|OFF", "the hub lists no such key (class C, the missing-keys round); the hub refuses ON (z2m dp36 type 1 data 01)"},
-    {"TS0601__TZE200_fhn3negr", "battery", 'R', "0.000000|37.000000", "the hub lists no such key (class C, the missing-keys round); the hub refuses 0.000000 (z2m dp34 type 2 data 00000032)"},
+    {"TS0601__TZE200_fhn3negr", "battery", 'R', "0.000000|37.000000", "the key is listed read-only in the hub; the hub refuses 0.000000 (z2m dp34 type 2 data 00000032)"},
     {"ZHT-SR", "system_mode", 'R', "heat", "the key is listed writable in the hub; the hub refuses heat (z2m dp1 type 1 data 01)"},
     {"TS0601__TZE204_x9usygq1", "fault", 'R', "DETECTED|NOT_DETECTED", "the key is listed read-only in the hub; the hub refuses DETECTED (z2m dp20 type 3 data 4445544543544544)"},
     {"TS0601__TZE284_rlytpmij", "system_mode", 'R', "off|heat", "the hub lists no such key (class C, the missing-keys round); the hub refuses off (z2m dp1 type 1 data 00)"},

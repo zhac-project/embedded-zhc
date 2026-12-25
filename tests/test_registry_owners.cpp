@@ -137,6 +137,7 @@ void maintained_definition_speaks_the_device() {
         {"_TZE200_zppcgbdj",  17, 2, 30, "temperature_report_interval", "30",    true},
         {"_TZE200_zppcgbdj",  19, 2,  5, "temperature_sensitivity",     "0.5",   true},
         {"_TZE200_zppcgbdj",  20, 2,  3, "humidity_sensitivity",        "3",     true},
+        {"_TZE200_fhn3negr",  34, 2, 110, "battery",                    "60",    false},   // the device counts 50..150
     };
     for (const Row& r : rows) {
         const zhc::PreparedDefinition& d = *pick("TS0601", r.manufacturer);
