@@ -9,14 +9,8 @@
 //   ubisysRemoteTemperatureValidDuration (UINT16, attr 0x0014)
 // All writes carry mfgcode 0x10F2.
 //
-// Parity fix (real gap): z2m's climate expose carries
-// `.withPiHeatingDemand(STATE_GET)` and `.withRunningMode([off,heat])`,
-// decoded by `fz.thermostat` from standard hvacThermostat attrs 0x0008
-// (PIHeatingDemand) and 0x001E (ThermostatRunningMode). The generic
-// `kFzThermostat` only decodes 0x0000 / 0x0012 / 0x001C, so both were
-// dead exposes (never populated in the shadow). Now wired to
-// `kFzUbisysThermostatExtras` (0-255 → 0-100 % remap for demand,
-// enum→string for running_mode).
+// `kFzThermostatZ2mUnmapped` = z2m fz.thermostat with meta.thermostat.dontMapPIHeatingDemand: the demand is
+// published as reported (0-100).
 // z2m-source: ubisys.ts #H1.
 // W6-T4: z2m fz.thermostat names / tz.thermostat_* writers (z2m-source: ubisys.ts #H1).
 #include "definitions/_generic/_shared.hpp"
@@ -29,7 +23,6 @@ namespace {
 const FzConverter* const kFz_H1[] = {
     &::zhc::generic::kFzBattery,
     &::zhc::generic::kFzThermostatZ2mUnmapped,
-    &::zhc::ubisys::kFzUbisysThermostatExtras,
 };
 const TzConverter* const kTz_H1[] = {
     &::zhc::generic::kTzThermostatSystemModeZ2m,
@@ -54,7 +47,6 @@ constexpr Expose kAutoExposes[] = {
     {"local_temperature", ExposeType::Numeric, Access::State, "°C", nullptr, nullptr, 0},
     {"occupied_heating_setpoint", ExposeType::Numeric, Access::StateSet, "°C", nullptr, nullptr, 0},
     {"system_mode", ExposeType::Enum, Access::StateSet, nullptr, nullptr, kW6V_H1_sm_system_mode, sizeof(kW6V_H1_sm_system_mode) / sizeof(kW6V_H1_sm_system_mode[0])},
-    // Parity fix: decoded by kFzUbisysThermostatExtras (attrs 0x0008/0x001E).
     {"pi_heating_demand", ExposeType::Numeric, Access::State, "%", nullptr, nullptr, 0},
     {"running_mode",      ExposeType::Enum,    Access::State, nullptr, nullptr, nullptr, 0},
     {"local_temperature_offset",    ExposeType::Numeric, Access::StateSet, "°C", nullptr, nullptr, 0},

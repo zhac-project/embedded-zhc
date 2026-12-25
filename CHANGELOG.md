@@ -1655,6 +1655,9 @@ misaligned). The P4 rev3x image is about 94 % of its 6 MB app slot. The definiti
 - **Sixteen products show their name instead of an id such as `TS0601__TZE200_a1ovdobn`:** Moes SFL02-Z-1, SFL02-Z-3,
   SFL02-Z-4, SH4-ZB, ZHT-PT01-M-MS, ZHT-S01, ZHT-S03, ZP-LZ-FR2U, ZS-D1, ZS-D2, ZS-D3, ZTRV-S01 and ZTS-EUR-C, Immax
   07505L, Nedis ZBHTR20WT, Onenuo 288WZ.
+- **Ubisys H1 shows the heating demand the valve reports** (100 % was shown as 39 %), and **Zen Zen-01-W shows
+  `running_state` as `idle`, `heat` or `cool`**, as Zigbee2MQTT does. **Breaking for a rule that reads it:** it was the
+  number 0, 1 or 2.
 - **Door, leak, smoke and motion sensors that stayed silent now report, among them IKEA PARASOLL and BADRING.** A Zigbee
   alarm sensor announces an alarm with a message of its own. For 37 models the hub read only a status report that many
   sensors never send, or kept the value under a name it does not show: the door opened or the water leaked, and the hub

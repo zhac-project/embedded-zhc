@@ -123,7 +123,6 @@
 #include "definitions/vsmart/_shared.hpp"
 #include "definitions/yandex/_shared.hpp"
 #include "definitions/yokis/_shared.hpp"
-#include "definitions/zen/_shared.hpp"
 #include "definitions/zosung/_shared.hpp"
 #include "definitions/zunzunbee/_shared.hpp"
 #include "zhc/color_hex.hpp"

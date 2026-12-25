@@ -10,9 +10,9 @@
 //     from standard hvacThermostat attrs 0x0008 (PIHeatingDemand) and
 //     0x001E (ThermostatRunningMode). The def only wired the generic
 //     `kFzThermostat`, which decodes 0x0000 / 0x0012 / 0x001C and skips
-//     those two — so they were dead exposes. Fixed by wiring
-//     `kFzUbisysThermostatExtras`. Unlike Danfoss, Ubisys does NOT set
-//     `dontMapPIHeatingDemand`, so demand is remapped 0-255 → 0-100 %.
+//     those two — so they were dead exposes. Both sit on
+//     `kFzThermostatZ2mUnmapped` now: Ubisys sets
+//     `dontMapPIHeatingDemand`, so demand is published as reported.
 //
 //   * J1 shutter declared only `position` and wired the generic
 //     `kFzCoverPosition` (lift attr 0x0008 only). z2m's
@@ -92,7 +92,7 @@ std::vector<std::uint8_t> attr_report(std::uint16_t attr_id, std::uint8_t type,
     return v;
 }
 
-// ── H1 TRV: pi_heating_demand (0x0008, 0-255 → 0-100 %) + running_mode
+// ── H1 TRV: pi_heating_demand (0x0008, 0-100 %) + running_mode
 //    (0x001E enum→string) + regression of the generic thermostat surface.
 void check_h1() {
     const auto& def = devices::ubisys::kDef_H1;
@@ -103,23 +103,13 @@ void check_h1() {
     assert(def_exposes(def, "occupied_heating_setpoint"));
     assert(def_exposes(def, "system_mode"));
 
-    // attr 0x0008 PIHeatingDemand, u8 (type 0x20). Ubisys does NOT set
-    // dontMapPIHeatingDemand → mapNumberRange(v, 0, 255, 0, 100) with
-    // half-up rounding (v*100+127)/255.
-    //   255 → 100 %
-    const std::uint8_t full[] = {0xFF};
+    // attr 0x0008 PIHeatingDemand, u8 (type 0x20). meta.thermostat.dontMapPIHeatingDemand: published as reported (0-100).
+    const std::uint8_t full[] = {0x64};
     auto rf = dispatch_zcl(def, 0x0201, "hvacThermostat",
                            attr_report(0x0008, 0x20, full));
     assert(rf.any_matched);
     const Value* pf = rf.merged.find("pi_heating_demand");
     assert(pf && pf->type == ValueType::Uint && pf->u == 100);
-
-    //   128 → round(128*100/255) = round(50.2) = 50 %
-    const std::uint8_t half[] = {0x80};
-    auto rh = dispatch_zcl(def, 0x0201, "hvacThermostat",
-                           attr_report(0x0008, 0x20, half));
-    const Value* ph = rh.merged.find("pi_heating_demand");
-    assert(ph && ph->u == 50);
 
     //   0 → 0 % (must still emit, not swallowed as falsy)
     const std::uint8_t zero[] = {0x00};

@@ -2477,8 +2477,8 @@ target_link_libraries(zhc_leviton_parity_tests PRIVATE zhc_definitions)
 # kFzThermostat (0x0000/0x0012/0x001C), leaving occupied_cooling_setpoint
 # (0x0011), running_state (0x0029) and local_temperature_calibration (0x0010)
 # dead — and omitted those exposes entirely while mistyping system_mode/fan_mode
-# as Binary. kFzZenThermostat (definitions/zen/_shared.cpp) now decodes those
-# alongside the generic decoder + kFzFanMode. See tests/README.md for the pattern.
+# as Binary. kFzThermostatZ2m decodes them all now, next to kFzFanMode.
+# See tests/README.md for the pattern.
 add_executable(zhc_zen_parity_tests tests/test_zen_parity.cpp)
 target_link_libraries(zhc_zen_parity_tests PRIVATE zhc_definitions)
 
@@ -2618,8 +2618,7 @@ target_link_libraries(zhc_muller_licht_parity_tests PRIVATE zhc_definitions)
 
 # Parity fixtures for the Ubisys family. H1/H10 thermostats declared
 # pi_heating_demand + running_mode exposes that the generic kFzThermostat
-# never decoded (attrs 0x0008/0x001E) — wired kFzUbisysThermostatExtras
-# (0-255 -> 0-100 % demand remap, enum->string running_mode). J1 shutter
+# never decoded (attrs 0x0008/0x001E); kFzThermostatZ2mUnmapped does. J1 shutter
 # gained a tilt axis (attr 0x0009) via kFzUbisysCoverPositionTilt. R0
 # router shed a dead on/off bundle (z2m exposes: []). All graduated to
 # Tier-2 parent overrides. See tests/README.md.
