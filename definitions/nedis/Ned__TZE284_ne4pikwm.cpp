@@ -56,7 +56,7 @@ constexpr Expose kAutoExposes[] = {
     {"local_temperature_calibration", ExposeType::Numeric, Access::State, nullptr, nullptr, nullptr, 0},
     {"child_lock", ExposeType::Binary, Access::StateSet, nullptr, nullptr, nullptr, 0},
     {"local_temperature", ExposeType::Numeric, Access::State, nullptr, nullptr, nullptr, 0},
-    {"current_heating_setpoint", ExposeType::Numeric, Access::State, nullptr, nullptr, nullptr, 0},
+    {"current_heating_setpoint", ExposeType::Numeric, Access::StateSet, "°C", nullptr, nullptr, 0, ExposeCategory::State, 50, 300, 5, 1},
     {"battery_low", ExposeType::Binary, Access::StateSet, nullptr, nullptr, nullptr, 0},
     {"leave_home", ExposeType::Binary, Access::StateSet, nullptr, nullptr, nullptr, 0},
     {"schedule_mode", ExposeType::Binary, Access::StateSet, nullptr, nullptr, nullptr, 0},

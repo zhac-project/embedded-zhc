@@ -96,7 +96,7 @@ constexpr Expose kAutoExposes[] = {
     {"program_mode", ExposeType::Enum, Access::StateSet, nullptr, nullptr, kAutoExposes_program_mode_values, sizeof(kAutoExposes_program_mode_values)/sizeof(kAutoExposes_program_mode_values[0])},
     {"deadzone_temperature", ExposeType::Numeric, Access::State, nullptr, nullptr, nullptr, 0},
     {"eco_temperature", ExposeType::Numeric, Access::State, nullptr, nullptr, nullptr, 0},
-    {"current_heating_setpoint", ExposeType::Numeric, Access::State, nullptr, nullptr, nullptr, 0},
+    {"current_heating_setpoint", ExposeType::Numeric, Access::StateSet, "°C", nullptr, nullptr, 0, ExposeCategory::State, 50, 350, 5, 1},
     {"max_temperature_limit", ExposeType::Numeric, Access::State, nullptr, nullptr, nullptr, 0},
     {"min_temperature_limit", ExposeType::Numeric, Access::State, nullptr, nullptr, nullptr, 0},
 };

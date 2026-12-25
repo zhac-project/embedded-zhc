@@ -109,7 +109,7 @@ constexpr Expose kAutoExposes[] = {
     {"upper_temp", ExposeType::Numeric, Access::State, nullptr, nullptr, nullptr, 0},
     {"child_lock", ExposeType::Binary, Access::StateSet, nullptr, nullptr, nullptr, 0},
     {"temp_unit_convert", ExposeType::Enum, Access::StateSet, nullptr, nullptr, kAutoExposes_temp_unit_convert_values, sizeof(kAutoExposes_temp_unit_convert_values)/sizeof(kAutoExposes_temp_unit_convert_values[0])},
-    {"current_heating_setpoint", ExposeType::Numeric, Access::State, nullptr, nullptr, nullptr, 0},
+    {"current_heating_setpoint", ExposeType::Numeric, Access::StateSet, "°C", nullptr, nullptr, 0, ExposeCategory::State, 50, 300, 5, 1},
     {"week_program_1", ExposeType::Numeric, Access::State, nullptr, nullptr, nullptr, 0},
     {"week_program_2", ExposeType::Numeric, Access::State, nullptr, nullptr, nullptr, 0},
     {"week_program_3", ExposeType::Numeric, Access::State, nullptr, nullptr, nullptr, 0},
