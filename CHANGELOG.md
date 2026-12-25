@@ -1652,6 +1652,9 @@ misaligned). The P4 rev3x image is about 94 % of its 6 MB app slot. The definiti
   follow Zigbee2MQTT.** They list their actions and show `battery`; the row `voltage` is gone, Zigbee2MQTT has none. On the
   remotes with 2 and 3 keys an action names the key. **Breaking for a rule on such a remote:** `single`, `double` and
   `hold` may arrive as `1_single` … `3_hold`.
+- **Sixteen products show their name instead of an id such as `TS0601__TZE200_a1ovdobn`:** Moes SFL02-Z-1, SFL02-Z-3,
+  SFL02-Z-4, SH4-ZB, ZHT-PT01-M-MS, ZHT-S01, ZHT-S03, ZP-LZ-FR2U, ZS-D1, ZS-D2, ZS-D3, ZTRV-S01 and ZTS-EUR-C, Immax
+  07505L, Nedis ZBHTR20WT, Onenuo 288WZ.
 - **Door, leak, smoke and motion sensors that stayed silent now report, among them IKEA PARASOLL and BADRING.** A Zigbee
   alarm sensor announces an alarm with a message of its own. For 37 models the hub read only a status report that many
   sensors never send, or kept the value under a name it does not show: the door opened or the water leaked, and the hub

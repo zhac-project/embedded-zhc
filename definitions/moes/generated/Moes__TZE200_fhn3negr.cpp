@@ -89,7 +89,7 @@ extern const PreparedDefinition kDefMoes__TZE200_fhn3negr{
     .zigbee_models=kM__TZE200_fhn3negr,.zigbee_models_count=sizeof(kM__TZE200_fhn3negr)/sizeof(kM__TZE200_fhn3negr[0]),
     .manufacturer_name_prefix=nullptr,
     .manufacturer_names=kN__TZE200_fhn3negr,.manufacturer_names_count=1,
-    .model="TS0601__TZE200_fhn3negr",.vendor="Moes",
+    .model="SH4-ZB",.vendor="Moes",
     .meta=nullptr,.exposes=kAutoExposes,.exposes_count=sizeof(kAutoExposes)/sizeof(kAutoExposes[0]),
     .white_labels=nullptr,.white_labels_count=0,
     .from_zigbee=kFz__TZE200_fhn3negr,

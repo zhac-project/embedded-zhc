@@ -61,7 +61,7 @@ extern const PreparedDefinition kDefMoes__TZE284_5slehgeo{
     .zigbee_models=kM_EURC,.zigbee_models_count=sizeof(kM_EURC)/sizeof(kM_EURC[0]),
     .manufacturer_name_prefix=nullptr,
     .manufacturer_names=kN_EURC, .manufacturer_names_count=1,
-    .model="TS0601__TZE284_5slehgeo", .vendor="Moes",
+    .model="ZTS-EUR-C", .vendor="Moes",
     .meta=nullptr, .exposes=kExp_EURC, .exposes_count=sizeof(kExp_EURC)/sizeof(kExp_EURC[0]),
     .white_labels=nullptr, .white_labels_count=0,
     .from_zigbee=kFz_EURC, .from_zigbee_count=sizeof(kFz_EURC)/sizeof(kFz_EURC[0]),

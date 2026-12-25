@@ -67,7 +67,7 @@ extern const PreparedDefinition kDefMoes__TZE200_stvgmdjz{
     .zigbee_models=kM__TZE200_stvgmdjz,.zigbee_models_count=sizeof(kM__TZE200_stvgmdjz)/sizeof(kM__TZE200_stvgmdjz[0]),
     .manufacturer_name_prefix=nullptr,
     .manufacturer_names=kN__TZE200_stvgmdjz,.manufacturer_names_count=sizeof(kN__TZE200_stvgmdjz)/sizeof(kN__TZE200_stvgmdjz[0]),
-    .model="TS0601__TZE200_stvgmdjz",.vendor="Moes",
+    .model="SFL02-Z-1",.vendor="Moes",
     .meta=nullptr,.exposes=kAutoExposes,.exposes_count=sizeof(kAutoExposes)/sizeof(kAutoExposes[0]),
     .white_labels=nullptr,.white_labels_count=0,
     .from_zigbee=kFz__TZE200_stvgmdjz,

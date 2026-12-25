@@ -26,7 +26,7 @@ extern const PreparedDefinition kDefMoes__TZ3000_cymsnfvf{
     .zigbee_models=kMMoes__TZ3000_cymsnfvf,.zigbee_models_count=sizeof(kMMoes__TZ3000_cymsnfvf)/sizeof(kMMoes__TZ3000_cymsnfvf[0]),
     .manufacturer_name_prefix=nullptr,
     .manufacturer_names=kNMoes__TZ3000_cymsnfvf,.manufacturer_names_count=1,
-    .model="TS011F__TZ3000_cymsnfvf",.vendor="Moes",
+    .model="ZP-LZ-FR2U",.vendor="Moes",
     .meta=nullptr,.exposes=kExp_min_TS011F__TZ3000_cymsnfvf_Moes__TZ3000_cymsnfvf, .exposes_count=sizeof(kExp_min_TS011F__TZ3000_cymsnfvf_Moes__TZ3000_cymsnfvf)/sizeof(kExp_min_TS011F__TZ3000_cymsnfvf_Moes__TZ3000_cymsnfvf[0]),
     .white_labels=nullptr,.white_labels_count=0,
     .from_zigbee=kFz_min_TS011F__TZ3000_cymsnfvf_Moes__TZ3000_cymsnfvf,.from_zigbee_count=sizeof(kFz_min_TS011F__TZ3000_cymsnfvf_Moes__TZ3000_cymsnfvf)/sizeof(kFz_min_TS011F__TZ3000_cymsnfvf_Moes__TZ3000_cymsnfvf[0]),
