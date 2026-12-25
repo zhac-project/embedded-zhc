@@ -10,6 +10,7 @@
 //   5  no 0xFCC0 binding
 //   6  wall-switch event mode and operation_mode
 //   7  WS-USC03, WS-USC04 and WS-EUK02 as their own definitions
+//   8  (2026-12-25) a sensor lists what it measures, GZCGQ01LM reports lux
 // Frames go through decode_frame as zhc_adapter feeds them, so Aqara's
 // manufacturer-specific frames reach the converters with no cluster name, as on
 // the hub. Payloads marked "real" were published in z2m issues or z2m's own tests;
@@ -1099,14 +1100,54 @@ void item7_split() {
          [](const DispatchResult& r) { assert(!r.merged.find("power")); });
 }
 
+// ── 8  a sensor lists what it measures ───────────────────────────────
+//
+// Home Assistant discovery and the public device table read a definition's
+// exposes: a value that is decoded but not listed has no entity. 14 sensors listed
+// only battery / voltage / device_temperature / power_outage_count.
+void item8_measured_values_listed() {
+    const auto listed = [](const PreparedDefinition& d, const char* key) {
+        const Expose* e = expose_of(d, key);
+        if (!e) std::fprintf(stderr, "%s decodes %s and does not list it\n", d.model, key);
+        return e != nullptr;
+    };
+    bool ok = true;
+    each_lumi([&](const PreparedDefinition& d) {
+        for (std::size_t i = 0; i < d.from_zigbee_count; ++i) {
+            const FzConverter* fz = d.from_zigbee[i];
+            if (fz == &lumi::kFzLumiContact) ok &= listed(d, "contact");
+            if (fz != &lumi::kFzLumiSpecific || !d.meta) continue;
+            const auto& map = *static_cast<const lumi::LumiTagMap*>(d.meta);
+            for (std::size_t t = 0; t < map.count; ++t) ok &= listed(d, map.entries[t].key);
+        }
+    });
+    assert(ok);
+
+    const Expose* contact = expose_of(def_of("MCCGQ01LM"), "contact");
+    assert(contact->type == ExposeType::Binary);
+    const auto unit_is = [](const char* model, const char* key, const char* unit) {
+        const Expose* e = expose_of(def_of(model), key);
+        return e && e->type == ExposeType::Numeric && std::strcmp(e->unit, unit) == 0;
+    };
+    assert(unit_is("WSDCGQ11LM", "temperature", "°C"));
+    assert(unit_is("WSDCGQ11LM", "humidity", "%"));
+    assert(unit_is("WSDCGQ11LM", "pressure", "hPa"));
+    assert(!expose_of(def_of("WSDCGQ01LM"), "pressure"));   // no such sensor inside
+
+    // z2m m.illuminance(): measuredValue is 10000 * log10(lux) + 1, not lux.
+    assert(unit_is("GZCGQ01LM", "illuminance", "lx"));
+    feed(def_of("GZCGQ01LM"), 0x0400, 1, zcl_report(0x0000, 0x21, {0x21, 0x4E}),   // 20001
+         [](const DispatchResult& r) { assert(is_num(r.merged.find("illuminance"), 100.0, 0.5)); });
+}
+
 }  // namespace
 
 int main(int argc, char** argv) {
     const int only = argc > 1 ? std::atoi(argv[1]) : 0;
     void (*const items[])() = {item1_button_lock, item2_prevent_reset_and_leave, item3_heartbeat,
                                item4_legacy_heartbeat, item5_bindings, item6_switch_settings,
-                               item7_split};
-    for (int i = 0; i < 7; ++i) {
+                               item7_split, item8_measured_values_listed};
+    for (int i = 0; i < 8; ++i) {
         if (only && only != i + 1) continue;
         items[i]();
         std::printf("item %d ok\n", i + 1);

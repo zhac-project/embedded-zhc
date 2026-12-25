@@ -3341,6 +3341,24 @@ const ReportingSpec kReportsLumiOnOffEnergy[] = {
 };
 static_assert(kReportsLumiOnOffEnergyCount == std::size(kReportsLumiOnOffEnergy));
 
+const Expose kExposesLumiClimate[6] = {
+    {"temperature", ExposeType::Numeric, Access::State, "°C", nullptr, nullptr, 0},
+    {"humidity", ExposeType::Numeric, Access::State, "%", nullptr, nullptr, 0},
+    {"battery", ExposeType::Numeric, Access::State, "%", nullptr, nullptr, 0},
+    {"voltage", ExposeType::Numeric, Access::State, "mV", nullptr, nullptr, 0},
+    {"device_temperature", ExposeType::Numeric, Access::State, "°C", nullptr, nullptr, 0},
+    {"power_outage_count", ExposeType::Numeric, Access::State, nullptr, nullptr, nullptr, 0},
+};
+const Expose kExposesLumiClimatePressure[7] = {
+    {"temperature", ExposeType::Numeric, Access::State, "°C", nullptr, nullptr, 0},
+    {"humidity", ExposeType::Numeric, Access::State, "%", nullptr, nullptr, 0},
+    {"pressure", ExposeType::Numeric, Access::State, "hPa", nullptr, nullptr, 0},
+    {"battery", ExposeType::Numeric, Access::State, "%", nullptr, nullptr, 0},
+    {"voltage", ExposeType::Numeric, Access::State, "mV", nullptr, nullptr, 0},
+    {"device_temperature", ExposeType::Numeric, Access::State, "°C", nullptr, nullptr, 0},
+    {"power_outage_count", ExposeType::Numeric, Access::State, nullptr, nullptr, nullptr, 0},
+};
+
 // genPowerCfg batteryVoltage (100 mV units) -> voltage (mV) + battery %, z2m
 // toPercentage on 2850-3000 mV (rounded), through the generic helper.
 // P1 contact (MCCGQ13LM), WSDCGQ12LM.

@@ -1644,6 +1644,10 @@ misaligned). The P4 rev3x image is about 94 % of its 6 MB app slot. The definiti
 - `README.md`: the library holds 5 226 device definitions from 436 manufacturers, as the supported-devices list says (the README still said 4 989 from 400).
 
 ### Fixed
+- **14 Aqara / Xiaomi sensors list what they measure.** Temperature and humidity of the WSDCGQ01LM, WSDCGQ11LM and
+  WSDCGQ21LM to WSDCGQ24LM (pressure too where the sensor has it), `contact` of the MCCGQ01LM, MCCGQ12LM and MCCGQ20LM to
+  MCCGQ24LM and `illuminance` of the GZCGQ01LM were decoded but not listed, so Home Assistant got no entity for them. The
+  GZCGQ01LM's `illuminance` is now lux, as in Zigbee2MQTT; it was the sensor's raw logarithmic number (20001 for 100 lx).
 - **Moes ZTS-EU touch switches with 1 to 4 gangs: `power_on_behavior` and `indicate_light` can be set.** Both were shown
   without the values they take, so there was nothing to choose. The device now has its product name (`ZTS-EU_2gang`, for
   example, was `TS0601__TZE200_g1ib5ldv`). Re-interview it once after the update.

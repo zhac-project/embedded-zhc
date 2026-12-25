@@ -1370,4 +1370,8 @@ inline constexpr std::uint8_t kReportsLumiOnOffDevTempCount = 2;
 extern const ReportingSpec kReportsLumiOnOffEnergy[];
 inline constexpr std::uint8_t kReportsLumiOnOffEnergyCount = 2;
 
+// What a temperature / humidity sensor (WSDCGQ..LM) lists, without and with a barometer.
+extern const Expose kExposesLumiClimate[6];
+extern const Expose kExposesLumiClimatePressure[7];
+
 }  // namespace zhc::lumi
