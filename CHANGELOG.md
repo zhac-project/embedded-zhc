@@ -1976,6 +1976,9 @@ misaligned). The P4 rev3x image is about 94 % of its 6 MB app slot. The definiti
   the same definition as before.
 - 61 Tuya definitions for manufacturer names no device can report (`_TZE200_rice_cooker`, `_TZE200_fridge`,
   `_TZE200_scada`, …). They no longer count as supported devices.
+- Ten Aqara definitions for ids Zigbee2MQTT does not know, which decoded nothing but the battery: DJT21LM, DJT31LM,
+  DJT41LM, DJT51LM, SJCGQ14LM, SJCGQ15LM, JYGZ03AQ, WGLZ00LM, ZNQPKG01LM, RTCZCGQ12LM. Should a device report one of
+  these ids, it gets a generic definition built from what it says it can do.
 - Definition files that were never used: ones in no build or registry, and ones that another definition of the
   same vendor always won over.
 - Library parts without a user, for code that builds against this library: the timer scheduler

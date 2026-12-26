@@ -432,7 +432,6 @@ add_library(zhc_definitions OBJECT
     definitions/lumi/WXKG22LM.cpp
     definitions/lumi/WXKG23LM.cpp
     definitions/lumi/WSDCGQ21LM.cpp
-    definitions/lumi/DJT21LM.cpp
 
     definitions/lumi/MCCGQ18LM.cpp
     definitions/lumi/MCCGQ19LM.cpp
@@ -446,7 +445,6 @@ add_library(zhc_definitions OBJECT
     definitions/lumi/RTCGQ25LM.cpp
     definitions/lumi/MCCGQ20LM.cpp
     definitions/lumi/SJCGQ13LM.cpp
-    definitions/lumi/DJT31LM.cpp
     definitions/lumi/RTCGQ26LM.cpp
     definitions/lumi/RTCGQ27LM.cpp
     definitions/lumi/RTCGQ28LM.cpp
@@ -465,12 +463,7 @@ add_library(zhc_definitions OBJECT
     definitions/lumi/WSDCGQ23LM.cpp
     definitions/lumi/WSDCGQ24LM.cpp
     definitions/lumi/GZCGQ11LM.cpp
-    definitions/lumi/SJCGQ14LM.cpp
-    definitions/lumi/SJCGQ15LM.cpp
-    definitions/lumi/JYGZ03AQ.cpp
     definitions/lumi/JTBZ01AQ.cpp
-    definitions/lumi/DJT41LM.cpp
-    definitions/lumi/DJT51LM.cpp
     definitions/lumi/DWZTCGQ11LM.cpp
     definitions/lumi/QBKG04LM.cpp
     definitions/lumi/QBKG21LM.cpp
@@ -557,15 +550,12 @@ add_library(zhc_definitions OBJECT
     definitions/lumi/ZNMS12LM.cpp
     definitions/lumi/ZNMS13LM.cpp
     definitions/lumi/RTCZCGQ11LM.cpp
-    definitions/lumi/RTCZCGQ12LM.cpp
-    definitions/lumi/ZNQPKG01LM.cpp
     definitions/lumi/SP_PDC01.cpp
     definitions/lumi/ZNCLDJ15LM.cpp
     definitions/lumi/SRSCM01.cpp
     definitions/lumi/ZNXJKG01LM.cpp
     definitions/lumi/ZNWXKG01LM.cpp
     definitions/lumi/SP_WP01.cpp
-    definitions/lumi/WGLZ00LM.cpp
     definitions/lumi/SSWQDYH02.cpp
     definitions/lumi/ZNYB01LM.cpp
     definitions/lumi/C200.cpp

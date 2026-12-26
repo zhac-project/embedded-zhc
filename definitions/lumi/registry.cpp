@@ -80,16 +80,11 @@ extern const PreparedDefinition kDefKQJCMB11LM;
 extern const PreparedDefinition kDefCTPR01;
 extern const PreparedDefinition kDefDJT11LM;
 extern const PreparedDefinition kDefDJT12LM;
-extern const PreparedDefinition kDefDJT21LM;
-extern const PreparedDefinition kDefDJT31LM;
-extern const PreparedDefinition kDefDJT41LM;
-extern const PreparedDefinition kDefDJT51LM;
 extern const PreparedDefinition kDefGZCGQ01LM;
 extern const PreparedDefinition kDefGZCGQ11LM;
 extern const PreparedDefinition kDefJTBZ01AQ;
 extern const PreparedDefinition kDefJTYJGD01LM;
 extern const PreparedDefinition kDefJYGZ01AQ;
-extern const PreparedDefinition kDefJYGZ03AQ;
 extern const PreparedDefinition kDefLGZCDD01LM;
 extern const PreparedDefinition kDef_SSWQDYH02;
 extern const PreparedDefinition kDef_ZNYB01LM;
@@ -145,14 +140,11 @@ extern const PreparedDefinition kDefRTCGQ28LM;
 extern const PreparedDefinition kDefRTCGQ31LM;
 extern const PreparedDefinition kDefRTCGQ32LM;
 extern const PreparedDefinition kDefRTCZCGQ11LM;
-extern const PreparedDefinition kDefRTCZCGQ12LM;
 extern const PreparedDefinition kDefSJCGQ11LM;
 extern const PreparedDefinition kDefSJCGQ12LM;
 extern const PreparedDefinition kDefSJCGQ12LM_ES;
 extern const PreparedDefinition kDefZNMHLDJ01LM;
 extern const PreparedDefinition kDefSJCGQ13LM;
-extern const PreparedDefinition kDefSJCGQ14LM;
-extern const PreparedDefinition kDefSJCGQ15LM;
 extern const PreparedDefinition kDefSPEUC01;
 extern const PreparedDefinition kDefSPEUC02;
 extern const PreparedDefinition kDefSPPDC01;
@@ -160,7 +152,6 @@ extern const PreparedDefinition kDefSPWP01;
 extern const PreparedDefinition kDefSRSCM01;
 extern const PreparedDefinition kDefSSMU01;
 extern const PreparedDefinition kDefSSMU02;
-extern const PreparedDefinition kDefWGLZ00LM;
 extern const PreparedDefinition kDefWPP01D;
 extern const PreparedDefinition kDefWPP02D;
 extern const PreparedDefinition kDefWPP03D;
@@ -257,7 +248,6 @@ extern const PreparedDefinition kDefZNQBKG16LM;
 extern const PreparedDefinition kDefZNQBKG17LM;
 extern const PreparedDefinition kDefZNQBKG24LM;
 extern const PreparedDefinition kDefZNQBKG25LM;
-extern const PreparedDefinition kDefZNQPKG01LM;
 extern const PreparedDefinition kDefZNWXKG01LM;
 extern const PreparedDefinition kDefZNXJKG01LM;
 extern const PreparedDefinition kDefZNXNKG01LM;
@@ -277,17 +267,12 @@ extern const PreparedDefinition* const kLumiRegistry[] = {
     &kDefCTPR01,
     &kDefDJT11LM,
     &kDefDJT12LM,
-    &kDefDJT21LM,
-    &kDefDJT31LM,
-    &kDefDJT41LM,
-    &kDefDJT51LM,
     &kDefDWZTCGQ11LM,
     &kDefGZCGQ01LM,
     &kDefGZCGQ11LM,
     &kDefJTBZ01AQ,
     &kDefJTYJGD01LM,
     &kDefJYGZ01AQ,
-    &kDefJYGZ03AQ,
     &kDefLGZCDD01LM,
     &kDef_SSWQDYH02,
     &kDef_ZNYB01LM,
@@ -343,14 +328,11 @@ extern const PreparedDefinition* const kLumiRegistry[] = {
     &kDefRTCGQ31LM,
     &kDefRTCGQ32LM,
     &kDefRTCZCGQ11LM,
-    &kDefRTCZCGQ12LM,
     &kDefSJCGQ11LM,
     &kDefSJCGQ12LM,
     &kDefSJCGQ12LM_ES,
     &kDefZNMHLDJ01LM,
     &kDefSJCGQ13LM,
-    &kDefSJCGQ14LM,
-    &kDefSJCGQ15LM,
     &kDefSPEUC01,
     &kDefSPEUC02,
     &kDefSPPDC01,
@@ -358,7 +340,6 @@ extern const PreparedDefinition* const kLumiRegistry[] = {
     &kDefSRSCM01,
     &kDefSSMU01,
     &kDefSSMU02,
-    &kDefWGLZ00LM,
     &kDefWPP01D,
     &kDefWPP02D,
     &kDefWPP03D,
@@ -455,7 +436,6 @@ extern const PreparedDefinition* const kLumiRegistry[] = {
     &kDefZNQBKG17LM,
     &kDefZNQBKG24LM,
     &kDefZNQBKG25LM,
-    &kDefZNQPKG01LM,
     &kDefZNWXKG01LM,
     &kDefZNXJKG01LM,
     &kDefZNXNKG01LM,
