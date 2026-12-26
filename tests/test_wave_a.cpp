@@ -60,7 +60,6 @@ extern const PreparedDefinition kDefMCCGQ17LM;
 extern const PreparedDefinition kDefWXKG22LM;
 extern const PreparedDefinition kDefWXKG23LM;
 extern const PreparedDefinition kDefWSDCGQ21LM;
-extern const PreparedDefinition kDefDJT21LM;
 extern const PreparedDefinition kDefMCCGQ18LM;
 extern const PreparedDefinition kDefMCCGQ19LM;
 extern const PreparedDefinition kDefWXKG24LM;
@@ -73,7 +72,6 @@ extern const PreparedDefinition kDefRTCGQ24LM;
 extern const PreparedDefinition kDefRTCGQ25LM;
 extern const PreparedDefinition kDefMCCGQ20LM;
 extern const PreparedDefinition kDefSJCGQ13LM;
-extern const PreparedDefinition kDefDJT31LM;
 extern const PreparedDefinition kDefRTCGQ26LM;
 extern const PreparedDefinition kDefRTCGQ27LM;
 extern const PreparedDefinition kDefRTCGQ28LM;
@@ -92,12 +90,7 @@ extern const PreparedDefinition kDefWSDCGQ22LM;
 extern const PreparedDefinition kDefWSDCGQ23LM;
 extern const PreparedDefinition kDefWSDCGQ24LM;
 extern const PreparedDefinition kDefGZCGQ11LM;
-extern const PreparedDefinition kDefSJCGQ14LM;
-extern const PreparedDefinition kDefSJCGQ15LM;
-extern const PreparedDefinition kDefJYGZ03AQ;
 extern const PreparedDefinition kDefJTBZ01AQ;
-extern const PreparedDefinition kDefDJT41LM;
-extern const PreparedDefinition kDefDJT51LM;
 }
 
 using namespace zhc;
@@ -145,7 +138,6 @@ const Row kRows[] = {
     { &devices::lumi::kDefWXKG22LM,   "WXKG22LM"   },
     { &devices::lumi::kDefWXKG23LM,   "WXKG23LM"   },
     { &devices::lumi::kDefWSDCGQ21LM, "WSDCGQ21LM" },
-    { &devices::lumi::kDefDJT21LM,    "DJT21LM"    },
     { &devices::lumi::kDefMCCGQ18LM,  "MCCGQ18LM"  },
     { &devices::lumi::kDefMCCGQ19LM,  "MCCGQ19LM"  },
     { &devices::lumi::kDefWXKG24LM,   "WXKG24LM"   },
@@ -158,7 +150,6 @@ const Row kRows[] = {
     { &devices::lumi::kDefRTCGQ25LM,  "RTCGQ25LM"  },
     { &devices::lumi::kDefMCCGQ20LM,  "MCCGQ20LM"  },
     { &devices::lumi::kDefSJCGQ13LM,  "SJCGQ13LM"  },
-    { &devices::lumi::kDefDJT31LM,    "DJT31LM"    },
     { &devices::lumi::kDefRTCGQ26LM,  "RTCGQ26LM"  },
     { &devices::lumi::kDefRTCGQ27LM,  "RTCGQ27LM"  },
     { &devices::lumi::kDefRTCGQ28LM,  "RTCGQ28LM"  },
@@ -177,12 +168,7 @@ const Row kRows[] = {
     { &devices::lumi::kDefWSDCGQ23LM, "WSDCGQ23LM" },
     { &devices::lumi::kDefWSDCGQ24LM, "WSDCGQ24LM" },
     { &devices::lumi::kDefGZCGQ11LM,  "GZCGQ11LM"  },
-    { &devices::lumi::kDefSJCGQ14LM,  "SJCGQ14LM"  },
-    { &devices::lumi::kDefSJCGQ15LM,  "SJCGQ15LM"  },
-    { &devices::lumi::kDefJYGZ03AQ,   "JYGZ03AQ"   },
     { &devices::lumi::kDefJTBZ01AQ,   "JTBZ01AQ"   },
-    { &devices::lumi::kDefDJT41LM,    "DJT41LM"    },
-    { &devices::lumi::kDefDJT51LM,    "DJT51LM"    },
 };
 
 }  // namespace
